@@ -540,3 +540,20 @@ dk_status_t dk_etimer_capture_read(uint8_t module, uint8_t channel, uint32_t *pe
     *period = g_etm_period[module][channel];
     return DK_OK;
 }
+
+/*
+ * Purpose: Read the FlexCAN error counters and fault confinement state.
+ * Assumptions: ECR and ESR1 FLTCONF layout UNVERIFIED.
+ * Reference: Req: HW-06, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+dk_status_t dk_can_status(uint8_t module, uint8_t *tec, uint8_t *rec, uint8_t *bus_off)
+{
+    uint32_t ecr;
+    if ((module >= DK_CAN_MODULES) || (tec == 0) || (rec == 0) || (bus_off == 0)) { return DK_E_PARAM; }
+    if (g_can_on[module] == 0U) { return DK_E_DEVICE; }
+    ecr = DK_REG32(k_can[module] + DK_CAN_ECR_OFF);
+    *tec = (uint8_t)(ecr & 0xFFUL);
+    *rec = (uint8_t)((ecr >> 8) & 0xFFUL);
+    *bus_off = (uint8_t)((DK_REG32(k_can[module] + DK_CAN_ESR1_OFF) & DK_CAN_ESR1_FLTCONF_BUSOFF) != 0UL);
+    return DK_OK;
+}

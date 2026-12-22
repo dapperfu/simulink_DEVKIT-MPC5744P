@@ -119,7 +119,9 @@
 #define DK_CAN_BASE2       0xFFED0000UL
 #define DK_CAN_MCR_OFF     0x000UL
 #define DK_CAN_CTRL1_OFF   0x004UL
+#define DK_CAN_ECR_OFF     0x01CUL   /* TXERRCNT 7..0, RXERRCNT 15..8; UNVERIFIED */
 #define DK_CAN_ESR1_OFF    0x020UL
+#define DK_CAN_ESR1_FLTCONF_BUSOFF 0x00000020UL   /* FLTCONF = 1x; UNVERIFIED */
 #define DK_CAN_IFLAG1_OFF  0x030UL
 #define DK_CAN_RXIMR_OFF(n) (0x880UL + (4UL * (uint32_t)(n)))
 #define DK_CAN_MB_OFF(n)   (0x080UL + (16UL * (uint32_t)(n)))
