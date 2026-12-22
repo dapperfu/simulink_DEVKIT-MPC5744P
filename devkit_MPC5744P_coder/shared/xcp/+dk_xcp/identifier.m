@@ -6,8 +6,9 @@ function id = identifier(parts, maxLen)
 %   outside [A-Za-z0-9_] become '_'; a name that would be too long keeps its
 %   head and ends in '_' plus the CRC-32 of the full name, so it stays unique
 %   and deterministic (XCP-004-2).
+% Assumptions: Moved unchanged from Path B (devkit_MPC5744P_coder/+devkit_MPC5744P_coder/+xcp/identifier.m); shared/ is now the owner and both paths call dk_xcp.identifier.
 % Constraints: maxLen defaults to 1024, the ASAM MCD-2 MC identifier limit.
-% Reference: Req: XCP-004, XCP-004-1, XCP-004-2, plans/20261222_125823_path-b-system-object-target.md
+% Reference: Req: XCP-004, XCP-004-1, XCP-004-2, plans/20261222_125834_path-a-sfunction-tlc-target.md
 if nargin < 2
     maxLen = 1024;
 end

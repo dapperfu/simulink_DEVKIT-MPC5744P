@@ -18,7 +18,12 @@ if ~iscell(blocks)
     blocks = num2cell(blocks);
 end
 ids = cellfun(@(b) b.id, blocks, 'UniformOutput', false);
-extra = setdiff(classes.keys, ids);
+planned = ifc.planned_blocks;
+if ~iscell(planned)
+    planned = num2cell(planned);
+end
+% Planned blocks have classes but stay out of the library, as in Path A.
+extra = setdiff(classes.keys, [ids(:); cellfun(@(b) b.id, planned(:), 'UniformOutput', false)]);
 if ~isempty(extra)
     devkit_MPC5744P_coder.diag('unknownBlockId', strjoin(extra, ', '));
 end

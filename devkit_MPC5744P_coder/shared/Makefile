@@ -29,4 +29,5 @@ target-rtio:
 ppc:
 	$(PPC) -c drivers/target/dk_hal_mpc5744p.c -o $(OUT)/hal_ppc.o
 	$(PPC) -c blocks/c/dk_blocks.c -o $(OUT)/blocks_ppc.o
+	$(PPC) -c blocks/c/dk_blocks_planned.c -o $(OUT)/planned_ppc.o
 .PHONY: check test-hal test-pil test-stream test-pty test-rtio test-bridge target-rtio ppc

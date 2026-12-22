@@ -5,6 +5,7 @@ classdef BlockInterfaceTest < matlab.unittest.TestCase
 
     properties (TestParameter)
         blockId = devkit_MPC5744P_coder_test_ids()
+        plannedId = devkit_MPC5744P_coder_test_ids('planned')
     end
 
     methods (TestClassSetup)
@@ -16,6 +17,11 @@ classdef BlockInterfaceTest < matlab.unittest.TestCase
     end
 
     methods (Test)
+        function plannedPortsAndParamsMatch(tc, plannedId)
+            % Planned blocks are paired by interface only (not in the library).
+            tc.portsAndParamsMatch(plannedId);
+        end
+
         function portsAndParamsMatch(tc, blockId)
             b = devkit_MPC5744P_coder_test_ifc(blockId);
             classes = devkit_MPC5744P_coder.blockClasses();

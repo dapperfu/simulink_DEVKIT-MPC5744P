@@ -102,6 +102,12 @@ classdef BlockBehaviorTest < matlab.unittest.TestCase
             tc.verifyEqual(r2.outputs, r1.outputs);
         end
 
+        function plannedBlockReportsDeviceStatus(tc)
+            % Planned blocks are interface only: the shared C answers DK_E_DEVICE.
+            r = run_block_harness('devkit_MPC5744P_coder.TemperatureSensor', struct(), {}, 'Steps', 2);
+            tc.verifyEqual(r.outputs{2}, uint8([7 7]));
+        end
+
         function interpretedExecutionIsRefused(tc)
             obj = devkit_MPC5744P_coder.AdcRead();
             tc.verifyError(@() obj(), 'devkit_MPC5744P:coder:interpretedNotSupported');
