@@ -5,7 +5,7 @@ OUT := $(OUT)
 CFLAGS = -std=c99 -Wall -Wextra -Werror -pedantic
 PPC = clang --target=powerpc-none-eabi -mcpu=e500 -O2 -ffreestanding $(CFLAGS) -Wconversion -Idrivers/include -Idrivers/target
 
-check: test-hal test-pil test-stream test-pty test-rtio target-rtio ppc
+check: test-hal test-pil test-stream test-pty test-rtio test-bridge target-rtio ppc
 test-hal:
 	gcc $(CFLAGS) -Idrivers/include -Idrivers/host tests/test_hal_host.c drivers/host/dk_hal_host.c -o $(OUT)/hal && $(OUT)/hal $(OUT)
 test-pil:
@@ -18,6 +18,10 @@ test-pty:
 RTIOSTREAM_INC ?= /opt/MATLAB/R2026b/toolbox/coder/rtiostream/src
 test-rtio:
 	gcc $(CFLAGS) -Ipil -I$(RTIOSTREAM_INC) tests/test_rtiostream_pty.c pil/rtiostream_dk_host.c pil/dk_pil_host_link.c pil/dk_pil_stream.c pil/dk_pil_proto.c -lutil -o $(OUT)/rtio && timeout 60 $(OUT)/rtio
+test-bridge:
+	gcc $(CFLAGS) -Ipil -I$(RTIOSTREAM_INC) pil/dk_pil_bridge.c pil/rtiostream_dk_host.c pil/dk_pil_host_link.c pil/dk_pil_stream.c pil/dk_pil_proto.c -o $(OUT)/bridge
+	gcc $(CFLAGS) -Ipil tests/pty_echo_target.c pil/dk_pil_host_link.c pil/dk_pil_stream.c pil/dk_pil_proto.c -lutil -o $(OUT)/ptytarget
+	timeout 60 tests/test_pil_bridge.sh $(OUT)
 target-rtio:
 	gcc $(CFLAGS) -Ipil -Idrivers/include -I$(RTIOSTREAM_INC) -c pil/rtiostream_dk_target.c -o $(OUT)/rtio_uart.o
 	gcc $(CFLAGS) -DDK_PIL_TRANSPORT_CAN -Ipil -Idrivers/include -I$(RTIOSTREAM_INC) -c pil/rtiostream_dk_target.c -o $(OUT)/rtio_can.o
@@ -25,4 +29,4 @@ target-rtio:
 ppc:
 	$(PPC) -c drivers/target/dk_hal_mpc5744p.c -o $(OUT)/hal_ppc.o
 	$(PPC) -c blocks/c/dk_blocks.c -o $(OUT)/blocks_ppc.o
-.PHONY: check test-hal test-pil test-stream test-pty test-rtio target-rtio ppc
+.PHONY: check test-hal test-pil test-stream test-pty test-rtio test-bridge target-rtio ppc
