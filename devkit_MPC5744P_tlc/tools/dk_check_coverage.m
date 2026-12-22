@@ -5,10 +5,14 @@ function problems = dk_check_coverage(matrixFile, reqsDir)
 % Reference: Req: DP-005-1, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: DP-006, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: VT-08, plans/20261222_125834_path-a-sfunction-tlc-target.md
-arguments
-    matrixFile (1,:) char = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'shared', 'coverage', 'coverage_matrix.csv')
-    reqsDir (1,:) char = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'reqs')
+if nargin < 1
+    matrixFile = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'shared', 'coverage', 'coverage_matrix.csv');
 end
+validateattributes(matrixFile, {'char'}, {}, mfilename, 'matrixFile');
+if nargin < 2
+    reqsDir = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'reqs');
+end
+validateattributes(reqsDir, {'char'}, {}, mfilename, 'reqsDir');
 shared = fileparts(fileparts(matrixFile));
 schema = jsondecode(fileread(fullfile(fileparts(matrixFile), 'coverage_schema.json')));
 idmap = jsondecode(fileread(fullfile(shared, 'blocks', 'block_id_map.json')));
