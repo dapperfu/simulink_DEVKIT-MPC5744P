@@ -158,6 +158,18 @@ classdef BlockBehaviorTest < matlab.unittest.TestCase
             tc.verifyEqual(r.outputs{4}, uint8([7 7]));
         end
 
+        function canStatusDecodesErrorCounters(tc)
+            % Mirrors test_hal_host.c: no record reads 0:0, 96:12 decodes, and
+            % TEC >= 256 saturates at 255 and sets bus-off.
+            r = run_block_harness('devkit_MPC5744P_coder.CanStatus', struct('module', '0'), {}, 'Steps', 3, ...
+                'Vectors', ["1,can.0.err,96:12"; "2,can.0.err,300:4"], ...
+                'With', {'devkit_MPC5744P_coder.CanReceive', struct('module', '0')});
+            tc.verifyEqual(r.outputs{1}, uint8([0 96 255]));
+            tc.verifyEqual(r.outputs{2}, uint8([0 12 4]));
+            tc.verifyEqual(r.outputs{3}, logical([0 0 1]));
+            tc.verifyEqual(r.outputs{4}, uint8([0 0 0]));
+        end
+
         function resetCauseLatchedAtInit(tc)
             r = run_block_harness('devkit_MPC5744P_coder.ResetCause', struct(), {}, 'Steps', 2, 'Vectors', "0,rgm.0,00000010");
             tc.verifyEqual(r.outputs{1}, uint32([16 16]));
