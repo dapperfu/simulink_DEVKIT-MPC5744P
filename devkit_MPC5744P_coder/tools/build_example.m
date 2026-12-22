@@ -6,8 +6,8 @@ function file = build_example(outDir)
 %   on CAN. The gain output is a test point for XCP measurement. The model is
 %   generated so it stays consistent with the library.
 % Reference: Req: PK-02, VT-04, LIB-001, plans/20261222_125823_path-b-system-object-target.md
-arguments
-    outDir (1,:) char = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'examples')
+if nargin < 1
+    outDir = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'examples');
 end
 m = 'devkit_MPC5744P_coder_demo';
 if bdIsLoaded(m)
@@ -45,14 +45,15 @@ add_line(m, 'Send/1', 'CanTx/3');
 add_line(m, 'CanTx/1', 'Term/1');
 ph = get_param([m '/Gain'], 'PortHandles');
 set_param(ph.Outport(1), 'TestPoint', 'on', 'Name', 'scaledPot');
-mws = get_param(m, 'ModelWorkspace');
-kp = Simulink.Parameter(single(1));
-kp.StorageClass = 'ExportedGlobal';
-assignin(mws, 'Kp', kp);
+% Kp lives in the base workspace from PreLoadFcn: R2018b cannot load a
+% Simulink.Parameter saved in a newer model workspace.
+set_param(m, 'PreLoadFcn', ['Kp = Simulink.Parameter(single(1)); ' ...
+    'Kp.StorageClass = ''ExportedGlobal'';']);
+evalin('base', get_param(m, 'PreLoadFcn'));
 set_param(m, 'Solver', 'FixedStepDiscrete', 'FixedStep', '0.01', 'StopTime', '1');
 if ~isfolder(outDir)
     mkdir(outDir);
 end
 file = fullfile(outDir, [m '.slx']);
-save_system(m, file);
+save_for_release(m, file);
 end
