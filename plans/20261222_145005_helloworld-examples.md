@@ -38,5 +38,5 @@ test-pointed signals `potRaw`, `greenDuty`, `sw1Pressed`, `sw2Pressed`, `buttons
 - [x] Write shared spec `examples/helloworld_build.m`
 - [x] Write per-folder builders `build_HelloWorld_tlc.m`, `build_HelloWorld_coder.m`
 - [x] Generate and commit `HelloWorld_tlc.slx`
-- [ ] Generate and commit `HelloWorld_coder.slx`
+- [x] Generate and commit `HelloWorld_coder.slx`
 - [ ] Add `examples/README.md`
