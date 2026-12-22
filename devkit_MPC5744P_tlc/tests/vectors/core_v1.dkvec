@@ -1,0 +1,18 @@
+# dkvec v1
+# Core vectors for ST-02/ST-03 (SIL-003-1). k is the per-resource read count.
+0,gpio.0,1
+5,gpio.0,0
+9,gpio.0,1
+0,gpio.92,0
+4,gpio.92,1
+0,adc.0.3,100
+3,adc.0.3,2000
+6,adc.0.3,4095
+2,fault.adc.0.3,3
+0,adc.1.0,0
+5,adc.1.0,4095
+4,can.0.rx,123:0A0B
+12,can.0.rx,123:01020304050607
+3,fault.can.1.tx,6
+6,uart.1.rx,DEADBEEF
+8,uart.1.rx,000102030405060708
