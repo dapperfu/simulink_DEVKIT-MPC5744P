@@ -48,6 +48,15 @@ classdef ResourceBindingTest < matlab.unittest.TestCase
             tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit_MPC5744P:resource:conflict');
         end
 
+        function spiBaudMustAgreePerModule(tc)
+            % DK-0019: chip selects are exclusive, the module baud is shared.
+            tc.add('DSPI Transfer', 's1', 'module', '0', 'cs', '0', 'baud', '1000000');
+            tc.add('DSPI Transfer', 's2', 'module', '0', 'cs', '1', 'baud', '1000000');
+            devkit_MPC5744P_coder.resources.check(tc.Model);
+            set_param([tc.Model '/s2'], 'baud', '2000000');
+            tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit_MPC5744P:resource:conflict');
+        end
+
         function potAndAdcChannelConflict(tc)
             tc.add('Board Potentiometer', 'pot');
             tc.add('ADC Single Conversion', 'adc', 'module', '1', 'channel', '0');

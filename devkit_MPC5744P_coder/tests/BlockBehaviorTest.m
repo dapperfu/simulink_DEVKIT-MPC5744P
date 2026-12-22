@@ -185,6 +185,25 @@ classdef BlockBehaviorTest < matlab.unittest.TestCase
             tc.verifyEqual(r.outputs{2}, uint8(0));
         end
 
+        function spiTransferPadsMissingBytes(tc)
+            % Mirrors test_hal_host.c: one response byte A5, missing bytes read FF, bytes past len are 0.
+            r = run_block_harness('devkit_MPC5744P_coder.SpiTransfer', struct('module', '2', 'cs', '1'), ...
+                {repmat(uint8([159 0 0 0 0 0 0 0])', 1, 2), uint8([3 3])}, 'Steps', 2, 'Vectors', "0,spi.2.1,A5");
+            tc.verifyEqual(r.outputs{1}(1:4, 1), uint8([165 255 255 0])');
+            tc.verifyEqual(r.outputs{2}, uint8([0 0]));
+            tc.verifySubstring(r.trace, 'w:spi.2.1,9F0000');
+        end
+
+        function sentReadsOneShotFrameAndFault(tc)
+            % Mirrors test_hal_host.c: no frame, then 1A2B3C fresh, held, then an injected CRC fault.
+            r = run_block_harness('devkit_MPC5744P_coder.SentReceive', struct('channel', '1'), {}, 'Steps', 4, ...
+                'Vectors', ["1,sent.1,1A2B3C"; "3,fault.sent.1,3"]);
+            tc.verifyEqual(r.outputs{1}(:, 2)', uint8([1 10 2 11 3 12]));
+            tc.verifyEqual(r.outputs{2}, logical([0 1 0 0]));
+            tc.verifyEqual(r.outputs{3}, uint8([0 0 0 3]));
+            tc.verifyEqual(r.outputs{1}(6, 3:4), uint8([12 12]));
+        end
+
         function resetCauseLatchedAtInit(tc)
             r = run_block_harness('devkit_MPC5744P_coder.ResetCause', struct(), {}, 'Steps', 2, 'Vectors', "0,rgm.0,00000010");
             tc.verifyEqual(r.outputs{1}, uint32([16 16]));

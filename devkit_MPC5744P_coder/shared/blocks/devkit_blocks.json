@@ -1948,16 +1948,12 @@
         "uartrx:{instance}",
         "linbaud:{instance}={baud}"
       ]
-    }
-  ],
-  "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
-  "planned_blocks": [
+    },
     {
       "id": "DK-0019",
       "name": "spi_transfer",
       "title": "DSPI Transfer",
       "hw_row": "HW-08",
-      "coverage_row": "C-0020",
       "params": [
         {
           "name": "module",
@@ -2102,7 +2098,8 @@
         }
       ],
       "resources": [
-        "dspi:{module}"
+        "spics:{module}.{cs}",
+        "spibaud:{module}={baud}"
       ]
     },
     {
@@ -2110,7 +2107,6 @@
       "name": "sent_receive",
       "title": "SENT Receive",
       "hw_row": "HW-09",
-      "coverage_row": "C-0021",
       "params": [
         {
           "name": "channel",
@@ -2156,7 +2152,10 @@
       "resources": [
         "sent:{channel}"
       ]
-    },
+    }
+  ],
+  "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
+  "planned_blocks": [
     {
       "id": "DK-0022",
       "name": "edma_transfer",

@@ -622,3 +622,87 @@ dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, co
     }
     return DK_OK;
 }
+
+/*
+ * Purpose: DSPI master transfer of up to 8 bytes, one PUSHR/POPR pair per byte, chip select held
+ *          between bytes (CONT) and released after the last.
+ * Assumptions: Baud prescaler from DK_CLK_SPI_HZ / (2 * BR scaler); offsets UNVERIFIED.
+ * Reference: Req: HW-08, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+static const uint32_t k_spi[DK_SPI_MODULES] = { DK_SPI_BASE0, DK_SPI_BASE1, DK_SPI_BASE2, DK_SPI_BASE3 };
+static uint32_t g_spi_baud[DK_SPI_MODULES];
+static const uint16_t k_spi_br[16] = { 2U, 4U, 6U, 8U, 16U, 32U, 64U, 128U, 256U, 512U, 1024U, 2048U, 4096U, 8192U, 16384U, 32768U };
+
+dk_status_t dk_spi_init(uint8_t module, uint8_t cs, uint32_t baud)
+{
+    uint32_t br = 0UL;
+    if ((module >= DK_SPI_MODULES) || (cs >= DK_SPI_CS) || (baud < 1000UL) || (baud > 10000000UL)) { return DK_E_PARAM; }
+    if (g_spi_baud[module] != 0UL) { return (g_spi_baud[module] == baud) ? DK_OK : DK_E_BUSY; }
+    while ((br < 15UL) && ((DK_CLK_SPI_HZ / (2UL * (uint32_t)k_spi_br[br])) > baud)) { br++; }
+    DK_REG32(k_spi[module] + DK_SPI_MCR_OFF) = DK_SPI_MCR_MSTR | DK_SPI_MCR_PCSIS | DK_SPI_MCR_HALT;
+    DK_REG32(k_spi[module] + DK_SPI_CTAR0_OFF) = DK_SPI_CTAR_FMSZ8 | br;
+    DK_REG32(k_spi[module] + DK_SPI_MCR_OFF) = DK_SPI_MCR_MSTR | DK_SPI_MCR_PCSIS;
+    g_spi_baud[module] = baud;
+    return DK_OK;
+}
+
+dk_status_t dk_spi_xfer(uint8_t module, uint8_t cs, const uint8_t tx[8], uint8_t len, uint8_t rx[8])
+{
+    uint32_t b;
+    uint32_t spin;
+    uint8_t i;
+    if ((module >= DK_SPI_MODULES) || (cs >= DK_SPI_CS) || (tx == 0) || (rx == 0) || (len > 8U)) { return DK_E_PARAM; }
+    if (g_spi_baud[module] == 0UL) { return DK_E_DEVICE; }
+    b = k_spi[module];
+    for (i = 0U; i < 8U; i++) { rx[i] = 0U; }
+    for (i = 0U; i < len; i++) {
+        uint32_t cont = (i + 1U < len) ? 0x80000000UL : 0UL;
+        DK_REG32(b + DK_SPI_SR_OFF) = DK_SPI_SR_TCF | DK_SPI_SR_RFDF;
+        DK_REG32(b + DK_SPI_PUSHR_OFF) = cont | (0x10000UL << cs) | (uint32_t)tx[i];
+        spin = 0UL;
+        while (((DK_REG32(b + DK_SPI_SR_OFF) & DK_SPI_SR_RFDF) == 0UL) && (spin < DK_SPIN_MAX)) { spin++; }
+        if (spin >= DK_SPIN_MAX) { return DK_E_TIMEOUT; }
+        rx[i] = (uint8_t)(DK_REG32(b + DK_SPI_POPR_OFF) & 0xFFUL);
+    }
+    return DK_OK;
+}
+
+/*
+ * Purpose: SENT fast-channel receive through the SRX module, polled.
+ * Assumptions: Clock tick and pad routing preconfigured; the SRX map is UNVERIFIED and the module
+ *              may not exist on this device, in which case the block must be dropped.
+ * Reference: Req: HW-09, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+static uint8_t g_sent_on[DK_SENT_CHANNELS];
+static uint8_t g_sent_nib[DK_SENT_CHANNELS][6];
+
+dk_status_t dk_sent_init(uint8_t channel)
+{
+    if (channel >= DK_SENT_CHANNELS) { return DK_E_PARAM; }
+    DK_SRX_CHNL_EN |= (1UL << channel);
+    DK_SRX_GBL_CTRL |= 1UL;
+    g_sent_on[channel] = 1U;
+    return DK_OK;
+}
+
+dk_status_t dk_sent_read(uint8_t channel, uint8_t nibbles[6], uint8_t *fresh)
+{
+    uint32_t data;
+    uint8_t i;
+    dk_status_t s = DK_OK;
+    if ((channel >= DK_SENT_CHANNELS) || (nibbles == 0) || (fresh == 0)) { return DK_E_PARAM; }
+    if (g_sent_on[channel] == 0U) { return DK_E_DEVICE; }
+    *fresh = 0U;
+    if ((DK_SRX_FDMI & (1UL << channel)) != 0UL) {
+        uint32_t cs = DK_SRX_CS(channel);
+        data = DK_SRX_DATA(channel);                        /* reading DATA clears the ready flag */
+        if ((cs & DK_SRX_CS_CRC_ERR) != 0UL) {
+            s = DK_E_DEVICE;
+        } else {
+            for (i = 0U; i < 6U; i++) { g_sent_nib[channel][i] = (uint8_t)((data >> (20U - (4U * i))) & 0xFUL); }
+            *fresh = 1U;
+        }
+    }
+    for (i = 0U; i < 6U; i++) { nibbles[i] = g_sent_nib[channel][i]; }
+    return s;
+}
