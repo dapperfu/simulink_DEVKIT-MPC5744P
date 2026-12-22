@@ -1,0 +1,75 @@
+%% Purpose: ERT custom file processing template that writes ert_main.c: a rate
+%%   table for the model and a main() that hands it to the runtime (dk_rt.h).
+%% Rationale: The main is generated from the model (plan decision 1), so the
+%%   rate list always matches the generated step functions. Scheduling is the
+%%   runtime's job; this file only describes the rates.
+%% Assumptions: ERT, nonreusable code (CodeInterfacePackaging), fixed-step
+%%   discrete solver, GenerateSampleERTMain off. Step functions follow the ERT
+%%   names: <model>_step for single tasking or a single rate, <model>_step<tid>
+%%   for multitasking. Rates are whole multiples of the 1 ms runtime tick
+%%   (DK_RT_TICK_HZ in dk_rt.h).
+%% Constraints: At most 6 rates (DK_RT_MAX_RATES); no sample time offsets.
+%%   Not run in the authoring environment: Embedded Coder is not installed.
+%% Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
+%%
+%selectfile NULL_FILE
+
+%if !GenerateSampleERTMain
+  %assign dkMdl      = LibGetModelName()
+  %assign dkTickSec  = 0.001
+  %assign dkMaxRates = 6
+  %assign dkNumTasks = LibGetNumSyncPeriodicTasks()
+  %assign dkSingle   = (dkNumTasks == 1) || (CompiledModel.FixedStepOpts.SolverMode == "SingleTasking")
+  %assign dkNumRates = dkSingle ? 1 : dkNumTasks
+
+  %if dkNumRates > dkMaxRates
+    %assign msg = "DEVKIT-MPC5744P: model %<dkMdl> has %<dkNumRates> rates; the runtime schedules at most %<dkMaxRates>."
+    %<LibReportFatalError(msg)>
+  %endif
+
+  %openfile dkRates
+  %foreach tid = dkNumRates
+    %assign period = CompiledModel.SampleTime[tid].PeriodAndOffset[0]
+    %assign offset = CompiledModel.SampleTime[tid].PeriodAndOffset[1]
+    %assign ticks  = CAST("Number", FEVAL("round", period / dkTickSec))
+    %if offset != 0
+      %assign msg = "DEVKIT-MPC5744P: sample time offset %<offset> s in %<dkMdl> is not supported."
+      %<LibReportFatalError(msg)>
+    %endif
+    %if ticks < 1 || FEVAL("abs", ticks * dkTickSec - period) > 1.0e-9
+      %assign msg = "DEVKIT-MPC5744P: sample time %<period> s in %<dkMdl> is not a whole number of 1 ms runtime ticks."
+      %<LibReportFatalError(msg)>
+    %endif
+    %assign stepFcn = dkSingle ? "%<dkMdl>_step" : "%<dkMdl>_step%<tid>"
+    { %<stepFcn>, %<ticks>U }%<(tid < dkNumRates - 1) ? "," : "">
+  %endforeach
+  %closefile dkRates
+
+  %openfile dkIncludes
+#include "dk_rt.h"
+#include "%<dkMdl>.h"
+
+#if DK_RT_TICK_HZ != 1000U
+#error "ert_main.c was generated for a 1 ms runtime tick (DK_RT_TICK_HZ)"
+#endif
+  %closefile dkIncludes
+
+  %openfile dkFunctions
+/* Model rates, fastest first: the step function and its period in runtime ticks. */
+static const dk_rt_rate_t dk_rates[%<dkNumRates>] = {
+%<dkRates>\
+};
+
+int main(void)
+{
+    dk_rt_board_init();
+    %<dkMdl>_initialize();
+    dk_rt_run(dk_rates, %<dkNumRates>U);    /* does not return */
+    return 0;
+}
+  %closefile dkFunctions
+
+  %assign cFile = LibCreateSourceFile("Source", "Custom", "ert_main")
+  %<LibSetSourceFileSection(cFile, "Includes", dkIncludes)>
+  %<LibSetSourceFileSection(cFile, "Functions", dkFunctions)>
+%endif

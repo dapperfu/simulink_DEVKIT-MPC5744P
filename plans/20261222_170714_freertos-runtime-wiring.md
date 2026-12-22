@@ -62,7 +62,7 @@ a stand-in model that has the entry points ERT generates.
 - [x] Add the FreeRTOS runtime with per-task profiling over XCP
 - [x] Add the bare-metal runtime
 - [x] Add a `target-runtime` make check that links both runtimes against a stand-in model
-- [ ] Add the TLC main generator `dk_file_process.tlc`
+- [x] Add the TLC main generator `dk_file_process.tlc`
 - [ ] Add the `Memory` rtwoption and select the file template in Path A
 - [ ] Add `dk_add_runtime` build hook
 - [ ] Register the LLVM VLE toolchain (`dk_vle_toolchain`, `rtwTargetInfo`)
