@@ -266,3 +266,18 @@ void dk_blk_adc_injected_step(uint8_t module, uint8_t channel, uint8_t trigger, 
 {
     *status = (uint8_t)dk_adc_inject(module, channel, trigger, value, fresh);
 }
+
+/*
+ * Purpose: DK-0015 FlexPWM Output block.
+ * Reference: Req: HW-04, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+uint8_t dk_blk_flexpwm_output_init(uint8_t module, uint8_t submodule, uint32_t frequency_hz)
+{
+    return (uint8_t)dk_pwm_init(module, submodule, frequency_hz);
+}
+
+void dk_blk_flexpwm_output_step(uint8_t module, uint8_t submodule, uint32_t frequency_hz, float duty, uint8_t *status)
+{
+    (void)frequency_hz;
+    *status = (uint8_t)dk_pwm_set(module, submodule, duty);
+}

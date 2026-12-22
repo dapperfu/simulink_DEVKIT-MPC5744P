@@ -17,6 +17,7 @@
 
 #define DK_REG32(a) (*(volatile uint32_t *)(a))
 #define DK_REG8(a)  (*(volatile uint8_t *)(a))
+#define DK_REG16(a) (*(volatile uint16_t *)(a))
 
 /* SIUL2 */
 #define DK_SIUL2_BASE      0xFFFC0000UL
@@ -49,6 +50,19 @@
 #define DK_RGM_BASE        0xFFFA8000UL
 #define DK_RGM_DES         DK_REG32(DK_RGM_BASE + 0x000UL)
 #define DK_RGM_FES         DK_REG32(DK_RGM_BASE + 0x300UL)
+/* FlexPWM (bases, offsets and clock UNVERIFIED against the reference manual) */
+#define DK_PWM_BASE0       0xFFE24000UL
+#define DK_PWM_BASE1       0xFFE28000UL
+#define DK_PWM_SUB_STRIDE  0x50UL
+#define DK_PWM_INIT_OFF    0x02UL
+#define DK_PWM_CTRL1_OFF   0x06UL
+#define DK_PWM_VAL1_OFF    0x0AUL
+#define DK_PWM_VAL2_OFF    0x0CUL
+#define DK_PWM_VAL3_OFF    0x0EUL
+#define DK_PWM_OUTEN_OFF   0x180UL
+#define DK_PWM_MCTRL_OFF   0x188UL
+#define DK_PWM_CTRL1_FULL  0x0400U
+#define DK_PWM_CLK_HZ      80000000UL
 /* SIUL2 external interrupts (offsets UNVERIFIED against the reference manual) */
 #define DK_SIUL2_DISR0     DK_REG32(DK_SIUL2_BASE + 0x010UL)
 #define DK_SIUL2_IREER0    DK_REG32(DK_SIUL2_BASE + 0x028UL)

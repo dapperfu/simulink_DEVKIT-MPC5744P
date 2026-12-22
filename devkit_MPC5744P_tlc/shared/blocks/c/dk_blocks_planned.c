@@ -3,23 +3,6 @@
 #include "dk_blocks_planned.h"
 #include "dk_hal.h"
 
-uint8_t dk_blk_flexpwm_output_init(uint8_t module, uint8_t submodule, uint32_t frequency_hz)
-{
-    (void)module;
-    (void)submodule;
-    (void)frequency_hz;
-    return (uint8_t)DK_E_DEVICE;
-}
-
-void dk_blk_flexpwm_output_step(uint8_t module, uint8_t submodule, uint32_t frequency_hz, const float duty, uint8_t *status)
-{
-    (void)module;
-    (void)submodule;
-    (void)frequency_hz;
-    (void)duty;
-    *status = (uint8_t)DK_E_DEVICE;
-}
-
 uint8_t dk_blk_etimer_capture_init(uint8_t module, uint8_t channel)
 {
     (void)module;
