@@ -1,0 +1,63 @@
+#define _POSIX_C_SOURCE 200112L
+/*
+ * Purpose: Unit test of the deterministic host drivers: stimulus hold, fault injection, trace.
+ * Reference: Req: DP-011, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: ST-03, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+#include "dk_hal.h"
+#include "dk_hal_host.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static int fails;
+#define CHECK(c) do { if (!(c)) { printf("FAIL %s:%d %s\n", __FILE__, __LINE__, #c); fails++; } } while (0)
+
+int main(int argc, char **argv)
+{
+    const char *dir = (argc > 1) ? argv[1] : ".";
+    char stim[512], tr[512];
+    FILE *f;
+    uint8_t lv = 9U, d[8], dlc = 0U, fresh = 0U, ub[4];
+    uint16_t raw = 0U, n = 0U;
+    snprintf(stim, sizeof stim, "%s/stim.dkvec", dir);
+    snprintf(tr, sizeof tr, "%s/trace.dkvec", dir);
+    f = fopen(stim, "w");
+    fputs("# dkvec v1\n0,gpio.5,1\n2,gpio.5,0\n0,adc.0.3,5000\n1,adc.0.3,100\n1,fault.adc.0.3,3\n"
+          "1,can.0.rx,123:0102\n0,uart.1.rx,AABBCCDDEE\n", f);
+    fclose(f);
+    remove(tr);
+    setenv("DK_HOST_STIM", stim, 1);
+    setenv("DK_HOST_TRACE", tr, 1);
+    dk_host_reset();
+    CHECK(dk_gpio_read(5U, &lv) == DK_E_DIR);           /* unconfigured pad rejected */
+    CHECK(dk_gpio_init(5U, DK_DIR_IN, DK_PULL_UP, 0U) == DK_OK);
+    CHECK(dk_gpio_write(5U, 1U) == DK_E_DIR);           /* invalid direction rejected */
+    CHECK(dk_gpio_read(5U, &lv) == DK_OK && lv == 1U);
+    CHECK(dk_gpio_read(5U, &lv) == DK_OK && lv == 1U);  /* held */
+    CHECK(dk_gpio_read(5U, &lv) == DK_OK && lv == 0U);
+    CHECK(dk_gpio_init(200U, DK_DIR_OUT, DK_PULL_NONE, 0U) == DK_E_PARAM);
+    CHECK(dk_adc_read(0U, 3U, &raw) == DK_E_DEVICE);    /* not initialized */
+    CHECK(dk_adc_init(0U) == DK_OK);
+    CHECK(dk_adc_read(0U, 3U, &raw) == DK_OK && raw == 4095U);   /* clamp to 12 bit */
+    CHECK(dk_adc_read(0U, 3U, &raw) == DK_E_TIMEOUT);            /* injected fault */
+    CHECK(dk_adc_read(0U, 3U, &raw) == DK_OK && raw == 100U);    /* recovery */
+    CHECK(dk_can_init(0U, 500000U) == DK_OK);
+    CHECK(dk_can_rx(0U, 0x123U, 0x7FFU, d, &dlc, &fresh) == DK_OK && fresh == 0U);
+    CHECK(dk_can_rx(0U, 0x123U, 0x7FFU, d, &dlc, &fresh) == DK_OK && fresh == 1U && dlc == 2U && d[1] == 2U);
+    CHECK(dk_can_rx(0U, 0x123U, 0x7FFU, d, &dlc, &fresh) == DK_OK && fresh == 0U);
+    CHECK(dk_can_tx(0U, 0x800U, 0U, 1U, d) == DK_E_PARAM); /* 11-bit range */
+    CHECK(dk_uart_init(1U, 115200U) == DK_OK);
+    CHECK(dk_uart_rx(1U, ub, 4U, &n) == DK_E_OVERFLOW && n == 4U);
+    CHECK(dk_gpio_init(7U, DK_DIR_OUT, DK_PULL_NONE, 1U) == DK_OK);
+    CHECK(dk_gpio_write(7U, 0U) == DK_OK);
+    f = fopen(tr, "r");
+    CHECK(f != NULL);
+    if (f != NULL) {
+        char buf[4096]; size_t m = fread(buf, 1, sizeof buf - 1, f); buf[m] = '\0'; fclose(f);
+        CHECK(strstr(buf, "0,w:gpio.7,0") != NULL);
+        CHECK(strstr(buf, "2,r:gpio.5,0") != NULL);
+    }
+    printf("%s (%d failures)\n", fails ? "FAILED" : "PASSED", fails);
+    return fails ? 1 : 0;
+}
