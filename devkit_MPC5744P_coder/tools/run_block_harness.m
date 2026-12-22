@@ -61,6 +61,13 @@ for k = 1:numel(ph.Outport)
     set_param(ph.Outport(k), 'DataLogging', 'on', 'DataLoggingNameMode', 'Custom', ...
         'DataLoggingName', sprintf('out%d', k));
 end
+if strcmpi(opts.SimulationMode, 'software-in-the-loop (sil)')
+    % Host SIL compiles the ERT production code with the host toolchain; the
+    % host drivers are linked by DriverBlock.updateBuildInfo (SIL-002-1).
+    cs = devkit_MPC5744P_coder.targetConfig('Toolchain', 'Automatically locate an installed toolchain');
+    attachConfigSet(mdl, cs, true);
+    setActiveConfigSet(mdl, cs.Name);
+end
 set_param(mdl, 'StopTime', num2str((opts.Steps - 1) * opts.SampleTime), 'Solver', 'FixedStepDiscrete', ...
     'FixedStep', num2str(opts.SampleTime), 'SignalLogging', 'on', 'SimulationMode', opts.SimulationMode);
 vecFile = '';
