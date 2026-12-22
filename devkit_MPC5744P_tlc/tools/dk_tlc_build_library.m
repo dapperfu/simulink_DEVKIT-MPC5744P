@@ -14,7 +14,7 @@ if nargin < 1
 end
 validateattributes(outDir, {'char'}, {}, mfilename, 'outDir');
 root = fileparts(fileparts(mfilename('fullpath')));
-spec = jsondecode(fileread(fullfile(root, 'shared', 'blocks', 'devkit_blocks.json')));
+spec = dk_load_spec(fullfile(root, 'shared', 'blocks', 'devkit_blocks.json'));
 lib = 'devkit_MPC5744P_tlc';
 libFile = fullfile(outDir, [lib '.slx']);
 if bdIsLoaded(lib)

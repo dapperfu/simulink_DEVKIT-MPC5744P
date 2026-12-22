@@ -42,7 +42,7 @@ classdef tSil < matlab.unittest.TestCase
 
     methods (Test)
         function st01EveryBlockGeneratesInlinedCall(tc)
-            spec = jsondecode(fileread(fullfile(fileparts(which('devkit_MPC5744P_tlc.slx')), 'shared', 'blocks', 'devkit_blocks.json')));
+            spec = dk_load_spec(fullfile(fileparts(which('devkit_MPC5744P_tlc.slx')), 'shared', 'blocks', 'devkit_blocks.json'));
             for b = reshape(spec.blocks, 1, [])
                 m = ['dk_st01_' b.name];
                 new_system(m);

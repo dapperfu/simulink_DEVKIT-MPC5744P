@@ -15,7 +15,7 @@ if nargin < 1
 end
 validateattributes(outDir, {'char'}, {}, mfilename, 'outDir');
 root = fileparts(fileparts(mfilename('fullpath')));
-spec = jsondecode(fileread(fullfile(root, 'shared', 'blocks', 'devkit_blocks.json')));
+spec = dk_load_spec(fullfile(root, 'shared', 'blocks', 'devkit_blocks.json'));
 if ~isfolder(outDir)
     mkdir(outDir);
 end
