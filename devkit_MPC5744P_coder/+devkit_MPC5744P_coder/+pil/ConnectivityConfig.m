@@ -5,8 +5,8 @@ classdef ConnectivityConfig < rtw.connectivity.Config
     % Rationale: Transport settings come from devkit_MPC5744P_coder.pil.select,
     %   not from the model algorithm (PIL-002). The host rtiostream and the
     %   target port use the shared dk_pil protocol (PIL-006-1).
-    % Assumptions: Embedded Coder is licensed and the host rtiostream library
-    %   has been built (src/pil/Makefile, target host-lib).
+    % Assumptions: Embedded Coder is licensed; gcc builds the host rtiostream
+    %   library on first use (pil.hostLibrary).
     % Reference: Req: PIL-001, PIL-002, PIL-003, PIL-004, PIL-005, PIL-006, PIL-006-2, plans/20261222_125823_path-b-system-object-target.md
 
     methods

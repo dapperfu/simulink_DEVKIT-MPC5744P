@@ -31,11 +31,17 @@ classdef PilConfigTest < matlab.unittest.TestCase
             d = devkit_MPC5744P_coder.pil.targetDefines(cfg, 'abcdefabcdefabcd', 7);
             tc.verifyEqual(a{find(strcmp(a, '-req')) + 1}, '7F0');
             tc.verifyEqual(a{find(strcmp(a, '-rsp')) + 1}, '7F1');
-            tc.verifyTrue(any(strcmp(d, 'DK_PIL_REQ_ID=0x7F0U')));
-            tc.verifyTrue(any(strcmp(d, 'DK_PIL_RSP_ID=0x7F1U')));
+            tc.verifyTrue(any(strcmp(d, 'DK_PIL_CAN_REQ_ID=0x7F0U')));
+            tc.verifyTrue(any(strcmp(d, 'DK_PIL_CAN_RSP_ID=0x7F1U')));
             tc.verifyTrue(any(strcmp(d, 'DK_PIL_IDENTITY="abcdefabcdefabcd"')));
             u = devkit_MPC5744P_coder.pil.hostArgs(devkit_MPC5744P_coder.pilConfig('uart'), 'x', 1);
-            tc.verifyEqual(u{find(strcmp(u, '-dev')) + 1}, '/dev/ttyACM0');
+            tc.verifyEqual(u{find(strcmp(u, '-device')) + 1}, '/dev/ttyACM0');
+            tc.verifyEqual(a{find(strcmp(a, '-identity')) + 1}, reshape(dec2hex(double('abcdefabcdefabcd'), 2)', 1, []));
+        end
+
+        function hostLibraryBuildsFromSharedSources(tc)
+            lib = devkit_MPC5744P_coder.pil.hostLibrary();
+            tc.verifyTrue(isfile(lib));
         end
 
         function identityIsSixteenCharsAndChangesPerBuild(tc)
