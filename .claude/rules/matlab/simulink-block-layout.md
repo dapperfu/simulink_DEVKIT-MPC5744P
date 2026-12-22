@@ -1,5 +1,5 @@
 ---
-description: "Simulink blocks SHALL NOT overlap and SHALL be laid out left to right, inputs on the left, outputs and terminators on the right."
+description: "Simulink blocks and lines SHALL NOT overlap and SHALL be laid out left to right, inputs on the left, outputs and terminators on the right."
 paths:
   - "**/*.slx"
   - "**/*.mdl"
@@ -12,6 +12,7 @@ paths:
 In every Simulink block diagram (`.slx`, `.mdl`, including subsystems, libraries, and models built or edited by script) that is created or modified:
 
 - Blocks SHALL NOT overlap one another, including their names and port labels.
+- Blocks and signal lines SHALL be spaced so that no line or block lies on top of another line or block.
 - Blocks SHALL be laid out logically, with signal flow left to right: Inport and source blocks on the left, Outport, Terminator, and sink blocks (Scope, To Workspace, Display) on the right.
 
 ## How
