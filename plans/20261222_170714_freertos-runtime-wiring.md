@@ -68,5 +68,5 @@ a stand-in model that has the entry points ERT generates.
 - [x] Register the LLVM VLE toolchain (`dk_vle_toolchain`, `rtwTargetInfo`)
 - [x] Wire Path B `targetConfig` to the template, hook, toolchain and Memory
 - [x] Vendor the new shared folders into `devkit_MPC5744P_coder/shared`
-- [ ] Set FreeRTOS in the example generator scripts
+- [x] Set FreeRTOS in the example generator scripts
 - [ ] Regenerate the example models (needs Embedded Coder; otherwise record why not)

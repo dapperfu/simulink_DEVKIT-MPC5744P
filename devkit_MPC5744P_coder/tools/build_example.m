@@ -6,6 +6,7 @@ function file = build_example(outDir)
 %   on CAN. The gain output is a test point for XCP measurement. The model is
 %   generated so it stays consistent with the library.
 % Reference: Req: PK-02, VT-04, LIB-001, plans/20261222_125823_path-b-system-object-target.md
+% Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
 if nargin < 1
     outDir = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'examples');
 end
@@ -15,6 +16,14 @@ if bdIsLoaded(m)
 end
 new_system(m);
 closer = onCleanup(@() close_system(m, 0));
+try
+    cs = devkit_MPC5744P_coder.targetConfig('Runtime', 'freertos', 'Memory', 'flash');
+    attachConfigSet(m, cs, true);
+    setActiveConfigSet(m, cs.Name);
+catch err
+    warning('devkit_MPC5744P:target:setting', ...
+        'Example %s keeps the default target: %s', m, err.message);
+end
 load_system('devkit_MPC5744P_coder');
 L = 'devkit_MPC5744P_coder/';
 add_block([L 'Board Potentiometer'], [m '/Pot'], 'Position', [40 40 140 80]);
