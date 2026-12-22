@@ -882,16 +882,12 @@
         }
       ],
       "resources": []
-    }
-  ],
-  "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
-  "planned_blocks": [
+    },
     {
       "id": "DK-0018",
       "name": "lin_master",
       "title": "LINFlexD LIN Master",
       "hw_row": "HW-07",
-      "coverage_row": "C-0019",
       "params": [
         {
           "name": "instance",
@@ -916,6 +912,14 @@
           "min": 0,
           "max": 63,
           "unit": ""
+        },
+        {
+          "name": "publish",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "1 master publishes data, 0 slave responds"
         }
       ],
       "inputs": [
@@ -941,9 +945,14 @@
         }
       ],
       "resources": [
-        "linflexd:{instance}"
+        "uarttx:{instance}",
+        "uartrx:{instance}",
+        "linbaud:{instance}={baud}"
       ]
-    },
+    }
+  ],
+  "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
+  "planned_blocks": [
     {
       "id": "DK-0019",
       "name": "spi_transfer",

@@ -121,6 +121,12 @@
       "name": "can_status",
       "tlc": "devkit_MPC5744P_tlc/FlexCAN Status",
       "coder": "devkit_MPC5744P_coder/FlexCAN Status"
+    },
+    {
+      "id": "DK-0018",
+      "name": "lin_master",
+      "tlc": "devkit_MPC5744P_tlc/LINFlexD LIN Master",
+      "coder": "devkit_MPC5744P_coder/LINFlexD LIN Master"
     }
   ]
 }

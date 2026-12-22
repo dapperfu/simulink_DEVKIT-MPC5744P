@@ -44,6 +44,7 @@ static uint32_t g_stm;
 static uint8_t g_tsens_on;
 static uint32_t g_swt_timeout;
 static uint8_t g_rgm_on;
+static uint8_t g_lin_on[DK_UART_INSTANCES];
 static uint8_t g_etm_on[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 static uint32_t g_etm_period[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 static uint32_t g_pwm_freq[DK_PWM_MODULES][DK_PWM_SUBMODULES];
@@ -173,6 +174,7 @@ void dk_host_reset(void)
     g_tsens_on = 0U;
     g_swt_timeout = 0U;
     g_rgm_on = 0U;
+    memset(g_lin_on, 0, sizeof(g_lin_on));
     memset(g_etm_on, 0, sizeof(g_etm_on));
     memset(g_etm_period, 0, sizeof(g_etm_period));
     memset(g_pwm_freq, 0, sizeof(g_pwm_freq));
@@ -377,6 +379,7 @@ dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t data[8
 
 dk_status_t dk_uart_init(uint8_t instance, uint32_t baud)
 {
+    if ((instance < DK_UART_INSTANCES) && (g_lin_on[instance] != 0U)) { return DK_E_BUSY; }
     if ((instance >= DK_UART_INSTANCES) || (baud < 1200U) || (baud > 2000000U)) { return DK_E_PARAM; }
     g_uart_on[instance] = 1U;
     return DK_OK;
@@ -680,6 +683,43 @@ dk_status_t dk_can_status(uint8_t module, uint8_t *tec, uint8_t *rec, uint8_t *b
     *tec = (uint8_t)((t > 255UL) ? 255UL : t);
     *rec = (uint8_t)((r > 255UL) ? 255UL : r);
     (void)snprintf(val, sizeof(val), "%u:%u:%u", (unsigned)*tec, (unsigned)*rec, (unsigned)*bus_off);
+    trace("r", key, val);
+    return DK_OK;
+}
+
+/*
+ * Purpose: Host model of a LIN master frame.
+ * Rationale: Published frames are traced as w:lin.<i>.<id> with the data in hex; subscribed frames
+ *            take their response from stimulus lin.<i>.<id> (16 hex digits), and a missing response
+ *            is a timeout, as when no slave answers (DP-011).
+ * Reference: Req: HW-07, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+dk_status_t dk_lin_init(uint8_t instance, uint32_t baud)
+{
+    if ((instance >= DK_UART_INSTANCES) || (baud < 1000U) || (baud > 20000U)) { return DK_E_PARAM; }
+    if (g_uart_on[instance] != 0U) { return DK_E_BUSY; }
+    g_lin_on[instance] = 1U;
+    return DK_OK;
+}
+
+dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, const uint8_t data[8], uint8_t resp[8])
+{
+    char key[KEY_LEN];
+    char val[24];
+    dk_status_t f;
+    const char *v;
+    if ((instance >= DK_UART_INSTANCES) || (frame_id > 63U) || (data == NULL) || (resp == NULL)) { return DK_E_PARAM; }
+    if (g_lin_on[instance] == 0U) { return DK_E_DEVICE; }
+    (void)snprintf(key, sizeof(key), "lin.%u.%u", (unsigned)instance, (unsigned)frame_id);
+    v = take(key, &f);
+    if (f != DK_OK) { return f; }
+    if (publish != 0U) {
+        hex(data, 8U, val, sizeof(val));
+        trace("w", key, val);
+        return DK_OK;
+    }
+    if ((v == NULL) || (unhex(v, resp, 8U) != 8U)) { return DK_E_TIMEOUT; }
+    hex(resp, 8U, val, sizeof(val));
     trace("r", key, val);
     return DK_OK;
 }
