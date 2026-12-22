@@ -41,6 +41,9 @@ static uint8_t g_uart_on[DK_UART_INSTANCES];
 static uint32_t g_pit_period[DK_PIT_CHANNELS];
 static uint32_t g_pit_elapsed[DK_PIT_CHANNELS];
 static uint32_t g_stm;
+static uint8_t g_eirq_edge[DK_EIRQ_MAX + 1U];
+static uint8_t g_eirq_level[DK_EIRQ_MAX + 1U];
+static uint32_t g_eirq_count[DK_EIRQ_MAX + 1U];
 
 static void trace(const char *kind, const char *key, const char *val)
 {
@@ -158,6 +161,9 @@ void dk_host_reset(void)
     memset(g_ctr, 0, sizeof(g_ctr)); g_nctr = 0U;
     g_nrec = 0U; g_loaded = 0; g_stim_path[0] = '\0';
     memset(g_gpio_dir, 0xFF, sizeof(g_gpio_dir));
+    memset(g_eirq_edge, 0, sizeof(g_eirq_edge));
+    memset(g_eirq_level, 0, sizeof(g_eirq_level));
+    memset(g_eirq_count, 0, sizeof(g_eirq_count));
     memset(g_gpio_init, 0, sizeof(g_gpio_init));
     memset(g_gpio_out, 0, sizeof(g_gpio_out));
     memset(g_adc_on, 0, sizeof(g_adc_on));
@@ -400,6 +406,44 @@ dk_status_t dk_uart_rx(uint8_t instance, uint8_t *buf, uint16_t max, uint16_t *c
         }
     }
     (void)snprintf(val, sizeof(val), "%u", (unsigned)*count);
+    trace("r", key, val);
+    return DK_OK;
+}
+
+/*
+ * Purpose: Host model of the SIUL2 external interrupt edge counter.
+ * Rationale: Stimulus key eirq.<n> gives the pin level per step; edges are derived from level changes
+ *            with the configured polarity, so the model counts what the latched hardware flag would
+ *            (one edge at most per step) and keeps sim and SIL equal (DP-011).
+ * Reference: Req: DP-011, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+dk_status_t dk_eirq_init(uint16_t pad, uint8_t eirq, uint8_t edge)
+{
+    if ((pad > DK_GPIO_PAD_MAX) || (eirq > DK_EIRQ_MAX) || (edge < 1U) || (edge > 3U)) { return DK_E_PARAM; }
+    g_eirq_edge[eirq] = edge;
+    g_eirq_level[eirq] = 0U;
+    g_eirq_count[eirq] = 0U;
+    return DK_OK;
+}
+
+dk_status_t dk_eirq_read(uint8_t eirq, uint32_t *count)
+{
+    char key[KEY_LEN];
+    char val[12];
+    dk_status_t f;
+    const char *v;
+    uint8_t lv;
+    if ((eirq > DK_EIRQ_MAX) || (count == NULL)) { return DK_E_PARAM; }
+    if (g_eirq_edge[eirq] == 0U) { return DK_E_DEVICE; }
+    (void)snprintf(key, sizeof(key), "eirq.%u", (unsigned)eirq);
+    v = take(key, &f);
+    if (f != DK_OK) { return f; }
+    lv = (uint8_t)((v != NULL) && (strtoul(v, NULL, 10) != 0UL));
+    if ((lv > g_eirq_level[eirq]) && ((g_eirq_edge[eirq] & 1U) != 0U)) { g_eirq_count[eirq]++; }
+    if ((lv < g_eirq_level[eirq]) && ((g_eirq_edge[eirq] & 2U) != 0U)) { g_eirq_count[eirq]++; }
+    g_eirq_level[eirq] = lv;
+    *count = g_eirq_count[eirq];
+    (void)snprintf(val, sizeof(val), "%lu", (unsigned long)*count);
     trace("r", key, val);
     return DK_OK;
 }

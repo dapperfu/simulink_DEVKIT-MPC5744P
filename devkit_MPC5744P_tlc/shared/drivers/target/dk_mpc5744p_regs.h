@@ -27,6 +27,10 @@
 #define DK_MSCR_IBE        0x00080000UL
 #define DK_MSCR_PUE        0x00020000UL
 #define DK_MSCR_PUS        0x00010000UL
+/* SIUL2 external interrupts (offsets UNVERIFIED against the reference manual) */
+#define DK_SIUL2_DISR0     DK_REG32(DK_SIUL2_BASE + 0x010UL)
+#define DK_SIUL2_IREER0    DK_REG32(DK_SIUL2_BASE + 0x028UL)
+#define DK_SIUL2_IFEER0    DK_REG32(DK_SIUL2_BASE + 0x030UL)
 
 /* PIT */
 #define DK_PIT_BASE        0xFFF84000UL
