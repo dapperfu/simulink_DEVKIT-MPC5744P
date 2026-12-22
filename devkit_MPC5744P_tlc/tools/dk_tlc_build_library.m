@@ -8,6 +8,7 @@ function libFile = dk_tlc_build_library(outDir)
 % Reference: Req: LIB-002, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: DP-002, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: DP-016-1, plans/20261222_125834_path-a-sfunction-tlc-target.md
+% Reference: plans/20261222_155722_readable-mask-dropdowns.md (readable prompts, popups)
 if nargin < 1
     outDir = fileparts(fileparts(mfilename('fullpath')));
 end
@@ -31,19 +32,33 @@ for k = 1:numel(spec.blocks)
     path = [lib '/' b.title];
     h = add_block('simulink/User-Defined Functions/S-Function', path, ...
         'Position', [40 + 220 * col, 40 + 110 * row, 190 + 220 * col, 100 + 110 * row]);
-    names = cellfun(@(p) p.name, allp, 'UniformOutput', false);
+    opts = cellfun(@(p) dk_options(p, spec.option_sets), allp, 'UniformOutput', false);
+    % A popup gives its 1-based index; the S-Function gets the value through <name>_v.
+    names = cellfun(@(p, o) [p.name repmat('_v', 1, ~isempty(o))], allp, opts, 'UniformOutput', false);
     set_param(h, 'FunctionName', ['sfun_dk5744p_' b.name], 'Parameters', strjoin(names, ','), ...
         'Tag', b.id, 'Description', sprintf('%s %s (%s)', b.id, b.title, b.hw_row));
     m = Simulink.Mask.create(h);
     m.Type = sprintf('%s %s', b.id, b.title);
-    m.Description = sprintf('%s. Path A: S-Function %s with block TLC. Requirement %s.', ...
-        b.title, ['sfun_dk5744p_' b.name], b.hw_row);
+    plist = strjoin(cellfun(@dk_param_doc, allp, opts, 'UniformOutput', false), '\n');
+    m.Description = sprintf('%s. Path A: S-Function %s with block TLC. Requirement %s.\n\nParameters:\n%s', ...
+        b.title, ['sfun_dk5744p_' b.name], b.hw_row, plist);
     m.Help = sprintf('web(fullfile(fileparts(which(''devkit_MPC5744P_tlc.slx'')), ''doc'', ''%s.html''))', b.name);
-    for p = allp
-        q = p{1};
-        m.addParameter('Name', q.name, 'Prompt', sprintf('%s [%g, %g] %s', q.name, q.min, q.max, q.unit), ...
-            'Type', 'edit', 'Value', num2str(q.default, 17), 'Evaluate', 'on', 'Tunable', 'off');
+    init = {};
+    for i = 1:numel(allp)
+        q = allp{i};
+        o = opts{i};
+        if isempty(o)
+            m.addParameter('Name', q.name, 'Prompt', q.label, ...
+                'Type', 'edit', 'Value', dk_default_text(q), 'Evaluate', 'on', 'Tunable', 'off');
+        else
+            m.addParameter('Name', q.name, 'Prompt', q.label, 'Type', 'popup', ...
+                'TypeOptions', {o.label}, 'Value', o([o.value] == q.default).label, ...
+                'Evaluate', 'on', 'Tunable', 'off');
+            init{end + 1} = sprintf('%s_v = %s; %s_v = %s_v(%s);', q.name, mat2str([o.value]), ...
+                q.name, q.name, q.name); %#ok<AGROW>
+        end
     end
+    m.Initialization = strjoin(init, newline);
     m.Display = sprintf('disp(''%s\\n%s'');', b.title, b.id);
 end
 set_param(lib, 'EnableLBRepository', 'on');
@@ -57,5 +72,42 @@ elseif iscell(s)
     c = reshape(s, 1, []);
 else
     c = num2cell(reshape(s, 1, []));
+end
+end
+
+function o = dk_options(p, sets)
+% Options listed on the parameter, or a shared list named by options_ref; [] for an edit field.
+if isfield(p, 'options')
+    o = p.options;
+elseif isfield(p, 'options_ref')
+    o = sets.(p.options_ref);
+else
+    o = [];
+end
+if iscell(o)
+    o = [o{:}];
+end
+end
+
+function s = dk_param_doc(p, o)
+% One help line per parameter: label and either its choices or its range.
+if isempty(o)
+    s = sprintf('  %s: %g..%g %s', p.label, p.min, p.max, p.unit);
+else
+    s = sprintf('  %s: %s', p.label, strjoin({o.label}, ', '));
+end
+if numel(s) > 160
+    s = [s(1:157) '...'];
+end
+end
+
+function v = dk_default_text(q)
+% Purpose: Mask edit text for a parameter default.
+% Rationale: A string parameter (XCP station ID) is entered quoted so the evaluated mask passes a char.
+% Reference: Req: XCP-012, plans/20261222_154813_xcp-server-config-blocks.md
+if strcmp(q.type, 'string')
+    v = ['''' q.default ''''];
+else
+    v = num2str(q.default, 17);
 end
 end
