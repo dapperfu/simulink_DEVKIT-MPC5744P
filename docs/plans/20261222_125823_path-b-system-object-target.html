@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>path-b-system-object-target</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<div class="site-nav"><a href="../index.html">&larr; simulink_DEVKIT-MPC5744P docs</a></div>
+<header id="title-block-header">
+<h1 class="title">path-b-system-object-target</h1>
+</header>
+<h1 id="path-b-matlab-system-object-target-for-devkit-mpc5744p">Path B:
+MATLAB System object target for DEVKIT-MPC5744P</h1>
+<p>Spec narrative:
+<code>plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md</code>. Requirements:
+<code>reqs/srs</code>, <code>reqs/sss</code>, <code>reqs/tp</code>.
+Scope: everything under <code>devkit_MPC5744P_coder/</code>. Path A
+(<code>devkit_MPC5744P_tlc/</code>, root init and package scripts) is a
+separate session and is not touched here.</p>
+<h2 id="environment-found">Environment found</h2>
+<ul>
+<li>MATLAB R2026b Update 3 through the MATLAB MCP server. Host C
+compiler: gcc.</li>
+<li>Embedded Coder is <strong>not licensed</strong>
+(<code>license('test','RTW_Embedded_Coder')</code> is 0, no
+<code>ert.tlc</code>). ERT production code, Simulink SIL and PIL cannot
+run in this environment.</li>
+<li>User direction (2026-12-22): the Path B target extends ERT, not GRT.
+The target configuration is ERT-derived. GRT is not used as evidence;
+every ERT, SIL and PIL result stays PENDING until run with Embedded
+Coder.</li>
+<li>The MATLAB MCP server is one MATLAB shared with the Path A session.
+Calls made while the other session runs code return empty and must be
+retried.</li>
+<li>The MATLAB Editor API is unavailable headless; indentation uses
+MATLAB’s <code>indentcode</code> engine
+(<code>tools/indent_files.m</code>).</li>
+<li>No MPC5744P board, no SocketCAN peer, no PowerPC VLE toolchain were
+confirmed for this session.</li>
+</ul>
+<h2 id="architecture">Architecture</h2>
+<ol type="1">
+<li>One driver C interface per peripheral
+(<code>shared/drivers/include/dk_*.h</code>). Two implementations of
+that interface: <code>shared/drivers/host/</code> (deterministic host
+model: stimulus input, call trace output, fault injection) and
+<code>shared/drivers/target/</code> (MPC5744P registers).</li>
+<li>System objects in namespace <code>+devkit_MPC5744P_coder</code> call
+only the C interface through <code>coder.ceval</code>. They never branch
+on host vs target. <code>devkit_MPC5744P_coder.DriverBuild</code> (a
+<code>coder.ExternalDependency</code>) links host sources for the
+simulation MEX and for non-PowerPC host builds, and target sources when
+the production hardware is the PowerPC MPC5744P. This is the link-time
+substitution of SIL-002-1.</li>
+<li>MATLAB System blocks run with
+<code>SimulateUsing = 'Code generation'</code>, so normal simulation
+executes the same host C model. Interpreted MATLAB execution raises
+<code>devkit:coder:interpretedNotSupported</code> instead of faking
+behavior (DP-011).</li>
+<li>Block interfaces (ports, types, parameters, ranges, defaults, sample
+times) are declared once in
+<code>shared/blocks/block_interfaces.json</code> (DP-004-1). Classes are
+validated against it by a test, and the library is generated from
+it.</li>
+<li>Stable block IDs and both library paths live in
+<code>shared/blocks/block_id_map.json</code> (DP-002-1). Rebinding reads
+that file.</li>
+<li>Model-wide resource check
+(<code>devkit_MPC5744P_coder.resources.check</code>) resolves pads,
+board aliases, ADC channels, timer channels, CAN mailboxes/IDs and UART
+instances, rejects conflicts naming both owners, and writes a JSON
+resource report (DP-009, DP-009-1, HW-02-1).</li>
+<li>Target-local setup/cleanup
+(<code>devkit_MPC5744P_coder_setup.m</code>,
+<code>devkit_MPC5744P_coder_cleanup.m</code>) that the root init can
+call for <code>'coder'</code> (LIB-003, LIB-003-2).</li>
+</ol>
+<p><code>shared/</code> is a clearly separable copy. LIB-001-1 asks for
+one pinned shared location outside both target folders; that location
+belongs to the root layout, which Path A owns. On merge,
+<code>shared/</code> moves to the agreed location and packaging copies
+it back into each target (open item OI-01).</p>
+<h2 id="public-block-ids-pair-11-with-path-a">Public block IDs (pair 1:1
+with Path A)</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Block ID</th>
+<th>Block name</th>
+<th>Ports (in → out)</th>
+<th>Mask parameters</th>
+<th>HW row</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DK-GPIO-DO</td>
+<td>Digital Output</td>
+<td>u:boolean → —</td>
+<td>Pad, InitialValue, SampleTime</td>
+<td>HW-01</td>
+</tr>
+<tr class="even">
+<td>DK-GPIO-DI</td>
+<td>Digital Input</td>
+<td>— → y:boolean</td>
+<td>Pad, Pull, SampleTime</td>
+<td>HW-01</td>
+</tr>
+<tr class="odd">
+<td>DK-BRD-LED</td>
+<td>RGB LED</td>
+<td>on:boolean → —</td>
+<td>Channel (red/green/blue), SampleTime</td>
+<td>HW-02</td>
+</tr>
+<tr class="even">
+<td>DK-BRD-SW</td>
+<td>User Switch</td>
+<td>— → pressed:boolean</td>
+<td>Switch (SW1/SW2), SampleTime</td>
+<td>HW-02</td>
+</tr>
+<tr class="odd">
+<td>DK-BRD-POT</td>
+<td>Potentiometer</td>
+<td>— → raw:uint16</td>
+<td>SampleTime</td>
+<td>HW-02</td>
+</tr>
+<tr class="even">
+<td>DK-ADC-READ</td>
+<td>ADC Read</td>
+<td>— → raw:uint16</td>
+<td>Module, Channel, SampleTime</td>
+<td>HW-03</td>
+</tr>
+<tr class="odd">
+<td>DK-PIT-CNT</td>
+<td>PIT Counter</td>
+<td>— → count:uint32</td>
+<td>Channel, LoadValue, SampleTime</td>
+<td>HW-05</td>
+</tr>
+<tr class="even">
+<td>DK-STM-TB</td>
+<td>STM Timebase</td>
+<td>— → ticks:uint32</td>
+<td>Module, Prescaler, SampleTime</td>
+<td>HW-05</td>
+</tr>
+<tr class="odd">
+<td>DK-CAN-TX</td>
+<td>CAN Transmit</td>
+<td>data:uint8[8], len:uint8, send:boolean → status:uint8</td>
+<td>Module, Id, Extended, Mailbox, BitRate, SampleTime</td>
+<td>HW-06</td>
+</tr>
+<tr class="even">
+<td>DK-CAN-RX</td>
+<td>CAN Receive</td>
+<td>— → data:uint8[8], len:uint8, id:uint32, isNew:boolean,
+status:uint8</td>
+<td>Module, Id, IdMask, Extended, Mailbox, BitRate, SampleTime</td>
+<td>HW-06</td>
+</tr>
+<tr class="odd">
+<td>DK-UART-TX</td>
+<td>UART Transmit</td>
+<td>data:uint8[64], len:uint8 → status:uint8</td>
+<td>Instance, BaudRate, SampleTime</td>
+<td>HW-07</td>
+</tr>
+<tr class="even">
+<td>DK-UART-RX</td>
+<td>UART Receive</td>
+<td>— → data:uint8[64], len:uint8, status:uint8</td>
+<td>Instance, BaudRate, SampleTime</td>
+<td>HW-07</td>
+</tr>
+</tbody>
+</table>
+<p>Status codes (shared, <code>dk_status.h</code>): 0 OK, 1 BUSY, 2
+TIMEOUT, 3 OVERFLOW, 4 BUS_OFF, 5 ERROR, 6 NO_DATA.</p>
+<h2
+id="questions-no-direct-user-channel-defaults-chosen-and-recorded">Questions
+(no direct user channel; defaults chosen and recorded)</h2>
+<ol type="1">
+<li>LIB-001 allows two top-level folders but LIB-001-1 wants shared
+sources outside both. Where do they live? <strong>Default:</strong>
+separable <code>devkit_MPC5744P_coder/shared/</code> now; final location
+decided at merge (OI-01).</li>
+<li>Embedded Coder is unlicensed here. Accept GRT host builds as interim
+evidence? <strong>Answered by user:</strong> no. The target extends ERT;
+ST-01..ST-04 stay PENDING until an ERT run.</li>
+<li>Should interpreted MATLAB simulation be supported?
+<strong>Default:</strong> no; code-generation simulation runs the real
+host C, interpreted mode errors with a diagnostic ID.</li>
+<li>Board alias pads (RGB LED, switches, pot) for Rev E?
+<strong>Default:</strong> recorded from memory with
+<code>verified: false</code>; open until checked against the Rev E
+schematic (DP-006 unknown stays open).</li>
+<li>Pad naming: <code>PA0</code>..<code>PJ15</code> strings or MSCR
+numbers? <strong>Default:</strong> strings in masks, MSCR index =
+port*16+pin internally.</li>
+<li>CAN payload: fixed uint8[8] plus length, or variable-size?
+<strong>Default:</strong> fixed [8] plus len (classical CAN, static
+allocation).</li>
+<li>UART frame width per step? <strong>Default:</strong> 64 bytes fixed
+buffer plus len.</li>
+<li>Host stimulus and trace format (SIL-003-1)?
+<strong>Default:</strong> CSV text, version header
+<code>#dkvec,1</code>, columns <code>step,resource,field,value</code>,
+shared with Path A via the notes folder.</li>
+<li>Diagnostic namespace (DP-016-2)? <strong>Default:</strong>
+<code>devkit:&lt;area&gt;:&lt;id&gt;</code>, same identifiers for Path
+A.</li>
+<li>Default CAN bit rate and PIL IDs (PIL-004)?
+<strong>Default:</strong> 500 kbit/s, PIL request 0x7E0, response 0x7E8,
+on FlexCAN0.</li>
+<li>Default UART for PIL (PIL-005)? <strong>Default:</strong> LINFlexD0
+at 115200 8N1 on the OpenSDA virtual COM port.</li>
+<li>PIL timeouts (PIL-006-2)? <strong>Default:</strong> response 1000 ms
+(100..60000), retries 3 (0..10), connect 5000 ms (500..60000).</li>
+</ol>
+<h2 id="todo">TODO</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />Save this plan to
+<code>plans/20261222_125823_path-b-system-object-target.md</code> and
+commit it.</label></li>
+<li><label><input type="checkbox" checked="" />Shared block interface
+description and block ID map (DP-002-1, DP-004-1).</label></li>
+<li><label><input type="checkbox" checked="" />Board map with
+verification status (DP-007, HW-02).</label></li>
+<li><label><input type="checkbox" checked="" />Driver C interface
+headers and status codes.</label></li>
+<li><label><input type="checkbox" checked="" />Host driver model with
+stimulus, trace and fault injection (DP-011, SIL-002-1,
+SIL-003-1).</label></li>
+<li><label><input type="checkbox" checked="" />Target register drivers
+for SIUL2, ADC, PIT, STM, FlexCAN, LINFlexD (HW-01..HW-07).</label></li>
+<li><label><input type="checkbox" checked="" />External dependency class
+with link-time host/target selection (SIL-002-1, DP-003).</label></li>
+<li><label><input type="checkbox" checked="" />System object base class
+and diagnostics (DP-016-2).</label></li>
+<li><label><input type="checkbox" checked="" />System objects for every
+public block.</label></li>
+<li><label><input type="checkbox" checked="" />Resource checker and
+report (DP-009, DP-009-1, HW-02-1).</label></li>
+<li><label><input type="checkbox" checked="" />Target-local setup and
+cleanup (LIB-003, LIB-003-1, LIB-003-2).</label></li>
+<li><label><input type="checkbox" checked="" />Library generator and
+<code>devkit_MPC5744P_coder.slx</code> (LIB-002).</label></li>
+<li><label><input type="checkbox" checked="" />ERT-derived target
+configuration with PIL transport selection (DP-012,
+PIL-002).</label></li>
+<li><label><input type="checkbox" checked="" />Rebind tool reading the
+block ID map (DP-002, DP-002-1).</label></li>
+<li><label><input type="checkbox" checked="" />Unit tests: interfaces vs
+classes, resource conflicts, setup/cleanup, simulation vs host build
+(ST-01, ST-02, ST-03 host part).</label></li>
+<li><label><input type="checkbox" checked="" />PIL protocol and
+host/target transport harness for CAN and UART (PIL-001..PIL-007),
+result PENDING.</label></li>
+<li><label><input type="checkbox" checked="" />Example model (VT-04
+shape) and requirement disposition table.</label></li>
+</ul>
+<h2 id="requirement-disposition">Requirement disposition</h2>
+<p>I = implemented with passing test; P = implemented, verification
+PENDING (needs Embedded Coder, board or peer); O = open, not implemented
+in Path B this session</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>State</th>
+<th>Evidence or open item</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DP-001</td>
+<td>P</td>
+<td>12 public blocks run in host simulation via System objects; ERT
+build, deploy and board verification PENDING (Embedded Coder unlicensed,
+no board).</td>
+</tr>
+<tr class="even">
+<td>DP-002</td>
+<td>I</td>
+<td>Separate library <code>devkit_MPC5744P_coder.slx</code>;
+<code>bindings</code> rejects mixed bindings; <code>rebind</code> by
+block ID. ResourceBindingTest.</td>
+</tr>
+<tr class="odd">
+<td>DP-002-1</td>
+<td>I</td>
+<td><code>shared/blocks/block_id_map.json</code>; rebind reads it.
+Cross-library rebind to the real Path A library not yet exercised
+(OI-03).</td>
+</tr>
+<tr class="even">
+<td>DP-003</td>
+<td>P</td>
+<td>Classes call only dk_drivers.h through coder.ceval; no Path A
+TLC/S-Function referenced. VT-01 removal build PENDING.</td>
+</tr>
+<tr class="odd">
+<td>DP-004</td>
+<td>P</td>
+<td>Ports/params validated against shared description
+(BlockInterfaceTest 24/24). Pairwise A/B comparison PENDING Path A.</td>
+</tr>
+<tr class="even">
+<td>DP-004-1</td>
+<td>I</td>
+<td><code>shared/blocks/block_interfaces.json</code>; library generated
+from it; classes tested against it.</td>
+</tr>
+<tr class="odd">
+<td>DP-005</td>
+<td>O</td>
+<td>Coverage matrix not created (OI-04).</td>
+</tr>
+<tr class="even">
+<td>DP-005-1</td>
+<td>O</td>
+<td>Coverage matrix schema and checker not created (OI-04).</td>
+</tr>
+<tr class="odd">
+<td>DP-006</td>
+<td>P</td>
+<td>Board map marks every route unverified; schematic evidence open
+(OI-02).</td>
+</tr>
+<tr class="even">
+<td>DP-007</td>
+<td>P</td>
+<td><code>shared/board/board_map.json</code> covers LEDs, switches, pot,
+PIL routes only; full connector map open (OI-02).</td>
+</tr>
+<tr class="odd">
+<td>DP-007-1</td>
+<td>O</td>
+<td>Board revision detection not implemented.</td>
+</tr>
+<tr class="even">
+<td>DP-008</td>
+<td>P</td>
+<td>Blocks for HW-01..03, 05..07; target config and PIL config as
+settings.</td>
+</tr>
+<tr class="odd">
+<td>DP-009</td>
+<td>I</td>
+<td><code>resources.check</code> rejects conflicting pads, aliases, ADC,
+timers, mailboxes, IDs, bit rates. ResourceBindingTest.</td>
+</tr>
+<tr class="even">
+<td>DP-009-1</td>
+<td>I</td>
+<td>JSON resource report with block path and block ID. Identity with
+Path A report PENDING.</td>
+</tr>
+<tr class="odd">
+<td>DP-010</td>
+<td>P</td>
+<td>Defined output before enable, safe state on release, bounded polling
+(DK_SPIN_MAX). Bench PENDING.</td>
+</tr>
+<tr class="even">
+<td>DP-010-1</td>
+<td>P</td>
+<td>All drivers and PIL static; no heap. Build memory summary PENDING
+(ERT).</td>
+</tr>
+<tr class="odd">
+<td>DP-010-2</td>
+<td>P</td>
+<td>Polling drivers claim no interrupts; critical section bounds not
+measured.</td>
+</tr>
+<tr class="even">
+<td>DP-011</td>
+<td>I</td>
+<td>Host C model with vectors, trace and fault injection; interpreted
+mode refused. BlockBehaviorTest 15/15.</td>
+</tr>
+<tr class="odd">
+<td>DP-012</td>
+<td>P</td>
+<td><code>targetConfig</code> is ERT-derived, PowerPC big-endian;
+toolchain registration open (OI-05).</td>
+</tr>
+<tr class="even">
+<td>DP-012-1</td>
+<td>I</td>
+<td><code>devkit_MPC5744P_coder_support</code> declares R2026b and four
+products; setup fails with diagnostic (verified: Embedded Coder
+missing).</td>
+</tr>
+<tr class="odd">
+<td>DP-012-2</td>
+<td>O</td>
+<td>Pinned LLVM toolchain revision not recorded (OI-05).</td>
+</tr>
+<tr class="even">
+<td>DP-012-3</td>
+<td>P</td>
+<td>Driver and PIL C compile warning-free with gcc -Wall -Wextra
+-Wconversion and clang ppc32; generated-code check PENDING.</td>
+</tr>
+<tr class="odd">
+<td>DP-012-4</td>
+<td>P</td>
+<td>MISRA intent followed in hand C; no static checker run (VT-07
+PENDING).</td>
+</tr>
+<tr class="even">
+<td>DP-012-5</td>
+<td>O</td>
+<td>Reproducible build check not done.</td>
+</tr>
+<tr class="odd">
+<td>DP-012-6</td>
+<td>I</td>
+<td>Linux declared in support file with reason for other hosts.</td>
+</tr>
+<tr class="even">
+<td>DP-013</td>
+<td>O</td>
+<td>XCP not implemented in Path B (OI-06).</td>
+</tr>
+<tr class="odd">
+<td>DP-014</td>
+<td>O</td>
+<td>Paired A/B comparison needs Path A and ERT runs.</td>
+</tr>
+<tr class="even">
+<td>DP-015</td>
+<td>O</td>
+<td>Release criteria not met; see PENDING/O rows.</td>
+</tr>
+<tr class="odd">
+<td>DP-015-1</td>
+<td>O</td>
+<td>Release versioning belongs to root packaging (Path A owns).</td>
+</tr>
+<tr class="even">
+<td>DP-015-2</td>
+<td>P</td>
+<td>MATLAB tests run through MCP; CI automation not set up.</td>
+</tr>
+<tr class="odd">
+<td>DP-015-3</td>
+<td>P</td>
+<td>Requirement IDs in source Reference lines and commit Requirements
+lines; trace report not generated.</td>
+</tr>
+<tr class="even">
+<td>DP-015-4</td>
+<td>O</td>
+<td>Functional safety status statement not written.</td>
+</tr>
+<tr class="odd">
+<td>DP-016</td>
+<td>P</td>
+<td>Library, drivers, board profile, example, PIL layer delivered;
+ELF/A2L/evidence missing.</td>
+</tr>
+<tr class="even">
+<td>DP-016-1</td>
+<td>O</td>
+<td>Per-block documentation not written.</td>
+</tr>
+<tr class="odd">
+<td>DP-016-2</td>
+<td>I</td>
+<td><code>diag.m</code> table, devkit:<area>:<id>; tests assert
+identifiers.</td>
+</tr>
+<tr class="even">
+<td>DP-016-3</td>
+<td>O</td>
+<td>Third-party license review not done.</td>
+</tr>
+<tr class="odd">
+<td>HW-01</td>
+<td>P</td>
+<td>DK-GPIO-DO/DI with pulls; grouped I/O, alternate functions, external
+interrupts open (OI-07).</td>
+</tr>
+<tr class="even">
+<td>HW-02</td>
+<td>P</td>
+<td>DK-BRD-LED/SW/POT via board map; pads unverified (OI-02).</td>
+</tr>
+<tr class="odd">
+<td>HW-02-1</td>
+<td>I</td>
+<td>Alias and pad resolve to one resource; conflict test passes.</td>
+</tr>
+<tr class="even">
+<td>HW-03</td>
+<td>P</td>
+<td>DK-ADC-READ single normal conversion;
+injected/threshold/trigger/calibration open (OI-07).</td>
+</tr>
+<tr class="odd">
+<td>HW-04</td>
+<td>O</td>
+<td>CTU/FlexPWM not implemented.</td>
+</tr>
+<tr class="even">
+<td>HW-04-1</td>
+<td>O</td>
+<td>PWM safe state not implemented.</td>
+</tr>
+<tr class="odd">
+<td>HW-05</td>
+<td>P</td>
+<td>DK-PIT-CNT, DK-STM-TB; eTimer open (OI-07).</td>
+</tr>
+<tr class="even">
+<td>HW-06</td>
+<td>P</td>
+<td>DK-CAN-TX/RX polling, filter, bus-off status; FIFO, timestamps,
+loopback open (OI-07).</td>
+</tr>
+<tr class="odd">
+<td>HW-07</td>
+<td>P</td>
+<td>DK-UART-TX/RX; LIN master/slave open (OI-07).</td>
+</tr>
+<tr class="even">
+<td>HW-08</td>
+<td>O</td>
+<td>SPI not implemented.</td>
+</tr>
+<tr class="odd">
+<td>HW-09</td>
+<td>O</td>
+<td>FlexRay, Ethernet, SENT, SIPI not implemented.</td>
+</tr>
+<tr class="even">
+<td>HW-10</td>
+<td>O</td>
+<td>SGEN, temperature, CRC not implemented.</td>
+</tr>
+<tr class="odd">
+<td>HW-11</td>
+<td>O</td>
+<td>INTC/eDMA not implemented.</td>
+</tr>
+<tr class="even">
+<td>HW-11-1</td>
+<td>P</td>
+<td>Resource checker structure supports vectors/DMA; no claims yet.</td>
+</tr>
+<tr class="odd">
+<td>HW-12</td>
+<td>O</td>
+<td>Clocks/modes not implemented; drivers assume startup code
+(OI-05).</td>
+</tr>
+<tr class="even">
+<td>HW-12-1</td>
+<td>O</td>
+<td>Clock validation not implemented.</td>
+</tr>
+<tr class="odd">
+<td>HW-13</td>
+<td>O</td>
+<td>Watchdog/FCCU not implemented.</td>
+</tr>
+<tr class="even">
+<td>HW-13-1</td>
+<td>O</td>
+<td>Not implemented.</td>
+</tr>
+<tr class="odd">
+<td>HW-14</td>
+<td>O</td>
+<td>Flash/ECC services not implemented.</td>
+</tr>
+<tr class="even">
+<td>HW-15</td>
+<td>O</td>
+<td>OpenSDA deployment not implemented.</td>
+</tr>
+<tr class="odd">
+<td>HW-15-1</td>
+<td>O</td>
+<td>Not implemented.</td>
+</tr>
+<tr class="even">
+<td>LIB-001</td>
+<td>P</td>
+<td><code>devkit_MPC5744P_coder/</code> owns slx, classes, deps, tests,
+examples; shared/ placement conflicts with LIB-001-1 (OI-01).</td>
+</tr>
+<tr class="odd">
+<td>LIB-001-1</td>
+<td>O</td>
+<td>Shared sources live in <code>devkit_MPC5744P_coder/shared/</code>
+pending merge decision (OI-01).</td>
+</tr>
+<tr class="even">
+<td>LIB-002</td>
+<td>P</td>
+<td>Own namespace, Library Browser entry, implementation recorded in
+config description; Library Browser repository info not generated
+headless.</td>
+</tr>
+<tr class="odd">
+<td>LIB-003</td>
+<td>I</td>
+<td>Target-local setup: relative paths, validation before path change,
+repeatable; root init owned by Path A.</td>
+</tr>
+<tr class="even">
+<td>LIB-003-1</td>
+<td>O</td>
+<td>Argument parsing belongs to root init (Path A).</td>
+</tr>
+<tr class="odd">
+<td>LIB-003-2</td>
+<td>I</td>
+<td><code>devkit_MPC5744P_coder_cleanup</code> removes only added
+folders; tested.</td>
+</tr>
+<tr class="even">
+<td>PKG-001</td>
+<td>O</td>
+<td>Root packaging owned by Path A.</td>
+</tr>
+<tr class="odd">
+<td>PKG-001-1</td>
+<td>O</td>
+<td>Root packaging owned by Path A.</td>
+</tr>
+<tr class="even">
+<td>SIL-001</td>
+<td>P</td>
+<td>Blocks are SIL-capable by design; Simulink SIL needs Embedded
+Coder.</td>
+</tr>
+<tr class="odd">
+<td>SIL-002</td>
+<td>P</td>
+<td>Host drivers substitute at link time; SIL run PENDING.</td>
+</tr>
+<tr class="even">
+<td>SIL-002-1</td>
+<td>I</td>
+<td><code>selectDriverImpl</code> +
+<code>DriverBlock.updateBuildInfo</code>; normal simulation already
+links host C.</td>
+</tr>
+<tr class="odd">
+<td>SIL-003</td>
+<td>P</td>
+<td>Harness and trace format exist; cross-mode runs PENDING.</td>
+</tr>
+<tr class="even">
+<td>SIL-003-1</td>
+<td>P</td>
+<td>Vector/trace format <code>#dkvec,1</code> CSV implemented; format
+document not yet written.</td>
+</tr>
+<tr class="odd">
+<td>PIL-001</td>
+<td>P</td>
+<td>Protocol layer done; target connectivity (rtiostream) and board runs
+PENDING (OI-08).</td>
+</tr>
+<tr class="even">
+<td>PIL-002</td>
+<td>I</td>
+<td><code>pilConfig</code> selects transport independent of path;
+tested.</td>
+</tr>
+<tr class="odd">
+<td>PIL-003</td>
+<td>P</td>
+<td>STEP/INIT/RESET/TERM semantics in dk_pil; timing capture
+PENDING.</td>
+</tr>
+<tr class="even">
+<td>PIL-004</td>
+<td>P</td>
+<td>CAN segmentation and fragment fault detection tested on host;
+SocketCAN adapter open (OI-08).</td>
+</tr>
+<tr class="odd">
+<td>PIL-005</td>
+<td>P</td>
+<td>SLIP framing and recovery tested on host; serial adapter open
+(OI-08).</td>
+</tr>
+<tr class="even">
+<td>PIL-006</td>
+<td>I</td>
+<td>Identity, CRC, exactly-once and ordering tested in
+test_dk_pil.c.</td>
+</tr>
+<tr class="odd">
+<td>PIL-006-1</td>
+<td>I</td>
+<td>One protocol <code>shared/pil/dk_pil.c</code> for both
+transports.</td>
+</tr>
+<tr class="even">
+<td>PIL-006-2</td>
+<td>I</td>
+<td>Defaults 1000 ms/3/5000 ms with bounds; tested.</td>
+</tr>
+<tr class="odd">
+<td>PIL-007</td>
+<td>P</td>
+<td>PIL CAN IDs/mailboxes in board map; joint check with application
+claims not wired (OI-08).</td>
+</tr>
+<tr class="even">
+<td>XCP-000</td>
+<td>O</td>
+<td>XCP not implemented in Path B this session (OI-06). Example model
+marks Kp and a test point for later use.</td>
+</tr>
+<tr class="odd">
+<td>XCP-001</td>
+<td>O</td>
+<td>XCP not implemented in Path B this session (OI-06). Example model
+marks Kp and a test point for later use.</td>
+</tr>
+<tr class="even">
+<td>XCP-002</td>
+<td>O</td>
+<td>XCP not implemented in Path B this session (OI-06). Example model
+marks Kp and a test point for later use.</td>
+</tr>
+<tr class="odd">
+<td>XCP-003</td>
+<td>O</td>
+<td>XCP not implemented in Path B this session (OI-06). Example model
+marks Kp and a test point for later use.</td>
+</tr>
+<tr class="even">
+<td>XCP-004</td>
+<td>O</td>
+<td>XCP not implemented in Path B this session (OI-06). Example model
+marks Kp and a test point for later use.</td>
+</tr>
+<tr class="odd">
+<td>XCP-004-1</td>
+<td>O</td>
+<td>XCP not implemented in Path B this session (OI-06). Example model
+marks Kp and a test point for later use.</td>
+</tr>
+<tr class="even">
+<td>XCP-004-2</td>
+<td>O</td>
+<td>XCP not implemented in Path B this session (OI-06). Example model
+marks Kp and a test point for later use.</td>
+</tr>
+<tr class="odd">
+<td>XCP-005</td>
+<td>O</td>
+<td>XCP not implemented in Path B this session (OI-06). Example model
+marks Kp and a test point for later use.</td>
+</tr>
+<tr class="even">
+<td>XCP-006</td>
+<td>O</td>
+<td>XCP not implemented in Path B this session (OI-06). Example model
+marks Kp and a test point for later use.</td>
+</tr>
+<tr class="odd">
+<td>XCP-007</td>
+<td>O</td>
+<td>XCP not implemented in Path B this session (OI-06). Example model
+marks Kp and a test point for later use.</td>
+</tr>
+<tr class="even">
+<td>XCP-007-1</td>
+<td>O</td>
+<td>XCP not implemented in Path B this session (OI-06). Example model
+marks Kp and a test point for later use.</td>
+</tr>
+<tr class="odd">
+<td>XCP-008</td>
+<td>O</td>
+<td>XCP not implemented in Path B this session (OI-06). Example model
+marks Kp and a test point for later use.</td>
+</tr>
+<tr class="even">
+<td>XCP-009</td>
+<td>O</td>
+<td>XCP not implemented in Path B this session (OI-06). Example model
+marks Kp and a test point for later use.</td>
+</tr>
+<tr class="odd">
+<td>XCP-010</td>
+<td>O</td>
+<td>XCP not implemented in Path B this session (OI-06). Example model
+marks Kp and a test point for later use.</td>
+</tr>
+<tr class="even">
+<td>XCP-010-1</td>
+<td>O</td>
+<td>XCP not implemented in Path B this session (OI-06). Example model
+marks Kp and a test point for later use.</td>
+</tr>
+<tr class="odd">
+<td>XCP-011</td>
+<td>O</td>
+<td>XCP not implemented in Path B this session (OI-06). Example model
+marks Kp and a test point for later use.</td>
+</tr>
+<tr class="even">
+<td>ST-01</td>
+<td>P</td>
+<td>Minimal harness per block runs in normal simulation; SIL mode
+PENDING (Embedded Coder).</td>
+</tr>
+<tr class="odd">
+<td>ST-02</td>
+<td>P</td>
+<td>Host vectors pass in normal simulation (BlockBehaviorTest); SIL
+comparison PENDING.</td>
+</tr>
+<tr class="even">
+<td>ST-03</td>
+<td>P</td>
+<td>Injected bus-off, busy, timeout, overflow pass in normal simulation;
+SIL PENDING.</td>
+</tr>
+<tr class="odd">
+<td>ST-04</td>
+<td>O</td>
+<td>Needs SIL, PIL and Path A.</td>
+</tr>
+<tr class="even">
+<td>PK-01</td>
+<td>O</td>
+<td>Root packaging (Path A).</td>
+</tr>
+<tr class="odd">
+<td>PK-02</td>
+<td>P</td>
+<td>Example model generated and simulated; init twice from other folder
+PENDING root init.</td>
+</tr>
+<tr class="even">
+<td>PK-03</td>
+<td>O</td>
+<td>Root packaging (Path A).</td>
+</tr>
+<tr class="odd">
+<td>PK-04</td>
+<td>P</td>
+<td>Target-local setup/cleanup tested; root init arguments are Path
+A’s.</td>
+</tr>
+<tr class="even">
+<td>PT-01</td>
+<td>P</td>
+<td>Identity and post-termination refusal tested on host; board
+PENDING.</td>
+</tr>
+<tr class="odd">
+<td>PT-02</td>
+<td>O</td>
+<td>Needs board.</td>
+</tr>
+<tr class="even">
+<td>PT-03</td>
+<td>P</td>
+<td>Fragmentation, corruption, exactly-once tested on host; board
+PENDING.</td>
+</tr>
+<tr class="odd">
+<td>PT-04</td>
+<td>O</td>
+<td>Needs XCP and board.</td>
+</tr>
+<tr class="even">
+<td>VT-01</td>
+<td>O</td>
+<td>Needs ERT builds.</td>
+</tr>
+<tr class="odd">
+<td>VT-02</td>
+<td>P</td>
+<td>Path B side checked against shared description; pairwise PENDING
+Path A.</td>
+</tr>
+<tr class="even">
+<td>VT-03</td>
+<td>O</td>
+<td>Needs bench.</td>
+</tr>
+<tr class="odd">
+<td>VT-04</td>
+<td>P</td>
+<td>Example model has the VT-04 shape; PWM and XCP missing; bench
+PENDING.</td>
+</tr>
+<tr class="even">
+<td>VT-05</td>
+<td>O</td>
+<td>Needs XCP.</td>
+</tr>
+<tr class="odd">
+<td>VT-06</td>
+<td>O</td>
+<td>Needs board.</td>
+</tr>
+<tr class="even">
+<td>VT-07</td>
+<td>O</td>
+<td>Static checks not run.</td>
+</tr>
+<tr class="odd">
+<td>VT-08</td>
+<td>O</td>
+<td>Needs coverage matrix (OI-04).</td>
+</tr>
+<tr class="even">
+<td>AT-01</td>
+<td>O</td>
+<td>Needs XCP implementation (OI-06).</td>
+</tr>
+<tr class="odd">
+<td>AT-02</td>
+<td>O</td>
+<td>Needs XCP implementation (OI-06).</td>
+</tr>
+<tr class="even">
+<td>AT-03</td>
+<td>O</td>
+<td>Needs XCP implementation (OI-06).</td>
+</tr>
+<tr class="odd">
+<td>AT-04</td>
+<td>O</td>
+<td>Needs XCP implementation (OI-06).</td>
+</tr>
+<tr class="even">
+<td>AT-05</td>
+<td>O</td>
+<td>Needs XCP implementation (OI-06).</td>
+</tr>
+<tr class="odd">
+<td>AT-06</td>
+<td>O</td>
+<td>Needs XCP implementation (OI-06).</td>
+</tr>
+<tr class="even">
+<td>AT-07</td>
+<td>O</td>
+<td>Needs XCP implementation (OI-06).</td>
+</tr>
+<tr class="odd">
+<td>AT-08</td>
+<td>O</td>
+<td>Needs XCP implementation (OI-06).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="open-items">Open items</h3>
+<ul>
+<li>OI-01 Shared sources location: LIB-001 allows two top-level folders,
+LIB-001-1 wants one pinned shared location outside both. Path B ships
+<code>devkit_MPC5744P_coder/shared/</code>; decide the location at merge
+and have packaging copy it into each target.</li>
+<li>OI-02 Rev E board map: LED, switch, pot pads and PIL routes are from
+memory, <code>verified: false</code>. Check against the Rev E schematic;
+extend to every connector pin (DP-007).</li>
+<li>OI-03 Rebind across libraries: tested only within Path B; repeat
+with the real <code>devkit_MPC5744P_tlc</code> library once Path A
+publishes the same block names.</li>
+<li>OI-04 Coverage matrix and schema (DP-005, DP-005-1, VT-08).</li>
+<li>OI-05 Toolchain: register the pinned LLVM PowerPC VLE toolchain and
+GNU Make build, startup code (clocks, MC_ME modes), linker file; record
+revisions (DP-012, DP-012-2, HW-12).</li>
+<li>OI-06 XCP (Annex A, XCP-000..011, AT-01..08) is not implemented in
+Path B.</li>
+<li>OI-07 Remaining modes of HW-01, 03, 05, 06, 07 and rows HW-04,
+08..15.</li>
+<li>OI-08 PIL connectivity: target rtiostream over dk_pil +
+FlexCAN/LINFlexD, host SocketCAN and serial adapters, Simulink target
+connectivity registration; then PT-01..04 on the board.</li>
+<li>OI-09 Embedded Coder is not licensed in this MATLAB: ERT, SIL and
+PIL results are PENDING, not passed.</li>
+<li>OI-10 The <code>dk_pil.c</code> PowerPC compile needs the EWL C
+headers; <code>third_party/e200_ewl2/EWL_C</code> was not present in
+this worktree.</li>
+</ul>
+<h3
+id="test-results-this-session-normal-simulation-and-host-c-only">Test
+results this session (normal simulation and host C only)</h3>
+<ul>
+<li>BlockInterfaceTest: 24 passed.</li>
+<li>BlockBehaviorTest: 15 passed.</li>
+<li>ResourceBindingTest: 10 passed, 1 skipped (needs Embedded
+Coder).</li>
+<li>tests/pil/test_dk_pil.c (gcc): PASS.</li>
+</ul>
+</body>
+</html>

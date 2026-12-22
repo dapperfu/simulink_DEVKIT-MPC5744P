@@ -1,0 +1,71 @@
+{
+  "schema": "devkit-block-id-map",
+  "version": 1,
+  "notes": "Stable block IDs with the library path of each implementation (DP-002-1). A released ID is never reused for a different block.",
+  "libraries": {
+    "tlc": "devkit_MPC5744P_tlc",
+    "coder": "devkit_MPC5744P_coder"
+  },
+  "blocks": [
+    {
+      "id": "DK-GPIO-DO",
+      "tlc": "devkit_MPC5744P_tlc/Digital Output",
+      "coder": "devkit_MPC5744P_coder/Digital Output"
+    },
+    {
+      "id": "DK-GPIO-DI",
+      "tlc": "devkit_MPC5744P_tlc/Digital Input",
+      "coder": "devkit_MPC5744P_coder/Digital Input"
+    },
+    {
+      "id": "DK-BRD-LED",
+      "tlc": "devkit_MPC5744P_tlc/RGB LED",
+      "coder": "devkit_MPC5744P_coder/RGB LED"
+    },
+    {
+      "id": "DK-BRD-SW",
+      "tlc": "devkit_MPC5744P_tlc/User Switch",
+      "coder": "devkit_MPC5744P_coder/User Switch"
+    },
+    {
+      "id": "DK-BRD-POT",
+      "tlc": "devkit_MPC5744P_tlc/Potentiometer",
+      "coder": "devkit_MPC5744P_coder/Potentiometer"
+    },
+    {
+      "id": "DK-ADC-READ",
+      "tlc": "devkit_MPC5744P_tlc/ADC Read",
+      "coder": "devkit_MPC5744P_coder/ADC Read"
+    },
+    {
+      "id": "DK-PIT-CNT",
+      "tlc": "devkit_MPC5744P_tlc/PIT Counter",
+      "coder": "devkit_MPC5744P_coder/PIT Counter"
+    },
+    {
+      "id": "DK-STM-TB",
+      "tlc": "devkit_MPC5744P_tlc/STM Timebase",
+      "coder": "devkit_MPC5744P_coder/STM Timebase"
+    },
+    {
+      "id": "DK-CAN-TX",
+      "tlc": "devkit_MPC5744P_tlc/CAN Transmit",
+      "coder": "devkit_MPC5744P_coder/CAN Transmit"
+    },
+    {
+      "id": "DK-CAN-RX",
+      "tlc": "devkit_MPC5744P_tlc/CAN Receive",
+      "coder": "devkit_MPC5744P_coder/CAN Receive"
+    },
+    {
+      "id": "DK-UART-TX",
+      "tlc": "devkit_MPC5744P_tlc/UART Transmit",
+      "coder": "devkit_MPC5744P_coder/UART Transmit"
+    },
+    {
+      "id": "DK-UART-RX",
+      "tlc": "devkit_MPC5744P_tlc/UART Receive",
+      "coder": "devkit_MPC5744P_coder/UART Receive"
+    }
+  ]
+}

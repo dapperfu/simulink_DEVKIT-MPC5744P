@@ -1,0 +1,173 @@
+{
+  "schema": "devkit-block-interfaces",
+  "version": 1,
+  "notes": "Single source for port, parameter, range, default and sample time definitions of every public block pair (DP-004-1). Both paths are generated from or validated against this file.",
+  "blocks": [
+    {
+      "id": "DK-GPIO-DO", "name": "Digital Output", "hw": "HW-01", "feedthrough": true,
+      "inputs": [{"name": "u", "type": "boolean", "dims": [1, 1]}],
+      "outputs": [],
+      "params": [
+        {"name": "Pad", "type": "pad", "default": "PA0"},
+        {"name": "InitialValue", "type": "boolean", "default": false},
+        {"name": "SampleTime", "type": "double", "default": 0.01, "min": 1e-05}
+      ],
+      "resources": [{"kind": "pad", "param": "Pad", "use": "output"}]
+    },
+    {
+      "id": "DK-GPIO-DI", "name": "Digital Input", "hw": "HW-01", "feedthrough": false,
+      "inputs": [],
+      "outputs": [{"name": "y", "type": "boolean", "dims": [1, 1]}],
+      "params": [
+        {"name": "Pad", "type": "pad", "default": "PA1"},
+        {"name": "Pull", "type": "enum", "values": ["none", "up", "down"], "default": "none"},
+        {"name": "SampleTime", "type": "double", "default": 0.01, "min": 1e-05}
+      ],
+      "resources": [{"kind": "pad", "param": "Pad", "use": "input"}]
+    },
+    {
+      "id": "DK-BRD-LED", "name": "RGB LED", "hw": "HW-02", "feedthrough": true,
+      "inputs": [{"name": "on", "type": "boolean", "dims": [1, 1]}],
+      "outputs": [],
+      "params": [
+        {"name": "Channel", "type": "enum", "values": ["red", "green", "blue"], "default": "red"},
+        {"name": "SampleTime", "type": "double", "default": 0.01, "min": 1e-05}
+      ],
+      "resources": [{"kind": "alias", "prefix": "LED_", "param": "Channel", "use": "output"}]
+    },
+    {
+      "id": "DK-BRD-SW", "name": "User Switch", "hw": "HW-02", "feedthrough": false,
+      "inputs": [],
+      "outputs": [{"name": "pressed", "type": "boolean", "dims": [1, 1]}],
+      "params": [
+        {"name": "Switch", "type": "enum", "values": ["SW1", "SW2"], "default": "SW1"},
+        {"name": "SampleTime", "type": "double", "default": 0.01, "min": 1e-05}
+      ],
+      "resources": [{"kind": "alias", "prefix": "", "param": "Switch", "use": "input"}]
+    },
+    {
+      "id": "DK-BRD-POT", "name": "Potentiometer", "hw": "HW-02", "feedthrough": false,
+      "inputs": [],
+      "outputs": [{"name": "raw", "type": "uint16", "dims": [1, 1]}],
+      "params": [
+        {"name": "SampleTime", "type": "double", "default": 0.01, "min": 1e-05}
+      ],
+      "resources": [{"kind": "alias", "prefix": "POT", "param": "", "use": "analog"}]
+    },
+    {
+      "id": "DK-ADC-READ", "name": "ADC Read", "hw": "HW-03", "feedthrough": false,
+      "inputs": [],
+      "outputs": [{"name": "raw", "type": "uint16", "dims": [1, 1]}],
+      "params": [
+        {"name": "Module", "type": "int", "default": 0, "min": 0, "max": 3},
+        {"name": "Channel", "type": "int", "default": 0, "min": 0, "max": 15},
+        {"name": "SampleTime", "type": "double", "default": 0.01, "min": 1e-05}
+      ],
+      "resources": [{"kind": "adc", "param": ["Module", "Channel"], "use": "analog"}]
+    },
+    {
+      "id": "DK-PIT-CNT", "name": "PIT Counter", "hw": "HW-05", "feedthrough": false,
+      "inputs": [],
+      "outputs": [{"name": "count", "type": "uint32", "dims": [1, 1]}],
+      "params": [
+        {"name": "Channel", "type": "int", "default": 1, "min": 0, "max": 3},
+        {"name": "LoadValue", "type": "int", "default": 4294967295, "min": 1, "max": 4294967295},
+        {"name": "SampleTime", "type": "double", "default": 0.01, "min": 1e-05}
+      ],
+      "resources": [{"kind": "pit", "param": "Channel", "use": "timer"}]
+    },
+    {
+      "id": "DK-STM-TB", "name": "STM Timebase", "hw": "HW-05", "feedthrough": false,
+      "inputs": [],
+      "outputs": [{"name": "ticks", "type": "uint32", "dims": [1, 1]}],
+      "params": [
+        {"name": "Module", "type": "int", "default": 0, "min": 0, "max": 0},
+        {"name": "Prescaler", "type": "int", "default": 1, "min": 1, "max": 256},
+        {"name": "SampleTime", "type": "double", "default": 0.01, "min": 1e-05}
+      ],
+      "resources": [{"kind": "stm", "param": "Module", "use": "shared-timebase"}]
+    },
+    {
+      "id": "DK-CAN-TX", "name": "CAN Transmit", "hw": "HW-06", "feedthrough": true,
+      "inputs": [
+        {"name": "data", "type": "uint8", "dims": [8, 1]},
+        {"name": "len", "type": "uint8", "dims": [1, 1]},
+        {"name": "send", "type": "boolean", "dims": [1, 1]}
+      ],
+      "outputs": [{"name": "status", "type": "uint8", "dims": [1, 1]}],
+      "params": [
+        {"name": "Module", "type": "int", "default": 0, "min": 0, "max": 2},
+        {"name": "Id", "type": "int", "default": 256, "min": 0, "max": 536870911},
+        {"name": "Extended", "type": "boolean", "default": false},
+        {"name": "Mailbox", "type": "int", "default": 8, "min": 0, "max": 63},
+        {"name": "BitRate", "type": "int", "default": 500000, "min": 10000, "max": 1000000},
+        {"name": "SampleTime", "type": "double", "default": 0.01, "min": 1e-05}
+      ],
+      "resources": [
+        {"kind": "can-mailbox", "param": ["Module", "Mailbox"], "use": "tx"},
+        {"kind": "can-id", "param": ["Module", "Id", "Extended"], "use": "tx"},
+        {"kind": "can-bitrate", "param": ["Module", "BitRate"], "use": "shared-config"}
+      ]
+    },
+    {
+      "id": "DK-CAN-RX", "name": "CAN Receive", "hw": "HW-06", "feedthrough": false,
+      "inputs": [],
+      "outputs": [
+        {"name": "data", "type": "uint8", "dims": [8, 1]},
+        {"name": "len", "type": "uint8", "dims": [1, 1]},
+        {"name": "id", "type": "uint32", "dims": [1, 1]},
+        {"name": "isNew", "type": "boolean", "dims": [1, 1]},
+        {"name": "status", "type": "uint8", "dims": [1, 1]}
+      ],
+      "params": [
+        {"name": "Module", "type": "int", "default": 0, "min": 0, "max": 2},
+        {"name": "Id", "type": "int", "default": 512, "min": 0, "max": 536870911},
+        {"name": "IdMask", "type": "int", "default": 2047, "min": 0, "max": 536870911},
+        {"name": "Extended", "type": "boolean", "default": false},
+        {"name": "Mailbox", "type": "int", "default": 16, "min": 0, "max": 63},
+        {"name": "BitRate", "type": "int", "default": 500000, "min": 10000, "max": 1000000},
+        {"name": "SampleTime", "type": "double", "default": 0.01, "min": 1e-05}
+      ],
+      "resources": [
+        {"kind": "can-mailbox", "param": ["Module", "Mailbox"], "use": "rx"},
+        {"kind": "can-id", "param": ["Module", "Id", "Extended"], "use": "rx"},
+        {"kind": "can-bitrate", "param": ["Module", "BitRate"], "use": "shared-config"}
+      ]
+    },
+    {
+      "id": "DK-UART-TX", "name": "UART Transmit", "hw": "HW-07", "feedthrough": true,
+      "inputs": [
+        {"name": "data", "type": "uint8", "dims": [64, 1]},
+        {"name": "len", "type": "uint8", "dims": [1, 1]}
+      ],
+      "outputs": [{"name": "status", "type": "uint8", "dims": [1, 1]}],
+      "params": [
+        {"name": "Instance", "type": "int", "default": 0, "min": 0, "max": 1},
+        {"name": "BaudRate", "type": "int", "default": 115200, "min": 1200, "max": 2000000},
+        {"name": "SampleTime", "type": "double", "default": 0.01, "min": 1e-05}
+      ],
+      "resources": [
+        {"kind": "uart-tx", "param": "Instance", "use": "tx"},
+        {"kind": "uart-baud", "param": ["Instance", "BaudRate"], "use": "shared-config"}
+      ]
+    },
+    {
+      "id": "DK-UART-RX", "name": "UART Receive", "hw": "HW-07", "feedthrough": false,
+      "inputs": [],
+      "outputs": [
+        {"name": "data", "type": "uint8", "dims": [64, 1]},
+        {"name": "len", "type": "uint8", "dims": [1, 1]},
+        {"name": "status", "type": "uint8", "dims": [1, 1]}
+      ],
+      "params": [
+        {"name": "Instance", "type": "int", "default": 0, "min": 0, "max": 1},
+        {"name": "BaudRate", "type": "int", "default": 115200, "min": 1200, "max": 2000000},
+        {"name": "SampleTime", "type": "double", "default": 0.01, "min": 1e-05}
+      ],
+      "resources": [
+        {"kind": "uart-rx", "param": "Instance", "use": "rx"},
+        {"kind": "uart-baud", "param": ["Instance", "BaudRate"], "use": "shared-config"}
+      ]
+    }
+  ]
+}

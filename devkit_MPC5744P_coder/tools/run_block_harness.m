@@ -1,0 +1,92 @@
+function result = run_block_harness(className, params, inputs, opts)
+% Purpose: Run one Path B block alone in a minimal model with recorded stimuli.
+% Rationale: Every block gets the same harness: inputs from timeseries, outputs
+%   logged, host vectors in, driver trace out. Tests and ST-01/ST-02 share it.
+% Assumptions: Inputs are given in port order as {values-by-step} arrays whose
+%   class is the port type; each column of a vector input is one step.
+% Constraints: Simulates in normal mode (code-generation simulation of the
+%   System object). SIL and PIL modes need Embedded Coder.
+% Reference: Req: ST-01, ST-02, ST-03, SIL-003, SIL-003-1, plans/20261222_125823_path-b-system-object-target.md
+arguments
+    className (1,:) char
+    params struct = struct()
+    inputs cell = {}
+    opts.Steps (1,1) double = 10
+    opts.SampleTime (1,1) double = 0.01
+    opts.Vectors (:,1) string = strings(0, 1)
+    opts.SimulationMode (1,:) char = 'normal'
+end
+work = fullfile(tempdir, 'devkit_coder_harness');
+if ~isfolder(work)
+    mkdir(work);
+end
+old = cd(work);
+restoreDir = onCleanup(@() cd(old));
+mdl = 'dk_harness';
+if bdIsLoaded(mdl)
+    close_system(mdl, 0);
+end
+new_system(mdl);
+closeModel = onCleanup(@() close_system(mdl, 0));
+blk = [mdl '/DUT'];
+add_block('simulink/User-Defined Functions/MATLAB System', blk, 'System', className);
+names = fieldnames(params);
+for k = 1:numel(names)
+    set_param(blk, names{k}, params.(names{k}));
+end
+set_param(blk, 'SampleTime', num2str(opts.SampleTime));
+t = (0:opts.Steps - 1)' * opts.SampleTime;
+ph = get_param(blk, 'PortHandles');
+for k = 1:numel(inputs)
+    src = sprintf('%s/In%d', mdl, k);
+    v = inputs{k};
+    if isrow(v) && numel(v) == opts.Steps
+        v = v(:);
+    elseif ~isvector(v) || size(v, 2) == opts.Steps
+        v = permute(v, [1 3 2]);
+    end
+    add_block('simulink/Sources/From Workspace', src, 'VariableName', sprintf('dkIn%d', k), ...
+        'SampleTime', num2str(opts.SampleTime), 'OutputAfterFinalValue', 'Holding final value');
+    ts = timeseries(v, t);
+    assignin('base', sprintf('dkIn%d', k), ts);
+    sp = get_param(src, 'PortHandles');
+    add_line(mdl, sp.Outport(1), ph.Inport(k));
+end
+for k = 1:numel(ph.Outport)
+    set_param(ph.Outport(k), 'DataLogging', 'on', 'DataLoggingNameMode', 'Custom', ...
+        'DataLoggingName', sprintf('out%d', k));
+end
+set_param(mdl, 'StopTime', num2str((opts.Steps - 1) * opts.SampleTime), 'Solver', 'FixedStepDiscrete', ...
+    'FixedStep', num2str(opts.SampleTime), 'SignalLogging', 'on', 'SimulationMode', opts.SimulationMode);
+vecFile = '';
+if ~isempty(opts.Vectors)
+    vecFile = fullfile(work, 'vectors.csv');
+    writelines(["#dkvec,1"; opts.Vectors], vecFile);
+end
+traceFile = fullfile(work, 'trace.csv');
+if isfile(traceFile)
+    delete(traceFile);
+end
+oldVec = getenv('DK_HOST_VECTORS');
+oldTrace = getenv('DK_HOST_TRACE');
+setenv('DK_HOST_VECTORS', vecFile);
+setenv('DK_HOST_TRACE', traceFile);
+restoreEnv = onCleanup(@() setenv('DK_HOST_VECTORS', oldVec));
+restoreEnv2 = onCleanup(@() setenv('DK_HOST_TRACE', oldTrace));
+out = sim(mdl);
+result.outputs = cell(1, numel(ph.Outport));
+for k = 1:numel(ph.Outport)
+    d = out.logsout.get(sprintf('out%d', k)).Values.Data;
+    % One column per step for every port shape.
+    if ndims(d) == 3
+        d = reshape(d, [], size(d, 3));
+    else
+        d = d.';
+    end
+    result.outputs{k} = d;
+end
+result.trace = '';
+if isfile(traceFile)
+    result.trace = fileread(traceFile);
+end
+end
