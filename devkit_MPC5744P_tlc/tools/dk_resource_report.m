@@ -16,7 +16,7 @@ if nargin < 2
 end
 validateattributes(outFile, {'char'}, {}, mfilename, 'outFile');
 root = fileparts(fileparts(mfilename('fullpath')));
-spec = jsondecode(fileread(fullfile(root, 'shared', 'blocks', 'devkit_blocks.json')));
+spec = dk_load_spec(fullfile(root, 'shared', 'blocks', 'devkit_blocks.json'));
 board = dk_board_aliases(fullfile(root, 'shared', 'blocks', 'c', 'dk_board.h'));
 byId = containers.Map({spec.blocks.id}, num2cell(1:numel(spec.blocks)));
 
