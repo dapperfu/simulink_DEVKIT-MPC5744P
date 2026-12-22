@@ -3,21 +3,6 @@
 #include "dk_blocks_planned.h"
 #include "dk_hal.h"
 
-uint8_t dk_blk_external_interrupt_init(uint16_t pad, uint8_t edge)
-{
-    (void)pad;
-    (void)edge;
-    return (uint8_t)DK_E_DEVICE;
-}
-
-void dk_blk_external_interrupt_step(uint16_t pad, uint8_t edge, uint32_t *count, uint8_t *status)
-{
-    (void)pad;
-    (void)edge;
-    *count = 0;
-    *status = (uint8_t)DK_E_DEVICE;
-}
-
 uint8_t dk_blk_adc_injected_init(uint8_t module, uint8_t channel)
 {
     (void)module;

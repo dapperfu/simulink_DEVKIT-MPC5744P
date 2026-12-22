@@ -40,5 +40,7 @@ void dk_blk_uart_transmit_step(uint8_t instance, uint32_t baud, const uint8_t da
                                uint8_t *sent, uint8_t *status);
 uint8_t dk_blk_uart_receive_init(uint8_t instance, uint32_t baud);
 void dk_blk_uart_receive_step(uint8_t instance, uint32_t baud, uint8_t data[8], uint8_t *count, uint8_t *status);
+uint8_t dk_blk_external_interrupt_init(uint16_t pad, uint8_t eirq, uint8_t edge);
+void dk_blk_external_interrupt_step(uint16_t pad, uint8_t eirq, uint8_t edge, uint32_t *count, uint8_t *status);
 
 #endif /* DK_BLOCKS_H */
