@@ -790,16 +790,12 @@
       "resources": [
         "flexpwm:{module}.{submodule}"
       ]
-    }
-  ],
-  "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
-  "planned_blocks": [
+    },
     {
       "id": "DK-0016",
       "name": "etimer_capture",
       "title": "eTimer Capture",
       "hw_row": "HW-05",
-      "coverage_row": "C-0013",
       "params": [
         {
           "name": "module",
@@ -842,7 +838,10 @@
       "resources": [
         "etimer:{module}.{channel}"
       ]
-    },
+    }
+  ],
+  "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
+  "planned_blocks": [
     {
       "id": "DK-0017",
       "name": "can_status",

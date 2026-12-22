@@ -109,6 +109,12 @@
       "name": "flexpwm_output",
       "tlc": "devkit_MPC5744P_tlc/FlexPWM Output",
       "coder": "devkit_MPC5744P_coder/FlexPWM Output"
+    },
+    {
+      "id": "DK-0016",
+      "name": "etimer_capture",
+      "tlc": "devkit_MPC5744P_tlc/eTimer Capture",
+      "coder": "devkit_MPC5744P_coder/eTimer Capture"
     }
   ]
 }

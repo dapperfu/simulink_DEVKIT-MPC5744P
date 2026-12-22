@@ -3,10 +3,6 @@
 #define DK_BLOCKS_PLANNED_H
 #include <stdint.h>
 
-/* DK-0016 eTimer Capture (HW-05, C-0013) */
-uint8_t dk_blk_etimer_capture_init(uint8_t module, uint8_t channel);
-void dk_blk_etimer_capture_step(uint8_t module, uint8_t channel, uint32_t *period, uint8_t *fresh, uint8_t *status);
-
 /* DK-0017 FlexCAN Status (HW-06, C-0016) */
 uint8_t dk_blk_can_status_init(uint8_t module);
 void dk_blk_can_status_step(uint8_t module, uint8_t *tx_err, uint8_t *rx_err, uint8_t *bus_off, uint8_t *status);

@@ -3,22 +3,6 @@
 #include "dk_blocks_planned.h"
 #include "dk_hal.h"
 
-uint8_t dk_blk_etimer_capture_init(uint8_t module, uint8_t channel)
-{
-    (void)module;
-    (void)channel;
-    return (uint8_t)DK_E_DEVICE;
-}
-
-void dk_blk_etimer_capture_step(uint8_t module, uint8_t channel, uint32_t *period, uint8_t *fresh, uint8_t *status)
-{
-    (void)module;
-    (void)channel;
-    *period = 0;
-    *fresh = 0;
-    *status = (uint8_t)DK_E_DEVICE;
-}
-
 uint8_t dk_blk_can_status_init(uint8_t module)
 {
     (void)module;

@@ -50,6 +50,8 @@ uint8_t dk_blk_reset_cause_init(void);
 void dk_blk_reset_cause_step(uint32_t *cause, uint8_t *status);
 uint8_t dk_blk_flexpwm_output_init(uint8_t module, uint8_t submodule, uint32_t frequency_hz);
 void dk_blk_flexpwm_output_step(uint8_t module, uint8_t submodule, uint32_t frequency_hz, float duty, uint8_t *status);
+uint8_t dk_blk_etimer_capture_init(uint8_t module, uint8_t channel);
+void dk_blk_etimer_capture_step(uint8_t module, uint8_t channel, uint32_t *period, uint8_t *fresh, uint8_t *status);
 uint8_t dk_blk_adc_injected_init(uint8_t module, uint8_t channel);
 void dk_blk_adc_injected_step(uint8_t module, uint8_t channel, uint8_t trigger, uint16_t *value, uint8_t *fresh, uint8_t *status);
 
