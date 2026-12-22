@@ -1,0 +1,555 @@
+{
+ "schema_version": 1,
+ "toolbox": "devkit_MPC5744P",
+ "common_params": [
+  {
+   "name": "sample_time",
+   "type": "double",
+   "default": 0.01,
+   "min": -1,
+   "max": 1000000.0,
+   "unit": "s",
+   "doc": "-1 inherits; otherwise a positive discrete period"
+  }
+ ],
+ "resource_rules": {
+  "exclusive": "<kind>:<instance> may have one owner",
+  "shared": "<kind>:<instance>=<value> may have many owners only when every value is equal; the module is initialized once"
+ },
+ "status_type": "uint8",
+ "status_doc": "0 OK, 1 parameter, 2 direction, 3 timeout, 4 busy, 5 overflow, 6 bus-off, 7 device (dk_status_t)",
+ "blocks": [
+  {
+   "id": "DK-0001",
+   "name": "digital_output",
+   "title": "SIUL2 Digital Output",
+   "hw_row": "HW-01",
+   "params": [
+    {
+     "name": "pad",
+     "type": "uint16",
+     "default": 43,
+     "min": 0,
+     "max": 143,
+     "unit": "pad index"
+    },
+    {
+     "name": "init_level",
+     "type": "uint8",
+     "default": 0,
+     "min": 0,
+     "max": 1,
+     "unit": ""
+    }
+   ],
+   "inputs": [
+    {
+     "name": "u",
+     "type": "boolean",
+     "dims": 1,
+     "unit": ""
+    }
+   ],
+   "outputs": [
+    {
+     "name": "status",
+     "type": "uint8",
+     "dims": 1,
+     "unit": ""
+    }
+   ],
+   "resources": [
+    "pad:{pad}"
+   ]
+  },
+  {
+   "id": "DK-0002",
+   "name": "digital_input",
+   "title": "SIUL2 Digital Input",
+   "hw_row": "HW-01",
+   "params": [
+    {
+     "name": "pad",
+     "type": "uint16",
+     "default": 0,
+     "min": 0,
+     "max": 143,
+     "unit": "pad index"
+    },
+    {
+     "name": "pull",
+     "type": "uint8",
+     "default": 0,
+     "min": 0,
+     "max": 2,
+     "unit": "0 none, 1 up, 2 down"
+    }
+   ],
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "y",
+     "type": "boolean",
+     "dims": 1,
+     "unit": ""
+    },
+    {
+     "name": "status",
+     "type": "uint8",
+     "dims": 1,
+     "unit": ""
+    }
+   ],
+   "resources": [
+    "pad:{pad}"
+   ]
+  },
+  {
+   "id": "DK-0003",
+   "name": "rgb_led",
+   "title": "Board RGB LED Channel",
+   "hw_row": "HW-02",
+   "params": [
+    {
+     "name": "color",
+     "type": "uint8",
+     "default": 0,
+     "min": 0,
+     "max": 2,
+     "unit": "0 red, 1 green, 2 blue"
+    }
+   ],
+   "inputs": [
+    {
+     "name": "on",
+     "type": "boolean",
+     "dims": 1,
+     "unit": ""
+    }
+   ],
+   "outputs": [
+    {
+     "name": "status",
+     "type": "uint8",
+     "dims": 1,
+     "unit": ""
+    }
+   ],
+   "resources": [
+    "pad:board.led.{color}"
+   ]
+  },
+  {
+   "id": "DK-0004",
+   "name": "user_switch",
+   "title": "Board User Switch",
+   "hw_row": "HW-02",
+   "params": [
+    {
+     "name": "sw",
+     "type": "uint8",
+     "default": 0,
+     "min": 0,
+     "max": 1,
+     "unit": "0 SW1, 1 SW2"
+    }
+   ],
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "pressed",
+     "type": "boolean",
+     "dims": 1,
+     "unit": ""
+    },
+    {
+     "name": "status",
+     "type": "uint8",
+     "dims": 1,
+     "unit": ""
+    }
+   ],
+   "resources": [
+    "pad:board.sw.{sw}"
+   ]
+  },
+  {
+   "id": "DK-0005",
+   "name": "potentiometer",
+   "title": "Board Potentiometer",
+   "hw_row": "HW-02",
+   "params": [],
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "raw",
+     "type": "uint16",
+     "dims": 1,
+     "unit": "counts"
+    },
+    {
+     "name": "status",
+     "type": "uint8",
+     "dims": 1,
+     "unit": ""
+    }
+   ],
+   "resources": [
+    "adcch:board.pot"
+   ]
+  },
+  {
+   "id": "DK-0006",
+   "name": "adc_read",
+   "title": "ADC Single Conversion",
+   "hw_row": "HW-03",
+   "params": [
+    {
+     "name": "module",
+     "type": "uint8",
+     "default": 0,
+     "min": 0,
+     "max": 3,
+     "unit": ""
+    },
+    {
+     "name": "channel",
+     "type": "uint8",
+     "default": 0,
+     "min": 0,
+     "max": 15,
+     "unit": ""
+    }
+   ],
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "raw",
+     "type": "uint16",
+     "dims": 1,
+     "unit": "counts"
+    },
+    {
+     "name": "status",
+     "type": "uint8",
+     "dims": 1,
+     "unit": ""
+    }
+   ],
+   "resources": [
+    "adcch:{module}.{channel}"
+   ]
+  },
+  {
+   "id": "DK-0007",
+   "name": "pit_counter",
+   "title": "PIT Channel Counter",
+   "hw_row": "HW-05",
+   "params": [
+    {
+     "name": "channel",
+     "type": "uint8",
+     "default": 0,
+     "min": 0,
+     "max": 3,
+     "unit": ""
+    },
+    {
+     "name": "period_ticks",
+     "type": "uint32",
+     "default": 1000,
+     "min": 1,
+     "max": 4294967295,
+     "unit": "ticks"
+    }
+   ],
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "elapsed",
+     "type": "uint32",
+     "dims": 1,
+     "unit": "ticks"
+    },
+    {
+     "name": "status",
+     "type": "uint8",
+     "dims": 1,
+     "unit": ""
+    }
+   ],
+   "resources": [
+    "pit:{channel}"
+   ]
+  },
+  {
+   "id": "DK-0008",
+   "name": "stm_counter",
+   "title": "STM Free-running Counter",
+   "hw_row": "HW-05",
+   "params": [],
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "count",
+     "type": "uint32",
+     "dims": 1,
+     "unit": "ticks"
+    },
+    {
+     "name": "status",
+     "type": "uint8",
+     "dims": 1,
+     "unit": ""
+    }
+   ],
+   "resources": [
+    "stm:0"
+   ]
+  },
+  {
+   "id": "DK-0009",
+   "name": "can_transmit",
+   "title": "FlexCAN Transmit",
+   "hw_row": "HW-06",
+   "params": [
+    {
+     "name": "module",
+     "type": "uint8",
+     "default": 0,
+     "min": 0,
+     "max": 2,
+     "unit": ""
+    },
+    {
+     "name": "bitrate",
+     "type": "uint32",
+     "default": 500000,
+     "min": 10000,
+     "max": 1000000,
+     "unit": "bit/s"
+    },
+    {
+     "name": "id",
+     "type": "uint32",
+     "default": 256,
+     "min": 0,
+     "max": 536870911,
+     "unit": ""
+    },
+    {
+     "name": "extended",
+     "type": "uint8",
+     "default": 0,
+     "min": 0,
+     "max": 1,
+     "unit": ""
+    },
+    {
+     "name": "dlc",
+     "type": "uint8",
+     "default": 8,
+     "min": 0,
+     "max": 8,
+     "unit": "bytes"
+    }
+   ],
+   "inputs": [
+    {
+     "name": "data",
+     "type": "uint8",
+     "dims": 8,
+     "unit": ""
+    }
+   ],
+   "outputs": [
+    {
+     "name": "status",
+     "type": "uint8",
+     "dims": 1,
+     "unit": ""
+    }
+   ],
+   "resources": [
+    "canid:{module}.{id}.{extended}",
+    "canbitrate:{module}={bitrate}"
+   ]
+  },
+  {
+   "id": "DK-0010",
+   "name": "can_receive",
+   "title": "FlexCAN Receive",
+   "hw_row": "HW-06",
+   "params": [
+    {
+     "name": "module",
+     "type": "uint8",
+     "default": 0,
+     "min": 0,
+     "max": 2,
+     "unit": ""
+    },
+    {
+     "name": "bitrate",
+     "type": "uint32",
+     "default": 500000,
+     "min": 10000,
+     "max": 1000000,
+     "unit": "bit/s"
+    },
+    {
+     "name": "id",
+     "type": "uint32",
+     "default": 256,
+     "min": 0,
+     "max": 536870911,
+     "unit": ""
+    },
+    {
+     "name": "mask",
+     "type": "uint32",
+     "default": 2047,
+     "min": 0,
+     "max": 536870911,
+     "unit": ""
+    }
+   ],
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "data",
+     "type": "uint8",
+     "dims": 8,
+     "unit": ""
+    },
+    {
+     "name": "dlc",
+     "type": "uint8",
+     "dims": 1,
+     "unit": "bytes"
+    },
+    {
+     "name": "fresh",
+     "type": "boolean",
+     "dims": 1,
+     "unit": ""
+    },
+    {
+     "name": "status",
+     "type": "uint8",
+     "dims": 1,
+     "unit": ""
+    }
+   ],
+   "resources": [
+    "canrx:{module}.{id}",
+    "canbitrate:{module}={bitrate}"
+   ]
+  },
+  {
+   "id": "DK-0011",
+   "name": "uart_transmit",
+   "title": "LINFlexD UART Transmit",
+   "hw_row": "HW-07",
+   "params": [
+    {
+     "name": "instance",
+     "type": "uint8",
+     "default": 0,
+     "min": 0,
+     "max": 1,
+     "unit": ""
+    },
+    {
+     "name": "baud",
+     "type": "uint32",
+     "default": 115200,
+     "min": 1200,
+     "max": 2000000,
+     "unit": "bit/s"
+    }
+   ],
+   "inputs": [
+    {
+     "name": "data",
+     "type": "uint8",
+     "dims": 8,
+     "unit": ""
+    },
+    {
+     "name": "len",
+     "type": "uint8",
+     "dims": 1,
+     "unit": "bytes"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "sent",
+     "type": "uint8",
+     "dims": 1,
+     "unit": "bytes"
+    },
+    {
+     "name": "status",
+     "type": "uint8",
+     "dims": 1,
+     "unit": ""
+    }
+   ],
+   "resources": [
+    "uarttx:{instance}",
+    "uartbaud:{instance}={baud}"
+   ]
+  },
+  {
+   "id": "DK-0012",
+   "name": "uart_receive",
+   "title": "LINFlexD UART Receive",
+   "hw_row": "HW-07",
+   "params": [
+    {
+     "name": "instance",
+     "type": "uint8",
+     "default": 0,
+     "min": 0,
+     "max": 1,
+     "unit": ""
+    },
+    {
+     "name": "baud",
+     "type": "uint32",
+     "default": 115200,
+     "min": 1200,
+     "max": 2000000,
+     "unit": "bit/s"
+    }
+   ],
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "data",
+     "type": "uint8",
+     "dims": 8,
+     "unit": ""
+    },
+    {
+     "name": "count",
+     "type": "uint8",
+     "dims": 1,
+     "unit": "bytes"
+    },
+    {
+     "name": "status",
+     "type": "uint8",
+     "dims": 1,
+     "unit": ""
+    }
+   ],
+   "resources": [
+    "uartrx:{instance}",
+    "uartbaud:{instance}={baud}"
+   ]
+  }
+ ]
+}
