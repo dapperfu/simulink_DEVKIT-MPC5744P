@@ -5,9 +5,10 @@ function file = dk_tlc_build_example(outDir)
 % Assumptions: devkit_MPC5744P_tlc is initialized.
 % Reference: Req: LIB-001, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: PK-02, plans/20261222_125834_path-a-sfunction-tlc-target.md
-arguments
-    outDir (1,:) char = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'examples')
+if nargin < 1
+    outDir = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'examples');
 end
+validateattributes(outDir, {'char'}, {}, mfilename, 'outDir');
 m = 'dk_tlc_example_pot_led';
 if ~isfolder(outDir)
     mkdir(outDir);
@@ -52,6 +53,5 @@ for blk = {'Red', 'Green', 'CAN'}
     add_line(m, [blk{1} '/1'], ['T' blk{1} '/1']);
 end
 file = fullfile(outDir, [m '.slx']);
-save_system(m, file);
-close_system(m, 0);
+dk_save_r2018b(m, file);
 end

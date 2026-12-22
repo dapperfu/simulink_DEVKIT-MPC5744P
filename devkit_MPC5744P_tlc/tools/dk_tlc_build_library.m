@@ -8,9 +8,10 @@ function libFile = dk_tlc_build_library(outDir)
 % Reference: Req: LIB-002, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: DP-002, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: DP-016-1, plans/20261222_125834_path-a-sfunction-tlc-target.md
-arguments
-    outDir (1,:) char = fileparts(fileparts(mfilename('fullpath')))
+if nargin < 1
+    outDir = fileparts(fileparts(mfilename('fullpath')));
 end
+validateattributes(outDir, {'char'}, {}, mfilename, 'outDir');
 root = fileparts(fileparts(mfilename('fullpath')));
 spec = jsondecode(fileread(fullfile(root, 'shared', 'blocks', 'devkit_blocks.json')));
 lib = 'devkit_MPC5744P_tlc';
@@ -46,7 +47,7 @@ for k = 1:numel(spec.blocks)
     m.Display = sprintf('disp(''%s\\n%s'');', b.title, b.id);
 end
 set_param(lib, 'EnableLBRepository', 'on');
-save_system(lib, libFile);
+dk_save_r2018b(lib, libFile);
 end
 
 function c = dk_list(s)
