@@ -7,7 +7,10 @@ Scope: everything under `devkit_MPC5744P_coder/`. Path A (`devkit_MPC5744P_tlc/`
 
 - MATLAB R2026b Update 3 through the MATLAB MCP server. Host C compiler: gcc.
 - Embedded Coder is **not licensed** (`license('test','RTW_Embedded_Coder')` is 0, no `ert.tlc`).
-  ERT production code, Simulink SIL and PIL cannot run in this environment. Host builds use GRT (Simulink Coder) to compile the generated algorithm C against the host drivers.
+  ERT production code, Simulink SIL and PIL cannot run in this environment.
+- User direction (2026-12-22): the Path B target extends ERT, not GRT. The target configuration is ERT-derived. GRT is not used as evidence; every ERT, SIL and PIL result stays PENDING until run with Embedded Coder.
+- The MATLAB MCP server is one MATLAB shared with the Path A session. Calls made while the other session runs code return empty and must be retried.
+- The MATLAB Editor API is unavailable headless; indentation uses MATLAB's `indentcode` engine (`tools/indent_files.m`).
 - No MPC5744P board, no SocketCAN peer, no PowerPC VLE toolchain were confirmed for this session.
 
 ## Architecture
@@ -35,7 +38,7 @@ Scope: everything under `devkit_MPC5744P_coder/`. Path A (`devkit_MPC5744P_tlc/`
 | DK-PIT-CNT | PIT Counter | — → count:uint32 | Channel, LoadValue, SampleTime | HW-05 |
 | DK-STM-TB | STM Timebase | — → ticks:uint32 | Module, Prescaler, SampleTime | HW-05 |
 | DK-CAN-TX | CAN Transmit | data:uint8[8], len:uint8, send:boolean → status:uint8 | Module, Id, Extended, Mailbox, BitRate, SampleTime | HW-06 |
-| DK-CAN-RX | CAN Receive | — → data:uint8[8], len:uint8, id:uint32, isNew:boolean, status:uint8 | Module, Id, Mask, Extended, Mailbox, BitRate, SampleTime | HW-06 |
+| DK-CAN-RX | CAN Receive | — → data:uint8[8], len:uint8, id:uint32, isNew:boolean, status:uint8 | Module, Id, IdMask, Extended, Mailbox, BitRate, SampleTime | HW-06 |
 | DK-UART-TX | UART Transmit | data:uint8[64], len:uint8 → status:uint8 | Instance, BaudRate, SampleTime | HW-07 |
 | DK-UART-RX | UART Receive | — → data:uint8[64], len:uint8, status:uint8 | Instance, BaudRate, SampleTime | HW-07 |
 
@@ -44,7 +47,7 @@ Status codes (shared, `dk_status.h`): 0 OK, 1 BUSY, 2 TIMEOUT, 3 OVERFLOW, 4 BUS
 ## Questions (no direct user channel; defaults chosen and recorded)
 
 1. LIB-001 allows two top-level folders but LIB-001-1 wants shared sources outside both. Where do they live? **Default:** separable `devkit_MPC5744P_coder/shared/` now; final location decided at merge (OI-01).
-2. Embedded Coder is unlicensed here. Accept GRT host builds as interim evidence? **Default:** yes, as functional evidence only; ST-01..ST-04 stay PENDING until an ERT run.
+2. Embedded Coder is unlicensed here. Accept GRT host builds as interim evidence? **Answered by user:** no. The target extends ERT; ST-01..ST-04 stay PENDING until an ERT run.
 3. Should interpreted MATLAB simulation be supported? **Default:** no; code-generation simulation runs the real host C, interpreted mode errors with a diagnostic ID.
 4. Board alias pads (RGB LED, switches, pot) for Rev E? **Default:** recorded from memory with `verified: false`; open until checked against the Rev E schematic (DP-006 unknown stays open).
 5. Pad naming: `PA0`..`PJ15` strings or MSCR numbers? **Default:** strings in masks, MSCR index = port*16+pin internally.
@@ -64,12 +67,13 @@ Status codes (shared, `dk_status.h`): 0 OK, 1 BUSY, 2 TIMEOUT, 3 OVERFLOW, 4 BUS
 - [x] Driver C interface headers and status codes.
 - [x] Host driver model with stimulus, trace and fault injection (DP-011, SIL-002-1, SIL-003-1).
 - [x] Target register drivers for SIUL2, ADC, PIT, STM, FlexCAN, LINFlexD (HW-01..HW-07).
-- [ ] External dependency class with link-time host/target selection (SIL-002-1, DP-003).
-- [ ] System object base class and diagnostics (DP-016-2).
-- [ ] System objects for every public block.
-- [ ] Resource checker and report (DP-009, DP-009-1, HW-02-1).
-- [ ] Target-local setup and cleanup (LIB-003, LIB-003-1, LIB-003-2).
+- [x] External dependency class with link-time host/target selection (SIL-002-1, DP-003).
+- [x] System object base class and diagnostics (DP-016-2).
+- [x] System objects for every public block.
+- [x] Resource checker and report (DP-009, DP-009-1, HW-02-1).
+- [x] Target-local setup and cleanup (LIB-003, LIB-003-1, LIB-003-2).
 - [ ] Library generator and `devkit_MPC5744P_coder.slx` (LIB-002).
+- [ ] ERT-derived target configuration with PIL transport selection (DP-012, PIL-002).
 - [ ] Rebind tool reading the block ID map (DP-002, DP-002-1).
 - [ ] Unit tests: interfaces vs classes, resource conflicts, setup/cleanup, simulation vs host build (ST-01, ST-02, ST-03 host part).
 - [ ] PIL protocol and host/target transport harness for CAN and UART (PIL-001..PIL-007), result PENDING.
