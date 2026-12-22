@@ -4,10 +4,10 @@ function cfg = pilConfig(transport, overrides)
 %   algorithm, ports or wiring; only this data changes (PIL-002). Defaults and
 %   bounds are documented here and validated on every call (PIL-006-2).
 % Reference: Req: PIL-002, PIL-004, PIL-005, PIL-006-2, plans/20261222_125823_path-b-system-object-target.md
-arguments
-    transport (1,:) char {mustBeMember(transport, {'can', 'uart'})}
-    overrides struct = struct()
+if nargin < 2
+    overrides = struct();
 end
+transport = validatestring(transport, {'can', 'uart'});
 board = jsondecode(fileread(fullfile(devkit_MPC5744P_coder.DriverBlock.sharedRoot(), 'board', 'board_map.json')));
 cfg.transport = transport;
 cfg.protocolVersion = 1;
