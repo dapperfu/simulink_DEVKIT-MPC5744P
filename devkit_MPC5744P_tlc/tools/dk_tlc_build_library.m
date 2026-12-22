@@ -62,7 +62,7 @@ for k = 1:numel(spec.blocks)
     m.Display = sprintf('disp(''%s\\n%s'');', b.title, b.id);
 end
 set_param(lib, 'EnableLBRepository', 'on');
-dk_save_r2018b(lib, libFile);
+dk_save_r2018a(lib, libFile);
 end
 
 function c = dk_list(s)
