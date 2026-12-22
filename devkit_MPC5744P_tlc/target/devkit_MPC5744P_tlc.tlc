@@ -8,6 +8,7 @@
 %% Reference: Req: PIL-002, plans/20261222_125834_path-a-sfunction-tlc-target.md
 %% Reference: Req: PIL-004, plans/20261222_125834_path-a-sfunction-tlc-target.md
 %% Reference: Req: PIL-005, plans/20261222_125834_path-a-sfunction-tlc-target.md
+%% Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
 %%
 %selectfile NULL_FILE
 
@@ -100,6 +101,14 @@
   rtwoptions(13).type         = 'Edit';
   rtwoptions(13).default      = '3';
   rtwoptions(13).tlcvariable  = 'DkPilRetries';
+
+  rtwoptions(14).prompt       = 'Memory';
+  rtwoptions(14).type         = 'Popup';
+  rtwoptions(14).default      = 'Flash';
+  rtwoptions(14).popupstrings = 'Flash|RAM';
+  rtwoptions(14).tlcvariable  = 'DkMemory';
+  rtwoptions(14).makevariable = 'DK_MEMORY';
+  rtwoptions(14).tooltip      = 'Link map: Flash (survives reset) or RAM (debugger load only).';
 
   rtwgensettings.DerivedFrom    = 'ert.tlc';
   rtwgensettings.BuildDirSuffix = '_dk5744p_tlc';
