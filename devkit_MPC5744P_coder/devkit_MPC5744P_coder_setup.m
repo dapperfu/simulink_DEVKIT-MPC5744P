@@ -8,8 +8,8 @@ function added = devkit_MPC5744P_coder_setup()
 % Reference: Req: LIB-003, LIB-003-2, DP-012-1, DP-012-6, LIB-002, plans/20261222_125823_path-b-system-object-target.md
 root = fileparts(mfilename('fullpath'));
 info = devkit_MPC5744P_coder_support();
-if ~any(strcmp(version('-release'), info.releases))
-    devkit_MPC5744P_coder_diag('badRelease', version('-release'), strjoin(info.releases, ', '));
+if verLessThan('matlab', info.minVersion)
+    devkit_MPC5744P_coder_diag('badRelease', version('-release'), ['R' info.minRelease ' or later']);
 end
 for k = 1:size(info.products, 1)
     if ~license('test', info.products{k, 2}) || isempty(ver(info.products{k, 3}))
