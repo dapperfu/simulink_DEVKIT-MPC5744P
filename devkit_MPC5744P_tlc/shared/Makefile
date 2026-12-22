@@ -5,9 +5,19 @@ OUT := $(OUT)
 CFLAGS = -std=c99 -Wall -Wextra -Werror -pedantic
 PPC = clang --target=powerpc-none-eabi -mcpu=e500 -O2 -ffreestanding $(CFLAGS) -Wconversion -Idrivers/include -Idrivers/target
 
-check: test-hal test-pil test-stream test-pty test-rtio test-bridge target-rtio ppc
+check: test-hal test-xcp test-xcp-link xcp-vendor test-pil test-stream test-pty test-rtio test-bridge target-rtio ppc
 test-hal:
 	gcc $(CFLAGS) -Idrivers/include -Idrivers/host tests/test_hal_host.c drivers/host/dk_hal_host.c -o $(OUT)/hal && $(OUT)/hal $(OUT)
+XCP = -Ixcp/c -Ixcp/c/xcp-c xcp/c/dk_xcp.c xcp/c/xcp-c/xcp_core.c xcp/c/xcp-c/xcp_symbols.c
+# Target link (FlexCAN/LINFlexD through dk_hal) exercised on the host drivers; timestamps off as on the MPC5744P.
+test-xcp:
+	gcc $(CFLAGS) -DXCP_ENABLE_TIMESTAMP=0 -Idrivers/include -Idrivers/host tests/test_xcp.c $(XCP) drivers/host/dk_hal_host.c -o $(OUT)/xcp && $(OUT)/xcp $(OUT)
+# Host link (TCP and SocketCAN) used by S-Function simulation and SIL.
+test-xcp-link:
+	gcc $(CFLAGS) -DDK_XCP_HOST_LINK -Idrivers/include -Idrivers/host tests/test_xcp.c $(XCP) xcp/c/xcp-c/xcp_posix.c xcp/c/xcp-c/xcp_socketcan.c drivers/host/dk_hal_host.c -o $(OUT)/xcplink && timeout 60 $(OUT)/xcplink
+# shared/xcp/c/xcp-c is a copy of third_party/xcp-c; skipped where third_party/ is not present (packaged toolbox).
+xcp-vendor:
+	@if [ -d ../../third_party/xcp-c ]; then for f in xcp.h xcp_config.h xcp_core.c xcp_symbols.c xcp_posix.c xcp_socketcan.c; do cmp -s ../../third_party/xcp-c/$$f xcp/c/xcp-c/$$f || { echo "xcp/c/xcp-c/$$f differs from third_party/xcp-c"; exit 1; }; done; fi
 test-pil:
 	gcc $(CFLAGS) -Ipil tests/test_pil_proto.c pil/dk_pil_proto.c -o $(OUT)/pil && $(OUT)/pil
 test-stream:
@@ -30,4 +40,4 @@ ppc:
 	$(PPC) -c drivers/target/dk_hal_mpc5744p.c -o $(OUT)/hal_ppc.o
 	$(PPC) -c blocks/c/dk_blocks.c -o $(OUT)/blocks_ppc.o
 	$(PPC) -c blocks/c/dk_blocks_planned.c -o $(OUT)/planned_ppc.o
-.PHONY: check test-hal test-pil test-stream test-pty test-rtio test-bridge target-rtio ppc
+.PHONY: check test-hal test-xcp test-xcp-link xcp-vendor test-pil test-stream test-pty test-rtio test-bridge target-rtio ppc
