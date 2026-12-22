@@ -56,7 +56,7 @@ a stand-in model that has the entry points ERT generates.
 ## TODO
 
 - [x] Save this plan in `plans/` and commit it
-- [ ] Import the MPC5744P BSP into `devkit_MPC5744P_tlc/shared/platform/MPC5744P`
+- [x] Import the MPC5744P BSP into `devkit_MPC5744P_tlc/shared/platform/MPC5744P`
 - [ ] Add `FreeRTOSConfig.h` for the generated runtime
 - [ ] Add the runtime interface and board init (`dk_rt.h`, `dk_rt_board.c`)
 - [ ] Add the FreeRTOS runtime with per-task profiling over XCP
