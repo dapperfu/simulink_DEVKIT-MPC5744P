@@ -1,0 +1,132 @@
+function added = devkit_MPC5744P_init(target)
+% Purpose: Put one or both DEVKIT-MPC5744P targets on the MATLAB path for this session.
+% Rationale: Files are located relative to this function and every check runs before the path
+%   changes, so a failed call leaves the session untouched and repeated calls are harmless.
+% Assumptions: Path B may be absent or empty in a development checkout; with no argument it is
+%   then skipped with a warning, while an explicit 'coder' request fails.
+% Constraints: No savepath, no board access, no model edits (LIB-003).
+% Reference: Req: LIB-003, plans/20261222_125834_path-a-sfunction-tlc-target.md
+% Reference: Req: LIB-003-1, plans/20261222_125834_path-a-sfunction-tlc-target.md
+% Reference: Req: DP-012-1, plans/20261222_125834_path-a-sfunction-tlc-target.md
+% Reference: Req: DP-016-2, plans/20261222_125834_path-a-sfunction-tlc-target.md
+%
+%   devkit_MPC5744P_init          both targets
+%   devkit_MPC5744P_init('tlc')   Path A only
+%   devkit_MPC5744P_init('coder') Path B only
+%
+% Set environment variable DEVKIT_MPC5744P_ALLOW_MISSING_PRODUCTS=1 to downgrade a missing
+% required product to a warning (development hosts without Embedded Coder).
+root = fileparts(mfilename('fullpath'));
+if nargin == 0
+    targets = {'tlc', 'coder'};
+    explicit = false;
+else
+    if ~(ischar(target) || (isstring(target) && isscalar(target))) || ~any(strcmp(char(target), {'tlc', 'coder'}))
+        error('devkit_MPC5744P:init:badArgument', ...
+            'devkit_MPC5744P_init accepts no argument, ''tlc'' or ''coder'' (case sensitive). Call it with one of those.');
+    end
+    targets = {char(target)};
+    explicit = true;
+end
+
+dk_check_release();
+
+plan = struct('target', {}, 'paths', {});
+for k = 1:numel(targets)
+    [paths, ok, why] = dk_target_paths(root, targets{k});
+    if ~ok
+        if explicit
+            error('devkit_MPC5744P:init:targetMissing', ...
+                'Target ''%s'' cannot be initialized: %s.', targets{k}, why);
+        end
+        warning('devkit_MPC5744P:init:targetSkipped', ...
+            'Target ''%s'' skipped: %s.', targets{k}, why);
+        continue
+    end
+    plan(end+1) = struct('target', targets{k}, 'paths', {paths}); %#ok<AGROW>
+end
+if isempty(plan)
+    error('devkit_MPC5744P:init:noTarget', 'No target could be initialized under %s. Check the installation.', root);
+end
+
+state = getappdata(0, 'devkit_MPC5744P_init');
+if isempty(state)
+    state = struct();
+end
+current = strsplit(path, pathsep);
+added = {};
+for k = 1:numel(plan)
+    new = plan(k).paths(~ismember(plan(k).paths, current));
+    if ~isempty(new)
+        addpath(new{:}, '-end');
+    end
+    prior = {};
+    if isfield(state, plan(k).target)
+        prior = state.(plan(k).target);
+    end
+    state.(plan(k).target) = unique([prior, new], 'stable');
+    added = [added, new]; %#ok<AGROW>
+end
+setappdata(0, 'devkit_MPC5744P_init', state);
+end
+
+function dk_check_release()
+supported = {'26.2'};
+v = ver('MATLAB');
+if ~any(startsWith(v.Version, supported))
+    error('devkit_MPC5744P:init:unsupportedRelease', ...
+        'MATLAB %s is not supported; supported releases: R2026b. Use a supported release.', v.Version);
+end
+products = {'Simulink', 'Simulink'; 'MATLAB_Coder', 'MATLAB Coder'; ...
+    'Real-Time_Workshop', 'Simulink Coder'; 'RTW_Embedded_Coder', 'Embedded Coder'};
+missing = products(~cellfun(@(p) license('test', p) == 1, products(:, 1)), 2);
+if ~isempty(missing)
+    msg = sprintf('Required products missing: %s. Install and license them.', strjoin(missing, ', '));
+    if strcmp(getenv('DEVKIT_MPC5744P_ALLOW_MISSING_PRODUCTS'), '1')
+        warning('devkit_MPC5744P:init:missingProduct', '%s', msg);
+    else
+        error('devkit_MPC5744P:init:missingProduct', '%s', msg);
+    end
+end
+end
+
+function [paths, ok, why] = dk_target_paths(root, target)
+base = fullfile(root, ['devkit_MPC5744P_' target]);
+paths = {};
+ok = false;
+lib = fullfile(base, ['devkit_MPC5744P_' target '.slx']);
+if ~isfolder(base)
+    why = sprintf('folder %s is missing', base);
+    return
+end
+if ~isfile(lib)
+    why = sprintf('library %s is missing', lib);
+    return
+end
+switch target
+    case 'tlc'
+        rel = {'', 'sfun', 'target', 'tools'};
+        mexes = dir(fullfile(base, 'sfun', ['sfun_dk5744p_*.' mexext]));
+        if isempty(mexes)
+            why = sprintf('no S-Function MEX files in %s; run dk_tlc_build_mex', fullfile(base, 'sfun'));
+            return
+        end
+    case 'coder'
+        rel = {''};
+        listFile = fullfile(base, 'paths.txt');
+        if isfile(listFile)
+            extra = strtrim(splitlines(fileread(listFile)));
+            rel = [rel, reshape(extra(~cellfun(@isempty, extra)), 1, [])];
+        end
+end
+paths = cellfun(@(r) fullfile(base, r), rel, 'UniformOutput', false);
+paths = regexprep(paths, '[\\/]$', '');
+missing = paths(~cellfun(@isfolder, paths));
+if ~isempty(missing)
+    why = sprintf('folder %s is missing', missing{1});
+    paths = {};
+    return
+end
+ok = true;
+why = '';
+end
