@@ -33,8 +33,8 @@ Parameters:
 
 ## TODO
 
-- [ ] Save this plan to `plans/` and commit it
-- [ ] Amend XCP-003 and add HW/XCP requirements for DK-0027/DK-0028 in `reqs/` (own commit)
+- [x] Save this plan to `plans/` and commit it
+- [x] Amend XCP-003 and add HW/XCP requirements for DK-0027/DK-0028 in `reqs/` (own commit)
 - [ ] Add DK-0027/DK-0028 to `devkit_blocks.json` with coverage rows
 - [ ] Shared C: `dk_xcp_cfg` config struct, build-time budget/clash checks, base-rate hook into `third_party/xcp-c`
 - [ ] Host back ends: SocketCAN and POSIX server wired for SIL

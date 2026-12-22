@@ -61,7 +61,7 @@ UID: XCP-003
 STATUS: Draft
 TITLE: No XCP-specific model artifacts
 STATEMENT: >>>
-The target shall require no XCP-specific blocks, naming prefixes, manual storage class assignments, per-object registration or hand-edited A2L files. Selection shall apply equally to built-in blocks, MATLAB System blocks and S-Functions.
+Apart from the one XCP server block per transport of XCP-012, the target shall require no XCP-specific blocks, naming prefixes, manual storage class assignments, per-object registration or hand-edited A2L files. Selection shall apply equally to built-in blocks, MATLAB System blocks and S-Functions.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -218,5 +218,78 @@ Before releasing artifacts, the build shall compare the discovered model invento
 RELATIONS:
 - TYPE: Parent
   VALUE: DP-013
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Server configuration blocks
+
+[REQUIREMENT]
+UID: XCP-012
+STATUS: Draft
+TAGS: derived
+TITLE: XCP server blocks enable and configure the server
+STATEMENT: >>>
+Both block libraries shall provide an XCP Server on CAN block (DK-0027) and an XCP Server on UART block (DK-0028), with no ports. A model shall build an XCP server for a transport if and only if it contains that transport's block. The block parameters shall set the peripheral instance and bit rate, the CAN CRO and DTO identifiers with their ID format, the maximum DAQ lists, ODT entries and CTO/DTO sizes, the event channel names for the model rates, and the station identifier written to the A2L and the target.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-000
+- TYPE: Parent
+  VALUE: XCP-007-1
+- TYPE: Parent
+  VALUE: XCP-010-1
+
+[REQUIREMENT]
+UID: XCP-012-1
+STATUS: Draft
+TAGS: derived
+TITLE: One server block per transport
+STATEMENT: >>>
+A model with more than one XCP server block for the same transport shall fail model update and build, with a diagnostic naming every such block.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-012
+
+[REQUIREMENT]
+UID: XCP-012-2
+STATUS: Draft
+TAGS: derived
+TITLE: Peripheral clash and budget overflow fail the build
+STATEMENT: >>>
+The build shall fail when an XCP server block uses a FlexCAN or LINFlexD instance that another block in the model also uses, or when its parameters exceed the XCP-007-1 bounds. The diagnostic shall name the blocks and the parameter involved.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-012
+- TYPE: Parent
+  VALUE: XCP-007-1
+
+[REQUIREMENT]
+UID: XCP-012-3
+STATUS: Draft
+TAGS: derived
+TITLE: Base-rate scheduling
+STATEMENT: >>>
+On the target the XCP server shall process commands once per base-rate step and fire one DAQ event per model rate in that rate's step.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-012
+- TYPE: Parent
+  VALUE: XCP-006
+
+[REQUIREMENT]
+UID: XCP-012-4
+STATUS: Draft
+TAGS: derived
+TITLE: Host simulation server
+STATEMENT: >>>
+In host simulation and SIL the XCP server block shall run the same XCP server over SocketCAN for CAN and over a POSIX pseudo-terminal or TCP socket for UART, so that an XCP tool on the host can connect.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-012
 
 [[/SECTION]]

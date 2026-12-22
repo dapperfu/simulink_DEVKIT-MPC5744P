@@ -310,3 +310,21 @@ void dk_blk_can_status_step(uint8_t module, uint8_t *tx_err, uint8_t *rx_err, ui
 {
     *status = (uint8_t)dk_can_status(module, tx_err, rx_err, bus_off);
 }
+
+/*
+ * Purpose: DK-0018 LIN Master block: one frame per step.
+ * Reference: Req: HW-07, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+uint8_t dk_blk_lin_master_init(uint8_t instance, uint32_t baud, uint8_t frame_id, uint8_t publish)
+{
+    (void)publish;
+    if (frame_id > 63U) { return (uint8_t)DK_E_PARAM; }
+    return (uint8_t)dk_lin_init(instance, baud);
+}
+
+void dk_blk_lin_master_step(uint8_t instance, uint32_t baud, uint8_t frame_id, uint8_t publish,
+                            const uint8_t data[8], uint8_t response[8], uint8_t *status)
+{
+    (void)baud;
+    *status = (uint8_t)dk_lin_frame(instance, frame_id, publish, data, response);
+}

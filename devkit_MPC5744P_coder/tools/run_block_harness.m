@@ -18,6 +18,10 @@ p.addParameter('Steps', 10);
 p.addParameter('SampleTime', 0.01);
 p.addParameter('Vectors', {});
 p.addParameter('SimulationMode', 'normal');
+% With: {className, params} of a companion block with no inputs, run in the
+% same model so a block that needs a module started by another block can be
+% exercised (for example CAN status with a CAN receive block).
+p.addParameter('With', {});
 p.parse(varargin{:});
 opts = p.Results;
 opts.Vectors = cellstr(opts.Vectors);
@@ -40,6 +44,22 @@ for k = 1:numel(names)
     set_param(blk, names{k}, params.(names{k}));
 end
 set_param(blk, 'sample_time', num2str(opts.SampleTime));
+if ~isempty(opts.With)
+    cmp = [mdl '/Companion'];
+    add_block('simulink/User-Defined Functions/MATLAB System', cmp, 'System', opts.With{1});
+    cn = fieldnames(opts.With{2});
+    for k = 1:numel(cn)
+        set_param(cmp, cn{k}, opts.With{2}.(cn{k}));
+    end
+    set_param(cmp, 'sample_time', num2str(opts.SampleTime));
+    cph = get_param(cmp, 'PortHandles');
+    for k = 1:numel(cph.Outport)
+        term = sprintf('%s/CompTerm%d', mdl, k);
+        add_block('simulink/Sinks/Terminator', term);
+        tph = get_param(term, 'PortHandles');
+        add_line(mdl, cph.Outport(k), tph.Inport(1));
+    end
+end
 t = (0:opts.Steps - 1)' * opts.SampleTime;
 ph = get_param(blk, 'PortHandles');
 for k = 1:numel(inputs)

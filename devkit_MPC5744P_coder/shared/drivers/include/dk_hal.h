@@ -105,4 +105,10 @@ dk_status_t dk_etimer_capture_read(uint8_t module, uint8_t channel, uint32_t *pe
  * The module must be initialized by dk_can_init. */
 dk_status_t dk_can_status(uint8_t module, uint8_t *tec, uint8_t *rec, uint8_t *bus_off);
 
+/* LINFlexD LIN 2.x master (HW-07, DK-0018). One frame per call: the master sends the header for
+ * frame_id (0..63); with publish != 0 it also sends data[8], otherwise it waits for an 8-byte slave
+ * response into resp. Enhanced checksum. An instance used for LIN cannot also be a UART. */
+dk_status_t dk_lin_init(uint8_t instance, uint32_t baud);
+dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, const uint8_t data[8], uint8_t resp[8]);
+
 #endif /* DK_HAL_H */
