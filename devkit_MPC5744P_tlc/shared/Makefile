@@ -5,7 +5,7 @@ OUT := $(OUT)
 CFLAGS = -std=c99 -Wall -Wextra -Werror -pedantic
 PPC = clang --target=powerpc-none-eabi -mcpu=e500 -O2 -ffreestanding $(CFLAGS) -Wconversion -Idrivers/include -Idrivers/target
 
-check: test-hal test-xcp test-xcp-link xcp-vendor test-pil test-stream test-pty test-rtio test-bridge target-rtio ppc
+check: test-hal test-xcp test-xcp-link xcp-vendor test-pil test-stream test-pty test-rtio test-bridge target-rtio ppc target-runtime
 test-hal:
 	gcc $(CFLAGS) -Idrivers/include -Idrivers/host tests/test_hal_host.c drivers/host/dk_hal_host.c -o $(OUT)/hal && $(OUT)/hal $(OUT)
 XCP = -Ixcp/c -Ixcp/c/xcp-c xcp/c/dk_xcp.c xcp/c/xcp-c/xcp_core.c xcp/c/xcp-c/xcp_symbols.c
@@ -40,4 +40,8 @@ ppc:
 	$(PPC) -c drivers/target/dk_hal_mpc5744p.c -o $(OUT)/hal_ppc.o
 	$(PPC) -Ixcp/c -c blocks/c/dk_blocks.c -o $(OUT)/blocks_ppc.o
 	$(PPC) -c blocks/c/dk_blocks_planned.c -o $(OUT)/planned_ppc.o
-.PHONY: check test-hal test-xcp test-xcp-link xcp-vendor test-pil test-stream test-pty test-rtio test-bridge target-rtio ppc
+# Link a stand-in two-rate model with each runtime and memory layout (DP-012); needs /opt/e200-toolchain.
+target-runtime:
+	$(MAKE) -s -f runtime/runtime.mk ewl
+	for rt in freertos baremetal; do for mem in flash ram; do runtime/tests/link_runtime.sh $(OUT)/rt_$$rt-$$mem $$rt $$mem || exit 1; done; done
+.PHONY: check test-hal test-xcp test-xcp-link xcp-vendor test-pil test-stream test-pty test-rtio test-bridge target-rtio ppc target-runtime
