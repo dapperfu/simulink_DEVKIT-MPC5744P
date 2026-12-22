@@ -41,6 +41,7 @@ static uint8_t g_uart_on[DK_UART_INSTANCES];
 static uint32_t g_pit_period[DK_PIT_CHANNELS];
 static uint32_t g_pit_elapsed[DK_PIT_CHANNELS];
 static uint32_t g_stm;
+static uint8_t g_tsens_on;
 static uint8_t g_eirq_edge[DK_EIRQ_MAX + 1U];
 static uint8_t g_eirq_level[DK_EIRQ_MAX + 1U];
 static uint32_t g_eirq_count[DK_EIRQ_MAX + 1U];
@@ -162,6 +163,7 @@ void dk_host_reset(void)
     g_nrec = 0U; g_loaded = 0; g_stim_path[0] = '\0';
     memset(g_gpio_dir, 0xFF, sizeof(g_gpio_dir));
     memset(g_eirq_edge, 0, sizeof(g_eirq_edge));
+    g_tsens_on = 0U;
     memset(g_eirq_level, 0, sizeof(g_eirq_level));
     memset(g_eirq_count, 0, sizeof(g_eirq_count));
     memset(g_gpio_init, 0, sizeof(g_gpio_init));
@@ -445,5 +447,35 @@ dk_status_t dk_eirq_read(uint8_t eirq, uint32_t *count)
     *count = g_eirq_count[eirq];
     (void)snprintf(val, sizeof(val), "%lu", (unsigned long)*count);
     trace("r", key, val);
+    return DK_OK;
+}
+
+/*
+ * Purpose: Host model of the on-chip temperature sensor.
+ * Rationale: Stimulus key tsens.0 gives degrees Celsius per step, held until the next record; with no
+ *            stimulus the model reads 25.0. The value is clamped to the sensor range -40..150.
+ * Reference: Req: HW-10, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+dk_status_t dk_tsens_init(void)
+{
+    g_tsens_on = 1U;
+    return DK_OK;
+}
+
+dk_status_t dk_tsens_read(float *degc)
+{
+    char val[16];
+    dk_status_t f;
+    const char *v;
+    double t;
+    if (degc == NULL) { return DK_E_PARAM; }
+    if (g_tsens_on == 0U) { return DK_E_DEVICE; }
+    v = take("tsens.0", &f);
+    if (f != DK_OK) { return f; }
+    t = (v == NULL) ? 25.0 : strtod(v, NULL);
+    t = (t < -40.0) ? -40.0 : ((t > 150.0) ? 150.0 : t);
+    *degc = (float)t;
+    (void)snprintf(val, sizeof(val), "%.2f", t);
+    trace("r", "tsens.0", val);
     return DK_OK;
 }

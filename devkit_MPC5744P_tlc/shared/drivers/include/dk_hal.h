@@ -69,4 +69,8 @@ dk_status_t dk_uart_rx(uint8_t instance, uint8_t *buf, uint16_t max, uint16_t *c
 dk_status_t dk_eirq_init(uint16_t pad, uint8_t eirq, uint8_t edge);
 dk_status_t dk_eirq_read(uint8_t eirq, uint32_t *count);
 
+/* On-chip temperature sensor (HW-10, DK-0021): junction temperature in degrees Celsius. */
+dk_status_t dk_tsens_init(void);
+dk_status_t dk_tsens_read(float *degc);
+
 #endif /* DK_HAL_H */

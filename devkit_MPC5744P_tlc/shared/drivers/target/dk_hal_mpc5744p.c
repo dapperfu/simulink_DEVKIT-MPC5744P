@@ -341,3 +341,24 @@ dk_status_t dk_eirq_read(uint8_t eirq, uint32_t *count)
     *count = g_eirq_count[eirq];
     return DK_OK;
 }
+
+/*
+ * Purpose: On-chip temperature sensor read through ADC0 with a linear conversion.
+ * Assumptions: Channel and calibration constants in dk_mpc5744p_regs.h are UNVERIFIED.
+ * Reference: Req: HW-10, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+dk_status_t dk_tsens_init(void)
+{
+    return dk_adc_init(DK_TSENS_ADC_MODULE);
+}
+
+dk_status_t dk_tsens_read(float *degc)
+{
+    uint16_t raw = 0U;
+    dk_status_t s;
+    if (degc == 0) { return DK_E_PARAM; }
+    s = dk_adc_read(DK_TSENS_ADC_MODULE, DK_TSENS_ADC_CH, &raw);
+    if (s != DK_OK) { return s; }
+    *degc = ((float)raw * DK_TSENS_C_PER_LSB) + DK_TSENS_OFFSET_C;
+    return DK_OK;
+}
