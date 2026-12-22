@@ -550,16 +550,12 @@
         "uartrx:{instance}",
         "uartbaud:{instance}={baud}"
       ]
-    }
-  ],
-  "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
-  "planned_blocks": [
+    },
     {
       "id": "DK-0013",
       "name": "external_interrupt",
       "title": "SIUL2 External Interrupt",
       "hw_row": "HW-01",
-      "coverage_row": "C-0004",
       "params": [
         {
           "name": "pad",
@@ -568,6 +564,14 @@
           "min": 0,
           "max": 143,
           "unit": "pad index"
+        },
+        {
+          "name": "eirq",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 31,
+          "unit": "EIRQ line"
         },
         {
           "name": "edge",
@@ -595,9 +599,12 @@
       ],
       "resources": [
         "pad:{pad}",
-        "eirq:{pad}"
+        "eirq:{eirq}"
       ]
-    },
+    }
+  ],
+  "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
+  "planned_blocks": [
     {
       "id": "DK-0014",
       "name": "adc_injected",
