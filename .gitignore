@@ -1,1 +1,4 @@
 /build/
+*.slxc
+slprj/
+*.slx.r2018b
