@@ -41,6 +41,13 @@ classdef ResourceBindingTest < matlab.unittest.TestCase
             tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit_MPC5744P:resource:conflict');
         end
 
+        function linAndUartOnOneInstanceConflict(tc)
+            % LIN master claims uarttx/uartrx of its LINFlexD instance (DK-0018).
+            tc.add('LINFlexD LIN Master', 'lin', 'instance', '0');
+            tc.add('LINFlexD UART Transmit', 'uart', 'instance', '0');
+            tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit_MPC5744P:resource:conflict');
+        end
+
         function potAndAdcChannelConflict(tc)
             tc.add('Board Potentiometer', 'pot');
             tc.add('ADC Single Conversion', 'adc', 'module', '1', 'channel', '0');
