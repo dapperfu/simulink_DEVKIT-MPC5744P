@@ -4,6 +4,8 @@
 
 Prepared for the [MathWorks Automotive Conference, Michigan 2027](https://www.mathworks.com/company/events/conferences/automotive-conference-michigan/2027.html).
 
+**Project site:** [Requirements](https://dapperfu.github.io/simulink_DEVKIT-MPC5744P/reqs/index.html) · [Plans](https://dapperfu.github.io/simulink_DEVKIT-MPC5744P/plans/index.html) · [Home](https://dapperfu.github.io/simulink_DEVKIT-MPC5744P/)
+
 ## The Story
 
 A production-style Embedded Coder target used to be a team-quarter of work: target registration, a block library, TLC, startup code, linker scripts, a scheduler, an RTOS port, a calibration stack and a compiler. This repository shows how fast one Simulink developer can get there when an AI agent drives MATLAB directly.
