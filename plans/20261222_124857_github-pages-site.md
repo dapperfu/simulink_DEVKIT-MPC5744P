@@ -5,7 +5,7 @@ Set up the `docs/` GitHub Pages site required by `.claude/rules/docs/github-page
 ## TODOs
 
 - [x] Save this plan to `plans/` and commit it.
-- [ ] Add `docs/style.css` and `docs/.nojekyll`.
+- [x] Add `docs/style.css` and `docs/.nojekyll`.
 - [ ] Add `docs/index.html` landing page linking requirements, plans, the README on GitHub and the conference pitch.
 - [ ] Add `strictdoc.toml` and `scripts/build_docs.py`, which regenerates `docs/reqs/` and `docs/plans/`.
 - [ ] Generate and commit `docs/reqs/`.
