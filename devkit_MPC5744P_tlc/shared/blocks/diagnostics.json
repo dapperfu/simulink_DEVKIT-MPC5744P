@@ -142,6 +142,83 @@
    "paths": "both",
    "condition": "PIL run aborted; explicit reinitialization is required.",
    "action": "Restart the PIL simulation."
+  },
+  {
+   "id": "devkit_MPC5744P:bind:mixedBinding",
+   "severity": "error",
+   "paths": "both",
+   "condition": "A model links blocks from both target libraries.",
+   "action": "Rebind the model to one library."
+  },
+  {
+   "id": "devkit_MPC5744P:bind:unknownBlockId",
+   "severity": "error",
+   "paths": "both",
+   "condition": "A block has no entry in the block ID map.",
+   "action": "Add it to block_id_map.json or relink it to a library block."
+  },
+  {
+   "id": "devkit_MPC5744P:coder:badDriverImpl",
+   "severity": "error",
+   "paths": "coder",
+   "condition": "DK_DRIVER_IMPL names an unknown driver implementation.",
+   "action": "Set DK_DRIVER_IMPL to '', 'host' or 'target'."
+  },
+  {
+   "id": "devkit_MPC5744P:coder:interpretedNotSupported",
+   "severity": "error",
+   "paths": "coder",
+   "condition": "A MATLAB System block runs in interpreted mode.",
+   "action": "Set 'Simulate using' to 'Code generation'."
+  },
+  {
+   "id": "devkit_MPC5744P:coder:toolchainNotRegistered",
+   "severity": "warning",
+   "paths": "both",
+   "condition": "The pinned LLVM PowerPC VLE toolchain is not registered.",
+   "action": "Register the pinned toolchain before building."
+  },
+  {
+   "id": "devkit_MPC5744P:param:badValue",
+   "severity": "error",
+   "paths": "both",
+   "condition": "An enumerated parameter has a value outside its list.",
+   "action": "Select a listed value."
+  },
+  {
+   "id": "devkit_MPC5744P:coverage:invalid",
+   "severity": "error",
+   "paths": "both",
+   "condition": "Coverage matrix rows fail validation.",
+   "action": "Fix the rows listed."
+  },
+  {
+   "id": "devkit_MPC5744P:package:badVersion",
+   "severity": "error",
+   "paths": "both",
+   "condition": "Package version is not MAJOR.MINOR.PATCH.",
+   "action": "Use semantic versioning."
+  },
+  {
+   "id": "devkit_MPC5744P:package:noGit",
+   "severity": "error",
+   "paths": "both",
+   "condition": "Packaging source is not a git checkout.",
+   "action": "Clone the repository."
+  },
+  {
+   "id": "devkit_MPC5744P:package:stageInSource",
+   "severity": "error",
+   "paths": "both",
+   "condition": "Package staging folder is inside the source tree.",
+   "action": "Choose a folder outside it."
+  },
+  {
+   "id": "devkit_MPC5744P:test:failed",
+   "severity": "error",
+   "paths": "both",
+   "condition": "Unattended host verification failed.",
+   "action": "See the test log."
   }
  ]
 }

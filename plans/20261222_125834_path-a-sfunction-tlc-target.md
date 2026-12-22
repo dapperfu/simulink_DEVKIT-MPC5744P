@@ -60,6 +60,15 @@ session, so each has a default that this Build follows. Answers can change them.
 - [ ] PIL host harness for CAN and UART, results PENDING (PIL-001..007, PT-01..04).
 - [x] Coverage matrix with dispositions for every HW row and open-item table.
 
+### Phase 2 (requested after the first merge to dev/mcp)
+
+- [x] rtiostream adapters for PIL over UART and CAN on the shared protocol, target PIL main, host rtiostream library tested over a pty (PIL-002..006, OI-06).
+- [ ] Embedded Coder connectivity configuration and target registration for PIL-A-CAN and PIL-A-UART; board runs PENDING (PIL-001, PIL-002).
+- [ ] XCP discovery of Simulink.Parameter and test points with path-independent identifiers (XCP-001..004-2).
+- [ ] XCP manifest and A2L generation resolved against a linked ELF, inventory check (XCP-009..011).
+- [ ] XCP target integration and access enforcement with the vendored xcp-c server (XCP-005..008).
+- [ ] Blocks for further HW rows: FlexPWM, eTimer capture, SPI, CRC, temperature sensor, SWT watchdog (HW-04, HW-05, HW-08, HW-10, HW-13).
+
 ## Results of this Build (2026-12-22)
 
 `devkit_MPC5744P_tlc/tests/dk_tlc_run_all.m` passes on the authoring host: 20 MATLAB tests
