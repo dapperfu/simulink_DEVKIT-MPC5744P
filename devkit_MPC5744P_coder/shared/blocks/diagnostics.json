@@ -1,224 +1,266 @@
 {
- "schema_version": 1,
- "namespace": "devkit_MPC5744P",
- "rule": "Both paths raise the same identifier for the same condition (DP-016-2).",
- "diagnostics": [
-  {
-   "id": "devkit_MPC5744P:gen:write",
-   "severity": "error",
-   "paths": "tlc",
-   "condition": "Generator cannot write an output file.",
-   "action": "Check folder permissions."
-  },
-  {
-   "id": "devkit_MPC5744P:init:badArgument",
-   "severity": "error",
-   "paths": "both",
-   "condition": "Init or cleanup called with an argument other than none, 'tlc' or 'coder'.",
-   "action": "Call with no argument, 'tlc' or 'coder'."
-  },
-  {
-   "id": "devkit_MPC5744P:init:driver",
-   "severity": "error",
-   "paths": "both",
-   "condition": "A block's driver initialization returned a nonzero dk_status_t.",
-   "action": "Check block parameters and host stimulus."
-  },
-  {
-   "id": "devkit_MPC5744P:init:missingProduct",
-   "severity": "error",
-   "paths": "both",
-   "condition": "A required MathWorks product is not licensed.",
-   "action": "Install and license the product."
-  },
-  {
-   "id": "devkit_MPC5744P:init:noTarget",
-   "severity": "error",
-   "paths": "both",
-   "condition": "No target could be initialized.",
-   "action": "Check the installation."
-  },
-  {
-   "id": "devkit_MPC5744P:init:targetMissing",
-   "severity": "error",
-   "paths": "both",
-   "condition": "An explicitly requested target is missing or empty.",
-   "action": "Install the target or request the other one."
-  },
-  {
-   "id": "devkit_MPC5744P:init:targetSkipped",
-   "severity": "warning",
-   "paths": "both",
-   "condition": "A target was skipped during no-argument init.",
-   "action": "Install the target if it is needed."
-  },
-  {
-   "id": "devkit_MPC5744P:init:unsupportedRelease",
-   "severity": "error",
-   "paths": "both",
-   "condition": "MATLAB release is not supported.",
-   "action": "Use R2026b."
-  },
-  {
-   "id": "devkit_MPC5744P:param:notScalar",
-   "severity": "error",
-   "paths": "both",
-   "condition": "A block parameter is not a real double scalar.",
-   "action": "Enter one numeric value."
-  },
-  {
-   "id": "devkit_MPC5744P:param:outOfRange",
-   "severity": "error",
-   "paths": "both",
-   "condition": "A block parameter is outside its declared range or not an integer.",
-   "action": "Enter a value in range."
-  },
-  {
-   "id": "devkit_MPC5744P:param:sampleTime",
-   "severity": "error",
-   "paths": "both",
-   "condition": "Sample time is neither -1 nor positive.",
-   "action": "Set a discrete period."
-  },
-  {
-   "id": "devkit_MPC5744P:target:setting",
-   "severity": "warning",
-   "paths": "both",
-   "condition": "The target select callback could not set a configuration parameter.",
-   "action": "Set it in Configuration Parameters."
-  },
-  {
-   "id": "devkit_MPC5744P:resource:conflict",
-   "severity": "error",
-   "paths": "both",
-   "condition": "Two blocks claim the same exclusive resource or a shared resource with different values.",
-   "action": "Change one block's parameters."
-  },
-  {
-   "id": "devkit_MPC5744P:package:missingLibrary",
-   "severity": "error",
-   "paths": "both",
-   "condition": "A release package is missing a target library.",
-   "action": "Build the library or make a development package."
-  },
-  {
-   "id": "devkit_MPC5744P:package:emptyLibrary",
-   "severity": "error",
-   "paths": "both",
-   "condition": "A release package contains an empty target library.",
-   "action": "Add blocks or make a development package."
-  },
-  {
-   "id": "devkit_MPC5744P:package:evidence",
-   "severity": "error",
-   "paths": "both",
-   "condition": "A release package lacks required verification evidence.",
-   "action": "Attach the DP-015 evidence."
-  },
-  {
-   "id": "devkit_MPC5744P:pil:identity",
-   "severity": "error",
-   "paths": "both",
-   "condition": "Target firmware identity or protocol version does not match the host.",
-   "action": "Rebuild and flash the PIL application."
-  },
-  {
-   "id": "devkit_MPC5744P:pil:timeout",
-   "severity": "error",
-   "paths": "both",
-   "condition": "No confirmed response within the bounded retries.",
-   "action": "Check wiring and transport settings; reinitialize."
-  },
-  {
-   "id": "devkit_MPC5744P:pil:protocol",
-   "severity": "error",
-   "paths": "both",
-   "condition": "Malformed, out-of-order, duplicate or corrupted PIL frame.",
-   "action": "Check the link; reinitialize the run."
-  },
-  {
-   "id": "devkit_MPC5744P:pil:aborted",
-   "severity": "error",
-   "paths": "both",
-   "condition": "PIL run aborted; explicit reinitialization is required.",
-   "action": "Restart the PIL simulation."
-  },
-  {
-   "id": "devkit_MPC5744P:bind:mixedBinding",
-   "severity": "error",
-   "paths": "both",
-   "condition": "A model links blocks from both target libraries.",
-   "action": "Rebind the model to one library."
-  },
-  {
-   "id": "devkit_MPC5744P:bind:unknownBlockId",
-   "severity": "error",
-   "paths": "both",
-   "condition": "A block has no entry in the block ID map.",
-   "action": "Add it to block_id_map.json or relink it to a library block."
-  },
-  {
-   "id": "devkit_MPC5744P:coder:badDriverImpl",
-   "severity": "error",
-   "paths": "coder",
-   "condition": "DK_DRIVER_IMPL names an unknown driver implementation.",
-   "action": "Set DK_DRIVER_IMPL to '', 'host' or 'target'."
-  },
-  {
-   "id": "devkit_MPC5744P:coder:interpretedNotSupported",
-   "severity": "error",
-   "paths": "coder",
-   "condition": "A MATLAB System block runs in interpreted mode.",
-   "action": "Set 'Simulate using' to 'Code generation'."
-  },
-  {
-   "id": "devkit_MPC5744P:coder:toolchainNotRegistered",
-   "severity": "warning",
-   "paths": "both",
-   "condition": "The pinned LLVM PowerPC VLE toolchain is not registered.",
-   "action": "Register the pinned toolchain before building."
-  },
-  {
-   "id": "devkit_MPC5744P:param:badValue",
-   "severity": "error",
-   "paths": "both",
-   "condition": "An enumerated parameter has a value outside its list.",
-   "action": "Select a listed value."
-  },
-  {
-   "id": "devkit_MPC5744P:coverage:invalid",
-   "severity": "error",
-   "paths": "both",
-   "condition": "Coverage matrix rows fail validation.",
-   "action": "Fix the rows listed."
-  },
-  {
-   "id": "devkit_MPC5744P:package:badVersion",
-   "severity": "error",
-   "paths": "both",
-   "condition": "Package version is not MAJOR.MINOR.PATCH.",
-   "action": "Use semantic versioning."
-  },
-  {
-   "id": "devkit_MPC5744P:package:noGit",
-   "severity": "error",
-   "paths": "both",
-   "condition": "Packaging source is not a git checkout.",
-   "action": "Clone the repository."
-  },
-  {
-   "id": "devkit_MPC5744P:package:stageInSource",
-   "severity": "error",
-   "paths": "both",
-   "condition": "Package staging folder is inside the source tree.",
-   "action": "Choose a folder outside it."
-  },
-  {
-   "id": "devkit_MPC5744P:test:failed",
-   "severity": "error",
-   "paths": "both",
-   "condition": "Unattended host verification failed.",
-   "action": "See the test log."
-  }
- ]
+  "schema_version": 1,
+  "namespace": "devkit_MPC5744P",
+  "rule": "Both paths raise the same identifier for the same condition (DP-016-2).",
+  "diagnostics": [
+    {
+      "id": "devkit_MPC5744P:bind:mixedBinding",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A model links blocks from both target libraries.",
+      "action": "Rebind the model to one library."
+    },
+    {
+      "id": "devkit_MPC5744P:bind:unknownBlockId",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A block has no entry in the block ID map.",
+      "action": "Add it to block_id_map.json or relink it to a library block."
+    },
+    {
+      "id": "devkit_MPC5744P:coder:badDriverImpl",
+      "severity": "error",
+      "paths": "coder",
+      "condition": "DK_DRIVER_IMPL names an unknown driver implementation.",
+      "action": "Set DK_DRIVER_IMPL to '', 'host' or 'target'."
+    },
+    {
+      "id": "devkit_MPC5744P:coder:interpretedNotSupported",
+      "severity": "error",
+      "paths": "coder",
+      "condition": "A MATLAB System block runs in interpreted mode.",
+      "action": "Set 'Simulate using' to 'Code generation'."
+    },
+    {
+      "id": "devkit_MPC5744P:coder:toolchainNotRegistered",
+      "severity": "warning",
+      "paths": "both",
+      "condition": "The pinned LLVM PowerPC VLE toolchain is not registered.",
+      "action": "Register the pinned toolchain before building."
+    },
+    {
+      "id": "devkit_MPC5744P:coverage:invalid",
+      "severity": "error",
+      "paths": "both",
+      "condition": "Coverage matrix rows fail validation.",
+      "action": "Fix the rows listed."
+    },
+    {
+      "id": "devkit_MPC5744P:gen:write",
+      "severity": "error",
+      "paths": "tlc",
+      "condition": "Generator cannot write an output file.",
+      "action": "Check folder permissions."
+    },
+    {
+      "id": "devkit_MPC5744P:init:badArgument",
+      "severity": "error",
+      "paths": "both",
+      "condition": "Init or cleanup called with an argument other than none, 'tlc' or 'coder'.",
+      "action": "Call with no argument, 'tlc' or 'coder'."
+    },
+    {
+      "id": "devkit_MPC5744P:init:driver",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A block's driver initialization returned a nonzero dk_status_t.",
+      "action": "Check block parameters and host stimulus."
+    },
+    {
+      "id": "devkit_MPC5744P:init:missingProduct",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A required MathWorks product is not licensed.",
+      "action": "Install and license the product."
+    },
+    {
+      "id": "devkit_MPC5744P:init:noTarget",
+      "severity": "error",
+      "paths": "both",
+      "condition": "No target could be initialized.",
+      "action": "Check the installation."
+    },
+    {
+      "id": "devkit_MPC5744P:init:targetMissing",
+      "severity": "error",
+      "paths": "both",
+      "condition": "An explicitly requested target is missing or empty.",
+      "action": "Install the target or request the other one."
+    },
+    {
+      "id": "devkit_MPC5744P:init:targetSkipped",
+      "severity": "warning",
+      "paths": "both",
+      "condition": "A target was skipped during no-argument init.",
+      "action": "Install the target if it is needed."
+    },
+    {
+      "id": "devkit_MPC5744P:init:unsupportedRelease",
+      "severity": "error",
+      "paths": "both",
+      "condition": "MATLAB release is not supported.",
+      "action": "Use R2026b."
+    },
+    {
+      "id": "devkit_MPC5744P:package:badVersion",
+      "severity": "error",
+      "paths": "both",
+      "condition": "Package version is not MAJOR.MINOR.PATCH.",
+      "action": "Use semantic versioning."
+    },
+    {
+      "id": "devkit_MPC5744P:package:emptyLibrary",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A release package contains an empty target library.",
+      "action": "Add blocks or make a development package."
+    },
+    {
+      "id": "devkit_MPC5744P:package:evidence",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A release package lacks required verification evidence.",
+      "action": "Attach the DP-015 evidence."
+    },
+    {
+      "id": "devkit_MPC5744P:package:missingLibrary",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A release package is missing a target library.",
+      "action": "Build the library or make a development package."
+    },
+    {
+      "id": "devkit_MPC5744P:package:noGit",
+      "severity": "error",
+      "paths": "both",
+      "condition": "Packaging source is not a git checkout.",
+      "action": "Clone the repository."
+    },
+    {
+      "id": "devkit_MPC5744P:package:releaseTooOld",
+      "severity": "error",
+      "paths": "both",
+      "condition": "The package script runs on a MATLAB release older than R2023a.",
+      "action": "Package on R2023a or newer; the built toolbox runs on R2018b or newer."
+    },
+    {
+      "id": "devkit_MPC5744P:package:sharedMissing",
+      "severity": "error",
+      "paths": "both",
+      "condition": "The coder target has blocks but no vendored shared/ folder.",
+      "action": "Vendor Path A shared/ into devkit_MPC5744P_coder and record PINNED_REVISION."
+    },
+    {
+      "id": "devkit_MPC5744P:package:stageInSource",
+      "severity": "error",
+      "paths": "both",
+      "condition": "Package staging folder is inside the source tree.",
+      "action": "Choose a folder outside it."
+    },
+    {
+      "id": "devkit_MPC5744P:param:badValue",
+      "severity": "error",
+      "paths": "both",
+      "condition": "An enumerated parameter has a value outside its list.",
+      "action": "Select a listed value."
+    },
+    {
+      "id": "devkit_MPC5744P:param:notScalar",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A block parameter is not a real double scalar.",
+      "action": "Enter one numeric value."
+    },
+    {
+      "id": "devkit_MPC5744P:param:outOfRange",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A block parameter is outside its declared range or not an integer.",
+      "action": "Enter a value in range."
+    },
+    {
+      "id": "devkit_MPC5744P:param:sampleTime",
+      "severity": "error",
+      "paths": "both",
+      "condition": "Sample time is neither -1 nor positive.",
+      "action": "Set a discrete period."
+    },
+    {
+      "id": "devkit_MPC5744P:pil:aborted",
+      "severity": "error",
+      "paths": "both",
+      "condition": "PIL run aborted; explicit reinitialization is required.",
+      "action": "Restart the PIL simulation."
+    },
+    {
+      "id": "devkit_MPC5744P:pil:flash",
+      "severity": "error",
+      "paths": "coder",
+      "condition": "Flashing the PIL executable to the board failed.",
+      "action": "Check the OpenSDA connection and the flash tool output in the message."
+    },
+    {
+      "id": "devkit_MPC5744P:pil:hostLibrary",
+      "severity": "error",
+      "paths": "coder",
+      "condition": "Building the host rtiostream library failed.",
+      "action": "Check the host compiler output in the message."
+    },
+    {
+      "id": "devkit_MPC5744P:pil:identity",
+      "severity": "error",
+      "paths": "both",
+      "condition": "Target firmware identity or protocol version does not match the host.",
+      "action": "Rebuild and flash the PIL application."
+    },
+    {
+      "id": "devkit_MPC5744P:pil:noTargetFramework",
+      "severity": "error",
+      "paths": "tlc",
+      "condition": "PIL registration runs on a release without the target framework.",
+      "action": "Register PIL on a newer release with Embedded Coder."
+    },
+    {
+      "id": "devkit_MPC5744P:pil:protocol",
+      "severity": "error",
+      "paths": "both",
+      "condition": "Malformed, out-of-order, duplicate or corrupted PIL frame.",
+      "action": "Check the link; reinitialize the run."
+    },
+    {
+      "id": "devkit_MPC5744P:pil:timeout",
+      "severity": "error",
+      "paths": "both",
+      "condition": "No confirmed response within the bounded retries.",
+      "action": "Check wiring and transport settings; reinitialize."
+    },
+    {
+      "id": "devkit_MPC5744P:resource:conflict",
+      "severity": "error",
+      "paths": "both",
+      "condition": "Two blocks claim the same exclusive resource or a shared resource with different values.",
+      "action": "Change one block's parameters."
+    },
+    {
+      "id": "devkit_MPC5744P:target:setting",
+      "severity": "warning",
+      "paths": "both",
+      "condition": "The target select callback could not set a configuration parameter.",
+      "action": "Set it in Configuration Parameters."
+    },
+    {
+      "id": "devkit_MPC5744P:test:failed",
+      "severity": "error",
+      "paths": "both",
+      "condition": "Unattended host verification failed.",
+      "action": "See the test log."
+    },
+    {
+      "id": "devkit_MPC5744P:xcp:ambiguous",
+      "severity": "error",
+      "paths": "both",
+      "condition": "One XCP identifier names more than one model object.",
+      "action": "Rename one of the objects so their A2L names differ."
+    }
+  ]
 }

@@ -1,78 +1,102 @@
 {
- "schema_version": 1,
- "note": "Block IDs are never reused after release (DP-002-1). Paths are library block paths.",
- "blocks": [
-  {
-   "id": "DK-0001",
-   "name": "digital_output",
-   "tlc": "devkit_MPC5744P_tlc/SIUL2 Digital Output",
-   "coder": "devkit_MPC5744P_coder/SIUL2 Digital Output"
-  },
-  {
-   "id": "DK-0002",
-   "name": "digital_input",
-   "tlc": "devkit_MPC5744P_tlc/SIUL2 Digital Input",
-   "coder": "devkit_MPC5744P_coder/SIUL2 Digital Input"
-  },
-  {
-   "id": "DK-0003",
-   "name": "rgb_led",
-   "tlc": "devkit_MPC5744P_tlc/Board RGB LED Channel",
-   "coder": "devkit_MPC5744P_coder/Board RGB LED Channel"
-  },
-  {
-   "id": "DK-0004",
-   "name": "user_switch",
-   "tlc": "devkit_MPC5744P_tlc/Board User Switch",
-   "coder": "devkit_MPC5744P_coder/Board User Switch"
-  },
-  {
-   "id": "DK-0005",
-   "name": "potentiometer",
-   "tlc": "devkit_MPC5744P_tlc/Board Potentiometer",
-   "coder": "devkit_MPC5744P_coder/Board Potentiometer"
-  },
-  {
-   "id": "DK-0006",
-   "name": "adc_read",
-   "tlc": "devkit_MPC5744P_tlc/ADC Single Conversion",
-   "coder": "devkit_MPC5744P_coder/ADC Single Conversion"
-  },
-  {
-   "id": "DK-0007",
-   "name": "pit_counter",
-   "tlc": "devkit_MPC5744P_tlc/PIT Channel Counter",
-   "coder": "devkit_MPC5744P_coder/PIT Channel Counter"
-  },
-  {
-   "id": "DK-0008",
-   "name": "stm_counter",
-   "tlc": "devkit_MPC5744P_tlc/STM Free-running Counter",
-   "coder": "devkit_MPC5744P_coder/STM Free-running Counter"
-  },
-  {
-   "id": "DK-0009",
-   "name": "can_transmit",
-   "tlc": "devkit_MPC5744P_tlc/FlexCAN Transmit",
-   "coder": "devkit_MPC5744P_coder/FlexCAN Transmit"
-  },
-  {
-   "id": "DK-0010",
-   "name": "can_receive",
-   "tlc": "devkit_MPC5744P_tlc/FlexCAN Receive",
-   "coder": "devkit_MPC5744P_coder/FlexCAN Receive"
-  },
-  {
-   "id": "DK-0011",
-   "name": "uart_transmit",
-   "tlc": "devkit_MPC5744P_tlc/LINFlexD UART Transmit",
-   "coder": "devkit_MPC5744P_coder/LINFlexD UART Transmit"
-  },
-  {
-   "id": "DK-0012",
-   "name": "uart_receive",
-   "tlc": "devkit_MPC5744P_tlc/LINFlexD UART Receive",
-   "coder": "devkit_MPC5744P_coder/LINFlexD UART Receive"
-  }
- ]
+  "schema_version": 1,
+  "note": "Block IDs are never reused after release (DP-002-1). Paths are library block paths.",
+  "blocks": [
+    {
+      "id": "DK-0001",
+      "name": "digital_output",
+      "tlc": "devkit_MPC5744P_tlc/SIUL2 Digital Output",
+      "coder": "devkit_MPC5744P_coder/SIUL2 Digital Output"
+    },
+    {
+      "id": "DK-0002",
+      "name": "digital_input",
+      "tlc": "devkit_MPC5744P_tlc/SIUL2 Digital Input",
+      "coder": "devkit_MPC5744P_coder/SIUL2 Digital Input"
+    },
+    {
+      "id": "DK-0003",
+      "name": "rgb_led",
+      "tlc": "devkit_MPC5744P_tlc/Board RGB LED Channel",
+      "coder": "devkit_MPC5744P_coder/Board RGB LED Channel"
+    },
+    {
+      "id": "DK-0004",
+      "name": "user_switch",
+      "tlc": "devkit_MPC5744P_tlc/Board User Switch",
+      "coder": "devkit_MPC5744P_coder/Board User Switch"
+    },
+    {
+      "id": "DK-0005",
+      "name": "potentiometer",
+      "tlc": "devkit_MPC5744P_tlc/Board Potentiometer",
+      "coder": "devkit_MPC5744P_coder/Board Potentiometer"
+    },
+    {
+      "id": "DK-0006",
+      "name": "adc_read",
+      "tlc": "devkit_MPC5744P_tlc/ADC Single Conversion",
+      "coder": "devkit_MPC5744P_coder/ADC Single Conversion"
+    },
+    {
+      "id": "DK-0007",
+      "name": "pit_counter",
+      "tlc": "devkit_MPC5744P_tlc/PIT Channel Counter",
+      "coder": "devkit_MPC5744P_coder/PIT Channel Counter"
+    },
+    {
+      "id": "DK-0008",
+      "name": "stm_counter",
+      "tlc": "devkit_MPC5744P_tlc/STM Free-running Counter",
+      "coder": "devkit_MPC5744P_coder/STM Free-running Counter"
+    },
+    {
+      "id": "DK-0009",
+      "name": "can_transmit",
+      "tlc": "devkit_MPC5744P_tlc/FlexCAN Transmit",
+      "coder": "devkit_MPC5744P_coder/FlexCAN Transmit"
+    },
+    {
+      "id": "DK-0010",
+      "name": "can_receive",
+      "tlc": "devkit_MPC5744P_tlc/FlexCAN Receive",
+      "coder": "devkit_MPC5744P_coder/FlexCAN Receive"
+    },
+    {
+      "id": "DK-0011",
+      "name": "uart_transmit",
+      "tlc": "devkit_MPC5744P_tlc/LINFlexD UART Transmit",
+      "coder": "devkit_MPC5744P_coder/LINFlexD UART Transmit"
+    },
+    {
+      "id": "DK-0012",
+      "name": "uart_receive",
+      "tlc": "devkit_MPC5744P_tlc/LINFlexD UART Receive",
+      "coder": "devkit_MPC5744P_coder/LINFlexD UART Receive"
+    },
+    {
+      "id": "DK-0013",
+      "name": "external_interrupt",
+      "tlc": "devkit_MPC5744P_tlc/SIUL2 External Interrupt",
+      "coder": "devkit_MPC5744P_coder/SIUL2 External Interrupt"
+    },
+    {
+      "id": "DK-0021",
+      "name": "temperature_sensor",
+      "tlc": "devkit_MPC5744P_tlc/Temperature Sensor",
+      "coder": "devkit_MPC5744P_coder/Temperature Sensor"
+    },
+    {
+      "id": "DK-0024",
+      "name": "watchdog",
+      "tlc": "devkit_MPC5744P_tlc/SWT Watchdog",
+      "coder": "devkit_MPC5744P_coder/SWT Watchdog"
+    },
+    {
+      "id": "DK-0023",
+      "name": "reset_cause",
+      "tlc": "devkit_MPC5744P_tlc/Reset Cause",
+      "coder": "devkit_MPC5744P_coder/Reset Cause"
+    }
+  ]
 }

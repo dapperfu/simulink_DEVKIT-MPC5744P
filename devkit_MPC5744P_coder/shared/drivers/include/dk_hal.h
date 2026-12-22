@@ -69,4 +69,18 @@ dk_status_t dk_uart_rx(uint8_t instance, uint8_t *buf, uint16_t max, uint16_t *c
 dk_status_t dk_eirq_init(uint16_t pad, uint8_t eirq, uint8_t edge);
 dk_status_t dk_eirq_read(uint8_t eirq, uint32_t *count);
 
+/* On-chip temperature sensor (HW-10, DK-0021): junction temperature in degrees Celsius. */
+dk_status_t dk_tsens_init(void);
+dk_status_t dk_tsens_read(float *degc);
+
+/* Software watchdog SWT_0 (HW-13, DK-0024). Once started it cannot be stopped; a missed service
+ * within timeout_ms resets the device. kick != 0 services it in this step. */
+dk_status_t dk_swt_init(uint32_t timeout_ms);
+dk_status_t dk_swt_service(uint8_t kick);
+
+/* Reset cause from MC_RGM (HW-12, DK-0023): destructive flags in bits 31..16, functional in 15..0,
+ * captured once at init and then cleared in hardware. */
+dk_status_t dk_rgm_init(void);
+dk_status_t dk_rgm_cause(uint32_t *cause);
+
 #endif /* DK_HAL_H */

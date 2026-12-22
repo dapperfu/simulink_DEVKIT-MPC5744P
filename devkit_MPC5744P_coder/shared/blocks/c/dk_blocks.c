@@ -184,3 +184,70 @@ void dk_blk_uart_receive_step(uint8_t instance, uint32_t baud, uint8_t data[8], 
     *status = (uint8_t)dk_uart_rx(instance, data, 8U, &n);
     *count = (uint8_t)n;
 }
+
+/*
+ * Purpose: DK-0013 SIUL2 External Interrupt block: edge count since start.
+ * Reference: Req: HW-01, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+uint8_t dk_blk_external_interrupt_init(uint16_t pad, uint8_t eirq, uint8_t edge)
+{
+    return (uint8_t)dk_eirq_init(pad, eirq, edge);
+}
+
+void dk_blk_external_interrupt_step(uint16_t pad, uint8_t eirq, uint8_t edge, uint32_t *count, uint8_t *status)
+{
+    uint32_t c = 0U;
+    dk_status_t s = dk_eirq_read(eirq, &c);
+    (void)pad; (void)edge;
+    *count = (s == DK_OK) ? c : 0U;
+    *status = (uint8_t)s;
+}
+
+/*
+ * Purpose: DK-0021 Temperature Sensor block.
+ * Reference: Req: HW-10, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+uint8_t dk_blk_temperature_sensor_init(void)
+{
+    return (uint8_t)dk_tsens_init();
+}
+
+void dk_blk_temperature_sensor_step(float *temp, uint8_t *status)
+{
+    float t = 0.0f;
+    dk_status_t s = dk_tsens_read(&t);
+    *temp = (s == DK_OK) ? t : 0.0f;
+    *status = (uint8_t)s;
+}
+
+/*
+ * Purpose: DK-0024 SWT Watchdog block: services the watchdog in steps where kick is true.
+ * Reference: Req: HW-13, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+uint8_t dk_blk_watchdog_init(uint32_t timeout_ms)
+{
+    return (uint8_t)dk_swt_init(timeout_ms);
+}
+
+void dk_blk_watchdog_step(uint32_t timeout_ms, uint8_t kick, uint8_t *status)
+{
+    (void)timeout_ms;
+    *status = (uint8_t)dk_swt_service(kick);
+}
+
+/*
+ * Purpose: DK-0023 Reset Cause block.
+ * Reference: Req: HW-12, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+uint8_t dk_blk_reset_cause_init(void)
+{
+    return (uint8_t)dk_rgm_init();
+}
+
+void dk_blk_reset_cause_step(uint32_t *cause, uint8_t *status)
+{
+    uint32_t c = 0U;
+    dk_status_t s = dk_rgm_cause(&c);
+    *cause = (s == DK_OK) ? c : 0U;
+    *status = (uint8_t)s;
+}

@@ -3,21 +3,6 @@
 #include "dk_blocks_planned.h"
 #include "dk_hal.h"
 
-uint8_t dk_blk_external_interrupt_init(uint16_t pad, uint8_t edge)
-{
-    (void)pad;
-    (void)edge;
-    return (uint8_t)DK_E_DEVICE;
-}
-
-void dk_blk_external_interrupt_step(uint16_t pad, uint8_t edge, uint32_t *count, uint8_t *status)
-{
-    (void)pad;
-    (void)edge;
-    *count = 0;
-    *status = (uint8_t)DK_E_DEVICE;
-}
-
 uint8_t dk_blk_adc_injected_init(uint8_t module, uint8_t channel)
 {
     (void)module;
@@ -134,17 +119,6 @@ void dk_blk_sent_receive_step(uint8_t channel, uint8_t nibbles[6], uint8_t *fres
     *status = (uint8_t)DK_E_DEVICE;
 }
 
-uint8_t dk_blk_temperature_sensor_init(void)
-{
-    return (uint8_t)DK_E_DEVICE;
-}
-
-void dk_blk_temperature_sensor_step(float *temp, uint8_t *status)
-{
-    *temp = 0;
-    *status = (uint8_t)DK_E_DEVICE;
-}
-
 uint8_t dk_blk_edma_transfer_init(uint8_t channel)
 {
     (void)channel;
@@ -156,30 +130,6 @@ void dk_blk_edma_transfer_step(uint8_t channel, const uint8_t start, uint8_t *do
     (void)channel;
     (void)start;
     *done = 0;
-    *status = (uint8_t)DK_E_DEVICE;
-}
-
-uint8_t dk_blk_reset_cause_init(void)
-{
-    return (uint8_t)DK_E_DEVICE;
-}
-
-void dk_blk_reset_cause_step(uint32_t *cause, uint8_t *status)
-{
-    *cause = 0;
-    *status = (uint8_t)DK_E_DEVICE;
-}
-
-uint8_t dk_blk_watchdog_init(uint32_t timeout_ms)
-{
-    (void)timeout_ms;
-    return (uint8_t)DK_E_DEVICE;
-}
-
-void dk_blk_watchdog_step(uint32_t timeout_ms, const uint8_t kick, uint8_t *status)
-{
-    (void)timeout_ms;
-    (void)kick;
     *status = (uint8_t)DK_E_DEVICE;
 }
 
