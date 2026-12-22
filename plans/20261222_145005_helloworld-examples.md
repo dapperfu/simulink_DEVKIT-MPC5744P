@@ -34,7 +34,7 @@ test-pointed signals `potRaw`, `greenDuty`, `sw1Pressed`, `sw2Pressed`, `buttons
 ## TODO
 
 - [x] Save this plan in `plans/`
-- [ ] Write `examples/HelloWorld_tlc/HelloWorld.dbc` and `examples/HelloWorld_coder/HelloWorld.dbc`
+- [x] Write `examples/HelloWorld_tlc/HelloWorld.dbc` and `examples/HelloWorld_coder/HelloWorld.dbc`
 - [ ] Write shared spec `examples/helloworld_build.m`
 - [ ] Write per-folder builders `build_HelloWorld_tlc.m`, `build_HelloWorld_coder.m`
 - [ ] Generate and commit `HelloWorld_tlc.slx`
