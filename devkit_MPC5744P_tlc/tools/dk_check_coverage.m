@@ -17,7 +17,7 @@ shared = fileparts(fileparts(matrixFile));
 schema = jsondecode(fileread(fullfile(fileparts(matrixFile), 'coverage_schema.json')));
 idmap = jsondecode(fileread(fullfile(shared, 'blocks', 'block_id_map.json')));
 blockIds = {idmap.blocks.id};
-testIds = {'test_hal_host', 'test_pil_proto', 'test_pil_serial_pty'};
+testIds = {'test_hal_host', 'test_xcp', 'test_pil_proto', 'test_pil_serial_pty'};
 if isfolder(reqsDir)
     for f = reshape(dir(fullfile(reqsDir, '**', '*.sdoc')), 1, [])
         t = regexp(fileread(fullfile(f.folder, f.name)), 'UID:\s*(\S+)', 'tokens');

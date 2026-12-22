@@ -1,0 +1,44 @@
+{
+  "mcpServers": {
+    "matlab1": {
+      "command": "matlab-mcp-server-linux-x64",
+      "args": [
+        "--matlab-session-mode=new",
+        "--initialize-matlab-on-startup=true",
+        "--matlab-display-mode=nodesktop"
+      ]
+    },
+    "matlab2": {
+      "command": "matlab-mcp-server-linux-x64",
+      "args": [
+        "--matlab-session-mode=new",
+        "--initialize-matlab-on-startup=true",
+        "--matlab-display-mode=nodesktop"
+      ]
+    },
+    "matlab3": {
+      "command": "matlab-mcp-server-linux-x64",
+      "args": [
+        "--matlab-session-mode=new",
+        "--initialize-matlab-on-startup=true",
+        "--matlab-display-mode=nodesktop"
+      ]
+    },
+    "matlab4": {
+      "command": "matlab-mcp-server-linux-x64",
+      "args": [
+        "--matlab-session-mode=new",
+        "--initialize-matlab-on-startup=true",
+        "--matlab-display-mode=nodesktop"
+      ]
+    },
+    "matlab5": {
+      "command": "matlab-mcp-server-linux-x64",
+      "args": [
+        "--matlab-session-mode=new",
+        "--initialize-matlab-on-startup=true",
+        "--matlab-display-mode=nodesktop"
+      ]
+    }
+  }
+}
