@@ -29,13 +29,13 @@ lib = 'devkit_MPC5744P_tlc/';
 add_block([lib 'Board Potentiometer'], [m '/Pot'], 'sample_time', '0.01', 'Position', [40 40 160 90]);
 add_block('simulink/Logic and Bit Operations/Compare To Constant', [m '/Above'], 'const', '2048', ...
     'relop', '>', 'OutDataTypeStr', 'boolean', 'Position', [220 40 280 70]);
-add_block([lib 'Board RGB LED Channel'], [m '/Red'], 'color', '0', 'Position', [340 40 460 90]);
-add_block([lib 'Board User Switch'], [m '/SW1'], 'sw', '0', 'sample_time', '0.01', 'Position', [40 140 160 190]);
-add_block([lib 'Board RGB LED Channel'], [m '/Green'], 'color', '1', 'Position', [340 140 460 190]);
+add_block([lib 'Board RGB LED Channel'], [m '/Red'], 'color', 'Red', 'Position', [340 40 460 90]);
+add_block([lib 'Board User Switch'], [m '/SW1'], 'sw', 'SW1', 'sample_time', '0.01', 'Position', [40 140 160 190]);
+add_block([lib 'Board RGB LED Channel'], [m '/Green'], 'color', 'Green', 'Position', [340 140 460 190]);
 add_block('simulink/Signal Attributes/Data Type Conversion', [m '/Bytes'], 'OutDataTypeStr', 'uint8', ...
     'Position', [220 240 260 270]);
 add_block('simulink/Signal Routing/Mux', [m '/Mux'], 'Inputs', '8', 'Position', [280 220 285 300]);
-add_block([lib 'FlexCAN Transmit'], [m '/CAN'], 'module', '0', 'id', '256', 'dlc', '1', 'Position', [340 230 460 280]);
+add_block([lib 'FlexCAN Transmit'], [m '/CAN'], 'module', 'FlexCAN_0', 'id', '256', 'dlc', '1 bytes', 'Position', [340 230 460 280]);
 add_line(m, 'Pot/1', 'Above/1');
 add_line(m, 'Above/1', 'Red/1');
 add_line(m, 'SW1/1', 'Green/1');
@@ -53,5 +53,5 @@ for blk = {'Red', 'Green', 'CAN'}
     add_line(m, [blk{1} '/1'], ['T' blk{1} '/1']);
 end
 file = fullfile(outDir, [m '.slx']);
-dk_save_r2018b(m, file);
+dk_save_r2018a(m, file);
 end
