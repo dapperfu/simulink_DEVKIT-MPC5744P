@@ -29,7 +29,7 @@ else
     explicit = true;
 end
 
-%dk_check_release();
+dk_check_release();
 
 plan = struct('target', {}, 'paths', {});
 for k = 1:numel(targets)
@@ -71,11 +71,11 @@ setappdata(0, 'devkit_MPC5744P_init', state);
 end
 
 function dk_check_release()
-% R2018b (MATLAB 9.5) is the minimum release; later releases, including the 25.x numbering, pass.
+% R2018a (MATLAB 9.4) is the minimum release; later releases, including the 25.x numbering, pass.
 v = sscanf(version, '%d.%d');
-if v(1) < 9 || (v(1) == 9 && v(2) < 5)
+if v(1) < 9 || (v(1) == 9 && v(2) < 4)
     error('devkit_MPC5744P:init:unsupportedRelease', ...
-        'MATLAB %s is older than R2018b, the minimum release. Use R2018b or newer.', version('-release'));
+        'MATLAB %s is older than R2018a, the minimum release. Use R2018a or newer.', version('-release'));
 end
 products = {'Simulink', 'Simulink'; 'MATLAB_Coder', 'MATLAB Coder'; ...
     'Real-Time_Workshop', 'Simulink Coder'; 'RTW_Embedded_Coder', 'Embedded Coder'};
