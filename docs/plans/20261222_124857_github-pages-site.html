@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>github-pages-site</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<div class="site-nav"><a href="../index.html">&larr; simulink_DEVKIT-MPC5744P docs</a></div>
+<header id="title-block-header">
+<h1 class="title">github-pages-site</h1>
+</header>
+<h1 id="github-pages-site-in-docs">GitHub Pages site in docs/</h1>
+<p>Set up the <code>docs/</code> GitHub Pages site required by
+<code>.claude/rules/docs/github-pages.md</code> and
+<code>.claude/rules/strictdoc/directory-structure.md</code>.</p>
+<h2 id="todos">TODOs</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />Save this plan to
+<code>plans/</code> and commit it.</label></li>
+<li><label><input type="checkbox" checked="" />Add
+<code>docs/style.css</code> and
+<code>docs/.nojekyll</code>.</label></li>
+<li><label><input type="checkbox" checked="" />Add
+<code>docs/index.html</code> landing page linking requirements, plans,
+the README on GitHub and the conference pitch.</label></li>
+<li><label><input type="checkbox" checked="" />Add
+<code>strictdoc.toml</code> and <code>scripts/build_docs.py</code>,
+which regenerates <code>docs/reqs/</code> and
+<code>docs/plans/</code>.</label></li>
+<li><label><input type="checkbox" checked="" />Generate and commit
+<code>docs/reqs/</code>.</label></li>
+<li><label><input type="checkbox" checked="" />Generate and commit
+<code>docs/plans/</code>.</label></li>
+</ul>
+<h2 id="design">Design</h2>
+<ul>
+<li><code>scripts/build_docs.py</code> runs
+<code>strictdoc export</code> from inside <code>reqs/</code>, copies the
+HTML tree into <code>docs/reqs/</code>, and adds a “Back to site” link,
+styled with <code>docs/style.css</code>, to every generated page.</li>
+<li>The same script converts each <code>plans/*.md</code> with pandoc
+into <code>docs/plans/&lt;same base name&gt;.html</code> and writes
+<code>docs/plans/index.html</code>, sorted by the
+<code>YYYYMMDD_HHMMSS</code> prefix, oldest first.</li>
+<li>Plans without a timestamp prefix
+(<code>00_DEVKIT-MPC5744P-Dual-Path-v1.2.md</code>) are listed first,
+with the timestamp shown as “—”.</li>
+</ul>
+<h2 id="questions-and-assumed-answers">Questions and assumed
+answers</h2>
+<p>The user asked to proceed directly, so these record the defaults
+taken.</p>
+<ol type="1">
+<li>Pages source: <code>docs/</code> on <code>main</code>? Assumed yes.
+Enabling it in GitHub settings is left to the user.</li>
+<li>Jekyll processing? Disabled with <code>.nojekyll</code>, so
+<code>_static/</code> from StrictDoc is served.</li>
+<li>StrictDoc output nesting: StrictDoc 0.33.1 writes
+<code>reqs/&lt;type&gt;/&lt;name&gt;.sdoc.html</code> under its root, so
+pages land at <code>docs/reqs/reqs/srs/...</code>. Accepted rather than
+rewriting StrictDoc’s internal relative links.</li>
+<li>Generated file names keep StrictDoc’s <code>.sdoc.html</code>
+suffix. Accepted for the same reason.</li>
+<li>Include StrictDoc TABLE, TRACE and DEEP-TRACE views? Yes, they are
+part of the export.</li>
+<li>Untimestamped legacy plan: list it first, not renamed.</li>
+<li>Stylesheet: one plain, dependency-free <code>docs/style.css</code>,
+no web fonts.</li>
+<li>CI regeneration via GitHub Actions? Not now; the script is run
+locally and its output committed.</li>
+<li>Link the README? Linked through the GitHub repository, not
+converted.</li>
+<li>Link the elevator pitch? Yes, linked as rendered Markdown on
+GitHub.</li>
+<li>Size of generated StrictDoc output (about 24 MB, mostly
+<code>_static</code>): accepted.</li>
+</ol>
+</body>
+</html>
