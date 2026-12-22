@@ -1,0 +1,6 @@
+[project]
+title = "simulink_DEVKIT-MPC5744P-2 Requirements"
+# HTML output root, per .claude/rules/strictdoc/directory-structure.md.
+# StrictDoc takes the output directory on the command line; tools/build_reqs_site.py
+# reads html_root from here and passes it.
+html_root = "docs/reqs"
