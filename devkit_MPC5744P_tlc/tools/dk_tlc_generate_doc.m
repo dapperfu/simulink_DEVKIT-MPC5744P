@@ -21,7 +21,11 @@ for b = reshape(spec.blocks, 1, [])
     h{end+1} = dk_table('Outputs', b.outputs, {'name', 'type', 'dims', 'unit'}); %#ok<AGROW>
     h{end+1} = dk_table('Parameters', [dk_list(b.params), dk_list(spec.common_params)], {'name', 'type', 'default', 'min', 'max', 'unit'}); %#ok<AGROW>
     h{end+1} = sprintf('<h2>Sample time</h2><p>Parameter sample_time: -1 inherits, otherwise a positive discrete period. Parameters are not tunable.</p>'); %#ok<AGROW>
-    h{end+1} = sprintf('<h2>Resources claimed</h2><p><code>%s</code></p>', strjoin(cellstr(b.resources), '</code>, <code>')); %#ok<AGROW>
+    if isempty(b.resources)
+        h{end+1} = '<h2>Resources claimed</h2><p>None.</p>'; %#ok<AGROW>
+    else
+        h{end+1} = sprintf('<h2>Resources claimed</h2><p><code>%s</code></p>', strjoin(cellstr(b.resources), '</code>, <code>')); %#ok<AGROW>
+    end
     h{end+1} = sprintf('<h2>Status output</h2><p>%s</p>', spec.status_doc); %#ok<AGROW>
     h{end+1} = '<h2>Simulation limitations</h2><p>Simulation and host SIL use the deterministic host driver model: inputs come from the dkvec stimulus file named by DK_HOST_STIM and driver calls are written to DK_HOST_TRACE. No electrical or timing behavior is modeled.</p>'; %#ok<AGROW>
     h{end+1} = sprintf('<h2>Requirements</h2><p>%s, DP-001, DP-004, DP-016-1</p></body></html>', b.hw_row); %#ok<AGROW>
