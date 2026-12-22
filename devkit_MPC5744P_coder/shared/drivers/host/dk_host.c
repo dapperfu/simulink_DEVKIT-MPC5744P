@@ -86,7 +86,7 @@ static void dk_hex(char *out, size_t cap, const uint8_t *d, uint32_t n)
     uint32_t i;
     size_t pos = 0U;
     out[0] = '\0';
-    for (i = 0U; (i < n) && ((pos + 3U) < cap); i++) {
+    for (i = 0U; (i < n) && ((pos + 2U) < cap); i++) {
         (void)snprintf(&out[pos], cap - pos, "%02X", (unsigned)d[i]);
         pos += 2U;
     }
