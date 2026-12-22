@@ -43,6 +43,7 @@ typedef enum { DK_PULL_NONE = 0, DK_PULL_UP = 1, DK_PULL_DOWN = 2 } dk_pull_t;
 #define DK_ETIMER_CHANNELS 6U
 #define DK_SPI_MODULES 4U
 #define DK_SPI_CS 8U
+#define DK_SENT_CHANNELS 2U
 
 /* SIUL2 digital I/O (HW-01) */
 dk_status_t dk_gpio_init(uint16_t pad, dk_dir_t dir, dk_pull_t pull, uint8_t init_level);
@@ -117,5 +118,10 @@ dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, co
  * full duplex; rx receives the same number of bytes. */
 dk_status_t dk_spi_init(uint8_t module, uint8_t cs, uint32_t baud);
 dk_status_t dk_spi_xfer(uint8_t module, uint8_t cs, const uint8_t tx[8], uint8_t len, uint8_t rx[8]);
+
+/* SENT (SAE J2716) fast-channel receive (HW-09, DK-0020): six data nibbles of the latest frame with
+ * a valid CRC; fresh is 1 when a new frame arrived since the last read. */
+dk_status_t dk_sent_init(uint8_t channel);
+dk_status_t dk_sent_read(uint8_t channel, uint8_t nibbles[6], uint8_t *fresh);
 
 #endif /* DK_HAL_H */

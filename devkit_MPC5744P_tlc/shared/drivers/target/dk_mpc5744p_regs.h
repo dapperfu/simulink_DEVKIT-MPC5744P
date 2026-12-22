@@ -93,6 +93,14 @@
 #define DK_SPI_SR_RFDF     0x00020000UL
 #define DK_SPI_CTAR_FMSZ8  0x38000000UL
 #define DK_CLK_SPI_HZ      80000000UL
+/* SRX (SENT receiver): presence on this device, base, offsets and bits all UNVERIFIED */
+#define DK_SRX_BASE        0xFFE5C000UL
+#define DK_SRX_GBL_CTRL    DK_REG32(DK_SRX_BASE + 0x00UL)
+#define DK_SRX_CHNL_EN     DK_REG32(DK_SRX_BASE + 0x04UL)
+#define DK_SRX_FDMI        DK_REG32(DK_SRX_BASE + 0x0CUL)   /* fast message ready flags */
+#define DK_SRX_DATA(n)     DK_REG32(DK_SRX_BASE + 0x80UL + (8UL * (uint32_t)(n)))
+#define DK_SRX_CS(n)       DK_REG32(DK_SRX_BASE + 0x84UL + (8UL * (uint32_t)(n)))
+#define DK_SRX_CS_CRC_ERR  0x00008000UL
 /* SIUL2 external interrupts (offsets UNVERIFIED against the reference manual) */
 #define DK_SIUL2_DISR0     DK_REG32(DK_SIUL2_BASE + 0x010UL)
 #define DK_SIUL2_IREER0    DK_REG32(DK_SIUL2_BASE + 0x028UL)

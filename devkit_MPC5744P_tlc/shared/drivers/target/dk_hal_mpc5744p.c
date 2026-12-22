@@ -666,3 +666,43 @@ dk_status_t dk_spi_xfer(uint8_t module, uint8_t cs, const uint8_t tx[8], uint8_t
     }
     return DK_OK;
 }
+
+/*
+ * Purpose: SENT fast-channel receive through the SRX module, polled.
+ * Assumptions: Clock tick and pad routing preconfigured; the SRX map is UNVERIFIED and the module
+ *              may not exist on this device, in which case the block must be dropped.
+ * Reference: Req: HW-09, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+static uint8_t g_sent_on[DK_SENT_CHANNELS];
+static uint8_t g_sent_nib[DK_SENT_CHANNELS][6];
+
+dk_status_t dk_sent_init(uint8_t channel)
+{
+    if (channel >= DK_SENT_CHANNELS) { return DK_E_PARAM; }
+    DK_SRX_CHNL_EN |= (1UL << channel);
+    DK_SRX_GBL_CTRL |= 1UL;
+    g_sent_on[channel] = 1U;
+    return DK_OK;
+}
+
+dk_status_t dk_sent_read(uint8_t channel, uint8_t nibbles[6], uint8_t *fresh)
+{
+    uint32_t data;
+    uint8_t i;
+    dk_status_t s = DK_OK;
+    if ((channel >= DK_SENT_CHANNELS) || (nibbles == 0) || (fresh == 0)) { return DK_E_PARAM; }
+    if (g_sent_on[channel] == 0U) { return DK_E_DEVICE; }
+    *fresh = 0U;
+    if ((DK_SRX_FDMI & (1UL << channel)) != 0UL) {
+        uint32_t cs = DK_SRX_CS(channel);
+        data = DK_SRX_DATA(channel);                        /* reading DATA clears the ready flag */
+        if ((cs & DK_SRX_CS_CRC_ERR) != 0UL) {
+            s = DK_E_DEVICE;
+        } else {
+            for (i = 0U; i < 6U; i++) { g_sent_nib[channel][i] = (uint8_t)((data >> (20U - (4U * i))) & 0xFUL); }
+            *fresh = 1U;
+        }
+    }
+    for (i = 0U; i < 6U; i++) { nibbles[i] = g_sent_nib[channel][i]; }
+    return s;
+}
