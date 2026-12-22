@@ -137,6 +137,13 @@
       "action": "Clone the repository."
     },
     {
+      "id": "devkit_MPC5744P:package:releaseTooOld",
+      "severity": "error",
+      "paths": "both",
+      "condition": "The package script runs on a MATLAB release older than R2023a.",
+      "action": "Package on R2023a or newer; the built toolbox runs on R2018b or newer."
+    },
+    {
       "id": "devkit_MPC5744P:package:sharedMissing",
       "severity": "error",
       "paths": "both",
@@ -205,6 +212,13 @@
       "paths": "both",
       "condition": "Target firmware identity or protocol version does not match the host.",
       "action": "Rebuild and flash the PIL application."
+    },
+    {
+      "id": "devkit_MPC5744P:pil:noTargetFramework",
+      "severity": "error",
+      "paths": "tlc",
+      "condition": "PIL registration runs on a release without the target framework.",
+      "action": "Register PIL on a newer release with Embedded Coder."
     },
     {
       "id": "devkit_MPC5744P:pil:protocol",

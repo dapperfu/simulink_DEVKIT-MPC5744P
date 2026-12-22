@@ -6,11 +6,12 @@ function objs = dk_tlc_register_pil(transport, varargin)
 % Constraints: Not run against a board here; PIL-A-CAN and PIL-A-UART remain PENDING (plan OI list).
 % Reference: Req: PIL-002, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: PIL-004, plans/20261222_125834_path-a-sfunction-tlc-target.md
-arguments
-    transport (1,:) char {mustBeMember(transport, {'uart', 'can'})}
+if ~any(strcmp(transport, {'uart', 'can'}))
+    error('devkit_MPC5744P:param:badValue', 'transport must be ''uart'' or ''can'', not ''%s''.', transport);
 end
-arguments (Repeating)
-    varargin
+if isempty(meta.package.fromName('target'))
+    error('devkit_MPC5744P:pil:noTargetFramework', ...
+        'This MATLAB release has no target framework for PIL registration. Use a newer release with Embedded Coder.');
 end
 opts = struct('Port', 17725, 'Device', '/dev/ttyUSB0', 'Interface', 'can0', 'Register', true);
 for k = 1:2:numel(varargin)

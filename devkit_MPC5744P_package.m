@@ -1,4 +1,4 @@
-function result = devkit_MPC5744P_package(options)
+function result = devkit_MPC5744P_package(varargin)
 % Purpose: Build one installable .mltbx holding the root entry points and both target distributions.
 % Rationale: Files are staged outside the source tree from git's tracked file list, so a clean
 %   checkout packages the same way as a working one and build products never leak in; MEX files
@@ -13,12 +13,23 @@ function result = devkit_MPC5744P_package(options)
 % Reference: Req: DP-015-1, plans/20261222_125834_path-a-sfunction-tlc-target.md
 %
 %   r = devkit_MPC5744P_package('Kind', 'development', 'Version', '0.1.0')
-arguments
-    options.Kind (1,:) char {mustBeMember(options.Kind, {'development', 'release'})} = 'development'
-    options.Version (1,:) char {mustMatchSemver(options.Version)} = '0.1.0'
-    options.OutDir (1,:) char = fullfile(tempdir, 'devkit_MPC5744P_package')
-    options.Evidence (1,:) char = ''
+%
+% Packaging is a maintainer step and needs R2023a or newer (matlab.addons.toolbox.ToolboxOptions);
+% the toolbox it builds runs on R2018b or newer.
+v = sscanf(version, '%d.%d');
+if v(1) < 9 || (v(1) == 9 && v(2) < 14)  % R2023a is MATLAB 9.14
+    error('devkit_MPC5744P:package:releaseTooOld', ...
+        'Packaging needs MATLAB R2023a or newer; this is %s. Package on a newer release; the toolbox itself runs on R2018b.', version('-release'));
 end
+p = inputParser;
+p.FunctionName = mfilename;
+p.addParameter('Kind', 'development', @(v) any(strcmp(v, {'development', 'release'})));
+p.addParameter('Version', '0.1.0', @ischar);
+p.addParameter('OutDir', fullfile(tempdir, 'devkit_MPC5744P_package'), @ischar);
+p.addParameter('Evidence', '', @ischar);
+p.parse(varargin{:});
+options = p.Results;
+mustMatchSemver(options.Version);
 root = fileparts(mfilename('fullpath'));
 identifier = 'b7f3d0a2-5c4e-4e8b-9a61-5744f0d1ca7e';
 stage = fullfile(options.OutDir, 'stage');
@@ -76,7 +87,7 @@ end
 manifest = struct('toolbox', 'devkit_MPC5744P', 'identifier', identifier, 'version', options.Version, ...
     'kind', options.Kind, 'source_commit', commit, 'libraries', libs, 'files', dk_hashes(stage));
 manifestFile = fullfile(stage, 'devkit_MPC5744P_manifest.json');
-dk_write_text(manifestFile, jsonencode(manifest, 'PrettyPrint', true));
+dk_write_text(manifestFile, jsonencode(manifest, 'PrettyPrint', true));  % maintainer-only script (R2023a+)
 
 name = 'devkit_MPC5744P';
 if strcmp(options.Kind, 'development')
@@ -90,8 +101,7 @@ opts.Summary = 'S-Function/TLC and System object Simulink targets for NXP DEVKIT
 opts.Description = sprintf('%s package built from %s.', options.Kind, commit);
 opts.ToolboxMatlabPath = {stage};
 opts.OutputFile = out;
-opts.MinimumMatlabRelease = 'R2026b';
-opts.MaximumMatlabRelease = 'R2026b';
+opts.MinimumMatlabRelease = 'R2018b';
 opts.SupportedPlatforms.Glnxa64 = true;
 opts.SupportedPlatforms.Win64 = false;
 opts.SupportedPlatforms.Maci64 = false;
