@@ -82,7 +82,8 @@ classdef tInit < matlab.unittest.TestCase
             stamp = dir(pathdef);
             devkit_MPC5744P_init('tlc');
             tc.verifyEqual(find_system('type', 'block_diagram'), loaded);
-            tc.verifyEqual(dir(pathdef).datenum, stamp.datenum);
+            info = dir(pathdef);
+            tc.verifyEqual(info.datenum, stamp.datenum);
             devkit_MPC5744P_cleanup('tlc');
         end
     end

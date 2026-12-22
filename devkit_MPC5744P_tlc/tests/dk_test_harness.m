@@ -5,10 +5,14 @@ function model = dk_test_harness(model, folder)
 % Assumptions: devkit_MPC5744P_tlc is on the path and its MEX files are built.
 % Reference: Req: ST-02, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: SIL-003, plans/20261222_125834_path-a-sfunction-tlc-target.md
-arguments
-    model (1,:) char = 'dk_tlc_harness'
-    folder (1,:) char = pwd
+if nargin < 1
+    model = 'dk_tlc_harness';
 end
+validateattributes(model, {'char'}, {}, mfilename, 'model');
+if nargin < 2
+    folder = pwd;
+end
+validateattributes(folder, {'char'}, {}, mfilename, 'folder');
 lib = 'devkit_MPC5744P_tlc';
 load_system(lib);
 if bdIsLoaded(model)
