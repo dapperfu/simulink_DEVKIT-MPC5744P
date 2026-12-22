@@ -51,12 +51,12 @@ fclose(fid);
 end
 
 function t = dk_ctype(ty)
-map = struct('boolean', 'uint8_t', 'uint8', 'uint8_t', 'uint16', 'uint16_t', 'uint32', 'uint32_t', 'double', 'double');
+map = struct('boolean', 'uint8_t', 'uint8', 'uint8_t', 'uint16', 'uint16_t', 'uint32', 'uint32_t', 'single', 'float', 'double', 'double');
 t = map.(ty);
 end
 
 function t = dk_sstype(ty)
-map = struct('boolean', 'SS_BOOLEAN', 'uint8', 'SS_UINT8', 'uint16', 'SS_UINT16', 'uint32', 'SS_UINT32', 'double', 'SS_DOUBLE');
+map = struct('boolean', 'SS_BOOLEAN', 'uint8', 'SS_UINT8', 'uint16', 'SS_UINT16', 'uint32', 'SS_UINT32', 'single', 'SS_SINGLE', 'double', 'SS_DOUBLE');
 t = map.(ty);
 end
 
