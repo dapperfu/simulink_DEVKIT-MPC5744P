@@ -118,12 +118,28 @@ classdef (Abstract) DriverBlock < matlab.System & coder.ExternalDependency
             if isempty(map)
                 map = jsondecode(fileread(fullfile(devkit_MPC5744P_coder.DriverBlock.sharedRoot(), 'board', 'board_map.json')));
             end
-            names = {map.aliases.alias};
+            entries = map.aliases;
+            if ~iscell(entries)
+                entries = num2cell(entries);
+            end
+            names = cellfun(@(e) e.alias, entries, 'UniformOutput', false);
             k = find(strcmp(names, alias), 1);
             if isempty(k)
                 devkit_MPC5744P_coder.diag('unknownAlias', alias);
             end
-            a = map.aliases(k);
+            a = entries{k};
+        end
+
+        function v = aliasPad(alias)
+            % [pad index, active-low flag] of a pad alias; folded at code generation.
+            a = devkit_MPC5744P_coder.DriverBlock.boardAlias(alias);
+            v = double([devkit_MPC5744P_coder.DriverBlock.padIndex(a.pad), strcmp(a.polarity, 'active-low')]);
+        end
+
+        function v = aliasAdc(alias)
+            % [ADC module, channel] of an analog alias; folded at code generation.
+            a = devkit_MPC5744P_coder.DriverBlock.boardAlias(alias);
+            v = double([a.module, a.channel]);
         end
 
         function checkRange(name, value, lo, hi)
