@@ -35,42 +35,6 @@
         "--initialize-matlab-on-startup=true",
         "--matlab-display-mode=nodesktop"
       ]
-    },
-    "matlab5": {
-      "command": "matlab-mcp-server",
-      "args": [
-        "--matlab-root=/opt/MATLAB/R2026b",
-        "--matlab-session-mode=new",
-        "--initialize-matlab-on-startup=true",
-        "--matlab-display-mode=nodesktop"
-      ]
-    },
-    "matlab6": {
-      "command": "matlab-mcp-server",
-      "args": [
-        "--matlab-root=/opt/MATLAB/R2026b",
-        "--matlab-session-mode=new",
-        "--initialize-matlab-on-startup=true",
-        "--matlab-display-mode=nodesktop"
-      ]
-    },
-    "matlab7": {
-      "command": "matlab-mcp-server",
-      "args": [
-        "--matlab-root=/opt/MATLAB/R2026b",
-        "--matlab-session-mode=new",
-        "--initialize-matlab-on-startup=true",
-        "--matlab-display-mode=nodesktop"
-      ]
-    },
-    "matlab8": {
-      "command": "matlab-mcp-server",
-      "args": [
-        "--matlab-root=/opt/MATLAB/R2026b",
-        "--matlab-session-mode=new",
-        "--initialize-matlab-on-startup=true",
-        "--matlab-display-mode=nodesktop"
-      ]
     }
   }
 }
