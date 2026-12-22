@@ -44,6 +44,8 @@ static uint32_t g_stm;
 static uint8_t g_tsens_on;
 static uint32_t g_swt_timeout;
 static uint8_t g_rgm_on;
+static uint8_t g_etm_on[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
+static uint32_t g_etm_period[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 static uint32_t g_pwm_freq[DK_PWM_MODULES][DK_PWM_SUBMODULES];
 static uint16_t g_adc_inj[DK_ADC_MODULES][DK_ADC_CHANNELS];
 static uint32_t g_rgm_cause;
@@ -171,6 +173,8 @@ void dk_host_reset(void)
     g_tsens_on = 0U;
     g_swt_timeout = 0U;
     g_rgm_on = 0U;
+    memset(g_etm_on, 0, sizeof(g_etm_on));
+    memset(g_etm_period, 0, sizeof(g_etm_period));
     memset(g_pwm_freq, 0, sizeof(g_pwm_freq));
     memset(g_adc_inj, 0, sizeof(g_adc_inj));
     g_rgm_cause = 0U;
@@ -607,5 +611,43 @@ dk_status_t dk_pwm_set(uint8_t module, uint8_t submodule, float duty)
     d = (d < 0.0) ? 0.0 : ((d > 1.0) ? 1.0 : d);
     (void)snprintf(val, sizeof(val), "%.4f", d);
     trace("w", key, val);
+    return DK_OK;
+}
+
+/*
+ * Purpose: Host model of eTimer period capture.
+ * Rationale: Stimulus etimer.<m>.<c> is the period captured in that step; 0 or no record means no
+ *            new capture, so the last period is held with fresh = 0, as on the target (DP-011).
+ * Reference: Req: HW-05, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel)
+{
+    if ((module >= DK_ETIMER_MODULES) || (channel >= DK_ETIMER_CHANNELS)) { return DK_E_PARAM; }
+    g_etm_on[module][channel] = 1U;
+    g_etm_period[module][channel] = 0U;
+    return DK_OK;
+}
+
+dk_status_t dk_etimer_capture_read(uint8_t module, uint8_t channel, uint32_t *period, uint8_t *fresh)
+{
+    char key[KEY_LEN];
+    char val[12];
+    dk_status_t f;
+    const char *v;
+    unsigned long x;
+    if ((module >= DK_ETIMER_MODULES) || (channel >= DK_ETIMER_CHANNELS) || (period == NULL) || (fresh == NULL)) { return DK_E_PARAM; }
+    if (g_etm_on[module][channel] == 0U) { return DK_E_DEVICE; }
+    *fresh = 0U;
+    (void)snprintf(key, sizeof(key), "etimer.%u.%u", (unsigned)module, (unsigned)channel);
+    v = take(key, &f);
+    if (f != DK_OK) { *period = g_etm_period[module][channel]; return f; }
+    x = (v == NULL) ? 0UL : strtoul(v, NULL, 10);
+    if (x != 0UL) {
+        g_etm_period[module][channel] = (uint32_t)x;
+        *fresh = 1U;
+    }
+    *period = g_etm_period[module][channel];
+    (void)snprintf(val, sizeof(val), "%lu", (unsigned long)*period);
+    trace("r", key, val);
     return DK_OK;
 }
