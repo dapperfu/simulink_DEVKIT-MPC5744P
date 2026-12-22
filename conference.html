@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>simulink_DEVKIT-MPC5744P — 24-Hour Progress Brief</title>
+<style>
+  :root {
+    --mw-blue: #0076A8;
+    --mw-blue-dark: #004B87;
+    --mw-orange: #E16E25;
+    --mw-orange-dark: #C45400;
+    --ink: #1A1A1A;
+    --gray: #616161;
+    --rule: #DADADA;
+    --panel: #F5F5F5;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: var(--ink); background: #fff; line-height: 1.5; }
+  header { background: linear-gradient(90deg, var(--mw-blue-dark), var(--mw-blue)); color: #fff; padding: 40px 8vw 32px; border-bottom: 6px solid var(--mw-orange); }
+  header .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 13px; opacity: .85; }
+  header h1 { margin: 8px 0 6px; font-size: 34px; font-weight: 700; }
+  header p { margin: 0; font-size: 17px; opacity: .92; max-width: 60em; }
+  main { padding: 32px 8vw 56px; max-width: 1400px; }
+  h2 { color: var(--mw-blue-dark); font-size: 22px; border-bottom: 2px solid var(--rule); padding-bottom: 6px; margin-top: 44px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-top: 8px; }
+  .kpi { background: var(--panel); border-top: 4px solid var(--mw-blue); padding: 16px 18px; }
+  .kpi .n { font-size: 34px; font-weight: 700; color: var(--mw-blue-dark); }
+  .kpi .l { color: var(--gray); font-size: 14px; }
+  .kpi.accent { border-top-color: var(--mw-orange); }
+  .kpi.accent .n { color: var(--mw-orange-dark); }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 24px; }
+  .card { border: 1px solid var(--rule); padding: 18px 22px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; color: var(--mw-blue); }
+  .card ul { margin: 0; padding-left: 20px; }
+  .card li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { background: var(--mw-blue); color: #fff; text-align: left; padding: 8px 10px; }
+  td { padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+  tr:nth-child(even) td { background: #FAFAFA; }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 2px; background: #E3F1F8; color: var(--mw-blue-dark); }
+  .tag.pend { background: #FCEBDD; color: var(--mw-orange-dark); }
+  .bars { display: flex; align-items: flex-end; gap: 10px; height: 160px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+  .bar { flex: 1; background: var(--mw-blue); position: relative; min-height: 2px; }
+  .bar span { position: absolute; top: -20px; width: 100%; text-align: center; font-size: 12px; color: var(--gray); }
+  .bar-l { display: flex; gap: 10px; font-size: 12px; color: var(--gray); }
+  .bar-l div { flex: 1; text-align: center; }
+  .blocker { border-left: 6px solid var(--mw-orange); background: #FFF6EF; padding: 18px 22px; }
+  .blocker h3 { margin: 0 0 6px; color: var(--mw-orange-dark); }
+  pre.code { background: #1E2A36; color: #E6EDF3; padding: 14px 16px; font-family: Consolas, Menlo, monospace; font-size: 12.5px; line-height: 1.45; overflow-x: auto; white-space: pre; border-left: 4px solid var(--mw-orange); }
+  pre.code b { color: #FFB27A; font-weight: 700; }
+  footer { color: var(--gray); font-size: 13px; padding: 20px 8vw; border-top: 1px solid var(--rule); }
+  code { font-family: Consolas, Menlo, monospace; font-size: 13px; background: var(--panel); padding: 0 4px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Progress brief · 22 December 2026</div>
+  <h1>NXP MPC5744P DEVKIT Block Set for Simulink</h1>
+  <p>The last 24 hours of a solo developer: two parallel implementation paths, a Level-2 C MEX S-Function + TLC block set (Path A) and an Embedded Coder MATLAB System block set (Path B), sharing one hardware abstraction layer.</p>
+</header>
+<main>
+
+<h2>At a glance (last 24 hours)</h2>
+<div class="kpis">
+  <div class="kpi"><div class="n">343</div><div class="l">non-merge commits, each one atomic and traced to requirements</div></div>
+  <div class="kpi accent"><div class="n">1</div><div class="l">developer</div></div>
+  <div class="kpi"><div class="n">15</div><div class="l">block IDs touched (DK-0013 … DK-0028)</div></div>
+  <div class="kpi"><div class="n">11</div><div class="l">blocks promoted from stub to real driver-backed blocks</div></div>
+  <div class="kpi"><div class="n">12</div><div class="l">new peripheral drivers in <code>dk_hal</code> (host model + target driver)</div></div>
+  <div class="kpi"><div class="n">1,554</div><div class="l">file changes (incl. vendored XCP stack)</div></div>
+</div>
+
+<h2>Commit activity by hour (22 Dec)</h2>
+<div class="bars">
+  <div class="bar" style="height:20%"><span>25</span></div>
+  <div class="bar" style="height:9%"><span>11</span></div>
+  <div class="bar" style="height:13%"><span>16</span></div>
+  <div class="bar" style="height:52%"><span>63</span></div>
+  <div class="bar" style="height:100%;background:var(--mw-orange)"><span>122</span></div>
+  <div class="bar" style="height:52%"><span>63</span></div>
+  <div class="bar" style="height:30%"><span>36</span></div>
+  <div class="bar" style="height:6%"><span>7</span></div>
+</div>
+<div class="bar-l"><div>00:00</div><div>01:00</div><div>07:00</div><div>12:00</div><div>13:00</div><div>14:00</div><div>15:00</div><div>16:00</div></div>
+
+<h2>Highlights</h2>
+<div class="grid2">
+  <div class="card">
+    <h3>Path A — S-Function + TLC</h3>
+    <ul>
+      <li>New real blocks: External Interrupt, Temperature Sensor, SWT Watchdog, Reset Cause, ADC Injected, FlexPWM, eTimer Capture, FlexCAN Status, LIN Master, DSPI Transfer, SENT Receive.</li>
+      <li>Each ships S-Function, block TLC, library entry, help page and coverage-matrix row; ST-01 confirms inlined code.</li>
+      <li>Generator gained single-precision ports and a string parameter type; all 46 existing generated files stay byte-identical.</li>
+      <li>Readable block masks: labels for every parameter, dropdowns, a 144-entry pad list.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Path B — Embedded Coder System objects</h3>
+    <ul>
+      <li>Paired DK-0013 … DK-0018 with Path A by re-vendoring the shared HAL; classes regenerated from JSON.</li>
+      <li>Behavior tests mirror the C host tests; BlockBehaviorTest + BlockInterfaceTest pass 68/68.</li>
+      <li>Resource binding rejects conflicts (e.g. LIN + UART on one LINFlexD); ResourceBindingTest 11/11 in real R2018a.</li>
+      <li>Host SIL cross-mode test: same vectors through normal sim and SIL, reports the first divergent sample.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Shared HAL &amp; XCP</h3>
+    <ul>
+      <li>12 <code>dk_hal</code> peripherals, each with a deterministic host model and an MPC5744P driver with bounded waits.</li>
+      <li>Reworked vendored xcp-c into multi-instance servers; new <code>dk_xcp</code> over FlexCAN/LINFlexD on target and SocketCAN/TCP for SIL.</li>
+      <li>Requirements XCP-012 … XCP-012-4 added for CAN and UART XCP server blocks.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Release reach, examples &amp; tooling</h3>
+    <ul>
+      <li>Minimum release lowered from R2026b to R2018a/b; library and examples exported to old formats, failures fixed after a real R2018a run.</li>
+      <li>HelloWorld example generated for both backends from one spec, with a shared DBC (CAN 0x1D0–0x1D3) and XCP parameters.</li>
+      <li>Automatic example-layout tool: no overlapping blocks, all names shown, lines rerouted.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>Block status</h2>
+<table>
+  <tr><th>ID</th><th>Block</th><th>Path A (TLC)</th><th>Path B (Coder)</th><th>Board</th></tr>
+  <tr><td>DK-0013</td><td>SIUL2 External Interrupt</td><td><span class="tag">real</span></td><td><span class="tag">paired, passing</span></td><td><span class="tag pend">pending</span></td></tr>
+  <tr><td>DK-0014</td><td>ADC Injected Conversion</td><td><span class="tag">real</span></td><td><span class="tag">paired, passing</span></td><td><span class="tag pend">pending</span></td></tr>
+  <tr><td>DK-0015</td><td>FlexPWM Output</td><td><span class="tag">real</span></td><td><span class="tag">paired, passing</span></td><td><span class="tag pend">pending</span></td></tr>
+  <tr><td>DK-0016</td><td>eTimer Capture</td><td><span class="tag">real</span></td><td><span class="tag">paired, passing</span></td><td><span class="tag pend">pending</span></td></tr>
+  <tr><td>DK-0017</td><td>FlexCAN Status</td><td><span class="tag">real</span></td><td><span class="tag">paired, passing</span></td><td><span class="tag pend">pending</span></td></tr>
+  <tr><td>DK-0018</td><td>LIN Master</td><td><span class="tag">real</span></td><td><span class="tag">paired, passing</span></td><td><span class="tag pend">pending</span></td></tr>
+  <tr><td>DK-0019</td><td>DSPI Transfer</td><td><span class="tag">real</span></td><td>—</td><td><span class="tag pend">pending</span></td></tr>
+  <tr><td>DK-0020</td><td>SENT Receive</td><td><span class="tag">real</span></td><td>—</td><td><span class="tag pend">pending</span></td></tr>
+  <tr><td>DK-0021</td><td>Temperature Sensor</td><td><span class="tag">real</span></td><td><span class="tag">paired, passing</span></td><td><span class="tag pend">pending</span></td></tr>
+  <tr><td>DK-0023</td><td>Reset Cause</td><td><span class="tag">real</span></td><td><span class="tag">paired, passing</span></td><td><span class="tag pend">pending</span></td></tr>
+  <tr><td>DK-0024</td><td>SWT Watchdog</td><td><span class="tag">real</span></td><td><span class="tag">paired, passing</span></td><td><span class="tag pend">pending</span></td></tr>
+  <tr><td>DK-0027/28</td><td>XCP Server (CAN / UART)</td><td><span class="tag pend">planned</span></td><td><span class="tag pend">planned</span></td><td>—</td></tr>
+</table>
+<p style="color:var(--gray);font-size:13px">Target register layouts for several drivers are marked UNVERIFIED in the source until checked against the reference manual and on hardware.</p>
+
+<h2>Traceability: requirement → plan → code → commit</h2>
+<p>Each commit and each source function carries the same requirement IDs, so an auditor can walk from <code>reqs/</code> to a plan, to the code, to the commit and back. Both samples below are copied from the repository as they are.</p>
+<div class="grid2">
+  <div class="card">
+    <h3>Commit message with ISO 26262 fields (commit 40c0b88)</h3>
+<pre class="code">Make DK-0020 SENT Receive a real block wired to dk_sent, with its
+S-Function, TLC, library entry, help page and coverage row C-0038.
+ST-01 confirms the inlined call; the board result is pending and the
+SRX module's presence is unverified.
+<b>Requirements: HW-09, DP-004-1, DP-011</b>
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Prompt: Implement Path A (Level-2 C MEX S-Function + block TLC) of the
+requirements in reqs/, using plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md
+as the spec narrative.
+Context: Block layer of DK-0020.
+Justification: DP-011 rejects stub blocks.
+
+<b>ISO 26262 traceability:</b>
+- Safety requirements: N/A
+- ASIL: UNASSESSED
+- Work product: Software unit design and implementation,
+  ISO 26262-6:2018 clause 8
+- Change request: N/A
+- Impact analysis: No safety claim is made for this toolbox
+  (DP-015-4); the change affects only the Path A target files
+  named in the commit.
+- Verification: PENDING
+
+Technical details:
+- Model: Opus 5.5
+- IDE: Claude N/A
+- Code style: MathWorks MATLAB guidelines, MISRA C:2012 for C
+- Dependencies: MATLAB R2026b, Simulink, Simulink Coder
+- Tokens: 4000
+
+Co-Authored-By: Claude Opus 5.5 &lt;noreply@anthropic.com&gt;</pre>
+  </div>
+  <div class="card">
+    <h3>Source comment (shared/blocks/c/dk_blocks.c)</h3>
+<pre class="code">/*
+ * Purpose: DK-0013 SIUL2 External Interrupt block: edge count since start.
+ * <b>Reference: Req: HW-01, plans/20261222_125834_path-a-sfunction-tlc-target.md</b>
+ */
+uint8_t dk_blk_external_interrupt_init(uint16_t pad, uint8_t eirq, uint8_t edge)
+{
+    return (uint8_t)dk_eirq_init(pad, eirq, edge);
+}</pre>
+    <ul>
+      <li><b>HW-01</b>: the requirement ID in <code>reqs/</code>; the same ID is on the commit's <code>Requirements:</code> line.</li>
+      <li><b>plans/…md</b>: the timestamped plan whose TODO this code completes, committed on its own before any code.</li>
+      <li>The TODO checkoff is in the same commit as the code that completes it.</li>
+      <li>One file per commit, so <code>git log -S HW-01</code> lists every change for a requirement.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>Current blocker</h2>
+<div class="blocker">
+  <h3>No Embedded Coder license available to an individual developer</h3>
+  <p>Path B (the Embedded Coder backend) can be simulated and unit-tested, but code generation, SIL and PIL runs need Embedded Coder. Its trial license is offered only to members of an organization; as an individual, "not part of an organisation," I cannot get one legally right now. The HelloWorld_coder example therefore stays on the default target, and Coder-dependent tests are skipped rather than claimed as passing.</p>
+  <p><strong>Ask:</strong> a trial, evaluation or home/individual Embedded Coder license, or a MathWorks contact who can sponsor one.</p>
+</div>
+
+</main>
+<footer>Figures from <code>git log --all --since="24 hours ago" --no-merges</code> on the project repository, 22 Dec 2026. MATLAB, Simulink and Embedded Coder are trademarks of The MathWorks, Inc.; this is an independent project, not affiliated with or endorsed by MathWorks.</footer>
+</body>
+</html>
