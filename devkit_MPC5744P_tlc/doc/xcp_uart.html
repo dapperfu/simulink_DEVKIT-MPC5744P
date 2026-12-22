@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>XCP Server on UART</title></head><body>
+<h1>XCP Server on UART (DK-0028)</h1>
+<p>Capability row XCP-012. Path A: <code>sfun_dk5744p_xcp_uart</code> with block TLC. Path B: the matching System object block. Both call <code>dk_blk_xcp_uart_init/_step</code>.</p>
+<h2>Inputs</h2><p>None.</p>
+<h2>Outputs</h2><p>None.</p>
+<h2>Parameters</h2><table border="1"><tr><th>name</th><th>type</th><th>default</th><th>min</th><th>max</th><th>unit</th></tr><tr><td>instance</td><td>uint8</td><td>0</td><td>0</td><td>1</td><td></td></tr><tr><td>baud</td><td>uint32</td><td>115200</td><td>1200</td><td>2000000</td><td>bit/s</td></tr><tr><td>max_cto</td><td>uint16</td><td>64</td><td>8</td><td>248</td><td>bytes</td></tr><tr><td>max_dto</td><td>uint16</td><td>64</td><td>8</td><td>248</td><td>bytes</td></tr><tr><td>max_daq</td><td>uint16</td><td>8</td><td>1</td><td>8</td><td></td></tr><tr><td>max_odt_entries</td><td>uint16</td><td>256</td><td>1</td><td>256</td><td></td></tr><tr><td>station_id</td><td>string</td><td>DEVKIT_MPC5744P</td><td>1</td><td>31</td><td></td></tr><tr><td>sample_time</td><td>double</td><td>0.01</td><td>-1</td><td>1000000</td><td>s</td></tr></table>
+<h2>Sample time</h2><p>Parameter sample_time: -1 inherits, otherwise a positive discrete period. Parameters are not tunable.</p>
+<h2>Resources claimed</h2><p><code>xcp:uart</code>, <code>uarttx:{instance}</code>, <code>uartrx:{instance}</code>, <code>uartbaud:{instance}=xcp</code></p>
+<h2>Status output</h2><p>0 OK, 1 parameter, 2 direction, 3 timeout, 4 busy, 5 overflow, 6 bus-off, 7 device (dk_status_t)</p>
+<h2>Simulation limitations</h2><p>Simulation and host SIL use the deterministic host driver model: inputs come from the dkvec stimulus file named by DK_HOST_STIM and driver calls are written to DK_HOST_TRACE. No electrical or timing behavior is modeled.</p>
+<h2>Requirements</h2><p>XCP-012, DP-001, DP-004, DP-016-1</p></body></html>

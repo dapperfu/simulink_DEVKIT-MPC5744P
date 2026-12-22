@@ -15,7 +15,8 @@
   ],
   "resource_rules": {
     "exclusive": "<kind>:<instance> may have one owner",
-    "shared": "<kind>:<instance>=<value> may have many owners only when every value is equal; the module is initialized once"
+    "shared": "<kind>:<instance>=<value> may have many owners only when every value is equal; the module is initialized once",
+    "xcp": "xcp:<transport> is exclusive, so a model has at most one XCP server per transport (XCP-012-1). XCP blocks claim canbitrate/uartbaud with the value xcp, so any other block on the same FlexCAN or LINFlexD instance is a conflict (XCP-012-2)."
   },
   "status_type": "uint8",
   "status_doc": "0 OK, 1 parameter, 2 direction, 3 timeout, 4 busy, 5 overflow, 6 bus-off, 7 device (dk_status_t)",
@@ -2158,7 +2159,6 @@
       "name": "xcp_can",
       "title": "XCP Server on CAN",
       "hw_row": "XCP-012",
-      "doc": "One XCP server per transport (exclusive xcp:<transport>). canbitrate/uartbaud=xcp makes any other block on the same instance a build conflict (XCP-012-2).",
       "params": [
         {
           "name": "module",
@@ -2289,7 +2289,6 @@
       "name": "xcp_uart",
       "title": "XCP Server on UART",
       "hw_row": "XCP-012",
-      "doc": "One XCP server per transport (exclusive xcp:<transport>). canbitrate/uartbaud=xcp makes any other block on the same instance a build conflict (XCP-012-2).",
       "params": [
         {
           "name": "instance",

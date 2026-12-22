@@ -38,10 +38,10 @@ Parameters:
 - [x] Save this plan to `plans/` and commit it
 - [x] Amend XCP-003 and add HW/XCP requirements for DK-0027/DK-0028 in `reqs/` (own commit)
 - [x] Rework `third_party/xcp-c` to per-server instances (core, CAN glue, SocketCAN, POSIX) with a two-server host test
-- [ ] Add DK-0027/DK-0028 to `devkit_blocks.json` with coverage rows
+- [x] Add DK-0027/DK-0028 to `devkit_blocks.json` with coverage rows C-0042/C-0043
 - [x] Shared C: `shared/xcp/c/dk_xcp` server per transport, budget checks, base-rate service/event API on vendored xcp-c
 - [x] Host back ends: SocketCAN and POSIX TCP links (`DK_XCP_HOST_LINK`), `DK_XCP_HOST_LINK=off` to run without a link
-- [ ] Path A: S-Functions, TLCs, library entries, help pages
+- [x] Path A: S-Functions, TLCs, library entries, help pages (MATLAB ST-01 re-run pending: MCP stopped responding)
 - [ ] Path B: System objects, library entries, help pages
 - [ ] Model-level checks: one block per transport, peripheral clash, budget overflow
 - [ ] Tests: host config/trace tests, ST-01 inlined call, duplicate/clash negative tests

@@ -165,6 +165,13 @@
       "action": "Select a listed value."
     },
     {
+      "id": "devkit_MPC5744P:param:identifier",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A text parameter (XCP station ID) is not an A2L identifier.",
+      "action": "Use letters, digits and _, not starting with a digit."
+    },
+    {
       "id": "devkit_MPC5744P:param:notScalar",
       "severity": "error",
       "paths": "both",
@@ -184,6 +191,13 @@
       "paths": "both",
       "condition": "Sample time is neither -1 nor positive.",
       "action": "Set a discrete period."
+    },
+    {
+      "id": "devkit_MPC5744P:param:string",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A text parameter is not text or its length is outside the allowed range.",
+      "action": "Enter a quoted name of the allowed length."
     },
     {
       "id": "devkit_MPC5744P:pil:aborted",

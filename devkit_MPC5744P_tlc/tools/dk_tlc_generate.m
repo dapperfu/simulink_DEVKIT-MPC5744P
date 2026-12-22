@@ -119,14 +119,14 @@ if hasStr
     L{end+1} = '            size_t n = mxGetNumberOfElements(a), j;';
     L{end+1} = '            const char *t;';
     L{end+1} = '            if (!mxIsChar(a) || (double)n < k_min[i] || (double)n > k_max[i]) {';
-    L{end+1} = '                sprintf(msg, "devkit_MPC5744P:param:string: parameter %s of %s must be text of %g to %g characters. Enter a quoted name.", k_name[i], ssGetPath(S), k_min[i], k_max[i]);';
+    L{end+1} = '                snprintf(msg, sizeof(msg), "devkit_MPC5744P:param:string: parameter %s of %s must be text of %g to %g characters. Enter a quoted name.", k_name[i], ssGetPath(S), k_min[i], k_max[i]);';
     L{end+1} = '                ssSetErrorStatus(S, msg); return;';
     L{end+1} = '            }';
     L{end+1} = '            t = PS(S, i);';
     L{end+1} = '            for (j = 0; j < n; j++) {';
     L{end+1} = '                char c = t[j];';
     L{end+1} = '                if (!((c >= ''A'' && c <= ''Z'') || (c >= ''a'' && c <= ''z'') || c == ''_'' || (j > 0 && c >= ''0'' && c <= ''9''))) {';
-    L{end+1} = '                    sprintf(msg, "devkit_MPC5744P:param:identifier: parameter %s of %s is ''%s''; use letters, digits and _ and start with a letter or _ (A2L identifier).", k_name[i], ssGetPath(S), t);';
+    L{end+1} = '                    snprintf(msg, sizeof(msg), "devkit_MPC5744P:param:identifier: %s of %.100s must be an A2L identifier: letters, digits and _, not starting with a digit.", k_name[i], ssGetPath(S));';
     L{end+1} = '                    ssSetErrorStatus(S, msg); return;';
     L{end+1} = '                }';
     L{end+1} = '            }';
