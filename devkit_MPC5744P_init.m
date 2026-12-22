@@ -71,11 +71,11 @@ setappdata(0, 'devkit_MPC5744P_init', state);
 end
 
 function dk_check_release()
-supported = {'26.2'};
-v = ver('MATLAB');
-if ~any(startsWith(v.Version, supported))
+% R2018b (MATLAB 9.5) is the minimum release; later releases, including the 25.x numbering, pass.
+v = sscanf(version, '%d.%d');
+if v(1) < 9 || (v(1) == 9 && v(2) < 5)
     error('devkit_MPC5744P:init:unsupportedRelease', ...
-        'MATLAB %s is not supported; supported releases: R2026b. Use a supported release.', v.Version);
+        'MATLAB %s is older than R2018b, the minimum release. Use R2018b or newer.', version('-release'));
 end
 products = {'Simulink', 'Simulink'; 'MATLAB_Coder', 'MATLAB Coder'; ...
     'Real-Time_Workshop', 'Simulink Coder'; 'RTW_Embedded_Coder', 'Embedded Coder'};
