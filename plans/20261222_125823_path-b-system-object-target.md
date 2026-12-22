@@ -59,11 +59,11 @@ Status codes (shared, `dk_status.h`): 0 OK, 1 BUSY, 2 TIMEOUT, 3 OVERFLOW, 4 BUS
 ## TODO
 
 - [x] Save this plan to `plans/20261222_125823_path-b-system-object-target.md` and commit it.
-- [ ] Shared block interface description and block ID map (DP-002-1, DP-004-1).
-- [ ] Board map with verification status (DP-007, HW-02).
-- [ ] Driver C interface headers and status codes.
-- [ ] Host driver model with stimulus, trace and fault injection (DP-011, SIL-002-1, SIL-003-1).
-- [ ] Target register drivers for SIUL2, ADC, PIT, STM, FlexCAN, LINFlexD (HW-01..HW-07).
+- [x] Shared block interface description and block ID map (DP-002-1, DP-004-1).
+- [x] Board map with verification status (DP-007, HW-02).
+- [x] Driver C interface headers and status codes.
+- [x] Host driver model with stimulus, trace and fault injection (DP-011, SIL-002-1, SIL-003-1).
+- [x] Target register drivers for SIUL2, ADC, PIT, STM, FlexCAN, LINFlexD (HW-01..HW-07).
 - [ ] External dependency class with link-time host/target selection (SIL-002-1, DP-003).
 - [ ] System object base class and diagnostics (DP-016-2).
 - [ ] System objects for every public block.
