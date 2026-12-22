@@ -6,8 +6,8 @@ function libFile = build_library(outDir)
 % Constraints: Fails if a block ID in the description has no class, or a class
 %   has no entry in the description.
 % Reference: Req: LIB-001, LIB-002, DP-002, DP-002-1, DP-004-1, plans/20261222_125823_path-b-system-object-target.md
-arguments
-    outDir (1,:) char = fileparts(fileparts(mfilename('fullpath')))
+if nargin < 1
+    outDir = fileparts(fileparts(mfilename('fullpath')));
 end
 shared = devkit_MPC5744P_coder.DriverBlock.sharedRoot();
 ifc = jsondecode(fileread(fullfile(shared, 'blocks', 'block_interfaces.json')));
@@ -51,7 +51,7 @@ for k = 1:numel(blocks)
     set_param(path, 'Tag', b.id);
 end
 libFile = fullfile(outDir, [lib '.slx']);
-save_system(lib, libFile);
+save_for_release(lib, libFile);
 end
 
 function t = toText(v)
