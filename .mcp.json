@@ -5,7 +5,8 @@
       "args": [
         "--matlab-session-mode=new",
         "--initialize-matlab-on-startup=true",
-        "--matlab-display-mode=nodesktop"
+        "--matlab-display-mode=nodesktop",
+        "--matlab-root=/opt/MATLAB/R2026b"
       ]
     },
     "matlab2": {
@@ -13,7 +14,8 @@
       "args": [
         "--matlab-session-mode=new",
         "--initialize-matlab-on-startup=true",
-        "--matlab-display-mode=nodesktop"
+        "--matlab-display-mode=nodesktop",
+        "--matlab-root=/opt/MATLAB/R2026b"
       ]
     },
     "matlab3": {
@@ -21,7 +23,8 @@
       "args": [
         "--matlab-session-mode=new",
         "--initialize-matlab-on-startup=true",
-        "--matlab-display-mode=nodesktop"
+        "--matlab-display-mode=nodesktop",
+        "--matlab-root=/opt/MATLAB/R2026b"
       ]
     },
     "matlab4": {
@@ -29,7 +32,8 @@
       "args": [
         "--matlab-session-mode=new",
         "--initialize-matlab-on-startup=true",
-        "--matlab-display-mode=nodesktop"
+        "--matlab-display-mode=nodesktop",
+        "--matlab-root=/opt/MATLAB/R2026b"
       ]
     },
     "matlab5": {
@@ -37,7 +41,8 @@
       "args": [
         "--matlab-session-mode=new",
         "--initialize-matlab-on-startup=true",
-        "--matlab-display-mode=nodesktop"
+        "--matlab-display-mode=nodesktop",
+        "--matlab-root=/opt/MATLAB/R2026b"
       ]
     }
   }
