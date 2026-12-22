@@ -31,7 +31,12 @@ for k = 1:numel(blocks)
     vals = struct();
     names = {};
     if ~isempty(b.params)
-        names = {b.params.name};
+        % Params decode as a cell array when only some have dropdown options.
+        p = b.params;
+        if ~iscell(p)
+            p = num2cell(p);
+        end
+        names = reshape(cellfun(@(q) q.name, p, 'UniformOutput', false), 1, []);
     end
     for n = names
         % Popups hold a label; the mask computes the numeric value as <name>_v.
