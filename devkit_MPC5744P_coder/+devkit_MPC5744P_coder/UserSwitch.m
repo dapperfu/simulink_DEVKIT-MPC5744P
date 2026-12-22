@@ -9,8 +9,13 @@ classdef UserSwitch < devkit_MPC5744P_coder.DriverBlock
     end
 
     properties (Nontunable)
-        % sw uint8, 0..1 0 SW1, 1 SW2
-        sw = 0
+        % sw Switch
+        sw = 'SW1'
+    end
+
+    properties (Constant, Hidden)
+        swSet = matlab.system.StringSet({'SW1', 'SW2'})
+        swValues = uint8([0 1])
     end
 
     methods
@@ -23,7 +28,6 @@ classdef UserSwitch < devkit_MPC5744P_coder.DriverBlock
         function validatePropertiesImpl(obj)
             validateSampleTime(obj);
             if coder.target('MATLAB')
-                devkit_MPC5744P_coder.DriverBlock.checkRange('sw', obj.sw, 0, 1);
             end
         end
 
@@ -31,14 +35,14 @@ classdef UserSwitch < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_user_switch_init', uint8(obj.sw));
+            st = coder.ceval('dk_blk_user_switch_init', obj.swValues(getIndex(obj.swSet, obj.sw)));
             obj.InitStatus = st;
         end
 
         function [pressed, status] = stepImpl(obj)
             c_pressed = zeros(1, 1, 'uint8');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_user_switch_step', uint8(obj.sw), coder.wref(c_pressed(1)), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_user_switch_step', obj.swValues(getIndex(obj.swSet, obj.sw)), coder.wref(c_pressed(1)), coder.wref(c_status(1)));
             pressed = c_pressed ~= 0;
             status = c_status;
             if obj.InitStatus ~= 0

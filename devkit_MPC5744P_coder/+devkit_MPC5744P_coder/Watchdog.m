@@ -9,7 +9,7 @@ classdef Watchdog < devkit_MPC5744P_coder.DriverBlock
     end
 
     properties (Nontunable)
-        % timeout_ms uint32, 1..10000 ms
+        % timeout_ms Timeout (ms, 1..10000)
         timeout_ms = 100
     end
 

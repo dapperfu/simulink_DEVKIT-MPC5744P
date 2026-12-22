@@ -68,4 +68,13 @@ void dk_blk_edma_transfer_step(uint8_t channel, uint8_t start, const uint8_t dat
 uint8_t dk_blk_adc_injected_init(uint8_t module, uint8_t channel);
 void dk_blk_adc_injected_step(uint8_t module, uint8_t channel, uint8_t trigger, uint16_t *value, uint8_t *fresh, uint8_t *status);
 
+uint8_t dk_blk_xcp_can_init(uint8_t module, uint32_t bitrate, uint32_t cro_id, uint32_t dto_id, uint8_t extended,
+                            uint16_t max_daq, uint16_t max_odt_entries, const char *station_id);
+void dk_blk_xcp_can_step(uint8_t module, uint32_t bitrate, uint32_t cro_id, uint32_t dto_id, uint8_t extended,
+                         uint16_t max_daq, uint16_t max_odt_entries, const char *station_id);
+uint8_t dk_blk_xcp_uart_init(uint8_t instance, uint32_t baud, uint16_t max_cto, uint16_t max_dto,
+                             uint16_t max_daq, uint16_t max_odt_entries, const char *station_id);
+void dk_blk_xcp_uart_step(uint8_t instance, uint32_t baud, uint16_t max_cto, uint16_t max_dto,
+                          uint16_t max_daq, uint16_t max_odt_entries, const char *station_id);
+
 #endif /* DK_BLOCKS_H */

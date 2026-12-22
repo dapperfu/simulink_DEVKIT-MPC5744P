@@ -141,6 +141,18 @@
       "coder": "devkit_MPC5744P_coder/SENT Receive"
     },
     {
+      "id": "DK-0027",
+      "name": "xcp_can",
+      "tlc": "devkit_MPC5744P_tlc/XCP Server on CAN",
+      "coder": "devkit_MPC5744P_coder/XCP Server on CAN"
+    },
+    {
+      "id": "DK-0028",
+      "name": "xcp_uart",
+      "tlc": "devkit_MPC5744P_tlc/XCP Server on UART",
+      "coder": "devkit_MPC5744P_coder/XCP Server on UART"
+    },
+    {
       "id": "DK-0022",
       "name": "edma_transfer",
       "tlc": "devkit_MPC5744P_tlc/eDMA Transfer",

@@ -9,10 +9,15 @@ classdef PitCounter < devkit_MPC5744P_coder.DriverBlock
     end
 
     properties (Nontunable)
-        % channel uint8, 0..3
-        channel = 0
-        % period_ticks uint32, 1..4294967295 ticks
+        % channel PIT channel
+        channel = 'PIT channel 0'
+        % period_ticks Period (ticks, 1..4294967295)
         period_ticks = 1000
+    end
+
+    properties (Constant, Hidden)
+        channelSet = matlab.system.StringSet({'PIT channel 0', 'PIT channel 1', 'PIT channel 2', 'PIT channel 3'})
+        channelValues = uint8([0 1 2 3])
     end
 
     methods
@@ -25,7 +30,6 @@ classdef PitCounter < devkit_MPC5744P_coder.DriverBlock
         function validatePropertiesImpl(obj)
             validateSampleTime(obj);
             if coder.target('MATLAB')
-                devkit_MPC5744P_coder.DriverBlock.checkRange('channel', obj.channel, 0, 3);
                 devkit_MPC5744P_coder.DriverBlock.checkRange('period_ticks', obj.period_ticks, 1, 4294967295);
             end
         end
@@ -34,14 +38,14 @@ classdef PitCounter < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_pit_counter_init', uint8(obj.channel), uint32(obj.period_ticks));
+            st = coder.ceval('dk_blk_pit_counter_init', obj.channelValues(getIndex(obj.channelSet, obj.channel)), uint32(obj.period_ticks));
             obj.InitStatus = st;
         end
 
         function [elapsed, status] = stepImpl(obj)
             c_elapsed = zeros(1, 1, 'uint32');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_pit_counter_step', uint8(obj.channel), uint32(obj.period_ticks), coder.wref(c_elapsed(1)), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_pit_counter_step', obj.channelValues(getIndex(obj.channelSet, obj.channel)), uint32(obj.period_ticks), coder.wref(c_elapsed(1)), coder.wref(c_status(1)));
             elapsed = c_elapsed;
             status = c_status;
             if obj.InitStatus ~= 0

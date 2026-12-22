@@ -13,7 +13,7 @@ classdef (Abstract) DriverBlock < matlab.System & coder.ExternalDependency
     % Reference: Req: DP-001, DP-003, DP-004-1, DP-011, SIL-002-1, LIB-002, plans/20261222_125823_path-b-system-object-target.md
 
     properties (Nontunable)
-        % sample_time Discrete period in seconds, -1 inherits
+        % sample_time Sample time (s, -1 = inherited)
         sample_time = 0.01
     end
 
@@ -99,6 +99,49 @@ classdef (Abstract) DriverBlock < matlab.System & coder.ExternalDependency
 
         function root = sharedRoot()
             root = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'shared');
+        end
+
+        function v = paramValue(cls, name, raw)
+            % Numeric value of a block parameter as the C functions see it.
+            % Dropdown parameters hold a label; others hold a number or its text.
+            % Reference: plans/20261222_155722_readable-mask-dropdowns.md
+            [labels, values] = devkit_MPC5744P_coder.DriverBlock.paramOptions(cls, name);
+            if ~isempty(labels) && any(strcmp(labels, raw))
+                v = double(values(strcmp(labels, raw)));
+            elseif ischar(raw) || isstring(raw)
+                v = str2double(raw);
+            else
+                v = double(raw);
+            end
+        end
+
+        function s = paramLabel(cls, name, value)
+            % Dialog text for a numeric value: its label for a dropdown, else the number.
+            % Reference: plans/20261222_155722_readable-mask-dropdowns.md
+            if ischar(value) || isstring(value)
+                value = str2double(value);
+            end
+            [labels, values] = devkit_MPC5744P_coder.DriverBlock.paramOptions(cls, name);
+            if isempty(labels)
+                s = num2str(value, 17);
+            elseif any(values == value)
+                s = labels{values == value};
+            else
+                devkit_MPC5744P_coder.diag('outOfRange', name, value, min(values), max(values));
+            end
+        end
+
+        function [labels, values] = paramOptions(cls, name)
+            % Labels and values of a dropdown parameter; empty when it is an edit field.
+            mc = meta.class.fromName(cls);
+            props = mc.PropertyList;
+            set = props(strcmp({props.Name}, [name 'Set']));
+            labels = {};
+            values = [];
+            if ~isempty(set)
+                labels = cellstr(getAllowedValues(set.DefaultValue));
+                values = double(props(strcmp({props.Name}, [name 'Values'])).DefaultValue);
+            end
         end
 
         function checkRange(name, value, lo, hi)

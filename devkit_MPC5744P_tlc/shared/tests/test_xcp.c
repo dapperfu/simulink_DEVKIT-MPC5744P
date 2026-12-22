@@ -13,6 +13,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if !defined(DK_XCP_TARGET_LINK) && !defined(DK_XCP_HOST_LINK)
+#define DK_XCP_HOST_LINK
+#endif
 #if defined(DK_XCP_HOST_LINK)
 #include <arpa/inet.h>
 #include <netinet/in.h>

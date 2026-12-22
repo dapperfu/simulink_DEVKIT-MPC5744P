@@ -3,11 +3,13 @@ function files = dk_tlc_generate(outDir)
 % Rationale: Ports, types, ranges and defaults are declared once (DP-004-1); generating the C and TLC
 %   from that description keeps both in step with Path B, which validates against the same file.
 % Assumptions: Every block has a matching dk_blk_<name>_init/_step pair in shared/blocks/c.
-% Constraints: Parameters are non-tunable scalars; the last S-Function parameter is sample_time.
+% Constraints: Parameters are non-tunable numeric scalars or strings (type "string": min/max are length
+%   bounds and the value must be an A2L identifier, XCP-004-2); the last S-Function parameter is sample_time.
 % Reference: Req: DP-004-1, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: DP-001, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: DP-016-2, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: LIB-002, plans/20261222_125834_path-a-sfunction-tlc-target.md
+% Reference: Req: XCP-012, plans/20261222_154813_xcp-server-config-blocks.md
 if nargin < 1
     outDir = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'sfun');
 end
@@ -52,7 +54,7 @@ fclose(fid);
 end
 
 function t = dk_ctype(ty)
-map = struct('boolean', 'uint8_t', 'uint8', 'uint8_t', 'uint16', 'uint16_t', 'uint32', 'uint32_t', 'single', 'float', 'double', 'double');
+map = struct('boolean', 'uint8_t', 'uint8', 'uint8_t', 'uint16', 'uint16_t', 'uint32', 'uint32_t', 'single', 'float', 'double', 'double', 'string', 'const char *');
 t = map.(ty);
 end
 
@@ -83,13 +85,26 @@ L{end+1} = '';
 L{end+1} = sprintf('#define NPARAMS %d', np);
 mins = cellfun(@(p) dk_num(p.min), blk.allParams, 'UniformOutput', false);
 maxs = cellfun(@(p) dk_num(p.max), blk.allParams, 'UniformOutput', false);
-ints = cellfun(@(p) num2str(~strcmp(p.type, 'double')), blk.allParams, 'UniformOutput', false);
+ints = cellfun(@(p) num2str(~any(strcmp(p.type, {'double', 'string'}))), blk.allParams, 'UniformOutput', false);
+strs = cellfun(@(p) num2str(strcmp(p.type, 'string')), blk.allParams, 'UniformOutput', false);
+hasStr = any(strcmp(strs, '1'));
 names = cellfun(@(p) ['"' p.name '"'], blk.allParams, 'UniformOutput', false);
 L{end+1} = sprintf('static const double k_min[NPARAMS] = { %s };', strjoin(mins, ', '));
 L{end+1} = sprintf('static const double k_max[NPARAMS] = { %s };', strjoin(maxs, ', '));
 L{end+1} = sprintf('static const int k_int[NPARAMS] = { %s };', strjoin(ints, ', '));
 L{end+1} = sprintf('static const char *k_name[NPARAMS] = { %s };', strjoin(names, ', '));
 L{end+1} = '#define P(i) (mxGetScalar(ssGetSFcnParam(S, (i))))';
+if hasStr
+    L{end+1} = sprintf('static const int k_str[NPARAMS] = { %s };', strjoin(strs, ', '));
+    L{end+1} = '#define DK_STR_MAX 64';
+    L{end+1} = 'static char k_sbuf[NPARAMS][DK_STR_MAX];';
+    L{end+1} = '/* String parameter i as a C string; the mask check has bounded its length. */';
+    L{end+1} = 'static const char *PS(SimStruct *S, int i)';
+    L{end+1} = '{';
+    L{end+1} = '    if (mxGetString(ssGetSFcnParam(S, i), k_sbuf[i], DK_STR_MAX) != 0) { k_sbuf[i][0] = ''\0''; }';
+    L{end+1} = '    return k_sbuf[i];';
+    L{end+1} = '}';
+end
 L{end+1} = '';
 L{end+1} = '#define MDL_CHECK_PARAMETERS';
 L{end+1} = 'static void mdlCheckParameters(SimStruct *S)';
@@ -99,6 +114,25 @@ L{end+1} = '    int i;';
 L{end+1} = '    for (i = 0; i < NPARAMS; i++) {';
 L{end+1} = '        const mxArray *a = ssGetSFcnParam(S, i);';
 L{end+1} = '        double v;';
+if hasStr
+    L{end+1} = '        if (k_str[i]) {';
+    L{end+1} = '            size_t n = mxGetNumberOfElements(a), j;';
+    L{end+1} = '            const char *t;';
+    L{end+1} = '            if (!mxIsChar(a) || (double)n < k_min[i] || (double)n > k_max[i]) {';
+    L{end+1} = '                sprintf(msg, "devkit_MPC5744P:param:string: parameter %s of %s must be text of %g to %g characters. Enter a quoted name.", k_name[i], ssGetPath(S), k_min[i], k_max[i]);';
+    L{end+1} = '                ssSetErrorStatus(S, msg); return;';
+    L{end+1} = '            }';
+    L{end+1} = '            t = PS(S, i);';
+    L{end+1} = '            for (j = 0; j < n; j++) {';
+    L{end+1} = '                char c = t[j];';
+    L{end+1} = '                if (!((c >= ''A'' && c <= ''Z'') || (c >= ''a'' && c <= ''z'') || c == ''_'' || (j > 0 && c >= ''0'' && c <= ''9''))) {';
+    L{end+1} = '                    sprintf(msg, "devkit_MPC5744P:param:identifier: parameter %s of %s is ''%s''; use letters, digits and _ and start with a letter or _ (A2L identifier).", k_name[i], ssGetPath(S), t);';
+    L{end+1} = '                    ssSetErrorStatus(S, msg); return;';
+    L{end+1} = '                }';
+    L{end+1} = '            }';
+    L{end+1} = '            continue;';
+    L{end+1} = '        }';
+end
 L{end+1} = '        if (!mxIsDouble(a) || mxIsComplex(a) || mxGetNumberOfElements(a) != 1) {';
 L{end+1} = '            sprintf(msg, "devkit_MPC5744P:param:notScalar: parameter %s of %s must be a real double scalar. Enter one numeric value.", k_name[i], ssGetPath(S));';
 L{end+1} = '            ssSetErrorStatus(S, msg); return;';
@@ -147,7 +181,7 @@ L{end+1} = '    ssSetOffsetTime(S, 0, 0.0);';
 L{end+1} = '    ssSetModelReferenceSampleTimeDefaultInheritance(S);';
 L{end+1} = '}';
 L{end+1} = '';
-pargs = cellfun(@(p) sprintf('(%s)P(%d)', dk_ctype(p.type), find(cellfun(@(q) strcmp(q.name, p.name), blk.allParams)) - 1), blk.params, 'UniformOutput', false);
+pargs = cellfun(@(p) dk_c_arg(p, find(cellfun(@(q) strcmp(q.name, p.name), blk.allParams)) - 1), blk.params, 'UniformOutput', false);
 L{end+1} = '#define MDL_START';
 L{end+1} = 'static void mdlStart(SimStruct *S)';
 L{end+1} = '{';
@@ -187,9 +221,13 @@ if isempty(blk.params)
     L{end+1} = '    (void)S;';
 else
     for k = 1:numel(blk.params)
-        L{end+1} = sprintf('    real_T p%d = P(%d);', k-1, k-1); %#ok<AGROW>
+        if strcmp(blk.params{k}.type, 'string')
+            L{end+1} = sprintf('    const char *p%d = PS(S, %d);', k-1, k-1); %#ok<AGROW>
+        else
+            L{end+1} = sprintf('    real_T p%d = P(%d);', k-1, k-1); %#ok<AGROW>
+        end
     end
-    fmt = strjoin(cellfun(@(p) sprintf('SSWRITE_VALUE_NUM, "%s", p%d', p.name, find(cellfun(@(q) strcmp(q.name, p.name), blk.params)) - 1), blk.params, 'UniformOutput', false), ', ');
+    fmt = strjoin(cellfun(@(p) sprintf('%s, "%s", p%d', dk_rtw_kind(p.type), p.name, find(cellfun(@(q) strcmp(q.name, p.name), blk.params)) - 1), blk.params, 'UniformOutput', false), ', ');
     L{end+1} = sprintf('    if (!ssWriteRTWParamSettings(S, %d, %s)) { return; }', numel(blk.params), fmt);
 end
 L{end+1} = '}';
@@ -211,7 +249,7 @@ end
 end
 
 function txt = dk_sfun_tlc(blk)
-pargs = cellfun(@(p) sprintf('(%s)%%<CAST("Number", SFcnParamSettings.%s)>%s', dk_ctype(p.type), p.name, dk_suffix(p.type)), blk.params, 'UniformOutput', false);
+pargs = cellfun(@dk_tlc_arg, blk.params, 'UniformOutput', false);
 args = pargs;
 for k = 1:numel(blk.inputs)
     p = blk.inputs{k};
@@ -244,6 +282,30 @@ L{end+1} = sprintf('  /* %s %s */', blk.id, blk.title);
 L{end+1} = sprintf('  dk_blk_%s_step(%s);', blk.name, strjoin(args, ', '));
 L{end+1} = '%endfunction';
 txt = [strjoin(L, newline) newline];
+end
+
+function s = dk_c_arg(p, idx)
+if strcmp(p.type, 'string')
+    s = sprintf('PS(S, %d)', idx);
+else
+    s = sprintf('(%s)P(%d)', dk_ctype(p.type), idx);
+end
+end
+
+function s = dk_rtw_kind(ty)
+if strcmp(ty, 'string')
+    s = 'SSWRITE_VALUE_QSTR';
+else
+    s = 'SSWRITE_VALUE_NUM';
+end
+end
+
+function s = dk_tlc_arg(p)
+if strcmp(p.type, 'string')
+    s = sprintf('"%%<SFcnParamSettings.%s>"', p.name);
+else
+    s = sprintf('(%s)%%<CAST("Number", SFcnParamSettings.%s)>%s', dk_ctype(p.type), p.name, dk_suffix(p.type));
+end
 end
 
 function s = dk_suffix(ty)

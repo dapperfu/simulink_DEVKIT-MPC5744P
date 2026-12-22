@@ -9,12 +9,19 @@ classdef FlexpwmOutput < devkit_MPC5744P_coder.DriverBlock
     end
 
     properties (Nontunable)
-        % module uint8, 0..1
-        module = 0
-        % submodule uint8, 0..3
-        submodule = 0
-        % frequency_hz uint32, 1..1000000 Hz
+        % module FlexPWM module
+        module = 'FlexPWM_0'
+        % submodule Submodule
+        submodule = 'Submodule 0'
+        % frequency_hz PWM frequency (Hz, 1..1000000)
         frequency_hz = 20000
+    end
+
+    properties (Constant, Hidden)
+        moduleSet = matlab.system.StringSet({'FlexPWM_0', 'FlexPWM_1'})
+        moduleValues = uint8([0 1])
+        submoduleSet = matlab.system.StringSet({'Submodule 0', 'Submodule 1', 'Submodule 2', 'Submodule 3'})
+        submoduleValues = uint8([0 1 2 3])
     end
 
     methods
@@ -27,8 +34,6 @@ classdef FlexpwmOutput < devkit_MPC5744P_coder.DriverBlock
         function validatePropertiesImpl(obj)
             validateSampleTime(obj);
             if coder.target('MATLAB')
-                devkit_MPC5744P_coder.DriverBlock.checkRange('module', obj.module, 0, 1);
-                devkit_MPC5744P_coder.DriverBlock.checkRange('submodule', obj.submodule, 0, 3);
                 devkit_MPC5744P_coder.DriverBlock.checkRange('frequency_hz', obj.frequency_hz, 1, 1000000);
             end
         end
@@ -37,13 +42,13 @@ classdef FlexpwmOutput < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_flexpwm_output_init', uint8(obj.module), uint8(obj.submodule), uint32(obj.frequency_hz));
+            st = coder.ceval('dk_blk_flexpwm_output_init', obj.moduleValues(getIndex(obj.moduleSet, obj.module)), obj.submoduleValues(getIndex(obj.submoduleSet, obj.submodule)), uint32(obj.frequency_hz));
             obj.InitStatus = st;
         end
 
         function status = stepImpl(obj, duty)
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_flexpwm_output_step', uint8(obj.module), uint8(obj.submodule), uint32(obj.frequency_hz), single(duty), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_flexpwm_output_step', obj.moduleValues(getIndex(obj.moduleSet, obj.module)), obj.submoduleValues(getIndex(obj.submoduleSet, obj.submodule)), uint32(obj.frequency_hz), single(duty), coder.wref(c_status(1)));
             status = c_status;
             if obj.InitStatus ~= 0
                 status = obj.InitStatus;

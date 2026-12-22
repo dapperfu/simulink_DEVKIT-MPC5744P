@@ -9,10 +9,17 @@ classdef AdcInjected < devkit_MPC5744P_coder.DriverBlock
     end
 
     properties (Nontunable)
-        % module uint8, 0..3
-        module = 0
-        % channel uint8, 0..15
-        channel = 0
+        % module ADC module
+        module = 'ADC_0'
+        % channel ADC channel
+        channel = 'Channel 0'
+    end
+
+    properties (Constant, Hidden)
+        moduleSet = matlab.system.StringSet({'ADC_0', 'ADC_1', 'ADC_2', 'ADC_3'})
+        moduleValues = uint8([0 1 2 3])
+        channelSet = matlab.system.StringSet({'Channel 0', 'Channel 1', 'Channel 2', 'Channel 3', 'Channel 4', 'Channel 5', 'Channel 6', 'Channel 7', 'Channel 8', 'Channel 9', 'Channel 10', 'Channel 11', 'Channel 12', 'Channel 13', 'Channel 14', 'Channel 15'})
+        channelValues = uint8([0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15])
     end
 
     methods
@@ -25,8 +32,6 @@ classdef AdcInjected < devkit_MPC5744P_coder.DriverBlock
         function validatePropertiesImpl(obj)
             validateSampleTime(obj);
             if coder.target('MATLAB')
-                devkit_MPC5744P_coder.DriverBlock.checkRange('module', obj.module, 0, 3);
-                devkit_MPC5744P_coder.DriverBlock.checkRange('channel', obj.channel, 0, 15);
             end
         end
 
@@ -34,7 +39,7 @@ classdef AdcInjected < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_adc_injected_init', uint8(obj.module), uint8(obj.channel));
+            st = coder.ceval('dk_blk_adc_injected_init', obj.moduleValues(getIndex(obj.moduleSet, obj.module)), obj.channelValues(getIndex(obj.channelSet, obj.channel)));
             obj.InitStatus = st;
         end
 
@@ -42,7 +47,7 @@ classdef AdcInjected < devkit_MPC5744P_coder.DriverBlock
             c_value = zeros(1, 1, 'uint16');
             c_fresh = zeros(1, 1, 'uint8');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_adc_injected_step', uint8(obj.module), uint8(obj.channel), uint8(trigger), coder.wref(c_value(1)), coder.wref(c_fresh(1)), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_adc_injected_step', obj.moduleValues(getIndex(obj.moduleSet, obj.module)), obj.channelValues(getIndex(obj.channelSet, obj.channel)), uint8(trigger), coder.wref(c_value(1)), coder.wref(c_fresh(1)), coder.wref(c_status(1)));
             value = c_value;
             fresh = c_fresh ~= 0;
             status = c_status;

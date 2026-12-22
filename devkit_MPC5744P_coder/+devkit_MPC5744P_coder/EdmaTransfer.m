@@ -11,8 +11,13 @@ classdef EdmaTransfer < devkit_MPC5744P_coder.DriverBlock
     end
 
     properties (Nontunable)
-        % channel uint8, 0..15
-        channel = 0
+        % channel eDMA channel
+        channel = 'Channel 0'
+    end
+
+    properties (Constant, Hidden)
+        channelSet = matlab.system.StringSet({'Channel 0', 'Channel 1', 'Channel 2', 'Channel 3', 'Channel 4', 'Channel 5', 'Channel 6', 'Channel 7', 'Channel 8', 'Channel 9', 'Channel 10', 'Channel 11', 'Channel 12', 'Channel 13', 'Channel 14', 'Channel 15'})
+        channelValues = uint8([0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15])
     end
 
     methods
@@ -25,7 +30,6 @@ classdef EdmaTransfer < devkit_MPC5744P_coder.DriverBlock
         function validatePropertiesImpl(obj)
             validateSampleTime(obj);
             if coder.target('MATLAB')
-                devkit_MPC5744P_coder.DriverBlock.checkRange('channel', obj.channel, 0, 15);
             end
         end
 
@@ -33,14 +37,14 @@ classdef EdmaTransfer < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks_planned.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_edma_transfer_init', uint8(obj.channel));
+            st = coder.ceval('dk_blk_edma_transfer_init', obj.channelValues(getIndex(obj.channelSet, obj.channel)));
             obj.InitStatus = st;
         end
 
         function [done, status] = stepImpl(obj, start)
             c_done = zeros(1, 1, 'uint8');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_edma_transfer_step', uint8(obj.channel), uint8(start), coder.wref(c_done(1)), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_edma_transfer_step', obj.channelValues(getIndex(obj.channelSet, obj.channel)), uint8(start), coder.wref(c_done(1)), coder.wref(c_status(1)));
             done = c_done ~= 0;
             status = c_status;
             if obj.InitStatus ~= 0

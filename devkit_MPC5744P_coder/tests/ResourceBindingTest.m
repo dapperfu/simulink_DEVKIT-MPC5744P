@@ -30,7 +30,12 @@ classdef ResourceBindingTest < matlab.unittest.TestCase
 
     methods
         function add(tc, libBlock, name, varargin)
-            add_block(['devkit_MPC5744P_coder/' libBlock], [tc.Model '/' name], varargin{:});
+            dst = [tc.Model '/' name];
+            add_block(['devkit_MPC5744P_coder/' libBlock], dst);
+            cls = get_param(dst, 'System');
+            for k = 1:2:numel(varargin)
+                set_param(dst, varargin{k}, devkit_MPC5744P_coder.DriverBlock.paramLabel(cls, varargin{k}, varargin{k + 1}));
+            end
         end
     end
 
@@ -38,6 +43,13 @@ classdef ResourceBindingTest < matlab.unittest.TestCase
         function aliasAndPadAreOneResource(tc)
             tc.add('Board RGB LED Channel', 'led', 'color', '0');
             tc.add('SIUL2 Digital Output', 'do', 'pad', '43');
+            tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit_MPC5744P:resource:conflict');
+        end
+
+        function linAndUartOnOneInstanceConflict(tc)
+            % LIN master claims uarttx/uartrx of its LINFlexD instance (DK-0018).
+            tc.add('LINFlexD LIN Master', 'lin', 'instance', '0');
+            tc.add('LINFlexD UART Transmit', 'uart', 'instance', '0');
             tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit_MPC5744P:resource:conflict');
         end
 
