@@ -25,7 +25,7 @@ int main(int argc, char **argv)
     f = fopen(stim, "w");
     fputs("# dkvec v1\n0,gpio.5,1\n2,gpio.5,0\n0,adc.0.3,5000\n1,adc.0.3,100\n1,fault.adc.0.3,3\n"
           "1,can.0.rx,123:0102\n0,uart.1.rx,AABBCCDDEE\n"
-          "0,rgm.0,00010004\n1,fault.swt.0,3\n0,tsens.0,30.5\n2,tsens.0,200\n1,fault.tsens.0,3\n0,eirq.4,0\n1,eirq.4,1\n3,eirq.4,0\n4,eirq.4,1\n0,eirq.5,0\n1,eirq.5,1\n2,eirq.5,0\n", f);
+          "0,adc.0.3.inj,700\n1,adc.0.3.inj,9000\n2,fault.adc.0.3.inj,3\n0,rgm.0,00010004\n1,fault.swt.0,3\n0,tsens.0,30.5\n2,tsens.0,200\n1,fault.tsens.0,3\n0,eirq.4,0\n1,eirq.4,1\n3,eirq.4,0\n4,eirq.4,1\n0,eirq.5,0\n1,eirq.5,1\n2,eirq.5,0\n", f);
     fclose(f);
     remove(tr);
     setenv("DK_HOST_STIM", stim, 1);
@@ -89,6 +89,15 @@ int main(int argc, char **argv)
         CHECK(dk_rgm_init() == DK_OK);
         CHECK(dk_rgm_cause(&rc) == DK_OK && rc == 0x00010004U);
         CHECK(dk_rgm_cause(&rc) == DK_OK && rc == 0x00010004U);
+    }
+    {   /* DK-0014: untriggered holds, triggered converts, clamp, fault keeps last value */
+        uint16_t iv = 1U; uint8_t fr = 9U;
+        CHECK(dk_adc_inject(0U, 3U, 0U, &iv, &fr) == DK_OK && fr == 0U && iv == 0U);
+        CHECK(dk_adc_inject(0U, 3U, 1U, &iv, &fr) == DK_OK && fr == 1U && iv == 700U);
+        CHECK(dk_adc_inject(0U, 3U, 0U, &iv, &fr) == DK_OK && fr == 0U && iv == 700U);
+        CHECK(dk_adc_inject(0U, 3U, 1U, &iv, &fr) == DK_OK && fr == 1U && iv == 4095U);
+        CHECK(dk_adc_inject(0U, 3U, 1U, &iv, &fr) == DK_E_TIMEOUT && fr == 0U && iv == 4095U);
+        CHECK(dk_adc_inject(1U, 3U, 1U, &iv, &fr) == DK_E_DEVICE);
     }
     f = fopen(tr, "r");
     CHECK(f != NULL);
