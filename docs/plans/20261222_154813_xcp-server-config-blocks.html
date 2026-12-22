@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>xcp-server-config-blocks</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<div class="site-nav"><a href="../index.html">&larr; simulink_DEVKIT-MPC5744P docs</a></div>
+<header id="title-block-header">
+<h1 class="title">xcp-server-config-blocks</h1>
+</header>
+<h1 id="xcp-server-configuration-blocks-dk-0027-can-dk-0028-uart">XCP
+server configuration blocks (DK-0027 CAN, DK-0028 UART)</h1>
+<h2 id="goal">Goal</h2>
+<p>Each block library (Path A S-Function/TLC and Path B MATLAB System)
+gets XCP configuration blocks. A block in a model enables the XCP server
+for that transport and sets its parameters.</p>
+<h2 id="decisions-from-user-qa-2026-12-22">Decisions (from user Q&amp;A,
+2026-12-22)</h2>
+<ol type="1">
+<li>XCP-003 is amended first: the XCP block is the single enable/config
+point; still no per-signal blocks, prefixes, storage classes or
+hand-edited A2L.</li>
+<li>Both libraries get the blocks, from one definition in
+<code>shared/blocks/devkit_blocks.json</code> (DP-004-1).</li>
+<li>Transports: CAN (FlexCAN) and UART (LINFlexD / XCP on SxI). No
+Ethernet.</li>
+<li>Two blocks: DK-0027 “XCP Server on CAN”, DK-0028 “XCP Server on
+UART”.</li>
+<li>At most one XCP block per transport per model; a second one fails
+the update/build.</li>
+<li>Mask parameters: transport settings, DAQ/ODT limits and command
+buffer size (XCP-007-1 budget), event channels per model rate, station
+ID / A2L name override (XCP-010-1). No seed&amp;key in this plan.</li>
+<li>A peripheral clash with another block (e.g. same FlexCAN instance as
+CAN Transmit) or a budget overflow fails the build and names both
+blocks.</li>
+<li>Server runs in the base-rate step: commands polled there, DAQ events
+fired per rate. WCET goes into the DP-014 timing evidence.</li>
+<li>No ports. Pure configuration block; the icon shows transport and key
+settings.</li>
+<li>Host simulation/SIL runs the real server:
+<code>third_party/xcp-c</code> POSIX (UART as pty/TCP) and SocketCAN
+back ends, so an XCP tool can connect.</li>
+</ol>
+<p>Parameters: - CAN: FlexCAN instance, bitrate, CRO ID, DTO ID,
+extended IDs, max DLC. - UART: LINFlexD instance, baud rate. - Both: max
+DAQ lists, max ODT entries, CTO/DTO size, station ID, event names.</p>
+<h2 id="todo">TODO</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Save this plan to
+<code>plans/</code> and commit it</label></li>
+<li><label><input type="checkbox" />Amend XCP-003 and add HW/XCP
+requirements for DK-0027/DK-0028 in <code>reqs/</code> (own
+commit)</label></li>
+<li><label><input type="checkbox" />Add DK-0027/DK-0028 to
+<code>devkit_blocks.json</code> with coverage rows</label></li>
+<li><label><input type="checkbox" />Shared C: <code>dk_xcp_cfg</code>
+config struct, build-time budget/clash checks, base-rate hook into
+<code>third_party/xcp-c</code></label></li>
+<li><label><input type="checkbox" />Host back ends: SocketCAN and POSIX
+server wired for SIL</label></li>
+<li><label><input type="checkbox" />Path A: S-Functions, TLCs, library
+entries, help pages</label></li>
+<li><label><input type="checkbox" />Path B: System objects, library
+entries, help pages</label></li>
+<li><label><input type="checkbox" />Model-level checks: one block per
+transport, peripheral clash, budget overflow</label></li>
+<li><label><input type="checkbox" />Tests: host config/trace tests,
+ST-01 inlined call, duplicate/clash negative tests</label></li>
+<li><label><input type="checkbox" />Add XCP block to the HelloWorld
+examples and update docs/README</label></li>
+</ul>
+</body>
+</html>
