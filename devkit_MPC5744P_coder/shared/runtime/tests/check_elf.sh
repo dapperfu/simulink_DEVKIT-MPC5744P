@@ -1,0 +1,18 @@
+#!/bin/sh
+# Purpose: Check a linked runtime ELF has what the board needs (DP-012).
+# Usage: check_elf.sh <elf> freertos|baremetal
+# Reference: plans/20261222_170714_freertos-runtime-wiring.md
+elf=$1
+rt=$2
+nm=/opt/e200-toolchain/bin/powerpc-unknown-eabi-llvm-nm
+rd=/opt/e200-toolchain/bin/powerpc-unknown-eabi-llvm-readelf
+need="main _start dk_rt_run dk_rt_board_init dk_rt_prof standin_step0 standin_step1 VTABLE IntcIsrVectorTable"
+if [ "$rt" = freertos ]; then
+  need="$need vTaskStartScheduler vPortTickISR vPortYieldISR IVOR4_Handler uxTaskGetStackHighWaterMark"
+fi
+syms=$($nm "$elf") || exit 1
+for s in $need; do
+  echo "$syms" | grep -q " $s\$" || { echo "$elf: missing $s"; exit 1; }
+done
+$rd -S "$elf" | grep -q " xcp_symbols " || { echo "$elf: no xcp_symbols section (dk_rt_prof not published to XCP)"; exit 1; }
+$rd -h "$elf" | grep -q "PowerPC" || { echo "$elf: not a PowerPC ELF"; exit 1; }

@@ -26,7 +26,10 @@ for k = 1:numel(required)
     end
 end
 % shared/xcp holds the shared A2L name rule (dk_xcp.identifier, XCP-004-1).
-folders = {root, fullfile(root, 'tools'), fullfile(root, 'shared', 'xcp')};
+% shared/runtime/codegen holds the generated main template, runtime build hook
+% and toolchain registration (DP-012).
+folders = {root, fullfile(root, 'tools'), fullfile(root, 'shared', 'xcp'), ...
+    fullfile(root, 'shared', 'runtime', 'codegen')};
 current = strsplit(path, pathsep);
 added = folders(~ismember(folders, current));
 if ~isempty(added)
