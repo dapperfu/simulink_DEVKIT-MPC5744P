@@ -1,0 +1,100 @@
+/*
+ * Purpose: MPC5744P peripheral base addresses and register offsets used by dk_hal_mpc5744p.c.
+ * Rationale: One table keeps every hardware address in a single reviewable place.
+ * Assumptions: UNVERIFIED. Values were written from memory of the MPC5744P reference manual and
+ *              NXP device header and have not been checked against RM rev 6 or run on a board.
+ *              Every value must be confirmed before bench use (open item OI-04).
+ * Reference: Req: HW-01, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-03, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-05, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-06, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-07, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+#ifndef DK_MPC5744P_REGS_H
+#define DK_MPC5744P_REGS_H
+
+#include <stdint.h>
+
+#define DK_REG32(a) (*(volatile uint32_t *)(a))
+#define DK_REG8(a)  (*(volatile uint8_t *)(a))
+
+/* SIUL2 */
+#define DK_SIUL2_BASE      0xFFFC0000UL
+#define DK_SIUL2_MSCR(n)   DK_REG32(DK_SIUL2_BASE + 0x240UL + (4UL * (uint32_t)(n)))
+#define DK_SIUL2_GPDO(n)   DK_REG8(DK_SIUL2_BASE + 0x1300UL + (uint32_t)(n))
+#define DK_SIUL2_GPDI(n)   DK_REG8(DK_SIUL2_BASE + 0x1500UL + (uint32_t)(n))
+#define DK_MSCR_OBE        0x02000000UL
+#define DK_MSCR_IBE        0x00080000UL
+#define DK_MSCR_PUE        0x00020000UL
+#define DK_MSCR_PUS        0x00010000UL
+
+/* PIT */
+#define DK_PIT_BASE        0xFFF84000UL
+#define DK_PIT_MCR         DK_REG32(DK_PIT_BASE + 0x000UL)
+#define DK_PIT_LDVAL(c)    DK_REG32(DK_PIT_BASE + 0x100UL + (0x10UL * (uint32_t)(c)))
+#define DK_PIT_CVAL(c)     DK_REG32(DK_PIT_BASE + 0x104UL + (0x10UL * (uint32_t)(c)))
+#define DK_PIT_TCTRL(c)    DK_REG32(DK_PIT_BASE + 0x108UL + (0x10UL * (uint32_t)(c)))
+#define DK_PIT_TFLG(c)     DK_REG32(DK_PIT_BASE + 0x10CUL + (0x10UL * (uint32_t)(c)))
+
+/* STM_0 */
+#define DK_STM_BASE        0xFC068000UL
+#define DK_STM_CR          DK_REG32(DK_STM_BASE + 0x00UL)
+#define DK_STM_CNT         DK_REG32(DK_STM_BASE + 0x04UL)
+
+/* SARADC_0..3 */
+#define DK_ADC_BASE0       0xFFE00000UL
+#define DK_ADC_BASE1       0xFBE00000UL
+#define DK_ADC_BASE2       0xFFE04000UL
+#define DK_ADC_BASE3       0xFBE04000UL
+#define DK_ADC_MCR_OFF     0x000UL
+#define DK_ADC_MSR_OFF     0x004UL
+#define DK_ADC_ISR_OFF     0x010UL
+#define DK_ADC_NCMR0_OFF   0x0A4UL
+#define DK_ADC_CDR_OFF(ch) (0x100UL + (4UL * (uint32_t)(ch)))
+#define DK_ADC_MCR_PWDN    0x00000001UL
+#define DK_ADC_MCR_NSTART  0x01000000UL
+#define DK_ADC_ISR_ECH     0x00000001UL
+#define DK_ADC_CDR_VALID   0x00080000UL
+#define DK_ADC_CDR_DATA    0x00000FFFUL
+
+/* FlexCAN_0..2 */
+#define DK_CAN_BASE0       0xFFEC0000UL
+#define DK_CAN_BASE1       0xFBEC0000UL
+#define DK_CAN_BASE2       0xFFED0000UL
+#define DK_CAN_MCR_OFF     0x000UL
+#define DK_CAN_CTRL1_OFF   0x004UL
+#define DK_CAN_ESR1_OFF    0x020UL
+#define DK_CAN_IFLAG1_OFF  0x030UL
+#define DK_CAN_RXIMR_OFF(n) (0x880UL + (4UL * (uint32_t)(n)))
+#define DK_CAN_MB_OFF(n)   (0x080UL + (16UL * (uint32_t)(n)))
+#define DK_CAN_MCR_MDIS    0x80000000UL
+#define DK_CAN_MCR_FRZ     0x40000000UL
+#define DK_CAN_MCR_HALT    0x10000000UL
+#define DK_CAN_MCR_FRZACK  0x01000000UL
+#define DK_CAN_MCR_SRXDIS  0x00020000UL
+#define DK_CAN_MCR_IRMQ    0x00010000UL
+#define DK_CAN_MCR_MAXMB   0x0000007FUL
+#define DK_CAN_ESR1_BOFF   0x00000020UL  /* FLTCONF bit 1: bus off */
+
+/* LINFlexD_0..1 */
+#define DK_LIN_BASE0       0xFFE8C000UL
+#define DK_LIN_BASE1       0xFBE8C000UL
+#define DK_LIN_LINCR1_OFF  0x00UL
+#define DK_LIN_LINSR_OFF   0x08UL
+#define DK_LIN_UARTCR_OFF  0x10UL
+#define DK_LIN_UARTSR_OFF  0x14UL
+#define DK_LIN_LINIBRR_OFF 0x28UL
+#define DK_LIN_LINFBRR_OFF 0x24UL
+#define DK_LIN_BDRL_OFF    0x38UL
+#define DK_LIN_BDRM_OFF    0x3CUL
+#define DK_LIN_UARTSR_DTF  0x00000002UL
+#define DK_LIN_UARTSR_DRF  0x00000004UL
+#define DK_LIN_UARTSR_RMB  0x00000200UL
+#define DK_LIN_UARTSR_BOF  0x00000080UL
+
+/* Clock assumed by the reference configuration: peripheral clocks below (OI-04). */
+#define DK_CLK_PERIPH_HZ   50000000UL
+#define DK_CLK_CAN_HZ      40000000UL
+#define DK_CLK_LIN_HZ      80000000UL
+
+#endif /* DK_MPC5744P_REGS_H */

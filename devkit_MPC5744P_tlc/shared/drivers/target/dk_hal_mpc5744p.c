@@ -1,0 +1,305 @@
+/*
+ * Purpose: MPC5744P implementation of dk_hal.h for target builds (polling mode).
+ * Rationale: Same C interface as the host model so generated code links unchanged (SIL-002-1).
+ *            Every wait is bounded by DK_SPIN_MAX iterations and returns DK_E_TIMEOUT (DP-010).
+ * Assumptions: Clocks, modes and pad muxing for CAN/LIN are set by startup code (HW-12, open).
+ *              Register addresses are UNVERIFIED (dk_mpc5744p_regs.h, OI-04).
+ * Constraints: No heap; static state only (DP-010-1). Interrupt and DMA modes are open (HW-11).
+ * Reference: Req: HW-01, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-03, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-05, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-06, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-07, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: DP-010, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: DP-010-1, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Verification: PENDING
+ */
+#include "dk_hal.h"
+#include "dk_mpc5744p_regs.h"
+
+#define DK_SPIN_MAX 100000UL
+#define DK_CAN_TX_MB 8U
+#define DK_CAN_RX_MB0 16U
+#define DK_CAN_RX_MBS 16U
+
+static uint8_t g_dir[DK_GPIO_PAD_MAX + 1U];
+static uint8_t g_cfg[DK_GPIO_PAD_MAX + 1U];
+static uint8_t g_adc_on[DK_ADC_MODULES];
+static uint8_t g_can_on[DK_CAN_MODULES];
+static uint8_t g_uart_on[DK_UART_INSTANCES];
+static uint32_t g_pit_period[DK_PIT_CHANNELS];
+static uint32_t g_can_rx_id[DK_CAN_MODULES][DK_CAN_RX_MBS];
+static uint32_t g_can_rx_mask[DK_CAN_MODULES][DK_CAN_RX_MBS];
+static uint8_t g_can_rx_used[DK_CAN_MODULES];
+
+static const uint32_t k_adc[DK_ADC_MODULES] = { DK_ADC_BASE0, DK_ADC_BASE1, DK_ADC_BASE2, DK_ADC_BASE3 };
+static const uint32_t k_can[DK_CAN_MODULES] = { DK_CAN_BASE0, DK_CAN_BASE1, DK_CAN_BASE2 };
+static const uint32_t k_lin[DK_UART_INSTANCES] = { DK_LIN_BASE0, DK_LIN_BASE1 };
+
+dk_status_t dk_gpio_init(uint16_t pad, dk_dir_t dir, dk_pull_t pull, uint8_t init_level)
+{
+    uint32_t mscr = 0UL;
+    if ((pad > DK_GPIO_PAD_MAX) || (pull > DK_PULL_DOWN) || (dir > DK_DIR_OUT)) { return DK_E_PARAM; }
+    if (dir == DK_DIR_OUT) {
+        DK_SIUL2_GPDO(pad) = (uint8_t)(init_level != 0U);   /* defined level before enabling the driver */
+        mscr = DK_MSCR_OBE | DK_MSCR_IBE;
+    } else {
+        mscr = DK_MSCR_IBE;
+        if (pull == DK_PULL_UP) { mscr |= DK_MSCR_PUE | DK_MSCR_PUS; }
+        if (pull == DK_PULL_DOWN) { mscr |= DK_MSCR_PUE; }
+    }
+    DK_SIUL2_MSCR(pad) = mscr;
+    g_dir[pad] = (uint8_t)dir;
+    g_cfg[pad] = 1U;
+    return DK_OK;
+}
+
+dk_status_t dk_gpio_write(uint16_t pad, uint8_t level)
+{
+    if (pad > DK_GPIO_PAD_MAX) { return DK_E_PARAM; }
+    if ((g_cfg[pad] == 0U) || (g_dir[pad] != (uint8_t)DK_DIR_OUT)) { return DK_E_DIR; }
+    DK_SIUL2_GPDO(pad) = (uint8_t)(level != 0U);
+    return DK_OK;
+}
+
+dk_status_t dk_gpio_read(uint16_t pad, uint8_t *level)
+{
+    if ((pad > DK_GPIO_PAD_MAX) || (level == 0)) { return DK_E_PARAM; }
+    if (g_cfg[pad] == 0U) { return DK_E_DIR; }
+    *level = (uint8_t)(DK_SIUL2_GPDI(pad) & 1U);
+    return DK_OK;
+}
+
+dk_status_t dk_adc_init(uint8_t module)
+{
+    uint32_t b;
+    uint32_t spin = 0UL;
+    if (module >= DK_ADC_MODULES) { return DK_E_PARAM; }
+    if (g_adc_on[module] != 0U) { return DK_OK; }          /* shared module initialized once (DP-009) */
+    b = k_adc[module];
+    DK_REG32(b + DK_ADC_MCR_OFF) &= ~DK_ADC_MCR_PWDN;
+    while (((DK_REG32(b + DK_ADC_MSR_OFF) & 0x7UL) != 0UL) && (spin < DK_SPIN_MAX)) { spin++; }
+    if (spin >= DK_SPIN_MAX) { return DK_E_TIMEOUT; }
+    g_adc_on[module] = 1U;
+    return DK_OK;
+}
+
+dk_status_t dk_adc_read(uint8_t module, uint8_t channel, uint16_t *raw)
+{
+    uint32_t b;
+    uint32_t cdr;
+    uint32_t spin = 0UL;
+    if ((module >= DK_ADC_MODULES) || (channel >= DK_ADC_CHANNELS) || (raw == 0)) { return DK_E_PARAM; }
+    if (g_adc_on[module] == 0U) { return DK_E_DEVICE; }
+    b = k_adc[module];
+    DK_REG32(b + DK_ADC_NCMR0_OFF) = (1UL << channel);
+    DK_REG32(b + DK_ADC_ISR_OFF) = DK_ADC_ISR_ECH;
+    DK_REG32(b + DK_ADC_MCR_OFF) |= DK_ADC_MCR_NSTART;
+    while (((DK_REG32(b + DK_ADC_ISR_OFF) & DK_ADC_ISR_ECH) == 0UL) && (spin < DK_SPIN_MAX)) { spin++; }
+    if (spin >= DK_SPIN_MAX) { return DK_E_TIMEOUT; }
+    cdr = DK_REG32(b + DK_ADC_CDR_OFF(channel));
+    if ((cdr & DK_ADC_CDR_VALID) == 0UL) { return DK_E_DEVICE; }
+    *raw = (uint16_t)(cdr & DK_ADC_CDR_DATA);
+    return DK_OK;
+}
+
+dk_status_t dk_pit_init(uint8_t channel, uint32_t period_ticks)
+{
+    if ((channel >= DK_PIT_CHANNELS) || (period_ticks == 0U)) { return DK_E_PARAM; }
+    DK_PIT_MCR = 0UL;                                       /* module enabled, runs in debug */
+    DK_PIT_TCTRL(channel) = 0UL;
+    DK_PIT_LDVAL(channel) = period_ticks - 1UL;
+    DK_PIT_TCTRL(channel) = 1UL;                            /* TEN */
+    g_pit_period[channel] = period_ticks;
+    return DK_OK;
+}
+
+dk_status_t dk_pit_read(uint8_t channel, uint32_t *elapsed)
+{
+    if ((channel >= DK_PIT_CHANNELS) || (elapsed == 0)) { return DK_E_PARAM; }
+    if (g_pit_period[channel] == 0U) { return DK_E_DEVICE; }
+    *elapsed = (g_pit_period[channel] - 1UL) - DK_PIT_CVAL(channel); /* down counter */
+    return DK_OK;
+}
+
+dk_status_t dk_stm_init(void)
+{
+    DK_STM_CR = 0x00000001UL;                               /* TEN, prescale 1 */
+    return DK_OK;
+}
+
+dk_status_t dk_stm_read(uint32_t *count)
+{
+    if (count == 0) { return DK_E_PARAM; }
+    *count = DK_STM_CNT;
+    return DK_OK;
+}
+
+/* Bit timing for 40 MHz CAN clock: 16 time quanta per bit, sample point 75 %. */
+static dk_status_t can_timing(uint32_t bitrate, uint32_t *ctrl1)
+{
+    uint32_t presdiv;
+    if ((bitrate == 0UL) || ((DK_CLK_CAN_HZ % (bitrate * 16UL)) != 0UL)) { return DK_E_PARAM; }
+    presdiv = (DK_CLK_CAN_HZ / (bitrate * 16UL)) - 1UL;
+    if (presdiv > 255UL) { return DK_E_PARAM; }
+    /* PRESDIV | RJW=3 | PSEG1=3 | PSEG2=3 | PROPSEG=6 => 1+7+4+4 = 16 tq */
+    *ctrl1 = (presdiv << 24) | (3UL << 22) | (3UL << 19) | (3UL << 16) | 6UL;
+    return DK_OK;
+}
+
+dk_status_t dk_can_init(uint8_t module, uint32_t bitrate)
+{
+    uint32_t b;
+    uint32_t ctrl1 = 0UL;
+    uint32_t spin = 0UL;
+    uint32_t i;
+    if (module >= DK_CAN_MODULES) { return DK_E_PARAM; }
+    if (can_timing(bitrate, &ctrl1) != DK_OK) { return DK_E_PARAM; }
+    if (g_can_on[module] != 0U) { return DK_OK; }
+    b = k_can[module];
+    DK_REG32(b + DK_CAN_MCR_OFF) &= ~DK_CAN_MCR_MDIS;
+    DK_REG32(b + DK_CAN_MCR_OFF) |= DK_CAN_MCR_FRZ | DK_CAN_MCR_HALT;
+    while (((DK_REG32(b + DK_CAN_MCR_OFF) & DK_CAN_MCR_FRZACK) == 0UL) && (spin < DK_SPIN_MAX)) { spin++; }
+    if (spin >= DK_SPIN_MAX) { return DK_E_TIMEOUT; }
+    DK_REG32(b + DK_CAN_CTRL1_OFF) = ctrl1;
+    for (i = 0UL; i < 32UL; i++) {
+        DK_REG32(b + DK_CAN_MB_OFF(i)) = 0UL;
+        DK_REG32(b + DK_CAN_MB_OFF(i) + 4UL) = 0UL;
+    }
+    DK_REG32(b + DK_CAN_MCR_OFF) = (DK_REG32(b + DK_CAN_MCR_OFF) & ~DK_CAN_MCR_MAXMB) | DK_CAN_MCR_IRMQ | DK_CAN_MCR_SRXDIS | 31UL;
+    DK_REG32(b + DK_CAN_MCR_OFF) &= ~(DK_CAN_MCR_FRZ | DK_CAN_MCR_HALT);
+    g_can_on[module] = 1U;
+    g_can_rx_used[module] = 0U;
+    return DK_OK;
+}
+
+static uint32_t can_id_word(uint32_t id, uint8_t ext)
+{
+    return (ext != 0U) ? (id & 0x1FFFFFFFUL) : ((id & 0x7FFUL) << 18);
+}
+
+dk_status_t dk_can_tx(uint8_t module, uint32_t id, uint8_t extended, uint8_t dlc, const uint8_t data[8])
+{
+    uint32_t b;
+    uint32_t mb;
+    uint32_t cs;
+    if ((module >= DK_CAN_MODULES) || (dlc > 8U) || (data == 0) || (id > ((extended != 0U) ? 0x1FFFFFFFUL : 0x7FFUL))) {
+        return DK_E_PARAM;
+    }
+    if (g_can_on[module] == 0U) { return DK_E_DEVICE; }
+    b = k_can[module];
+    if ((DK_REG32(b + DK_CAN_ESR1_OFF) & DK_CAN_ESR1_BOFF) != 0UL) { return DK_E_BUSOFF; }
+    mb = b + DK_CAN_MB_OFF(DK_CAN_TX_MB);
+    if (((DK_REG32(mb) >> 24) & 0xFUL) == 0xCUL) { return DK_E_BUSY; } /* previous frame pending */
+    DK_REG32(mb) = 0x08UL << 24;                                       /* TX INACTIVE */
+    DK_REG32(mb + 4UL) = can_id_word(id, extended);
+    DK_REG32(mb + 8UL) = ((uint32_t)data[0] << 24) | ((uint32_t)data[1] << 16) | ((uint32_t)data[2] << 8) | data[3];
+    DK_REG32(mb + 12UL) = ((uint32_t)data[4] << 24) | ((uint32_t)data[5] << 16) | ((uint32_t)data[6] << 8) | data[7];
+    cs = (0x0CUL << 24) | ((uint32_t)dlc << 16);
+    if (extended != 0U) { cs |= (1UL << 21) | (1UL << 22); }           /* IDE, SRR */
+    DK_REG32(mb) = cs;
+    return DK_OK;
+}
+
+/* One RX mailbox per (id, mask) filter, allocated on first use. */
+dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t data[8], uint8_t *dlc, uint8_t *fresh)
+{
+    uint32_t b;
+    uint32_t mb;
+    uint32_t cs;
+    uint8_t i;
+    uint8_t slot = 0xFFU;
+    if ((module >= DK_CAN_MODULES) || (data == 0) || (dlc == 0) || (fresh == 0)) { return DK_E_PARAM; }
+    if (g_can_on[module] == 0U) { return DK_E_DEVICE; }
+    b = k_can[module];
+    *fresh = 0U;
+    for (i = 0U; i < g_can_rx_used[module]; i++) {
+        if ((g_can_rx_id[module][i] == id) && (g_can_rx_mask[module][i] == mask)) { slot = i; }
+    }
+    if (slot == 0xFFU) {
+        if (g_can_rx_used[module] >= DK_CAN_RX_MBS) { return DK_E_BUSY; }
+        slot = g_can_rx_used[module]++;
+        g_can_rx_id[module][slot] = id;
+        g_can_rx_mask[module][slot] = mask;
+        mb = b + DK_CAN_MB_OFF(DK_CAN_RX_MB0 + slot);
+        DK_REG32(b + DK_CAN_RXIMR_OFF(DK_CAN_RX_MB0 + slot)) = (mask & 0x7FFUL) << 18;
+        DK_REG32(mb + 4UL) = can_id_word(id, 0U);
+        DK_REG32(mb) = 0x04UL << 24;                                   /* RX EMPTY */
+        return DK_OK;
+    }
+    mb = b + DK_CAN_MB_OFF(DK_CAN_RX_MB0 + slot);
+    if ((DK_REG32(b + DK_CAN_IFLAG1_OFF) & (1UL << (DK_CAN_RX_MB0 + slot))) == 0UL) {
+        return ((DK_REG32(b + DK_CAN_ESR1_OFF) & DK_CAN_ESR1_BOFF) != 0UL) ? DK_E_BUSOFF : DK_OK;
+    }
+    cs = DK_REG32(mb);
+    *dlc = (uint8_t)((cs >> 16) & 0xFUL);
+    if (*dlc > 8U) { *dlc = 8U; }
+    {
+        uint32_t w0 = DK_REG32(mb + 8UL);
+        uint32_t w1 = DK_REG32(mb + 12UL);
+        data[0] = (uint8_t)(w0 >> 24); data[1] = (uint8_t)(w0 >> 16); data[2] = (uint8_t)(w0 >> 8); data[3] = (uint8_t)w0;
+        data[4] = (uint8_t)(w1 >> 24); data[5] = (uint8_t)(w1 >> 16); data[6] = (uint8_t)(w1 >> 8); data[7] = (uint8_t)w1;
+    }
+    (void)DK_REG32(b + 0x08UL);                                        /* TIMER read unlocks the mailbox */
+    DK_REG32(b + DK_CAN_IFLAG1_OFF) = 1UL << (DK_CAN_RX_MB0 + slot);
+    *fresh = 1U;                                                       /* FULL or OVERRUN both carry data */
+    return (((cs >> 24) & 0xFUL) == 0x6UL) ? DK_E_OVERFLOW : DK_OK;
+}
+
+dk_status_t dk_uart_init(uint8_t instance, uint32_t baud)
+{
+    uint32_t b;
+    uint32_t div16;
+    uint32_t spin = 0UL;
+    if ((instance >= DK_UART_INSTANCES) || (baud < 1200U) || (baud > 2000000U)) { return DK_E_PARAM; }
+    if (g_uart_on[instance] != 0U) { return DK_OK; }
+    b = k_lin[instance];
+    DK_REG32(b + DK_LIN_LINCR1_OFF) = 0x00000001UL;                  /* INIT */
+    while ((((DK_REG32(b + DK_LIN_LINSR_OFF) >> 12) & 0xFUL) != 1UL) && (spin < DK_SPIN_MAX)) { spin++; }
+    if (spin >= DK_SPIN_MAX) { return DK_E_TIMEOUT; }
+    DK_REG32(b + DK_LIN_UARTCR_OFF) = 0x00000001UL;                  /* UART mode first */
+    DK_REG32(b + DK_LIN_UARTCR_OFF) = 0x00000001UL | 0x00000002UL | 0x00000010UL | 0x00000020UL; /* 8N1, TX, RX */
+    div16 = (DK_CLK_LIN_HZ + (baud / 2UL)) / baud;                    /* 16 x fractional divider */
+    DK_REG32(b + DK_LIN_LINIBRR_OFF) = div16 / 16UL;
+    DK_REG32(b + DK_LIN_LINFBRR_OFF) = div16 % 16UL;
+    DK_REG32(b + DK_LIN_LINCR1_OFF) = 0UL;                            /* leave INIT */
+    g_uart_on[instance] = 1U;
+    return DK_OK;
+}
+
+dk_status_t dk_uart_tx(uint8_t instance, const uint8_t *data, uint16_t len, uint16_t *sent)
+{
+    uint32_t b;
+    uint16_t i;
+    if ((instance >= DK_UART_INSTANCES) || (data == 0) || (sent == 0) || (len > DK_UART_BUF)) { return DK_E_PARAM; }
+    if (g_uart_on[instance] == 0U) { return DK_E_DEVICE; }
+    b = k_lin[instance];
+    *sent = 0U;
+    for (i = 0U; i < len; i++) {
+        uint32_t spin = 0UL;
+        DK_REG32(b + DK_LIN_BDRL_OFF) = data[i];
+        while (((DK_REG32(b + DK_LIN_UARTSR_OFF) & DK_LIN_UARTSR_DTF) == 0UL) && (spin < DK_SPIN_MAX)) { spin++; }
+        if (spin >= DK_SPIN_MAX) { return DK_E_TIMEOUT; }
+        DK_REG32(b + DK_LIN_UARTSR_OFF) = DK_LIN_UARTSR_DTF;
+        *sent = (uint16_t)(i + 1U);
+    }
+    return DK_OK;
+}
+
+dk_status_t dk_uart_rx(uint8_t instance, uint8_t *buf, uint16_t max, uint16_t *count)
+{
+    uint32_t b;
+    dk_status_t st = DK_OK;
+    if ((instance >= DK_UART_INSTANCES) || (buf == 0) || (count == 0)) { return DK_E_PARAM; }
+    if (g_uart_on[instance] == 0U) { return DK_E_DEVICE; }
+    b = k_lin[instance];
+    *count = 0U;
+    while (((DK_REG32(b + DK_LIN_UARTSR_OFF) & DK_LIN_UARTSR_DRF) != 0UL) && (*count < max)) {
+        uint32_t sr = DK_REG32(b + DK_LIN_UARTSR_OFF);
+        if ((sr & DK_LIN_UARTSR_BOF) != 0UL) { st = DK_E_OVERFLOW; }
+        buf[*count] = (uint8_t)DK_REG32(b + DK_LIN_BDRM_OFF);
+        DK_REG32(b + DK_LIN_UARTSR_OFF) = DK_LIN_UARTSR_DRF | DK_LIN_UARTSR_RMB | DK_LIN_UARTSR_BOF;
+        (*count)++;
+    }
+    return st;
+}
