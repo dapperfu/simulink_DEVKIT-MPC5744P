@@ -78,6 +78,14 @@ Status codes (shared, `dk_status.h`): 0 OK, 1 BUSY, 2 TIMEOUT, 3 OVERFLOW, 4 BUS
 - [x] Unit tests: interfaces vs classes, resource conflicts, setup/cleanup, simulation vs host build (ST-01, ST-02, ST-03 host part).
 - [x] PIL protocol and host/target transport harness for CAN and UART (PIL-001..PIL-007), result PENDING.
 - [x] Example model (VT-04 shape) and requirement disposition table.
+- [x] Align with Path A's shared contract: vendor `shared/` at PINNED_REVISION, generate classes from `devkit_blocks.json` (DP-004-1, LIB-002).
+- [x] Fill `impl_coder`/`result_coder` in the coverage matrix (DP-005).
+- [x] PIL rtiostream over the shared `dk_pil` protocol, host and target sides, with a pty loopback test (PIL-004, PIL-005, PIL-006, PIL-006-1).
+- [x] PIL connectivity configuration and registration for Embedded Coder, CAN and UART (PIL-001, PIL-002, PIL-003); board result PENDING.
+- [x] XCP model discovery: calibrations and test points from the compiled model (XCP-001, XCP-002, XCP-003).
+- [x] XCP identifiers from model data and block IDs only, ASAP2-safe with hash suffix (XCP-004, XCP-004-1, XCP-004-2).
+- [ ] XCP manifest and inventory check; A2L-against-ELF and the target XCP server wait for XCP-000 (spec not in repo).
+- [ ] Remaining HW rows (C-0004, C-0009, C-0010, C-0013, C-0016, C-0019..C-0027): pair each new block with Path A's description once it is added there.
 
 ## Requirement disposition
 
