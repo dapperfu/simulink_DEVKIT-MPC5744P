@@ -1,6 +1,6 @@
 [DOCUMENT]
 TITLE: TP-001 Dual-path Verification and Acceptance Tests
-VERSION: 1.2
+VERSION: 1.3
 
 [TEXT]
 STATEMENT: >>>
@@ -302,7 +302,7 @@ TITLE: Annex A XCP acceptance tests
 
 [TEXT]
 STATEMENT: >>>
-Run with release optimizations enabled. Use the generated A2L and an XCP client against the reference firmware for runtime checks.
+Run with release optimizations enabled. Every Simulink.Signal and Simulink.Parameter object used below is fully defined in the test model's <model>_init.m per XCP-013. Use the generated A2L and an XCP client against the reference firmware for runtime checks.
 <<<
 
 [REQUIREMENT]
@@ -310,7 +310,7 @@ UID: AT-01
 STATUS: Draft
 TITLE: Basic calibration and measurement
 STATEMENT: >>>
-Set a Gain block to a single-precision Simulink.Parameter named Kp with value 2. Mark its output as a test point. With input 3, read 6. Write Kp = 4 and read 12 on the next execution after commit. Cold restart restores 2.
+Set a Gain block to a single-precision Simulink.Parameter named Kp with value 2. Name its output y and resolve it to a single-precision Simulink.Signal y. With input 3, read 6. Write Kp = 4 and read 12 on the next execution after commit. Cold restart restores 2.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -321,6 +321,8 @@ RELATIONS:
   VALUE: XCP-005
 - TYPE: Parent
   VALUE: XCP-006
+- TYPE: Parent
+  VALUE: XCP-013
 
 [REQUIREMENT]
 UID: AT-02
@@ -338,9 +340,9 @@ RELATIONS:
 [REQUIREMENT]
 UID: AT-03
 STATUS: Draft
-TITLE: Branched, unmarked and removed test points
+TITLE: Branched, unresolved and removed measurements
 STATEMENT: >>>
-Mark an unnamed branched line and log a separate unmarked signal. Verify one measurement for the branched line and none for logging alone. Clear the mark and rebuild. Verify removal.
+Resolve a branched line to a Simulink.Signal object. Log a second signal with no Simulink.Signal object, and check Test point on a third with no Simulink.Signal object. Verify one measurement for the branched line and none for the logged or test-pointed signals. Remove the Simulink.Signal object from <model>_init.m and rebuild. Verify removal.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -394,7 +396,7 @@ UID: AT-07
 STATUS: Draft
 TITLE: Fixed-point, arrays and model instances
 STATEMENT: >>>
-Exercise a scaled fixed-point signal, an array and two instances of a referenced model. Compare client values, dimensions, addresses and instance identities with the model and ELF.
+Exercise a scaled fixed-point Simulink.Signal, an array Simulink.Signal and two instances of a referenced model. Compare client values, dimensions, addresses and instance identities with the model and ELF.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -421,5 +423,19 @@ RELATIONS:
   VALUE: XCP-004-1
 - TYPE: Parent
   VALUE: XCP-010-1
+
+[REQUIREMENT]
+UID: AT-09
+STATUS: Draft
+TAGS: derived
+TITLE: Incomplete data object definitions fail the build
+STATEMENT: >>>
+Starting from the AT-01 model, build once for each fault: Kp created in the base workspace instead of <model>_init.m; y with DataType left inherited; Kp with no DocUnits; y with CoderInfo.StorageClass left Auto; Kp with Value 5 and Max 4. Each build must fail with a diagnostic naming the object and the offending property. Restore the full definitions and verify the build passes with Kp and y in the A2L carrying the declared type, limits and unit.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-013
+- TYPE: Parent
+  VALUE: XCP-010
 
 [[/SECTION]]

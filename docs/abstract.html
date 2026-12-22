@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>simulink_DEVKIT-MPC5744P — MathWorks Automotive Conference Abstract</title>
+<style>
+  :root {
+    --mw-blue: #0076A8;
+    --mw-blue-dark: #004B87;
+    --mw-orange: #E16E25;
+    --mw-orange-dark: #C45400;
+    --ink: #1A1A1A;
+    --gray: #616161;
+    --rule: #DADADA;
+    --panel: #F5F5F5;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: var(--ink); background: #fff; line-height: 1.5; }
+  header { background: linear-gradient(90deg, var(--mw-blue-dark), var(--mw-blue)); color: #fff; padding: 40px 8vw 32px; border-bottom: 6px solid var(--mw-orange); }
+  header .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 13px; opacity: .85; }
+  header h1 { margin: 8px 0 6px; font-size: 34px; font-weight: 700; }
+  header p { margin: 0; font-size: 17px; opacity: .92; max-width: 60em; }
+  main { padding: 32px 8vw 56px; max-width: 1400px; }
+  h2 { color: var(--mw-blue-dark); font-size: 22px; border-bottom: 2px solid var(--rule); padding-bottom: 6px; margin-top: 44px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-top: 8px; }
+  .kpi { background: var(--panel); border-top: 4px solid var(--mw-blue); padding: 16px 18px; }
+  .kpi .n { font-size: 34px; font-weight: 700; color: var(--mw-blue-dark); }
+  .kpi .l { color: var(--gray); font-size: 14px; }
+  .kpi.accent { border-top-color: var(--mw-orange); }
+  .kpi.accent .n { color: var(--mw-orange-dark); }
+  .field { border: 1px solid var(--rule); padding: 18px 22px; margin-top: 18px; }
+  .field h3 { margin: 0 0 4px; font-size: 17px; color: var(--mw-blue); display: flex; justify-content: space-between; gap: 12px; }
+  .field .hint { color: var(--gray); font-size: 13px; margin: 0 0 10px; }
+  .field .answer { background: var(--panel); padding: 12px 14px; border-left: 4px solid var(--mw-blue); white-space: pre-wrap; }
+  .count { font-size: 12px; font-weight: 400; padding: 1px 8px; border-radius: 2px; background: #E3F1F8; color: var(--mw-blue-dark); white-space: nowrap; }
+  .count.over { background: #FCEBDD; color: var(--mw-orange-dark); }
+  .todo { background: #FFF6EF; border-left: 6px solid var(--mw-orange); }
+  .blocker { border-left: 6px solid var(--mw-orange); background: #FFF6EF; padding: 18px 22px; }
+  .blocker h3 { margin: 0 0 6px; color: var(--mw-orange-dark); }
+  footer { color: var(--gray); font-size: 13px; padding: 20px 8vw; border-top: 1px solid var(--rule); }
+  code { font-family: Consolas, Menlo, monospace; font-size: 13px; background: var(--panel); padding: 0 4px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Call for submissions · MathWorks Automotive Conference North America</div>
+  <h1>One Engineer, an MCP, and a Board Bring-Up in Under a Week</h1>
+  <p>TL;DR: this is how fast one engineer working with Claude Code and the MATLAB MCP server can push model-based development toward ASIL-D processes. Bringing up a new board should take under a week.</p>
+</header>
+<main>
+
+<h2>The pitch in numbers</h2>
+<div class="kpis">
+  <div class="kpi accent"><div class="n">1</div><div class="l">engineer</div></div>
+  <div class="kpi"><div class="n">343</div><div class="l">atomic, requirement-traced commits in 24 hours</div></div>
+  <div class="kpi"><div class="n">11</div><div class="l">driver-backed Simulink blocks made real in that day</div></div>
+  <div class="kpi"><div class="n">12</div><div class="l">HAL peripherals, each with host model + target driver</div></div>
+  <div class="kpi"><div class="n">&lt; 1 wk</div><div class="l">target time to bring up a new board</div></div>
+</div>
+
+<h2>Form answers</h2>
+<p class="hint" style="color:var(--gray)">Each box maps to one field on the MathWorks submission form. Counters check the form's limits (characters, including spaces). Orange boxes need your own details.</p>
+
+<div class="field todo">
+  <h3>Contact fields <span class="count">fill in on form</span></h3>
+  <p class="hint">First Name, Last Name, Organization, Job Title, Location, Email, Phone. Organization: "Independent developer" (see blocker below).</p>
+</div>
+
+<div class="field todo">
+  <h3>Speaker Biography <span class="count" data-min="500" data-max="1000"></span></h3>
+  <p class="hint">500–1000 characters, one paragraph, no bullets. Order: current role, prior positions, degrees, awards. Replace the [bracketed] parts.</p>
+  <div class="answer">[Name] is an independent embedded controls engineer who builds Simulink target support for automotive microcontrollers, currently a dual-backend block set for the NXP MPC5744P, a lockstep MCU designed for ASIL-D applications. Their focus is pairing model-based design with AI coding agents so that requirements, plans, code and commits stay traceable under ISO 26262 style processes. Previously, [Name] worked as [prior role] at [prior employer], where they [key accomplishment]. [Name] holds a [degree] in [field] from [university]. [Awards or recognition, or remove this sentence.]</div>
+</div>
+
+<div class="field">
+  <h3>Additional Speaker Information <span class="count">optional</span></h3>
+  <p class="hint">Name, title, bio and email of any co-speaker.</p>
+  <div class="answer">None.</div>
+</div>
+
+<div class="field">
+  <h3>Preliminary Title <span class="count" data-max="80"></span></h3>
+  <p class="hint">80 characters max. Hook, "How to" or a number, trending keywords.</p>
+  <div class="answer">How One Engineer with AI and the MATLAB MCP Brings Up an ASIL-D Board in a Week</div>
+</div>
+
+<div class="field">
+  <h3>Description <span class="count" data-max="2000"></span></h3>
+  <p class="hint">2000 characters max. Technical problem and approach, topics, what attendees learn, technologies, project aim, MathWorks contribution.</p>
+  <div class="answer">Bringing up Simulink support for a new automotive MCU usually takes a team months: drivers, S-Functions, TLC, masks, tests, documentation and the traceability evidence ISO 26262 expects. This session shows one engineer doing it in days by driving MATLAB and Simulink through the MATLAB MCP server from an AI coding agent (Claude Code).
+
+The case study is an open block set for the NXP MPC5744P, a lockstep MCU built for ASIL-D. One requirements set (StrictDoc) drives two backends that share a hardware abstraction layer: Level-2 C MEX S-Functions with inlined TLC, and Embedded Coder MATLAB System objects. Blocks, masks, TLC and classes are generated from a single JSON spec, so a new peripheral is a data change, not hand-written code. In one 24-hour stretch this produced 343 atomic commits, 11 driver-backed blocks and 12 HAL peripherals, each with a deterministic host model for simulation.
+
+Topics:
+- Using MCP so an agent runs MATLAB, builds models and runs tests directly
+- Guardrails that make AI output auditable: one file per commit, requirement IDs on every commit and function, ISO 26262 fields in each commit message, plans committed before code
+- Generating S-Function, TLC and System object code from one spec
+- Normal-sim vs SIL cross-checks and resource-conflict tests
+- Reaching back to R2018a from R2026b
+- XCP measurement and calibration from Simulink.Signal and Simulink.Parameter objects
+
+Attendees will learn a repeatable workflow for target bring-up, what to let an agent do and what to keep human, and how to keep the evidence trail an assessor needs. We will be honest about limits: register layouts still need hardware checks, and the agent produces evidence, not a safety case.
+
+MATLAB, Simulink, Simulink Coder, Simulink Test and the MATLAB MCP server are the backbone; the MCP server is what lets one engineer keep the whole toolchain in the loop at agent speed.</div>
+</div>
+
+<div class="field">
+  <h3>MathWorks products used <span class="count">list</span></h3>
+  <div class="answer">MATLAB, Simulink, Simulink Coder, Embedded Coder (Path B; see blocker), MATLAB Coder, Simulink Test, MATLAB Test, MATLAB MCP Core Server</div>
+</div>
+
+<div class="field todo">
+  <h3>Referral name of MathWorks contact <span class="count">optional</span></h3>
+  <div class="answer">[MathWorks contact, if any]</div>
+</div>
+
+<h2>Notes before submitting</h2>
+<div class="blocker">
+  <h3>Check these first</h3>
+  <p>The form page currently says submission is unavailable; try again later. The ASIL-D claim is about the MCU and the process: the toolbox itself makes no safety claim (requirement DP-015-4, ASIL UNASSESSED in commits), and the description says so. "Under a week" is the stated target for new boards, not yet a measured result on a second board. The Embedded Coder trial is still blocked for an individual, so Coder codegen/SIL results are not claimed.</p>
+</div>
+
+</main>
+<footer>Prepared for the MathWorks Automotive Conference North America call for submissions, 22 Dec 2026. MATLAB, Simulink and Embedded Coder are trademarks of The MathWorks, Inc.; this is an independent project, not affiliated with or endorsed by MathWorks.</footer>
+<script>
+  document.querySelectorAll('.count[data-max]').forEach(function (c) {
+    var n = c.closest('.field').querySelector('.answer').textContent.length;
+    var min = +c.dataset.min || 0, max = +c.dataset.max;
+    c.textContent = n + ' / ' + max + ' chars';
+    if (n > max || n < min) c.classList.add('over');
+  });
+</script>
+</body>
+</html>
