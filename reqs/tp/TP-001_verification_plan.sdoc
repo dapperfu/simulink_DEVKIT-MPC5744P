@@ -1,0 +1,425 @@
+[DOCUMENT]
+TITLE: TP-001 Dual-path Verification and Acceptance Tests
+VERSION: 1.2
+
+[TEXT]
+STATEMENT: >>>
+Source: plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md, sections 4, 5, 6 and Annex A. Each entry is a test case; its Parent relations name the requirements it verifies. Every test shall be run separately for Path A and Path B unless stated otherwise.
+<<<
+
+[[SECTION]]
+TITLE: SIL tests
+
+[REQUIREMENT]
+UID: ST-01
+STATUS: Draft
+TITLE: Minimal SIL harness per block
+STATEMENT: >>>
+Build every block in a minimal SIL harness and verify the selected implementation in the generated code report.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SIL-001
+- TYPE: Parent
+  VALUE: DP-003
+
+[REQUIREMENT]
+UID: ST-02
+STATUS: Draft
+TITLE: Nominal, boundary, multirate and reset vectors
+STATEMENT: >>>
+Replay nominal, boundary, multirate and reset vectors. Compare outputs, states and driver transactions with expected traces.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SIL-002
+- TYPE: Parent
+  VALUE: SIL-003
+
+[REQUIREMENT]
+UID: ST-03
+STATUS: Draft
+TITLE: Injected faults in SIL
+STATEMENT: >>>
+Inject device errors, timeouts and overflow. Verify diagnostics and recovery, including modeled interrupts and DMA events.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SIL-002
+- TYPE: Parent
+  VALUE: DP-011
+
+[REQUIREMENT]
+UID: ST-04
+STATUS: Draft
+TITLE: Cross-mode comparison and library switch
+STATEMENT: >>>
+Compare both SIL runs with the reference and all four PIL runs. Rebuild after switching libraries and verify no stale artifacts.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SIL-003
+- TYPE: Parent
+  VALUE: LIB-002
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Packaging tests
+
+[REQUIREMENT]
+UID: PK-01
+STATUS: Draft
+TITLE: Clean install
+STATEMENT: >>>
+Build and install the release toolbox in a clean MATLAB profile. Verify both libraries appear separately with no broken links.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PKG-001
+- TYPE: Parent
+  VALUE: LIB-002
+
+[REQUIREMENT]
+UID: PK-02
+STATUS: Draft
+TITLE: Repeated and isolated initialization
+STATEMENT: >>>
+Run initialization twice from another working directory. Test each target in isolation and build one example per library.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: LIB-003
+
+[REQUIREMENT]
+UID: PK-03
+STATUS: Draft
+TITLE: Upgrade, uninstall and empty release rejection
+STATEMENT: >>>
+Upgrade then uninstall the toolbox. Verify no duplicate registrations or stale paths. Reject an empty or missing release library.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PKG-001
+
+[REQUIREMENT]
+UID: PK-04
+STATUS: Draft
+TAGS: derived
+TITLE: Initialization argument and cleanup checks
+STATEMENT: >>>
+Call initialization with an invalid and a wrong-case argument and verify rejection with an unchanged path. Run cleanup after each initialization mode and verify the path and registrations match the pre-initialization state.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: LIB-003-1
+- TYPE: Parent
+  VALUE: LIB-003-2
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: PIL tests
+
+[TEXT]
+STATEMENT: >>>
+Execute every PIL test for all four cells. Repeat the physical link test on every accessible controller route. Record model and firmware identity, settings, wiring, raw traces, expected and observed values, target timing and pass or fail for each run.
+<<<
+
+[REQUIREMENT]
+UID: PT-01
+STATUS: Draft
+TITLE: Cold start, identity and disconnect
+STATEMENT: >>>
+Build, flash, connect and run from a cold start. Reject a mismatched firmware identity. Confirm the host cannot continue stepping after target disconnection.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PIL-001
+- TYPE: Parent
+  VALUE: PIL-006
+
+[REQUIREMENT]
+UID: PT-02
+STATUS: Draft
+TITLE: Stateful multirate equivalence
+STATEMENT: >>>
+Run common vectors through a stateful multirate model with integer, floating-point and array data. Compare every sample with the Simulink reference using DP-014. Reset and reproduce the initial sequence.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PIL-003
+- TYPE: Parent
+  VALUE: DP-014
+
+[REQUIREMENT]
+UID: PT-03
+STATUS: Draft
+TITLE: Fragmentation, corruption and exactly-once stepping
+STATEMENT: >>>
+Exchange binary payloads spanning multiple frames or reads. Exercise boundary sizes, corrupted transfers, loss of response and reconnect. Verify bounded failure and no duplicate state advance using a target step counter.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PIL-004
+- TYPE: Parent
+  VALUE: PIL-005
+- TYPE: Parent
+  VALUE: PIL-006
+
+[REQUIREMENT]
+UID: PT-04
+STATUS: Draft
+TITLE: XCP during PIL and conflict rejection
+STATEMENT: >>>
+Change an XCP gain and acquire a marked output during PIL. Compare the committed step and measurement with the returned result. Introduce a conflicting resource assignment and verify rejection.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PIL-007
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Verification and release tests
+
+[REQUIREMENT]
+UID: VT-01
+STATUS: Draft
+TITLE: Build isolation
+STATEMENT: >>>
+Build the same model twice from clean directories. Remove the opposite path's peripheral implementation from each build environment. Inspect generated calls and dependency reports.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-003
+- TYPE: Parent
+  VALUE: DP-012-5
+
+[REQUIREMENT]
+UID: VT-02
+STATUS: Draft
+TITLE: Block pair interface comparison
+STATEMENT: >>>
+Enumerate all block pairs and compare masks, ports, sample times and validation results. Test legal boundary values and conflicting allocations.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-004
+- TYPE: Parent
+  VALUE: DP-009
+
+[REQUIREMENT]
+UID: VT-03
+STATUS: Draft
+TITLE: Coverage matrix row exercise
+STATEMENT: >>>
+Exercise each coverage matrix row in simulation and on target where applicable. Attach traces, fixture wiring, board revision and test results for each implementation. Internal loopback cannot close a physical interface test.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-005
+- TYPE: Parent
+  VALUE: DP-014
+
+[REQUIREMENT]
+UID: VT-04
+STATUS: Draft
+TITLE: Integrated board demonstration
+STATEMENT: >>>
+Run one integrated model using the potentiometer, ADC, PWM, user input, RGB indication, CAN traffic and XCP. Tune gain while acquiring marked signals. Compare external waveforms and client data for both builds. Use separately verified routes for incompatible assignments.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-02
+- TYPE: Parent
+  VALUE: HW-03
+- TYPE: Parent
+  VALUE: HW-04
+- TYPE: Parent
+  VALUE: HW-06
+- TYPE: Parent
+  VALUE: DP-013
+
+[REQUIREMENT]
+UID: VT-05
+STATUS: Draft
+TITLE: Annex A per path
+STATEMENT: >>>
+Execute AT-01 through AT-07 for each path. Compare semantic inventories and check each ELF independently.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-013
+
+[REQUIREMENT]
+UID: VT-06
+STATUS: Draft
+TITLE: Power cycle, watchdog and fault recovery
+STATEMENT: >>>
+Exercise power cycle, watchdog recovery, invalid configuration and peripheral faults. Verify output states, diagnostics and restart sequence against specified expectations.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-010
+- TYPE: Parent
+  VALUE: HW-13
+
+[REQUIREMENT]
+UID: VT-07
+STATUS: Draft
+TAGS: derived
+TITLE: Static checks on shared C and target code
+STATEMENT: >>>
+Run the MISRA C:2012 analysis and the warning-enabled build on the shared C sources and generated code of both paths. Scan target link maps for heap allocator symbols. Every finding must be fixed or listed as a justified deviation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-012-3
+- TYPE: Parent
+  VALUE: DP-012-4
+- TYPE: Parent
+  VALUE: DP-010-1
+
+[REQUIREMENT]
+UID: VT-08
+STATUS: Draft
+TAGS: derived
+TITLE: Coverage matrix and traceability validation
+STATEMENT: >>>
+Run the coverage matrix schema check and the traceability report. Fail on any invalid row, any requirement without both path implementations and a verifying test, or any test referencing an unknown requirement.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-005-1
+- TYPE: Parent
+  VALUE: DP-015-3
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Annex A XCP acceptance tests
+
+[TEXT]
+STATEMENT: >>>
+Run with release optimizations enabled. Use the generated A2L and an XCP client against the reference firmware for runtime checks.
+<<<
+
+[REQUIREMENT]
+UID: AT-01
+STATUS: Draft
+TITLE: Basic calibration and measurement
+STATEMENT: >>>
+Set a Gain block to a single-precision Simulink.Parameter named Kp with value 2. Mark its output as a test point. With input 3, read 6. Write Kp = 4 and read 12 on the next execution after commit. Cold restart restores 2.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-001
+- TYPE: Parent
+  VALUE: XCP-003
+- TYPE: Parent
+  VALUE: XCP-005
+- TYPE: Parent
+  VALUE: XCP-006
+
+[REQUIREMENT]
+UID: AT-02
+STATUS: Draft
+TITLE: Shared and scoped parameters
+STATEMENT: >>>
+Reuse Kp in two blocks. Verify one calibration changes both. Repeat with identically named local parameters in separate scopes and verify independent writes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-001
+- TYPE: Parent
+  VALUE: XCP-004
+
+[REQUIREMENT]
+UID: AT-03
+STATUS: Draft
+TITLE: Branched, unmarked and removed test points
+STATEMENT: >>>
+Mark an unnamed branched line and log a separate unmarked signal. Verify one measurement for the branched line and none for logging alone. Clear the mark and rebuild. Verify removal.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-002
+- TYPE: Parent
+  VALUE: XCP-003
+- TYPE: Parent
+  VALUE: XCP-004
+- TYPE: Parent
+  VALUE: XCP-011
+
+[REQUIREMENT]
+UID: AT-04
+STATUS: Draft
+TITLE: Multirate and conditional producers
+STATEMENT: >>>
+Use two task rates and a conditionally executed subsystem. Compare DAQ samples with producer values and event counts. Disable the subsystem and verify the held value by polling.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-006
+- TYPE: Parent
+  VALUE: XCP-009
+
+[REQUIREMENT]
+UID: AT-05
+STATUS: Draft
+TITLE: Access enforcement and atomic aggregate updates
+STATEMENT: >>>
+Attempt a measurement write, a transfer crossing a calibration boundary and an out-of-range write. Verify rejection and unchanged memory. Update an array during execution and verify only complete versions are consumed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-007
+
+[REQUIREMENT]
+UID: AT-06
+STATUS: Draft
+TITLE: Specific build failures
+STATEMENT: >>>
+Use a parameter as a compile-time dimension. Separately remove a required symbol or supply an obsolete ELF. Each build must fail with a specific diagnostic.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-008
+- TYPE: Parent
+  VALUE: XCP-011
+
+[REQUIREMENT]
+UID: AT-07
+STATUS: Draft
+TITLE: Fixed-point, arrays and model instances
+STATEMENT: >>>
+Exercise a scaled fixed-point signal, an array and two instances of a referenced model. Compare client values, dimensions, addresses and instance identities with the model and ELF.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-001
+- TYPE: Parent
+  VALUE: XCP-002
+- TYPE: Parent
+  VALUE: XCP-009
+- TYPE: Parent
+  VALUE: XCP-010
+- TYPE: Parent
+  VALUE: XCP-011
+
+[REQUIREMENT]
+UID: AT-08
+STATUS: Draft
+TAGS: derived
+TITLE: Identifier parity and firmware identity
+STATEMENT: >>>
+Build the AT-07 model with Path A and Path B and verify the A2L identifier sets are identical. Connect an XCP client with an A2L from a different build and verify the build identifier mismatch is detected.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-004-1
+- TYPE: Parent
+  VALUE: XCP-010-1
+
+[[/SECTION]]
