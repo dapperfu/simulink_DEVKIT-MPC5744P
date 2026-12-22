@@ -45,6 +45,6 @@ Multiplexing" table). It is not in the repository and is not invented here; the
 - [x] Unify the two `devkit_blocks.json` copies (already identical at start of Build)
 - [x] Add labels, options and the `pads` option set to `devkit_blocks.json`
 - [x] Path B: `generate_classes.m` emits StringSet dropdowns and readable prompts; regenerate classes
-- [ ] Path A: `dk_tlc_build_library.m` emits popups, readable prompts and descriptions
-- [ ] Rebuild both libraries and run both test suites
+- [x] Path A: `dk_tlc_build_library.m` emits popups, readable prompts and descriptions
+- [x] Rebuild both libraries and run both test suites (Path A failures left: XCP-on-CAN driver not built yet, runtime:make ID not catalogued; both from other work)
 - [ ] Per-block pad filter (blocked: pin-mux table needed)
