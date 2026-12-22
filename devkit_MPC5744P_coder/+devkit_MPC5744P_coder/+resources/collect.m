@@ -12,9 +12,14 @@ model = char(model);
 shared = devkit_MPC5744P_coder.DriverBlock.sharedRoot();
 ifc = jsondecode(fileread(fullfile(shared, 'blocks', 'devkit_blocks.json')));
 blocks = ifc.blocks;
+planned = ifc.planned_blocks;
 if ~iscell(blocks)
     blocks = num2cell(blocks);
 end
+if ~iscell(planned)
+    planned = num2cell(planned);
+end
+blocks = [blocks(:); planned(:)]';
 ids = cellfun(@(b) b.id, blocks, 'UniformOutput', false);
 board = boardAliases(fullfile(shared, 'blocks', 'c', 'dk_board.h'));
 found = find_system(model, 'LookUnderMasks', 'all', 'FollowLinks', 'on', 'BlockType', 'MATLABSystem');

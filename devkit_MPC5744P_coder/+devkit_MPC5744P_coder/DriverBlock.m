@@ -85,7 +85,7 @@ classdef (Abstract) DriverBlock < matlab.System & coder.ExternalDependency
             impl = devkit_MPC5744P_coder.selectDriverImpl(isSim, tc, getenv('DK_DRIVER_IMPL'));
             buildInfo.addIncludePaths({fullfile(shared, 'drivers', 'include'), ...
                 fullfile(shared, 'blocks', 'c'), src});
-            buildInfo.addSourceFiles('dk_blocks.c', fullfile(shared, 'blocks', 'c'));
+            buildInfo.addSourceFiles({'dk_blocks.c', 'dk_blocks_planned.c'}, fullfile(shared, 'blocks', 'c'));
             buildInfo.addSourceFiles('dk_coder_release.c', src);
             if strcmp(impl, 'target')
                 buildInfo.addIncludePaths(fullfile(shared, 'drivers', 'target'));

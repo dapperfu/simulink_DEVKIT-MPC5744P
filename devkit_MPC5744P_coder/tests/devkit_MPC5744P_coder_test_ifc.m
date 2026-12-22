@@ -4,8 +4,13 @@ function b = devkit_MPC5744P_coder_test_ifc(blockId)
 file = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'shared', 'blocks', 'devkit_blocks.json');
 ifc = jsondecode(fileread(file));
 blocks = ifc.blocks;
+planned = ifc.planned_blocks;
 if ~iscell(blocks)
     blocks = num2cell(blocks);
 end
+if ~iscell(planned)
+    planned = num2cell(planned);
+end
+blocks = [blocks(:); planned(:)]';
 b = blocks{cellfun(@(x) strcmp(x.id, blockId), blocks)};
 end
