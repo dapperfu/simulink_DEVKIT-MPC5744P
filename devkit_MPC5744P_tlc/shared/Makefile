@@ -1,6 +1,7 @@
 # Purpose: Host checks of the shared C: unit tests and PowerPC compile checks (DP-012-3, DP-015-2).
 # Usage: make -C devkit_MPC5744P_tlc/shared check [OUT=/tmp/dir]
 OUT ?= $(shell mktemp -d)
+OUT := $(OUT)
 CFLAGS = -std=c99 -Wall -Wextra -Werror -pedantic
 PPC = clang --target=powerpc-none-eabi -mcpu=e500 -O2 -ffreestanding $(CFLAGS) -Wconversion -Idrivers/include -Idrivers/target
 
