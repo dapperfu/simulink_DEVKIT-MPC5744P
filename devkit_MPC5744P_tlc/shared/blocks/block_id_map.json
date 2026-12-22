@@ -115,6 +115,12 @@
       "name": "etimer_capture",
       "tlc": "devkit_MPC5744P_tlc/eTimer Capture",
       "coder": "devkit_MPC5744P_coder/eTimer Capture"
+    },
+    {
+      "id": "DK-0017",
+      "name": "can_status",
+      "tlc": "devkit_MPC5744P_tlc/FlexCAN Status",
+      "coder": "devkit_MPC5744P_coder/FlexCAN Status"
     }
   ]
 }

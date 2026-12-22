@@ -838,16 +838,12 @@
       "resources": [
         "etimer:{module}.{channel}"
       ]
-    }
-  ],
-  "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
-  "planned_blocks": [
+    },
     {
       "id": "DK-0017",
       "name": "can_status",
       "title": "FlexCAN Status",
       "hw_row": "HW-06",
-      "coverage_row": "C-0016",
       "params": [
         {
           "name": "module",
@@ -886,7 +882,10 @@
         }
       ],
       "resources": []
-    },
+    }
+  ],
+  "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
+  "planned_blocks": [
     {
       "id": "DK-0018",
       "name": "lin_master",
