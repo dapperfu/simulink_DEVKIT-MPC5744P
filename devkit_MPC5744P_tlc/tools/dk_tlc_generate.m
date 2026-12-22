@@ -186,7 +186,7 @@ else
     for k = 1:numel(blk.params)
         L{end+1} = sprintf('    real_T p%d = P(%d);', k-1, k-1); %#ok<AGROW>
     end
-    fmt = strjoin(cellfun(@(p) sprintf('"%s", &p%d, SSWRITE_VALUE_NUM, 1', p.name, find(cellfun(@(q) strcmp(q.name, p.name), blk.params)) - 1), blk.params, 'UniformOutput', false), ', ');
+    fmt = strjoin(cellfun(@(p) sprintf('SSWRITE_VALUE_NUM, "%s", p%d', p.name, find(cellfun(@(q) strcmp(q.name, p.name), blk.params)) - 1), blk.params, 'UniformOutput', false), ', ');
     L{end+1} = sprintf('    if (!ssWriteRTWParamSettings(S, %d, %s)) { return; }', numel(blk.params), fmt);
 end
 L{end+1} = '}';
