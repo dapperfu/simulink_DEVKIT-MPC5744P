@@ -3,23 +3,6 @@
 #include "dk_blocks_planned.h"
 #include "dk_hal.h"
 
-uint8_t dk_blk_adc_injected_init(uint8_t module, uint8_t channel)
-{
-    (void)module;
-    (void)channel;
-    return (uint8_t)DK_E_DEVICE;
-}
-
-void dk_blk_adc_injected_step(uint8_t module, uint8_t channel, const uint8_t trigger, uint16_t *value, uint8_t *fresh, uint8_t *status)
-{
-    (void)module;
-    (void)channel;
-    (void)trigger;
-    *value = 0;
-    *fresh = 0;
-    *status = (uint8_t)DK_E_DEVICE;
-}
-
 uint8_t dk_blk_flexpwm_output_init(uint8_t module, uint8_t submodule, uint32_t frequency_hz)
 {
     (void)module;

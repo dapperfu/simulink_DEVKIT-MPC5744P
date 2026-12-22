@@ -3,10 +3,6 @@
 #define DK_BLOCKS_PLANNED_H
 #include <stdint.h>
 
-/* DK-0014 ADC Injected Conversion (HW-03, C-0009) */
-uint8_t dk_blk_adc_injected_init(uint8_t module, uint8_t channel);
-void dk_blk_adc_injected_step(uint8_t module, uint8_t channel, const uint8_t trigger, uint16_t *value, uint8_t *fresh, uint8_t *status);
-
 /* DK-0015 FlexPWM Output (HW-04, C-0010) */
 uint8_t dk_blk_flexpwm_output_init(uint8_t module, uint8_t submodule, uint32_t frequency_hz);
 void dk_blk_flexpwm_output_step(uint8_t module, uint8_t submodule, uint32_t frequency_hz, const float duty, uint8_t *status);

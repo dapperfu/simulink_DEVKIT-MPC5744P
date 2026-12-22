@@ -422,3 +422,34 @@ dk_status_t dk_rgm_cause(uint32_t *cause)
     *cause = g_rgm_cause;
     return DK_OK;
 }
+
+/*
+ * Purpose: ADC injected conversion of one channel, started by software trigger.
+ * Assumptions: JCMR0, JSTART and JECH offsets UNVERIFIED; wait bounded by DK_SPIN_MAX.
+ * Reference: Req: HW-03, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+static uint16_t g_adc_inj[DK_ADC_MODULES][DK_ADC_CHANNELS];
+
+dk_status_t dk_adc_inject(uint8_t module, uint8_t channel, uint8_t trigger, uint16_t *raw, uint8_t *fresh)
+{
+    uint32_t b;
+    uint32_t cdr;
+    uint32_t spin = 0UL;
+    if ((module >= DK_ADC_MODULES) || (channel >= DK_ADC_CHANNELS) || (raw == 0) || (fresh == 0)) { return DK_E_PARAM; }
+    if (g_adc_on[module] == 0U) { return DK_E_DEVICE; }
+    *fresh = 0U;
+    if (trigger != 0U) {
+        b = k_adc[module];
+        DK_REG32(b + DK_ADC_JCMR0_OFF) = (1UL << channel);
+        DK_REG32(b + DK_ADC_ISR_OFF) = DK_ADC_ISR_JECH;
+        DK_REG32(b + DK_ADC_MCR_OFF) |= DK_ADC_MCR_JSTART;
+        while (((DK_REG32(b + DK_ADC_ISR_OFF) & DK_ADC_ISR_JECH) == 0UL) && (spin < DK_SPIN_MAX)) { spin++; }
+        if (spin >= DK_SPIN_MAX) { *raw = g_adc_inj[module][channel]; return DK_E_TIMEOUT; }
+        cdr = DK_REG32(b + DK_ADC_CDR_OFF(channel));
+        if ((cdr & DK_ADC_CDR_VALID) == 0UL) { *raw = g_adc_inj[module][channel]; return DK_E_DEVICE; }
+        g_adc_inj[module][channel] = (uint16_t)(cdr & DK_ADC_CDR_DATA);
+        *fresh = 1U;
+    }
+    *raw = g_adc_inj[module][channel];
+    return DK_OK;
+}

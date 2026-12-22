@@ -45,7 +45,7 @@ classdef PackagingTest < matlab.unittest.TestCase
             load_system(m);
             tc.addTeardown(@() close_system(m, 0));
             set_param(m, 'StopTime', '0.05');
-            out = sim(m);
+            out = sim(m, 'ReturnWorkspaceOutputs', 'on');
             tc.verifyClass(out, 'Simulink.SimulationOutput');
         end
 
