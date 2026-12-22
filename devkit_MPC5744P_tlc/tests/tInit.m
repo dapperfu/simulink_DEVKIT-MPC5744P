@@ -21,9 +21,15 @@ classdef tInit < matlab.unittest.TestCase
             if isappdata(0, 'devkit_MPC5744P_init')
                 rmappdata(0, 'devkit_MPC5744P_init');
             end
+            original = path;
+            tc.addTeardown(@() path(original));
+            entries = strsplit(path, pathsep);
+            stale = entries(contains(entries, [tc.Root filesep 'devkit_MPC5744P_']));
+            if ~isempty(stale)
+                rmpath(stale{:});   % start from a session where no target is initialized
+            end
             addpath(tc.Root);
             tc.PathBefore = path;
-            tc.addTeardown(@() path(tc.PathBefore));
             tc.addTeardown(@() setenv('DEVKIT_MPC5744P_ALLOW_MISSING_PRODUCTS', tc.EnvBefore));
             tc.addTeardown(@() dk_clear_appdata());
             ws = warning('off', 'devkit_MPC5744P:init:missingProduct');
