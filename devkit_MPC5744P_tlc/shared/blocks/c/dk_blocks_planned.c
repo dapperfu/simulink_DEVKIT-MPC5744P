@@ -3,20 +3,6 @@
 #include "dk_blocks_planned.h"
 #include "dk_hal.h"
 
-uint8_t dk_blk_sent_receive_init(uint8_t channel)
-{
-    (void)channel;
-    return (uint8_t)DK_E_DEVICE;
-}
-
-void dk_blk_sent_receive_step(uint8_t channel, uint8_t nibbles[6], uint8_t *fresh, uint8_t *status)
-{
-    (void)channel;
-    nibbles[0] = 0;
-    *fresh = 0;
-    *status = (uint8_t)DK_E_DEVICE;
-}
-
 uint8_t dk_blk_edma_transfer_init(uint8_t channel)
 {
     (void)channel;

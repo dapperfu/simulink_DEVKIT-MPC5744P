@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>SENT Receive</title></head><body>
+<h1>SENT Receive (DK-0020)</h1>
+<p>Capability row HW-09. Path A: <code>sfun_dk5744p_sent_receive</code> with block TLC. Path B: the matching System object block. Both call <code>dk_blk_sent_receive_init/_step</code>.</p>
+<h2>Inputs</h2><p>None.</p>
+<h2>Outputs</h2><table border="1"><tr><th>name</th><th>type</th><th>dims</th><th>unit</th></tr><tr><td>nibbles</td><td>uint8</td><td>6</td><td></td></tr><tr><td>fresh</td><td>boolean</td><td>1</td><td></td></tr><tr><td>status</td><td>uint8</td><td>1</td><td></td></tr></table>
+<h2>Parameters</h2><table border="1"><tr><th>name</th><th>type</th><th>default</th><th>min</th><th>max</th><th>unit</th></tr><tr><td>channel</td><td>uint8</td><td>0</td><td>0</td><td>1</td><td></td></tr><tr><td>sample_time</td><td>double</td><td>0.01</td><td>-1</td><td>1000000</td><td>s</td></tr></table>
+<h2>Sample time</h2><p>Parameter sample_time: -1 inherits, otherwise a positive discrete period. Parameters are not tunable.</p>
+<h2>Resources claimed</h2><p><code>sent:{channel}</code></p>
+<h2>Status output</h2><p>0 OK, 1 parameter, 2 direction, 3 timeout, 4 busy, 5 overflow, 6 bus-off, 7 device (dk_status_t)</p>
+<h2>Simulation limitations</h2><p>Simulation and host SIL use the deterministic host driver model: inputs come from the dkvec stimulus file named by DK_HOST_STIM and driver calls are written to DK_HOST_TRACE. No electrical or timing behavior is modeled.</p>
+<h2>Requirements</h2><p>HW-09, DP-001, DP-004, DP-016-1</p></body></html>

@@ -3,10 +3,6 @@
 #define DK_BLOCKS_PLANNED_H
 #include <stdint.h>
 
-/* DK-0020 SENT Receive (HW-09, C-0021) */
-uint8_t dk_blk_sent_receive_init(uint8_t channel);
-void dk_blk_sent_receive_step(uint8_t channel, uint8_t nibbles[6], uint8_t *fresh, uint8_t *status);
-
 /* DK-0022 eDMA Transfer (HW-11, C-0023) */
 uint8_t dk_blk_edma_transfer_init(uint8_t channel);
 void dk_blk_edma_transfer_step(uint8_t channel, const uint8_t start, uint8_t *done, uint8_t *status);
