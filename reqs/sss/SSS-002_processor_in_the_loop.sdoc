@@ -1,0 +1,119 @@
+[DOCUMENT]
+TITLE: SSS-002 Processor-in-the-loop Support
+VERSION: 1.2
+
+[TEXT]
+STATEMENT: >>>
+Source: plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md, section 5. The four PIL cells are PIL-A-CAN, PIL-A-UART, PIL-B-CAN and PIL-B-UART, combining Path A or Path B with classical CAN via FlexCAN or asynchronous serial via LINFlexD UART. Requirements tagged ``derived`` were added during formalization.
+<<<
+
+[[SECTION]]
+TITLE: PIL requirements
+
+[REQUIREMENT]
+UID: PIL-001
+STATUS: Draft
+TITLE: Physical PIL in four cells
+STATEMENT: >>>
+The target shall provide Simulink Embedded Coder PIL execution on a physical DEVKIT-MPC5744P Rev E. Each of the four cells PIL-A-CAN, PIL-A-UART, PIL-B-CAN and PIL-B-UART is a separate release commitment and shall pass for every offered runtime. Host simulation, QEMU, XCP logging and bus loopback shall not satisfy these tests.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SIL-001
+
+[REQUIREMENT]
+UID: PIL-002
+STATUS: Draft
+TITLE: Transport selection independent of path
+STATEMENT: >>>
+The user shall select the PIL transport independently of the code generation path in target settings. No change to the model algorithm, ports or wiring shall be necessary. The target shall supply host and target connectivity adapters, build and launch integration, OpenSDA deployment and a reproducible test harness. Both links shall work independently. Simultaneous use of both PIL transports is outside the acceptance criteria.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PIL-001
+
+[REQUIREMENT]
+UID: PIL-003
+STATUS: Draft
+TITLE: Lockstep execution semantics
+STATEMENT: >>>
+Simulink shall supply typed inputs and control initialization, execution, reset and termination. The MPC5744P shall execute the generated code under test for each requested sample hit and return outputs and status before the host advances. Persistent state, rate order, dimensions, signedness, scaling and byte order shall be preserved. Target execution time shall be recorded separately from host round-trip latency. Wall-clock real-time operation is not required.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PIL-001
+
+[REQUIREMENT]
+UID: PIL-004
+STATUS: Draft
+TITLE: CAN transport
+STATEMENT: >>>
+The CAN transport shall support a selectable host SocketCAN interface, FlexCAN controller, physical route, bit rate and distinct request and response identifiers. A 500 kbit/s reference setup shall be provided. Transceiver enable, power, termination and wiring shall be documented. Messages exceeding one classical CAN frame shall be segmented and reassembled. Missing, duplicate and out-of-order fragments and bus-off shall be detected.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PIL-002
+
+[REQUIREMENT]
+UID: PIL-005
+STATUS: Draft
+TITLE: UART transport
+STATEMENT: >>>
+The UART transport shall support a selectable host serial device, LINFlexD instance, baud rate and framing. A verified OpenSDA virtual serial port configuration shall be provided, and each additional accessible UART route shall be exercised with a compatible adapter. Voltage levels, wiring and jumper settings shall be documented. The transport shall support binary payloads, fragmented reads, frame synchronization, integrity checking and recovery after disconnection.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PIL-002
+
+[REQUIREMENT]
+UID: PIL-006
+STATUS: Draft
+TITLE: Identity check and exactly-once stepping
+STATEMENT: >>>
+Both links shall verify firmware identity and interface compatibility before execution. Buffers, timeouts and retries shall be bounded. An ambiguous response or retransmission shall never execute a stateful step twice. The host shall recover a confirmed result or abort the run and require explicit reinitialization. The last confirmed step, transport, failure and recovery action shall be recorded.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PIL-002
+
+[REQUIREMENT]
+UID: PIL-006-1
+STATUS: Draft
+TAGS: derived
+TITLE: Shared PIL protocol layer
+STATEMENT: >>>
+The PIL framing, sequence numbering, identity check and step confirmation protocol shall be one documented, versioned protocol shared by both transports and both paths. Each transport shall provide only byte or frame delivery beneath it.
+<<<
+RATIONALE: >>>
+PIL-004 to PIL-006 restate integrity, ordering and recovery for each link. One protocol over two thin transports keeps the behavior identical and is tested once.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PIL-006
+
+[REQUIREMENT]
+UID: PIL-006-2
+STATUS: Draft
+TAGS: derived
+TITLE: Default PIL timeout values
+STATEMENT: >>>
+Each transport shall have documented default values for response timeout, retry count and connect timeout, and every value shall be user configurable within documented bounds.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PIL-006
+
+[REQUIREMENT]
+UID: PIL-007
+STATUS: Draft
+TITLE: Resource coexistence with application and XCP
+STATEMENT: >>>
+DP-009 shall apply to PIL, application traffic and XCP together. CAN identifiers and mailboxes, or a dedicated UART, shall be reserved for PIL. Conflicts shall be rejected before deployment. XCP calibration and test-point acquisition shall be demonstrated during each PIL configuration on compatible resources. Application and PIL data shall be kept distinct. A peripheral under test shall have an alternate PIL route when the primary route occupies the resource being tested.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PIL-001
+- TYPE: Parent
+  VALUE: DP-009
+
+[[/SECTION]]
