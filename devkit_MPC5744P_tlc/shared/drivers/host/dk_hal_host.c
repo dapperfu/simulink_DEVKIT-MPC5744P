@@ -60,7 +60,8 @@ static void load(void)
     char line[256];
     if (path == NULL) { path = ""; }
     if (g_loaded && (strcmp(path, g_stim_path) == 0)) { return; }
-    dk_host_reset();
+    /* A new stimulus restarts counters and records only; configured devices stay configured. */
+    memset(g_ctr, 0, sizeof(g_ctr)); g_nctr = 0U; g_nrec = 0U;
     strncpy(g_stim_path, path, sizeof(g_stim_path) - 1U);
     g_loaded = 1;
     if (path[0] == '\0') { return; }
