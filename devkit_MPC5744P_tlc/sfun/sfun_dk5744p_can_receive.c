@@ -13,7 +13,7 @@
 static const double k_min[NPARAMS] = { 0, 10000, 0, 0, -1 };
 static const double k_max[NPARAMS] = { 2, 1000000, 536870911, 536870911, 1000000 };
 static const int k_int[NPARAMS] = { 1, 1, 1, 1, 0 };
-static const char *k_name[NPARAMS] = { "module", "bitrate", "id", "mask", "sample_time" };
+static const char *k_name[NPARAMS] = { "module", "bitrate", "id", "id_mask", "sample_time" };
 #define P(i) (mxGetScalar(ssGetSFcnParam(S, (i))))
 
 #define MDL_CHECK_PARAMETERS
@@ -93,7 +93,7 @@ static void mdlRTW(SimStruct *S)
     real_T p1 = P(1);
     real_T p2 = P(2);
     real_T p3 = P(3);
-    if (!ssWriteRTWParamSettings(S, 4, SSWRITE_VALUE_NUM, "module", p0, SSWRITE_VALUE_NUM, "bitrate", p1, SSWRITE_VALUE_NUM, "id", p2, SSWRITE_VALUE_NUM, "mask", p3)) { return; }
+    if (!ssWriteRTWParamSettings(S, 4, SSWRITE_VALUE_NUM, "module", p0, SSWRITE_VALUE_NUM, "bitrate", p1, SSWRITE_VALUE_NUM, "id", p2, SSWRITE_VALUE_NUM, "id_mask", p3)) { return; }
 }
 
 #ifdef MATLAB_MEX_FILE

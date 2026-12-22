@@ -406,7 +406,7 @@
      "unit": ""
     },
     {
-     "name": "mask",
+     "name": "id_mask",
      "type": "uint32",
      "default": 2047,
      "min": 0,
