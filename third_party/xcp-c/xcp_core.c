@@ -101,11 +101,6 @@
 
 #define TS_SIZE (XCP_ENABLE_TIMESTAMP ? 4 : 0)
 
-#if (XCP_MAX_DTO - 1 - TS_SIZE) > 255
-#  define MAX_ENTRY_SIZE 255
-#else
-#  define MAX_ENTRY_SIZE (XCP_MAX_DTO - 1 - TS_SIZE)
-#endif
 
 #if XCP_ENABLE_LOCK
 #  define LOCK()   xcp_port_lock()
@@ -115,52 +110,20 @@
 #  define UNLOCK() ((void)0)
 #endif
 
-/* ---- DAQ pool ------------------------------------------------------------ */
-typedef struct {
-    uint8_t *ptr;
-    uint8_t size;
-} entry_t;
+typedef xcp_entry_t entry_t;
+typedef xcp_odt_t odt_t;
+typedef xcp_daq_t daq_t;
 
-typedef struct {
-    uint16_t first_entry;
-    uint8_t n_entries;
-} odt_t;
+static xcp_server_t xcp_default_server;
 
-typedef struct {
-    uint16_t event;
-    uint8_t first_odt;
-    uint8_t n_odt;
-    uint8_t mode;       /* DAQ_MODE_* */
-    uint8_t prescaler;
-    uint8_t ps_count;
-} daq_t;
+xcp_server_t *xcp_server_default(void) { return &xcp_default_server; }
 
-static struct {
-    xcp_send_fn send;
-    void *send_ctx;
-    const xcp_event_desc_t *events;
-    uint8_t n_events;
-
-    uint8_t connected;
-    uint8_t session;        /* SET_REQUEST bits reported by GET_STATUS */
-    uint8_t running;        /* number of running DAQ lists */
-    uint8_t *mta;
-
-    uint16_t n_daq;
-    uint16_t n_odt;
-    uint16_t n_entry;
-    uint16_t wr_entry;      /* SET_DAQ_PTR cursor */
-    uint16_t wr_end;
-
-    daq_t daq[XCP_MAX_DAQ];
-    odt_t odt[XCP_MAX_ODT];
-    entry_t entry[XCP_MAX_ODT_ENTRY];
-
-    uint8_t cto[XCP_TL_HEADROOM + XCP_MAX_CTO];
-    uint8_t dto[XCP_TL_HEADROOM + XCP_MAX_DTO];
-} x;
-
-static const char station_id[] = XCP_STATION_ID;
+/* Largest ODT entry this server accepts: one DTO less PID and timestamp. */
+static uint8_t max_entry(const xcp_server_t *s)
+{
+    uint16_t m = (uint16_t)(s->max_dto - 1u - TS_SIZE);
+    return (uint8_t)(m > 255u ? 255u : m);
+}
 
 /* ---- helpers --------------------------------------------------------------- */
 static uint16_t get16(const uint8_t *p) { uint16_t v; memcpy(&v, p, 2); return v; }
@@ -174,110 +137,117 @@ static uint8_t big_endian(void)
     return *(const uint8_t *)&one == 0;
 }
 
-static void daq_free(void)
+static void daq_free(xcp_server_t *s)
 {
-    x.running = 0;
-    x.n_daq = 0;
-    x.n_odt = 0;
-    x.n_entry = 0;
-    x.wr_entry = 0;
-    x.wr_end = 0;
+    s->running = 0;
+    s->n_daq = 0;
+    s->n_odt = 0;
+    s->n_entry = 0;
+    s->wr_entry = 0;
+    s->wr_end = 0;
 }
 
-static void daq_stop_all(void)
+static void daq_stop_all(xcp_server_t *s)
 {
     uint16_t i;
-    for (i = 0; i < x.n_daq; i++)
-        x.daq[i].mode &= (uint8_t)~(DAQ_MODE_RUNNING | DAQ_MODE_SELECTED);
-    x.running = 0;
+    for (i = 0; i < s->n_daq; i++)
+        s->daq[i].mode &= (uint8_t)~(DAQ_MODE_RUNNING | DAQ_MODE_SELECTED);
+    s->running = 0;
 }
 
 /* A list is startable when every ODT fits into one DTO. */
-static uint8_t daq_valid(const daq_t *d)
+static uint8_t daq_valid(const xcp_server_t *s, const daq_t *d)
 {
     uint8_t o;
     for (o = 0; o < d->n_odt; o++) {
-        const odt_t *odt = &x.odt[d->first_odt + o];
+        const odt_t *odt = &s->odt[d->first_odt + o];
         uint16_t len = 1, e;
         if (o == 0 && (d->mode & DAQ_MODE_TIMESTAMP))
             len += TS_SIZE;
         for (e = 0; e < odt->n_entries; e++)
-            len += x.entry[odt->first_entry + e].size;
-        if (len > XCP_MAX_DTO)
+            len += s->entry[odt->first_entry + e].size;
+        if (len > s->max_dto)
             return 0;
     }
     return 1;
 }
 
-static void daq_start(daq_t *d)
+static void daq_start(xcp_server_t *s, daq_t *d)
 {
     if (!(d->mode & DAQ_MODE_RUNNING)) {
         d->mode |= DAQ_MODE_RUNNING;
         d->ps_count = 0;
-        x.running++;
+        s->running++;
     }
 }
 
-static void daq_stop(daq_t *d)
+static void daq_stop(xcp_server_t *s, daq_t *d)
 {
     if (d->mode & DAQ_MODE_RUNNING) {
         d->mode &= (uint8_t)~DAQ_MODE_RUNNING;
-        x.running--;
+        s->running--;
     }
 }
 
 /* ---- public API ------------------------------------------------------------ */
-void xcp_init(xcp_send_fn send, void *ctx)
+int xcp_server_init(xcp_server_t *s, xcp_send_fn send, void *ctx,
+                    uint8_t max_cto, uint16_t max_dto, const char *station_id)
 {
-    memset(&x, 0, sizeof x);
-    x.send = send;
-    x.send_ctx = ctx;
+    if (!s || max_cto < 8u || max_cto > XCP_MAX_CTO || max_dto < 8u || max_dto > XCP_MAX_DTO)
+        return -1;
+    memset(s, 0, sizeof *s);
+    s->send = send;
+    s->send_ctx = ctx;
+    s->max_cto = max_cto;
+    s->max_dto = max_dto;
+    s->station_id = station_id ? station_id : XCP_STATION_ID;
     xcp_symbols_bind();
+    return 0;
 }
 
-uint16_t xcp_event_by_name(const char *name)
+uint16_t xcp_server_event_by_name(const xcp_server_t *s, const char *name)
 {
     uint8_t i;
-    if (!name || !x.events)
+    if (!name || !s->events)
         return 0;
-    for (i = 0; i < x.n_events; i++) {
-        if (x.events[i].name && strcmp(x.events[i].name, name) == 0)
+    for (i = 0; i < s->n_events; i++) {
+        if (s->events[i].name && strcmp(s->events[i].name, name) == 0)
             return i;
     }
     return 0;
 }
 
-void xcp_set_events(const xcp_event_desc_t *events, uint8_t count)
+void xcp_server_set_events(xcp_server_t *s, const xcp_event_desc_t *events, uint8_t count)
 {
-    x.events = events;
-    x.n_events = count;
+    s->events = events;
+    s->n_events = count;
 }
 
-uint8_t xcp_is_connected(void) { return x.connected; }
-uint8_t xcp_daq_running(void) { return x.running; }
+uint8_t xcp_server_is_connected(const xcp_server_t *s) { return s->connected; }
+uint8_t xcp_server_daq_running(const xcp_server_t *s) { return s->running; }
 
-void xcp_disconnect(void)
+void xcp_server_disconnect(xcp_server_t *s)
 {
     LOCK();
-    daq_stop_all();
-    x.connected = 0;
+    daq_stop_all(s);
+    s->connected = 0;
     UNLOCK();
 }
 
-void xcp_event(uint16_t event)
+void xcp_server_event(xcp_server_t *s, uint16_t event)
 {
     uint16_t i;
 #if XCP_ENABLE_TIMESTAMP
     uint32_t ts;
 #endif
-    if (!x.running)
+    if (!s->running)
         return;
     LOCK();
 #if XCP_ENABLE_TIMESTAMP
     ts = xcp_port_timestamp();
 #endif
-    for (i = 0; i < x.n_daq; i++) {
-        daq_t *d = &x.daq[i];
+    for (i = 0; i < s->n_daq; i++) {
+        daq_t *d = &s->daq[i];
         uint8_t o;
         if (!(d->mode & DAQ_MODE_RUNNING) || d->event != event)
             continue;
@@ -285,8 +255,8 @@ void xcp_event(uint16_t event)
             continue;
         d->ps_count = 0;
         for (o = 0; o < d->n_odt; o++) {
-            const odt_t *odt = &x.odt[d->first_odt + o];
-            uint8_t *pkt = x.dto + XCP_TL_HEADROOM;
+            const odt_t *odt = &s->odt[d->first_odt + o];
+            uint8_t *pkt = s->dto + XCP_TL_HEADROOM;
             uint8_t *p = pkt;
             uint16_t e;
             *p++ = (uint8_t)(d->first_odt + o);
@@ -297,14 +267,14 @@ void xcp_event(uint16_t event)
             }
 #endif
             for (e = 0; e < odt->n_entries; e++) {
-                const entry_t *en = &x.entry[odt->first_entry + e];
+                const entry_t *en = &s->entry[odt->first_entry + e];
                 if (en->size) {
                     memcpy(p, en->ptr, en->size);
                     p += en->size;
                 }
             }
-            if (x.send)
-                (void)x.send(x.send_ctx, pkt, (uint16_t)(p - pkt));
+            if (s->send)
+                (void)s->send(s->send_ctx, pkt, (uint16_t)(p - pkt));
         }
     }
     UNLOCK();
@@ -313,9 +283,9 @@ void xcp_event(uint16_t event)
 #define NEED(n) do { if (len < (n)) { err = ERR_CMD_SYNTAX; goto done; } } while (0)
 #define FAIL(e) do { err = (e); goto done; } while (0)
 
-void xcp_command(const uint8_t *c, uint16_t len)
+void xcp_server_command(xcp_server_t *s, const uint8_t *c, uint16_t len)
 {
-    uint8_t *r = x.cto + XCP_TL_HEADROOM;
+    uint8_t *r = s->cto + XCP_TL_HEADROOM;
     uint16_t rl = 1;
     uint8_t err = 0xFF; /* 0xFF = no error */
 
@@ -326,21 +296,21 @@ void xcp_command(const uint8_t *c, uint16_t len)
 
     if (c[0] == CC_CONNECT) {
         NEED(2);
-        daq_stop_all();
-        daq_free();
-        x.connected = 1;
-        x.mta = 0;
+        daq_stop_all(s);
+        daq_free(s);
+        s->connected = 1;
+        s->mta = 0;
         r[1] = RESOURCE_CAL_PAG | RESOURCE_DAQ;
         r[2] = big_endian();            /* bit0 byte order, AG = BYTE */
-        r[3] = (uint8_t)XCP_MAX_CTO;
-        put16(r + 4, (uint16_t)XCP_MAX_DTO);
+        r[3] = s->max_cto;
+        put16(r + 4, s->max_dto);
         r[6] = 1;                       /* protocol layer version */
         r[7] = 1;                       /* transport layer version */
         rl = 8;
         goto done;
     }
 
-    if (!x.connected) {
+    if (!s->connected) {
         /* Not connected: stay silent, as the standard requires. */
         UNLOCK();
         return;
@@ -348,12 +318,12 @@ void xcp_command(const uint8_t *c, uint16_t len)
 
     switch (c[0]) {
     case CC_DISCONNECT:
-        daq_stop_all();
-        x.connected = 0;
+        daq_stop_all(s);
+        s->connected = 0;
         break;
 
     case CC_GET_STATUS:
-        r[1] = (uint8_t)((x.running ? 0x40 : 0x00) | x.session);
+        r[1] = (uint8_t)((s->running ? 0x40 : 0x00) | s->session);
         r[2] = 0;                       /* nothing protected */
         r[3] = 0;
         put16(r + 4, 0);
@@ -374,37 +344,37 @@ void xcp_command(const uint8_t *c, uint16_t len)
         memset(r + 1, 0, 7);
         if (c[1] <= 1) {                /* 0: ASCII id, 1: A2L name w/o path */
             /* The MTA points at const data; UPLOAD only reads it. */
-            x.mta = (uint8_t *)(uintptr_t)station_id;
-            put32(r + 4, (uint32_t)(sizeof station_id - 1));
+            s->mta = (uint8_t *)(uintptr_t)s->station_id;
+            put32(r + 4, (uint32_t)strlen(s->station_id));
         }
         rl = 8;
         break;
 
     case CC_SET_MTA:
         NEED(8);
-        x.mta = XCP_ADDR_TO_PTR(get32(c + 4), c[3]);
+        s->mta = XCP_ADDR_TO_PTR(get32(c + 4), c[3]);
         break;
 
     case CC_UPLOAD:
         NEED(2);
-        if (c[1] > XCP_MAX_CTO - 1)
+        if (c[1] > s->max_cto - 1)
             FAIL(ERR_OUT_OF_RANGE);
-        if (!XCP_READ_ALLOWED(x.mta, c[1]))
+        if (!XCP_READ_ALLOWED(s->mta, c[1]))
             FAIL(ERR_ACCESS_DENIED);
-        memcpy(r + 1, x.mta, c[1]);
-        x.mta += c[1];
+        memcpy(r + 1, s->mta, c[1]);
+        s->mta += c[1];
         rl = (uint16_t)(1 + c[1]);
         break;
 
     case CC_SHORT_UPLOAD:
         NEED(8);
-        if (c[1] > XCP_MAX_CTO - 1)
+        if (c[1] > s->max_cto - 1)
             FAIL(ERR_OUT_OF_RANGE);
-        x.mta = XCP_ADDR_TO_PTR(get32(c + 4), c[3]);
-        if (!XCP_READ_ALLOWED(x.mta, c[1]))
+        s->mta = XCP_ADDR_TO_PTR(get32(c + 4), c[3]);
+        if (!XCP_READ_ALLOWED(s->mta, c[1]))
             FAIL(ERR_ACCESS_DENIED);
-        memcpy(r + 1, x.mta, c[1]);
-        x.mta += c[1];
+        memcpy(r + 1, s->mta, c[1]);
+        s->mta += c[1];
         rl = (uint16_t)(1 + c[1]);
         break;
 
@@ -412,10 +382,10 @@ void xcp_command(const uint8_t *c, uint16_t len)
         uint32_t n, sum = 0;
         NEED(8);
         n = get32(c + 4);
-        if (!XCP_READ_ALLOWED(x.mta, n))
+        if (!XCP_READ_ALLOWED(s->mta, n))
             FAIL(ERR_ACCESS_DENIED);
         while (n--)
-            sum += *x.mta++;
+            sum += *s->mta++;
         r[1] = 0x01;                    /* XCP_ADD_11 */
         r[2] = 0;
         r[3] = 0;
@@ -426,25 +396,25 @@ void xcp_command(const uint8_t *c, uint16_t len)
 
     case CC_DOWNLOAD:
         NEED(2);
-        if (c[1] > XCP_MAX_CTO - 2)
+        if (c[1] > s->max_cto - 2)
             FAIL(ERR_OUT_OF_RANGE);
         NEED((uint16_t)(2 + c[1]));
-        if (!XCP_WRITE_ALLOWED(x.mta, c[1]))
+        if (!XCP_WRITE_ALLOWED(s->mta, c[1]))
             FAIL(ERR_WRITE_PROTECTED);
-        memcpy(x.mta, c + 2, c[1]);
-        x.mta += c[1];
+        memcpy(s->mta, c + 2, c[1]);
+        s->mta += c[1];
         break;
 
     case CC_SHORT_DOWNLOAD:
         NEED(8);
-        if (c[1] > XCP_MAX_CTO - 8)
+        if (c[1] > s->max_cto - 8)
             FAIL(ERR_OUT_OF_RANGE);
         NEED((uint16_t)(8 + c[1]));
-        x.mta = XCP_ADDR_TO_PTR(get32(c + 4), c[3]);
-        if (!XCP_WRITE_ALLOWED(x.mta, c[1]))
+        s->mta = XCP_ADDR_TO_PTR(get32(c + 4), c[3]);
+        if (!XCP_WRITE_ALLOWED(s->mta, c[1]))
             FAIL(ERR_WRITE_PROTECTED);
-        memcpy(x.mta, c + 8, c[1]);
-        x.mta += c[1];
+        memcpy(s->mta, c + 8, c[1]);
+        s->mta += c[1];
         break;
 
     case CC_SET_CAL_PAGE:               /* single page: accept segment 0 page 0 */
@@ -462,22 +432,22 @@ void xcp_command(const uint8_t *c, uint16_t len)
 
     /* ---- DAQ ------------------------------------------------------------ */
     case CC_FREE_DAQ:
-        daq_free();
+        daq_free(s);
         break;
 
     case CC_ALLOC_DAQ: {
         uint16_t n, i;
         NEED(4);
         n = get16(c + 2);
-        if (x.n_daq != 0 || x.n_odt != 0)
+        if (s->n_daq != 0 || s->n_odt != 0)
             FAIL(ERR_SEQUENCE);
         if (n > XCP_MAX_DAQ)
             FAIL(ERR_MEMORY_OVERFLOW);
         for (i = 0; i < n; i++) {
-            memset(&x.daq[i], 0, sizeof x.daq[i]);
-            x.daq[i].prescaler = 1;
+            memset(&s->daq[i], 0, sizeof s->daq[i]);
+            s->daq[i].prescaler = 1;
         }
-        x.n_daq = n;
+        s->n_daq = n;
         break;
     }
 
@@ -487,19 +457,19 @@ void xcp_command(const uint8_t *c, uint16_t len)
         NEED(5);
         d = get16(c + 2);
         n = c[4];
-        if (d >= x.n_daq)
+        if (d >= s->n_daq)
             FAIL(ERR_OUT_OF_RANGE);
-        if (x.daq[d].n_odt != 0 || x.n_entry != 0)
+        if (s->daq[d].n_odt != 0 || s->n_entry != 0)
             FAIL(ERR_SEQUENCE);
-        if ((uint16_t)(x.n_odt + n) > XCP_MAX_ODT)
+        if ((uint16_t)(s->n_odt + n) > XCP_MAX_ODT)
             FAIL(ERR_MEMORY_OVERFLOW);
-        x.daq[d].first_odt = (uint8_t)x.n_odt;
-        x.daq[d].n_odt = n;
+        s->daq[d].first_odt = (uint8_t)s->n_odt;
+        s->daq[d].n_odt = n;
         for (i = 0; i < n; i++) {
-            x.odt[x.n_odt + i].first_entry = 0;
-            x.odt[x.n_odt + i].n_entries = 0;
+            s->odt[s->n_odt + i].first_entry = 0;
+            s->odt[s->n_odt + i].n_entries = 0;
         }
-        x.n_odt = (uint16_t)(x.n_odt + n);
+        s->n_odt = (uint16_t)(s->n_odt + n);
         break;
     }
 
@@ -510,20 +480,20 @@ void xcp_command(const uint8_t *c, uint16_t len)
         NEED(6);
         d = get16(c + 2);
         n = c[5];
-        if (d >= x.n_daq || c[4] >= x.daq[d].n_odt)
+        if (d >= s->n_daq || c[4] >= s->daq[d].n_odt)
             FAIL(ERR_OUT_OF_RANGE);
-        odt = &x.odt[x.daq[d].first_odt + c[4]];
+        odt = &s->odt[s->daq[d].first_odt + c[4]];
         if (odt->n_entries != 0)
             FAIL(ERR_SEQUENCE);
-        if ((uint32_t)x.n_entry + n > XCP_MAX_ODT_ENTRY)
+        if ((uint32_t)s->n_entry + n > XCP_MAX_ODT_ENTRY)
             FAIL(ERR_MEMORY_OVERFLOW);
-        odt->first_entry = x.n_entry;
+        odt->first_entry = s->n_entry;
         odt->n_entries = n;
         for (i = 0; i < n; i++) {
-            x.entry[x.n_entry + i].ptr = 0;
-            x.entry[x.n_entry + i].size = 0;
+            s->entry[s->n_entry + i].ptr = 0;
+            s->entry[s->n_entry + i].size = 0;
         }
-        x.n_entry = (uint16_t)(x.n_entry + n);
+        s->n_entry = (uint16_t)(s->n_entry + n);
         break;
     }
 
@@ -532,33 +502,31 @@ void xcp_command(const uint8_t *c, uint16_t len)
         const odt_t *odt;
         NEED(6);
         d = get16(c + 2);
-        if (d >= x.n_daq || c[4] >= x.daq[d].n_odt)
+        if (d >= s->n_daq || c[4] >= s->daq[d].n_odt)
             FAIL(ERR_OUT_OF_RANGE);
-        odt = &x.odt[x.daq[d].first_odt + c[4]];
+        odt = &s->odt[s->daq[d].first_odt + c[4]];
         if (c[5] >= odt->n_entries)
             FAIL(ERR_OUT_OF_RANGE);
-        x.wr_entry = (uint16_t)(odt->first_entry + c[5]);
-        x.wr_end = (uint16_t)(odt->first_entry + odt->n_entries);
+        s->wr_entry = (uint16_t)(odt->first_entry + c[5]);
+        s->wr_end = (uint16_t)(odt->first_entry + odt->n_entries);
         break;
     }
 
     case CC_WRITE_DAQ: {
         uint8_t *p;
         NEED(8);
-        if (x.wr_entry >= x.wr_end)
+        if (s->wr_entry >= s->wr_end)
             FAIL(ERR_SEQUENCE);
-        if (x.running)
+        if (s->running)
             FAIL(ERR_DAQ_CONFIG);
-#if MAX_ENTRY_SIZE < 255
-        if (c[2] > MAX_ENTRY_SIZE)
+        if (c[2] > max_entry(s))
             FAIL(ERR_OUT_OF_RANGE);
-#endif
         p = XCP_ADDR_TO_PTR(get32(c + 4), c[3]);
         if (!XCP_READ_ALLOWED(p, c[2]))
             FAIL(ERR_ACCESS_DENIED);
-        x.entry[x.wr_entry].ptr = p;
-        x.entry[x.wr_entry].size = c[2];
-        x.wr_entry++;
+        s->entry[s->wr_entry].ptr = p;
+        s->entry[s->wr_entry].size = c[2];
+        s->wr_entry++;
         break;
     }
 
@@ -567,7 +535,7 @@ void xcp_command(const uint8_t *c, uint16_t len)
         daq_t *dq;
         NEED(8);
         d = get16(c + 2);
-        if (d >= x.n_daq)
+        if (d >= s->n_daq)
             FAIL(ERR_OUT_OF_RANGE);
         if (c[1] & (DAQ_MODE_DIRECTION | DAQ_MODE_PID_OFF))
             FAIL(ERR_MODE_NOT_VALID);   /* no STIM, PID always present */
@@ -575,7 +543,7 @@ void xcp_command(const uint8_t *c, uint16_t len)
         if (c[1] & DAQ_MODE_TIMESTAMP)
             FAIL(ERR_MODE_NOT_VALID);
 #endif
-        dq = &x.daq[d];
+        dq = &s->daq[d];
         if (dq->mode & DAQ_MODE_RUNNING)
             FAIL(ERR_DAQ_CONFIG);
         dq->mode = (uint8_t)((dq->mode & DAQ_MODE_SELECTED) | (c[1] & DAQ_MODE_TIMESTAMP));
@@ -588,12 +556,12 @@ void xcp_command(const uint8_t *c, uint16_t len)
         uint16_t d;
         NEED(4);
         d = get16(c + 2);
-        if (d >= x.n_daq)
+        if (d >= s->n_daq)
             FAIL(ERR_OUT_OF_RANGE);
-        r[1] = x.daq[d].mode;
+        r[1] = s->daq[d].mode;
         put16(r + 2, 0);
-        put16(r + 4, x.daq[d].event);
-        r[6] = x.daq[d].prescaler;
+        put16(r + 4, s->daq[d].event);
+        r[6] = s->daq[d].prescaler;
         r[7] = 0;
         rl = 8;
         break;
@@ -604,16 +572,16 @@ void xcp_command(const uint8_t *c, uint16_t len)
         daq_t *dq;
         NEED(4);
         d = get16(c + 2);
-        if (d >= x.n_daq)
+        if (d >= s->n_daq)
             FAIL(ERR_OUT_OF_RANGE);
-        dq = &x.daq[d];
+        dq = &s->daq[d];
         if (c[1] == 0) {
-            daq_stop(dq);
+            daq_stop(s, dq);
         } else if (c[1] == 1 || c[1] == 2) {
-            if (!daq_valid(dq))
+            if (!daq_valid(s, dq))
                 FAIL(ERR_DAQ_CONFIG);
             if (c[1] == 1)
-                daq_start(dq);
+                daq_start(s, dq);
             else
                 dq->mode |= DAQ_MODE_SELECTED;
         } else {
@@ -628,16 +596,16 @@ void xcp_command(const uint8_t *c, uint16_t len)
         uint16_t i;
         NEED(2);
         if (c[1] == 0) {
-            daq_stop_all();
+            daq_stop_all(s);
         } else if (c[1] == 1 || c[1] == 2) {
-            for (i = 0; i < x.n_daq; i++) {
-                daq_t *dq = &x.daq[i];
+            for (i = 0; i < s->n_daq; i++) {
+                daq_t *dq = &s->daq[i];
                 if (dq->mode & DAQ_MODE_SELECTED) {
                     dq->mode &= (uint8_t)~DAQ_MODE_SELECTED;
                     if (c[1] == 1)
-                        daq_start(dq);
+                        daq_start(s, dq);
                     else
-                        daq_stop(dq);
+                        daq_stop(s, dq);
                 }
             }
         } else {
@@ -661,8 +629,8 @@ void xcp_command(const uint8_t *c, uint16_t len)
     case CC_GET_DAQ_PROCESSOR_INFO:
         /* dynamic config, prescaler, optional timestamp */
         r[1] = (uint8_t)(0x01 | 0x02 | (XCP_ENABLE_TIMESTAMP ? 0x10 : 0x00));
-        put16(r + 2, x.n_daq);          /* MAX_DAQ: currently allocated */
-        put16(r + 4, x.n_events ? x.n_events : XCP_MAX_EVENT);
+        put16(r + 2, s->n_daq);          /* MAX_DAQ: currently allocated */
+        put16(r + 4, s->n_events ? s->n_events : XCP_MAX_EVENT);
         r[6] = 0;                       /* MIN_DAQ */
         r[7] = 0;                       /* key: absolute ODT number, no AE */
         rl = 8;
@@ -670,7 +638,7 @@ void xcp_command(const uint8_t *c, uint16_t len)
 
     case CC_GET_DAQ_RESOLUTION_INFO:
         r[1] = 1;
-        r[2] = (uint8_t)MAX_ENTRY_SIZE;
+        r[2] = max_entry(s);
         r[3] = 1;
         r[4] = 0;
         r[5] = (uint8_t)(XCP_ENABLE_TIMESTAMP ? (0x04 | (XCP_TIMESTAMP_UNIT << 4)) : 0);
@@ -683,7 +651,7 @@ void xcp_command(const uint8_t *c, uint16_t len)
         const char *name = 0;
         NEED(4);
         ev = get16(c + 2);
-        if (ev >= (x.n_events ? x.n_events : XCP_MAX_EVENT))
+        if (ev >= (s->n_events ? s->n_events : XCP_MAX_EVENT))
             FAIL(ERR_OUT_OF_RANGE);
         r[1] = 0x04;                    /* DAQ direction supported */
         r[2] = 0xFF;                    /* MAX_DAQ_LIST: no limit */
@@ -691,14 +659,14 @@ void xcp_command(const uint8_t *c, uint16_t len)
         r[4] = 0;
         r[5] = 0;
         r[6] = 0;
-        if (ev < x.n_events) {
-            name = x.events[ev].name;
-            r[4] = x.events[ev].cycle;
-            r[5] = x.events[ev].unit;
+        if (ev < s->n_events) {
+            name = s->events[ev].name;
+            r[4] = s->events[ev].cycle;
+            r[5] = s->events[ev].unit;
         }
         if (name) {
             r[3] = (uint8_t)strlen(name);
-            x.mta = (uint8_t *)(uintptr_t)name;
+            s->mta = (uint8_t *)(uintptr_t)name;
         }
         rl = 7;
         break;
@@ -707,7 +675,7 @@ void xcp_command(const uint8_t *c, uint16_t len)
     case CC_SET_REQUEST:
         /* Mode bits 0..2 are the store/clear requests. DAQ_RUNNING stays owned by the slave. */
         NEED(4);
-        x.session = (uint8_t)(c[1] & 0x07);
+        s->session = (uint8_t)(c[1] & 0x07);
         break;
 
     case CC_GET_SEED:
@@ -736,21 +704,21 @@ void xcp_command(const uint8_t *c, uint16_t len)
 
     case CC_MODIFY_BITS: {
         uint32_t v, ma, mx;
-        uint8_t s;
+        uint8_t sh;
         NEED(6);
-        s = c[1];
-        if (s > 31)
+        sh = c[1];
+        if (sh > 31)
             FAIL(ERR_OUT_OF_RANGE);
-        if (!XCP_READ_ALLOWED(x.mta, 4) || !XCP_WRITE_ALLOWED(x.mta, 4))
+        if (!XCP_READ_ALLOWED(s->mta, 4) || !XCP_WRITE_ALLOWED(s->mta, 4))
             FAIL(ERR_ACCESS_DENIED);
         ma = get16(c + 2);
         mx = get16(c + 4);
-        v = (uint32_t)x.mta[0] | ((uint32_t)x.mta[1] << 8) | ((uint32_t)x.mta[2] << 16) | ((uint32_t)x.mta[3] << 24);
-        v = (v & ~(((uint32_t)ma) << s)) ^ (((uint32_t)mx) << s);
-        x.mta[0] = (uint8_t)v;
-        x.mta[1] = (uint8_t)(v >> 8);
-        x.mta[2] = (uint8_t)(v >> 16);
-        x.mta[3] = (uint8_t)(v >> 24);
+        v = (uint32_t)s->mta[0] | ((uint32_t)s->mta[1] << 8) | ((uint32_t)s->mta[2] << 16) | ((uint32_t)s->mta[3] << 24);
+        v = (v & ~(((uint32_t)ma) << sh)) ^ (((uint32_t)mx) << sh);
+        s->mta[0] = (uint8_t)v;
+        s->mta[1] = (uint8_t)(v >> 8);
+        s->mta[2] = (uint8_t)(v >> 16);
+        s->mta[3] = (uint8_t)(v >> 24);
         break;
     }
 
@@ -809,30 +777,30 @@ void xcp_command(const uint8_t *c, uint16_t len)
         daq_t *dq;
         NEED(4);
         d = get16(c + 2);
-        if (d >= x.n_daq)
+        if (d >= s->n_daq)
             FAIL(ERR_OUT_OF_RANGE);
-        dq = &x.daq[d];
-        daq_stop(dq);
+        dq = &s->daq[d];
+        daq_stop(s, dq);
         dq->mode = 0;
         for (i = 0; i < dq->n_odt; i++) {
-            odt_t *o = &x.odt[dq->first_odt + i];
+            odt_t *o = &s->odt[dq->first_odt + i];
             uint16_t e;
             for (e = 0; e < o->n_entries; e++) {
-                x.entry[o->first_entry + e].ptr = 0;
-                x.entry[o->first_entry + e].size = 0;
+                s->entry[o->first_entry + e].ptr = 0;
+                s->entry[o->first_entry + e].size = 0;
             }
         }
         break;
     }
 
     case CC_READ_DAQ:
-        if (x.wr_entry >= x.wr_end)
+        if (s->wr_entry >= s->wr_end)
             FAIL(ERR_SEQUENCE);
         r[1] = 0xFF;
-        r[2] = x.entry[x.wr_entry].size;
+        r[2] = s->entry[s->wr_entry].size;
         r[3] = 0;
-        put32(r + 4, (uint32_t)(uintptr_t)x.entry[x.wr_entry].ptr);
-        x.wr_entry++;
+        put32(r + 4, (uint32_t)(uintptr_t)s->entry[s->wr_entry].ptr);
+        s->wr_entry++;
         rl = 8;
         break;
 
@@ -849,20 +817,18 @@ void xcp_command(const uint8_t *c, uint16_t len)
         for (i = 0; i < n; i++) {
             const uint8_t *e = c + 2 + (uint16_t)i * 7;
             uint8_t *p;
-            if (x.wr_entry >= x.wr_end)
+            if (s->wr_entry >= s->wr_end)
                 FAIL(ERR_SEQUENCE);
-            if (x.running)
+            if (s->running)
                 FAIL(ERR_DAQ_CONFIG);
-#if MAX_ENTRY_SIZE < 255
-            if (e[1] > MAX_ENTRY_SIZE)
+            if (e[1] > max_entry(s))
                 FAIL(ERR_OUT_OF_RANGE);
-#endif
             p = XCP_ADDR_TO_PTR(get32(e + 3), e[2]);
             if (!XCP_READ_ALLOWED(p, e[1]))
                 FAIL(ERR_ACCESS_DENIED);
-            x.entry[x.wr_entry].ptr = p;
-            x.entry[x.wr_entry].size = e[1];
-            x.wr_entry++;
+            s->entry[s->wr_entry].ptr = p;
+            s->entry[s->wr_entry].size = e[1];
+            s->wr_entry++;
         }
         break;
     }
@@ -892,8 +858,8 @@ done:
     } else {
         r[0] = PID_RES;
     }
-    if (x.send)
-        (void)x.send(x.send_ctx, r, rl);
+    if (s->send)
+        (void)s->send(s->send_ctx, r, rl);
     UNLOCK();
 }
 
@@ -922,6 +888,7 @@ uint8_t xcp_deframer_busy(const xcp_deframer_t *d)
 
 void xcp_deframer_feed(xcp_deframer_t *d, const uint8_t *data, size_t n)
 {
+    xcp_server_t *s = d->srv ? d->srv : &xcp_default_server;
     while (n--) {
         uint8_t b = *data++;
         if (d->pos < 4) {
@@ -940,34 +907,58 @@ void xcp_deframer_feed(xcp_deframer_t *d, const uint8_t *data, size_t n)
         if ((uint16_t)(d->pos - 4) == d->len) {
             uint16_t len = d->len;
             d->pos = 0;
-            if (len <= XCP_MAX_CTO)
-                xcp_command(d->buf, len);
+            if (len <= s->max_cto)
+                xcp_server_command(s, d->buf, len);
         }
     }
 }
 
 /* ---- CAN glue --------------------------------------------------------------- */
-static xcp_can_tx_fn can_tx;
-static void *can_ctx;
-static uint32_t can_id;
-
 static int can_send(void *ctx, uint8_t *pkt, uint16_t len)
 {
-    (void)ctx;
+    xcp_can_t *c = (xcp_can_t *)ctx;
     if (len > 8)
         return -1;
-    return can_tx(can_ctx, can_id, pkt, (uint8_t)len);
+    return c->tx(c->tx_ctx, c->tx_id, pkt, (uint8_t)len);
 }
+
+int xcp_can_attach(xcp_can_t *c, xcp_server_t *s, xcp_can_tx_fn tx, void *ctx,
+                   uint32_t tx_id, const char *station_id)
+{
+    if (!c || !s || !tx)
+        return -1;
+    c->srv = s;
+    c->tx = tx;
+    c->tx_ctx = ctx;
+    c->tx_id = tx_id;
+    return xcp_server_init(s, can_send, c, 8u, 8u, station_id);
+}
+
+void xcp_can_frame_rx(xcp_can_t *c, const uint8_t *data, uint8_t dlc)
+{
+    xcp_server_command(c->srv, data, dlc);
+}
+
+/* ---- default-instance API (single server per image) ----------------------- */
+static xcp_can_t xcp_default_can;
+
+void xcp_init(xcp_send_fn send, void *ctx)
+{
+    (void)xcp_server_init(&xcp_default_server, send, ctx, XCP_MAX_CTO, XCP_MAX_DTO, XCP_STATION_ID);
+}
+void xcp_set_events(const xcp_event_desc_t *events, uint8_t count)
+{
+    xcp_server_set_events(&xcp_default_server, events, count);
+}
+uint16_t xcp_event_by_name(const char *name) { return xcp_server_event_by_name(&xcp_default_server, name); }
+void xcp_command(const uint8_t *pkt, uint16_t len) { xcp_server_command(&xcp_default_server, pkt, len); }
+void xcp_event(uint16_t event) { xcp_server_event(&xcp_default_server, event); }
+void xcp_disconnect(void) { xcp_server_disconnect(&xcp_default_server); }
+uint8_t xcp_is_connected(void) { return xcp_server_is_connected(&xcp_default_server); }
+uint8_t xcp_daq_running(void) { return xcp_server_daq_running(&xcp_default_server); }
 
 void xcp_can_init(xcp_can_tx_fn tx, void *ctx, uint32_t tx_id)
 {
-    can_tx = tx;
-    can_ctx = ctx;
-    can_id = tx_id;
-    xcp_init(can_send, 0);
+    (void)xcp_can_attach(&xcp_default_can, &xcp_default_server, tx, ctx, tx_id, XCP_STATION_ID);
 }
-
-void xcp_can_rx(const uint8_t *data, uint8_t dlc)
-{
-    xcp_command(data, dlc);
-}
+void xcp_can_rx(const uint8_t *data, uint8_t dlc) { xcp_can_frame_rx(&xcp_default_can, data, dlc); }

@@ -15,6 +15,8 @@ transport and sets its parameters.
 3. Transports: CAN (FlexCAN) and UART (LINFlexD / XCP on SxI). No Ethernet.
 4. Two blocks: DK-0027 "XCP Server on CAN", DK-0028 "XCP Server on UART".
 5. At most one XCP block per transport per model; a second one fails the update/build.
+   A CAN and a UART block may coexist: `third_party/xcp-c` is reworked so each server
+   is its own `xcp_server_t` instance (decided 2026-12-22 after the single-global-state finding).
 6. Mask parameters: transport settings, DAQ/ODT limits and command buffer size
    (XCP-007-1 budget), event channels per model rate, station ID / A2L name
    override (XCP-010-1). No seed&key in this plan.
@@ -35,6 +37,7 @@ Parameters:
 
 - [x] Save this plan to `plans/` and commit it
 - [x] Amend XCP-003 and add HW/XCP requirements for DK-0027/DK-0028 in `reqs/` (own commit)
+- [x] Rework `third_party/xcp-c` to per-server instances (core, CAN glue, SocketCAN, POSIX) with a two-server host test
 - [ ] Add DK-0027/DK-0028 to `devkit_blocks.json` with coverage rows
 - [ ] Shared C: `dk_xcp_cfg` config struct, build-time budget/clash checks, base-rate hook into `third_party/xcp-c`
 - [ ] Host back ends: SocketCAN and POSIX server wired for SIL
