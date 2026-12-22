@@ -1,0 +1,186 @@
+/*
+ * Purpose: Block behavior shared by both paths: init establishes output state before enable,
+ *          step performs one bounded driver transaction and reports dk_status_t.
+ * Rationale: Keeping the behavior in C called by both paths makes DP-004 equivalence structural.
+ * Assumptions: init runs once per block before the first step (DP-010 order: outputs defined first).
+ * Constraints: Outputs hold their last valid value semantics are the caller's; on error the
+ *              data outputs are set to their reset value so a fault is never mistaken for data.
+ * Reference: Req: DP-004, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: DP-010, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-01, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-02, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-03, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-05, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-06, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-07, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+#include "dk_blocks.h"
+#include "dk_board.h"
+
+static const uint16_t k_led_pad[3] = { DK_BOARD_LED_RED_PAD, DK_BOARD_LED_GREEN_PAD, DK_BOARD_LED_BLUE_PAD };
+static const uint16_t k_sw_pad[2] = { DK_BOARD_SW1_PAD, DK_BOARD_SW2_PAD };
+
+uint8_t dk_blk_digital_output_init(uint16_t pad, uint8_t init_level)
+{
+    return (uint8_t)dk_gpio_init(pad, DK_DIR_OUT, DK_PULL_NONE, init_level);
+}
+
+void dk_blk_digital_output_step(uint16_t pad, uint8_t init_level, uint8_t u, uint8_t *status)
+{
+    (void)init_level;
+    *status = (uint8_t)dk_gpio_write(pad, (uint8_t)(u != 0U));
+}
+
+uint8_t dk_blk_digital_input_init(uint16_t pad, uint8_t pull)
+{
+    return (uint8_t)dk_gpio_init(pad, DK_DIR_IN, (dk_pull_t)pull, 0U);
+}
+
+void dk_blk_digital_input_step(uint16_t pad, uint8_t pull, uint8_t *y, uint8_t *status)
+{
+    uint8_t v = 0U;
+    dk_status_t s = dk_gpio_read(pad, &v);
+    (void)pull;
+    *y = (s == DK_OK) ? v : 0U;
+    *status = (uint8_t)s;
+}
+
+uint8_t dk_blk_rgb_led_init(uint8_t color)
+{
+    if (color > 2U) { return (uint8_t)DK_E_PARAM; }
+    /* LED off at reset: off level is high when active low. */
+    return (uint8_t)dk_gpio_init(k_led_pad[color], DK_DIR_OUT, DK_PULL_NONE, DK_BOARD_LED_ACTIVE_LOW);
+}
+
+void dk_blk_rgb_led_step(uint8_t color, uint8_t on, uint8_t *status)
+{
+    uint8_t level = (uint8_t)((on != 0U) ? 1U : 0U);
+    if (color > 2U) { *status = (uint8_t)DK_E_PARAM; return; }
+    if (DK_BOARD_LED_ACTIVE_LOW != 0U) { level = (uint8_t)(level ^ 1U); }
+    *status = (uint8_t)dk_gpio_write(k_led_pad[color], level);
+}
+
+uint8_t dk_blk_user_switch_init(uint8_t sw)
+{
+    if (sw > 1U) { return (uint8_t)DK_E_PARAM; }
+    return (uint8_t)dk_gpio_init(k_sw_pad[sw], DK_DIR_IN, DK_PULL_NONE, 0U);
+}
+
+void dk_blk_user_switch_step(uint8_t sw, uint8_t *pressed, uint8_t *status)
+{
+    uint8_t v = 0U;
+    dk_status_t s;
+    if (sw > 1U) { *pressed = 0U; *status = (uint8_t)DK_E_PARAM; return; }
+    s = dk_gpio_read(k_sw_pad[sw], &v);
+    if (DK_BOARD_SW_ACTIVE_LOW != 0U) { v = (uint8_t)(v ^ 1U); }
+    *pressed = (s == DK_OK) ? v : 0U;
+    *status = (uint8_t)s;
+}
+
+uint8_t dk_blk_potentiometer_init(void)
+{
+    return (uint8_t)dk_adc_init(DK_BOARD_POT_ADC_MODULE);
+}
+
+void dk_blk_potentiometer_step(uint16_t *raw, uint8_t *status)
+{
+    dk_blk_adc_read_step(DK_BOARD_POT_ADC_MODULE, DK_BOARD_POT_ADC_CH, raw, status);
+}
+
+uint8_t dk_blk_adc_read_init(uint8_t module, uint8_t channel)
+{
+    if (channel >= DK_ADC_CHANNELS) { return (uint8_t)DK_E_PARAM; }
+    return (uint8_t)dk_adc_init(module);
+}
+
+void dk_blk_adc_read_step(uint8_t module, uint8_t channel, uint16_t *raw, uint8_t *status)
+{
+    uint16_t v = 0U;
+    dk_status_t s = dk_adc_read(module, channel, &v);
+    *raw = (s == DK_OK) ? v : 0U;
+    *status = (uint8_t)s;
+}
+
+uint8_t dk_blk_pit_counter_init(uint8_t channel, uint32_t period_ticks)
+{
+    return (uint8_t)dk_pit_init(channel, period_ticks);
+}
+
+void dk_blk_pit_counter_step(uint8_t channel, uint32_t period_ticks, uint32_t *elapsed, uint8_t *status)
+{
+    uint32_t v = 0U;
+    dk_status_t s = dk_pit_read(channel, &v);
+    (void)period_ticks;
+    *elapsed = (s == DK_OK) ? v : 0U;
+    *status = (uint8_t)s;
+}
+
+uint8_t dk_blk_stm_counter_init(void)
+{
+    return (uint8_t)dk_stm_init();
+}
+
+void dk_blk_stm_counter_step(uint32_t *count, uint8_t *status)
+{
+    uint32_t v = 0U;
+    dk_status_t s = dk_stm_read(&v);
+    *count = (s == DK_OK) ? v : 0U;
+    *status = (uint8_t)s;
+}
+
+uint8_t dk_blk_can_transmit_init(uint8_t module, uint32_t bitrate, uint32_t id, uint8_t extended, uint8_t dlc)
+{
+    if ((dlc > 8U) || (id > ((extended != 0U) ? 0x1FFFFFFFU : 0x7FFU))) { return (uint8_t)DK_E_PARAM; }
+    return (uint8_t)dk_can_init(module, bitrate);
+}
+
+void dk_blk_can_transmit_step(uint8_t module, uint32_t bitrate, uint32_t id, uint8_t extended, uint8_t dlc,
+                              const uint8_t data[8], uint8_t *status)
+{
+    (void)bitrate;
+    *status = (uint8_t)dk_can_tx(module, id, extended, dlc, data);
+}
+
+uint8_t dk_blk_can_receive_init(uint8_t module, uint32_t bitrate, uint32_t id, uint32_t mask)
+{
+    (void)id; (void)mask;
+    return (uint8_t)dk_can_init(module, bitrate);
+}
+
+void dk_blk_can_receive_step(uint8_t module, uint32_t bitrate, uint32_t id, uint32_t mask,
+                             uint8_t data[8], uint8_t *dlc, uint8_t *fresh, uint8_t *status)
+{
+    dk_status_t s;
+    (void)bitrate;
+    s = dk_can_rx(module, id, mask, data, dlc, fresh);
+    if (s != DK_OK) { *fresh = 0U; }
+    *status = (uint8_t)s;
+}
+
+uint8_t dk_blk_uart_transmit_init(uint8_t instance, uint32_t baud)
+{
+    return (uint8_t)dk_uart_init(instance, baud);
+}
+
+void dk_blk_uart_transmit_step(uint8_t instance, uint32_t baud, const uint8_t data[8], uint8_t len,
+                               uint8_t *sent, uint8_t *status)
+{
+    uint16_t n = 0U;
+    (void)baud;
+    if (len > 8U) { *sent = 0U; *status = (uint8_t)DK_E_PARAM; return; }
+    *status = (uint8_t)dk_uart_tx(instance, data, (uint16_t)len, &n);
+    *sent = (uint8_t)n;
+}
+
+uint8_t dk_blk_uart_receive_init(uint8_t instance, uint32_t baud)
+{
+    return (uint8_t)dk_uart_init(instance, baud);
+}
+
+void dk_blk_uart_receive_step(uint8_t instance, uint32_t baud, uint8_t data[8], uint8_t *count, uint8_t *status)
+{
+    uint16_t n = 0U;
+    (void)baud;
+    *status = (uint8_t)dk_uart_rx(instance, data, 8U, &n);
+    *count = (uint8_t)n;
+}

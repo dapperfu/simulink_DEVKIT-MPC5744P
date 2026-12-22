@@ -1,0 +1,44 @@
+/*
+ * Purpose: Block-level C entry points shared by Path A block TLC and Path B coder.ceval.
+ * Rationale: Both paths call the same function per block so equivalent behavior (DP-004) does
+ *            not depend on two hand-written copies; the functions call only dk_hal.h.
+ * Assumptions: Parameters are validated by the mask and again here; status is dk_status_t.
+ * Constraints: Stateless; no heap; bounded (DP-010-1).
+ * Reference: Req: DP-004, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: DP-010, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+#ifndef DK_BLOCKS_H
+#define DK_BLOCKS_H
+
+#include <stdint.h>
+#include "dk_hal.h"
+
+uint8_t dk_blk_digital_output_init(uint16_t pad, uint8_t init_level);
+void dk_blk_digital_output_step(uint16_t pad, uint8_t init_level, uint8_t u, uint8_t *status);
+uint8_t dk_blk_digital_input_init(uint16_t pad, uint8_t pull);
+void dk_blk_digital_input_step(uint16_t pad, uint8_t pull, uint8_t *y, uint8_t *status);
+uint8_t dk_blk_rgb_led_init(uint8_t color);
+void dk_blk_rgb_led_step(uint8_t color, uint8_t on, uint8_t *status);
+uint8_t dk_blk_user_switch_init(uint8_t sw);
+void dk_blk_user_switch_step(uint8_t sw, uint8_t *pressed, uint8_t *status);
+uint8_t dk_blk_potentiometer_init(void);
+void dk_blk_potentiometer_step(uint16_t *raw, uint8_t *status);
+uint8_t dk_blk_adc_read_init(uint8_t module, uint8_t channel);
+void dk_blk_adc_read_step(uint8_t module, uint8_t channel, uint16_t *raw, uint8_t *status);
+uint8_t dk_blk_pit_counter_init(uint8_t channel, uint32_t period_ticks);
+void dk_blk_pit_counter_step(uint8_t channel, uint32_t period_ticks, uint32_t *elapsed, uint8_t *status);
+uint8_t dk_blk_stm_counter_init(void);
+void dk_blk_stm_counter_step(uint32_t *count, uint8_t *status);
+uint8_t dk_blk_can_transmit_init(uint8_t module, uint32_t bitrate, uint32_t id, uint8_t extended, uint8_t dlc);
+void dk_blk_can_transmit_step(uint8_t module, uint32_t bitrate, uint32_t id, uint8_t extended, uint8_t dlc,
+                              const uint8_t data[8], uint8_t *status);
+uint8_t dk_blk_can_receive_init(uint8_t module, uint32_t bitrate, uint32_t id, uint32_t mask);
+void dk_blk_can_receive_step(uint8_t module, uint32_t bitrate, uint32_t id, uint32_t mask,
+                             uint8_t data[8], uint8_t *dlc, uint8_t *fresh, uint8_t *status);
+uint8_t dk_blk_uart_transmit_init(uint8_t instance, uint32_t baud);
+void dk_blk_uart_transmit_step(uint8_t instance, uint32_t baud, const uint8_t data[8], uint8_t len,
+                               uint8_t *sent, uint8_t *status);
+uint8_t dk_blk_uart_receive_init(uint8_t instance, uint32_t baud);
+void dk_blk_uart_receive_step(uint8_t instance, uint32_t baud, uint8_t data[8], uint8_t *count, uint8_t *status);
+
+#endif /* DK_BLOCKS_H */
