@@ -6,11 +6,10 @@ function newModel = rebind(model, target, outDir)
 %   names (DP-002, DP-002-1, DP-004-1). The source model is not modified.
 % Constraints: The target library must be on the path.
 % Reference: Req: DP-002, DP-002-1, ST-04, plans/20261222_125823_path-b-system-object-target.md
-arguments
-    model (1,:) char
-    target (1,:) char {mustBeMember(target, {'tlc', 'coder'})}
-    outDir (1,:) char = tempdir
+if nargin < 3
+    outDir = tempdir;
 end
+target = validatestring(target, {'tlc', 'coder'});
 load_system(model);
 devkit_MPC5744P_coder.bindings(model);
 idmap = jsondecode(fileread(fullfile(devkit_MPC5744P_coder.DriverBlock.sharedRoot(), 'blocks', 'block_id_map.json')));
