@@ -128,6 +128,15 @@ classdef BlockBehaviorTest < matlab.unittest.TestCase
             tc.verifyEqual(r.outputs{1}, uint8([0 0 0]));
         end
 
+        function adcInjectedConvertsOnTrigger(tc)
+            % Only triggered steps convert; others hold the last value with fresh = 0.
+            r = run_block_harness('devkit_MPC5744P_coder.AdcInjected', struct('module', '0', 'channel', '3'), {logical([1 0 1])}, ...
+                'Steps', 3, 'Vectors', ["0,adc.0.3.inj,100"; "1,adc.0.3.inj,200"]);
+            tc.verifyEqual(r.outputs{2}, logical([1 0 1]));
+            tc.verifyEqual(r.outputs{3}, uint8([0 0 0]));
+            tc.verifyEqual(r.outputs{1}(1:2), uint16([100 100]));
+        end
+
         function resetCauseLatchedAtInit(tc)
             r = run_block_harness('devkit_MPC5744P_coder.ResetCause', struct(), {}, 'Steps', 2, 'Vectors', "0,rgm.0,00000010");
             tc.verifyEqual(r.outputs{1}, uint32([16 16]));

@@ -82,6 +82,9 @@
 #define DK_ADC_ISR_ECH     0x00000001UL
 #define DK_ADC_CDR_VALID   0x00080000UL
 #define DK_ADC_CDR_DATA    0x00000FFFUL
+#define DK_ADC_JCMR0_OFF   0x0B4UL        /* injected chain mask, UNVERIFIED */
+#define DK_ADC_MCR_JSTART  0x00100000UL   /* UNVERIFIED */
+#define DK_ADC_ISR_JECH    0x00000004UL   /* UNVERIFIED */
 
 /* FlexCAN_0..2 */
 #define DK_CAN_BASE0       0xFFEC0000UL

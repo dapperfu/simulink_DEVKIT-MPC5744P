@@ -97,6 +97,12 @@
       "name": "reset_cause",
       "tlc": "devkit_MPC5744P_tlc/Reset Cause",
       "coder": "devkit_MPC5744P_coder/Reset Cause"
+    },
+    {
+      "id": "DK-0014",
+      "name": "adc_injected",
+      "tlc": "devkit_MPC5744P_tlc/ADC Injected Conversion",
+      "coder": "devkit_MPC5744P_coder/ADC Injected Conversion"
     }
   ]
 }

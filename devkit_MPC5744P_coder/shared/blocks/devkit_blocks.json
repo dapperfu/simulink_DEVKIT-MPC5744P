@@ -684,16 +684,12 @@
         }
       ],
       "resources": []
-    }
-  ],
-  "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
-  "planned_blocks": [
+    },
     {
       "id": "DK-0014",
       "name": "adc_injected",
       "title": "ADC Injected Conversion",
       "hw_row": "HW-03",
-      "coverage_row": "C-0009",
       "params": [
         {
           "name": "module",
@@ -743,7 +739,10 @@
       "resources": [
         "adc:{module}.{channel}"
       ]
-    },
+    }
+  ],
+  "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
+  "planned_blocks": [
     {
       "id": "DK-0015",
       "name": "flexpwm_output",

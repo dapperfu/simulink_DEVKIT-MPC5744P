@@ -44,6 +44,7 @@ static uint32_t g_stm;
 static uint8_t g_tsens_on;
 static uint32_t g_swt_timeout;
 static uint8_t g_rgm_on;
+static uint16_t g_adc_inj[DK_ADC_MODULES][DK_ADC_CHANNELS];
 static uint32_t g_rgm_cause;
 static uint8_t g_eirq_edge[DK_EIRQ_MAX + 1U];
 static uint8_t g_eirq_level[DK_EIRQ_MAX + 1U];
@@ -169,6 +170,7 @@ void dk_host_reset(void)
     g_tsens_on = 0U;
     g_swt_timeout = 0U;
     g_rgm_on = 0U;
+    memset(g_adc_inj, 0, sizeof(g_adc_inj));
     g_rgm_cause = 0U;
     memset(g_eirq_level, 0, sizeof(g_eirq_level));
     memset(g_eirq_count, 0, sizeof(g_eirq_count));
@@ -537,5 +539,35 @@ dk_status_t dk_rgm_cause(uint32_t *cause)
     *cause = g_rgm_cause;
     (void)snprintf(val, sizeof(val), "%08lX", (unsigned long)g_rgm_cause);
     trace("r", "rgm.0", val);
+    return DK_OK;
+}
+
+/*
+ * Purpose: Host model of an ADC injected conversion.
+ * Rationale: Only triggered steps consume stimulus adc.<m>.<c>.inj, so the k index counts conversions,
+ *            as on the target; untriggered steps hold the last result with fresh = 0 (DP-011).
+ * Reference: Req: HW-03, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+dk_status_t dk_adc_inject(uint8_t module, uint8_t channel, uint8_t trigger, uint16_t *raw, uint8_t *fresh)
+{
+    char key[KEY_LEN];
+    char val[8];
+    dk_status_t f;
+    const char *v;
+    unsigned long x;
+    if ((module >= DK_ADC_MODULES) || (channel >= DK_ADC_CHANNELS) || (raw == NULL) || (fresh == NULL)) { return DK_E_PARAM; }
+    if (g_adc_on[module] == 0U) { return DK_E_DEVICE; }
+    *fresh = 0U;
+    if (trigger != 0U) {
+        (void)snprintf(key, sizeof(key), "adc.%u.%u.inj", (unsigned)module, (unsigned)channel);
+        v = take(key, &f);
+        if (f != DK_OK) { *raw = g_adc_inj[module][channel]; return f; }
+        x = (v == NULL) ? 0UL : strtoul(v, NULL, 10);
+        g_adc_inj[module][channel] = (uint16_t)((x > 4095UL) ? 4095UL : x);
+        *fresh = 1U;
+        (void)snprintf(val, sizeof(val), "%u", (unsigned)g_adc_inj[module][channel]);
+        trace("r", key, val);
+    }
+    *raw = g_adc_inj[module][channel];
     return DK_OK;
 }

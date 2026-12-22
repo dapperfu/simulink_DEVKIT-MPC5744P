@@ -83,4 +83,8 @@ dk_status_t dk_swt_service(uint8_t kick);
 dk_status_t dk_rgm_init(void);
 dk_status_t dk_rgm_cause(uint32_t *cause);
 
+/* ADC injected conversion (HW-03, DK-0014): when trigger != 0 converts channel ahead of the normal
+ * chain and sets fresh; otherwise fresh is 0 and raw holds the last result. */
+dk_status_t dk_adc_inject(uint8_t module, uint8_t channel, uint8_t trigger, uint16_t *raw, uint8_t *fresh);
+
 #endif /* DK_HAL_H */
