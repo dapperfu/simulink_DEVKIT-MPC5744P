@@ -31,7 +31,11 @@ for k = 1:numel(blocks)
     vals = struct();
     names = {};
     if ~isempty(b.params)
-        names = {b.params.name};
+        if iscell(b.params)
+            names = cellfun(@(p) p.name, b.params, 'UniformOutput', false)';
+        else
+            names = {b.params.name};
+        end
     end
     for n = names
         % Popups hold a label; the mask computes the numeric value as <name>_v.
