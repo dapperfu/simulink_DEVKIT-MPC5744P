@@ -27,3 +27,7 @@ Root `devkit_MPC5744P_init.m` / `_package.m` are Path A's; they tolerate an abse
    - tests: `shared/tests/test_rtiostream_pty.c` and `test_pil_bridge.sh`
    All of it is built on `dk_pil_stream`, `dk_pil_proto` and `dk_pil_host_link`, and none of it depends on Path A. Path B should use these files. If Path B's version adds something these lack, merge that into them rather than keeping two copies.
 3. **XCP A2L names (XCP-004-1).** Path A takes Path B's target-neutral name derivation into `shared/` once it lands on dev/mcp, and writes no name derivation of its own. Path A starts no XCP server or A2L-from-ELF work until `MPC57xx-XCP-Specification.md` arrives (XCP-000).
+
+## XCP identifier (XCP-004-1), 2026-12-22
+
+`shared/xcp/+dk_xcp/identifier.m` is the single A2L name derivation, called as `dk_xcp.identifier(parts, maxLen)`. It was moved unchanged from Path B's `+devkit_MPC5744P_coder/+xcp/identifier.m`. Its discovery rules remain in Path B's `+xcp/discover.m` for now. Path B re-vendors it from shared/. Path A must call this function and never derive names another way. Correction to decision 2: Path B has already switched to `shared/pil` and deleted its own copy.
