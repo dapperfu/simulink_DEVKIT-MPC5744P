@@ -122,7 +122,7 @@
       "params": [
         {"name": "Module", "type": "int", "default": 0, "min": 0, "max": 2},
         {"name": "Id", "type": "int", "default": 512, "min": 0, "max": 536870911},
-        {"name": "Mask", "type": "int", "default": 2047, "min": 0, "max": 536870911},
+        {"name": "IdMask", "type": "int", "default": 2047, "min": 0, "max": 536870911},
         {"name": "Extended", "type": "boolean", "default": false},
         {"name": "Mailbox", "type": "int", "default": 16, "min": 0, "max": 63},
         {"name": "BitRate", "type": "int", "default": 500000, "min": 10000, "max": 1000000},
