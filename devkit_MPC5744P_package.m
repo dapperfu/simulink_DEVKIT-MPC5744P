@@ -15,11 +15,11 @@ function result = devkit_MPC5744P_package(varargin)
 %   r = devkit_MPC5744P_package('Kind', 'development', 'Version', '0.1.0')
 %
 % Packaging is a maintainer step and needs R2023a or newer (matlab.addons.toolbox.ToolboxOptions);
-% the toolbox it builds runs on R2018b or newer.
+% the toolbox it builds runs on R2018a or newer.
 v = sscanf(version, '%d.%d');
 if v(1) < 9 || (v(1) == 9 && v(2) < 14)  % R2023a is MATLAB 9.14
     error('devkit_MPC5744P:package:releaseTooOld', ...
-        'Packaging needs MATLAB R2023a or newer; this is %s. Package on a newer release; the toolbox itself runs on R2018b.', version('-release'));
+        'Packaging needs MATLAB R2023a or newer; this is %s. Package on a newer release; the toolbox itself runs on R2018a.', version('-release'));
 end
 p = inputParser;
 p.FunctionName = mfilename;
@@ -101,7 +101,7 @@ opts.Summary = 'S-Function/TLC and System object Simulink targets for NXP DEVKIT
 opts.Description = sprintf('%s package built from %s.', options.Kind, commit);
 opts.ToolboxMatlabPath = {stage};
 opts.OutputFile = out;
-opts.MinimumMatlabRelease = 'R2018b';
+opts.MinimumMatlabRelease = 'R2018a';
 opts.SupportedPlatforms.Glnxa64 = true;
 opts.SupportedPlatforms.Win64 = false;
 opts.SupportedPlatforms.Maci64 = false;
