@@ -6,10 +6,8 @@ function impl = selectDriverImpl(isSimTarget, toolchainName, override)
 % Assumptions: The target toolchain name contains 'PowerPC', 'VLE' or 'MPC57'.
 % Constraints: An override other than '', 'host' or 'target' is an error.
 % Reference: Req: SIL-002-1, DP-003, plans/20261222_125823_path-b-system-object-target.md
-arguments
-    isSimTarget (1,1) logical
-    toolchainName (1,:) char
-    override (1,:) char = ''
+if nargin < 3
+    override = '';
 end
 if ~isempty(override)
     if ~any(strcmp(override, {'host', 'target'}))
