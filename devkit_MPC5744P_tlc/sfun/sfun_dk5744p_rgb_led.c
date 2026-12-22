@@ -8,6 +8,7 @@
 #define S_FUNCTION_LEVEL 2
 #include "simstruc.h"
 #include "dk_blocks.h"
+#include "dk_hal_host.h"
 
 #define NPARAMS 2
 static const double k_min[NPARAMS] = { 0, -1 };
@@ -83,7 +84,8 @@ static void mdlOutputs(SimStruct *S, int_T tid)
     dk_blk_rgb_led_step((uint8_t)P(0), *(const uint8_t *)ssGetInputPortSignal(S, 0), (uint8_t *)ssGetOutputPortSignal(S, 0));
 }
 
-static void mdlTerminate(SimStruct *S) { (void)S; }
+/* Host driver state is per MEX; clearing it at terminate makes every simulation start from reset (DP-011). */
+static void mdlTerminate(SimStruct *S) { (void)S; dk_host_reset(); }
 
 #define MDL_RTW
 static void mdlRTW(SimStruct *S)
