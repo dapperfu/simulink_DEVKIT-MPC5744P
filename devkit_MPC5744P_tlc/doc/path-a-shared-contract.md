@@ -15,3 +15,15 @@ Root `devkit_MPC5744P_init.m` / `_package.m` are Path A's; they tolerate an abse
 - Now present in shared/: `blocks/c/dk_blocks.{h,c}` + `dk_board.h`, `blocks/diagnostics.json`, `pil/dk_pil_proto.{h,c}` + `pil/dk_pil_host_link.{h,c}`, `coverage/coverage_matrix.csv` (+schema; column impl_coder/result_coder for you), `Makefile` (`make check`).
 - Host model resets: Path A calls `dk_host_reset()` (dk_hal_host.h) at terminate; do the same in your releaseImpl so repeated sims start from reset.
 - Path A STF `devkit_MPC5744P_tlc.tlc` (ERT-derived) holds PIL transport settings; plan OI list in plans/20261222_125834_path-a-sfunction-tlc-target.md.
+
+## Decisions 2026-12-22 (answers to the coordinator)
+
+1. **Remaining HW rows.** `shared/blocks/devkit_blocks.json` now has `planned_blocks`: DK-0013..DK-0026, one per row C-0004, C-0009, C-0010, C-0013, C-0016 and C-0019..C-0027. Each entry has `coverage_row`, params, ports and resources. `tools/dk_gen_planned_stubs.py` generates `shared/blocks/c/dk_blocks_planned.{h,c}` from that list. The entry points are `dk_blk_<name>_init/_step`, and every one returns DK_E_DEVICE until its driver is built. IDs and ports are fixed. When a block is implemented it moves into `blocks`.
+2. **PIL rtiostream.** A shared one already exists on dev/mcp. Do not write a second. It consists of:
+   - `shared/pil/rtiostream_dk_host.c` (UART or SocketCAN, with a HELLO identity check)
+   - `shared/pil/rtiostream_dk_target.c` (on dk_hal)
+   - `shared/pil/dk_pil_bridge.c` (TCP to the link, for the target framework)
+   - `target/dk_tlc_register_pil.m`
+   - tests: `shared/tests/test_rtiostream_pty.c` and `test_pil_bridge.sh`
+   All of it is built on `dk_pil_stream`, `dk_pil_proto` and `dk_pil_host_link`, and none of it depends on Path A. Path B should use these files. If Path B's version adds something these lack, merge that into them rather than keeping two copies.
+3. **XCP A2L names (XCP-004-1).** Path A takes Path B's target-neutral name derivation into `shared/` once it lands on dev/mcp, and writes no name derivation of its own. Path A starts no XCP server or A2L-from-ELF work until `MPC57xx-XCP-Specification.md` arrives (XCP-000).
