@@ -197,8 +197,13 @@ Memory</label></li>
 folders into <code>devkit_MPC5744P_coder/shared</code></label></li>
 <li><label><input type="checkbox" checked="" />Set FreeRTOS in the
 example generator scripts</label></li>
-<li><label><input type="checkbox" />Regenerate the example models (needs
-Embedded Coder; otherwise record why not)</label></li>
+<li><label><input type="checkbox" checked="" />Regenerate the example
+models (needs Embedded Coder; otherwise record why not): not
+regenerated. This MATLAB has Simulink Coder but no Embedded Coder, so
+neither devkit target can be selected and a regenerated model would keep
+the default target with no runtime setting. Rerun build_HelloWorld_tlc,
+build_HelloWorld_coder, dk_tlc_build_example and build_example where
+Embedded Coder is installed.</label></li>
 </ul>
 </body>
 </html>

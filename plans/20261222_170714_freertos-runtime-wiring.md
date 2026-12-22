@@ -69,4 +69,4 @@ a stand-in model that has the entry points ERT generates.
 - [x] Wire Path B `targetConfig` to the template, hook, toolchain and Memory
 - [x] Vendor the new shared folders into `devkit_MPC5744P_coder/shared`
 - [x] Set FreeRTOS in the example generator scripts
-- [ ] Regenerate the example models (needs Embedded Coder; otherwise record why not)
+- [x] Regenerate the example models (needs Embedded Coder; otherwise record why not): not regenerated. This MATLAB has Simulink Coder but no Embedded Coder, so neither devkit target can be selected and a regenerated model would keep the default target with no runtime setting. Rerun build_HelloWorld_tlc, build_HelloWorld_coder, dk_tlc_build_example and build_example where Embedded Coder is installed.
