@@ -34,3 +34,23 @@ Root `devkit_MPC5744P_init.m` / `_package.m` are Path A's; they tolerate an abse
 
 ## Release minimum (2026-12-22)
 The toolbox runs on R2018b or newer, including both targets, init and cleanup. Path A exports its .slx files with `dk_save_r2018b` (Simulink.exportToVersion R2018B). Packaging is a maintainer step that needs R2023a+ and fails with `package:releaseTooOld` on older releases. Nothing has been checked on R2018b yet: PENDING. The package script ships Path B's `shared/PINNED_REVISION` unchanged, and rejects a coder target that has blocks but no shared/ with `package:sharedMissing`.
+
+## Coverage rows: one row per feature (DP-005), 2026-12-22
+When a block implements part of an original feature row, the block gets a new row, and the original row is narrowed to what remains. Its feature text names the new row. No row is retired.
+
+| Original row | Now covers | Implemented part moved to |
+|---|---|---|
+| C-0004 | alternate functions, drive settings, grouped I/O | C-0028 (DK-0013 external interrupt) |
+| C-0009 | injected sequences beyond one channel, thresholds, hardware triggers, calibration, internal channels, scaling | C-0032 (DK-0014) |
+| C-0010 | CTU, FlexPWM complementary, center-aligned and fault modes | C-0033 (DK-0015) |
+| C-0013 | eTimer counting, compare, quadrature; PIT chaining; STM compare | C-0034 (DK-0016) |
+| C-0016 | FIFO, timestamps, bus-off recovery, loopback, extended-ID receive | C-0035 (DK-0017) |
+| C-0019 | LIN slave, schedule tables, diagnostics | C-0036 (DK-0018) |
+| C-0020 | SPI peripheral mode, frames over 8 bytes | C-0037 (DK-0019) |
+| C-0021 | FlexRay, Ethernet, SIPI, SENT slow channel | C-0038 (DK-0020) |
+| C-0022 | SGEN, CRC | C-0029 (DK-0021) |
+| C-0023 | INTC priorities, peripheral-triggered and scatter-gather eDMA | C-0039 (DK-0022) |
+| C-0024 | clocks, modes, power, SBC | C-0031 (DK-0023) |
+| C-0025 | FCCU, monitoring | C-0030 (DK-0024) |
+
+Path B fills impl_coder and result_coder only in the new rows. In the original rows they stay open and not_run until a block covers more of that feature.
