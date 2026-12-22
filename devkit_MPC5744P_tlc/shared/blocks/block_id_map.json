@@ -79,6 +79,12 @@
       "name": "external_interrupt",
       "tlc": "devkit_MPC5744P_tlc/SIUL2 External Interrupt",
       "coder": "devkit_MPC5744P_coder/SIUL2 External Interrupt"
+    },
+    {
+      "id": "DK-0021",
+      "name": "temperature_sensor",
+      "tlc": "devkit_MPC5744P_tlc/Temperature Sensor",
+      "coder": "devkit_MPC5744P_coder/Temperature Sensor"
     }
   ]
 }

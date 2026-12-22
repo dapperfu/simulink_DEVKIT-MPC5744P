@@ -601,6 +601,31 @@
         "pad:{pad}",
         "eirq:{eirq}"
       ]
+    },
+    {
+      "id": "DK-0021",
+      "name": "temperature_sensor",
+      "title": "Temperature Sensor",
+      "hw_row": "HW-10",
+      "params": [],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "temp",
+          "type": "single",
+          "dims": 1,
+          "unit": "degC"
+        },
+        {
+          "name": "status",
+          "type": "uint8",
+          "dims": 1,
+          "unit": ""
+        }
+      ],
+      "resources": [
+        "tsens:0"
+      ]
     }
   ],
   "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
@@ -968,32 +993,6 @@
       ],
       "resources": [
         "sent:{channel}"
-      ]
-    },
-    {
-      "id": "DK-0021",
-      "name": "temperature_sensor",
-      "title": "Temperature Sensor",
-      "hw_row": "HW-10",
-      "coverage_row": "C-0022",
-      "params": [],
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "temp",
-          "type": "single",
-          "dims": 1,
-          "unit": "degC"
-        },
-        {
-          "name": "status",
-          "type": "uint8",
-          "dims": 1,
-          "unit": ""
-        }
-      ],
-      "resources": [
-        "tsens:0"
       ]
     },
     {

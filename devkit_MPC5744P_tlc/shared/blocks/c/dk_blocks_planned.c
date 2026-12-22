@@ -119,17 +119,6 @@ void dk_blk_sent_receive_step(uint8_t channel, uint8_t nibbles[6], uint8_t *fres
     *status = (uint8_t)DK_E_DEVICE;
 }
 
-uint8_t dk_blk_temperature_sensor_init(void)
-{
-    return (uint8_t)DK_E_DEVICE;
-}
-
-void dk_blk_temperature_sensor_step(float *temp, uint8_t *status)
-{
-    *temp = 0;
-    *status = (uint8_t)DK_E_DEVICE;
-}
-
 uint8_t dk_blk_edma_transfer_init(uint8_t channel)
 {
     (void)channel;

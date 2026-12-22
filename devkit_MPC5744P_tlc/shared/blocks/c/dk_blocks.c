@@ -202,3 +202,20 @@ void dk_blk_external_interrupt_step(uint16_t pad, uint8_t eirq, uint8_t edge, ui
     *count = (s == DK_OK) ? c : 0U;
     *status = (uint8_t)s;
 }
+
+/*
+ * Purpose: DK-0021 Temperature Sensor block.
+ * Reference: Req: HW-10, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+uint8_t dk_blk_temperature_sensor_init(void)
+{
+    return (uint8_t)dk_tsens_init();
+}
+
+void dk_blk_temperature_sensor_step(float *temp, uint8_t *status)
+{
+    float t = 0.0f;
+    dk_status_t s = dk_tsens_read(&t);
+    *temp = (s == DK_OK) ? t : 0.0f;
+    *status = (uint8_t)s;
+}
