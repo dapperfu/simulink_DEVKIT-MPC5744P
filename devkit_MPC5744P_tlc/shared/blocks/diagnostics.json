@@ -137,6 +137,13 @@
       "action": "Clone the repository."
     },
     {
+      "id": "devkit_MPC5744P:package:sharedMissing",
+      "severity": "error",
+      "paths": "both",
+      "condition": "The coder target has blocks but no vendored shared/ folder.",
+      "action": "Vendor Path A shared/ into devkit_MPC5744P_coder and record PINNED_REVISION."
+    },
+    {
       "id": "devkit_MPC5744P:package:stageInSource",
       "severity": "error",
       "paths": "both",

@@ -50,15 +50,15 @@ dk_tlc_build_mex(false);
 dk_tlc_build_library();
 clear restorePath
 
-% Each target ships the shared sources from the same pinned revision (LIB-002).
+% Path A owns shared/, so its copy is stamped with the package commit. Path B's shared/PINNED_REVISION
+% records which Path A commit it vendored and is shipped unchanged; a Path B target without shared/
+% is a broken distribution and is rejected rather than patched (LIB-002).
 coderRoot = fullfile(stage, 'devkit_MPC5744P_coder');
-if isfolder(coderRoot) && ~isfolder(fullfile(coderRoot, 'shared'))
-    copyfile(fullfile(stage, 'devkit_MPC5744P_tlc', 'shared'), fullfile(coderRoot, 'shared'));
+if isfolder(coderRoot) && ~isempty(dir(fullfile(coderRoot, '*.slx'))) && ~isfolder(fullfile(coderRoot, 'shared'))
+    error('devkit_MPC5744P:package:sharedMissing', ...
+        'Target coder has no shared/ folder. Vendor Path A shared/ into devkit_MPC5744P_coder before packaging.');
 end
 dk_write_text(fullfile(stage, 'devkit_MPC5744P_tlc', 'shared', 'PINNED_REVISION'), commit);
-if isfolder(fullfile(coderRoot, 'shared'))
-    dk_write_text(fullfile(coderRoot, 'shared', 'PINNED_REVISION'), commit);
-end
 
 libs = struct('tlc', dk_library_state(stage, 'tlc'), 'coder', dk_library_state(stage, 'coder'));
 if strcmp(options.Kind, 'release')

@@ -48,6 +48,11 @@ classdef tPackage < matlab.unittest.TestCase
         function sharedSourcesPinned(tc)
             pin = strtrim(fileread(fullfile(tc.Result.stage, 'devkit_MPC5744P_tlc', 'shared', 'PINNED_REVISION')));
             tc.verifyEqual(pin, tc.Result.commit);
+            coderPin = fullfile(tc.Root, 'devkit_MPC5744P_coder', 'shared', 'PINNED_REVISION');
+            if isfile(coderPin)
+                staged = fileread(fullfile(tc.Result.stage, 'devkit_MPC5744P_coder', 'shared', 'PINNED_REVISION'));
+                tc.verifyEqual(staged, fileread(coderPin), 'Path B PINNED_REVISION must ship unchanged.');
+            end
         end
 
         function releaseRejectsMissingOrEmptyLibraryAndEvidence(tc)
@@ -75,6 +80,7 @@ classdef tPackage < matlab.unittest.TestCase
         function installThenUninstallLeavesNoPaths(tc)
             rmpath(tc.Root);
             tc.addTeardown(@() addpath(tc.Root));
+            tc.applyFixture(matlab.unittest.fixtures.WorkingFolderFixture);  % the current folder must not shadow the installed copy
             before = path;
             tb = matlab.addons.toolbox.installToolbox(tc.Result.file);
             installed = which('devkit_MPC5744P_init');
