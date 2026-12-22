@@ -550,16 +550,12 @@
         "uartrx:{instance}",
         "uartbaud:{instance}={baud}"
       ]
-    }
-  ],
-  "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
-  "planned_blocks": [
+    },
     {
       "id": "DK-0013",
       "name": "external_interrupt",
       "title": "SIUL2 External Interrupt",
       "hw_row": "HW-01",
-      "coverage_row": "C-0004",
       "params": [
         {
           "name": "pad",
@@ -568,6 +564,14 @@
           "min": 0,
           "max": 143,
           "unit": "pad index"
+        },
+        {
+          "name": "eirq",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 31,
+          "unit": "EIRQ line"
         },
         {
           "name": "edge",
@@ -595,9 +599,95 @@
       ],
       "resources": [
         "pad:{pad}",
-        "eirq:{pad}"
+        "eirq:{eirq}"
       ]
     },
+    {
+      "id": "DK-0021",
+      "name": "temperature_sensor",
+      "title": "Temperature Sensor",
+      "hw_row": "HW-10",
+      "params": [],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "temp",
+          "type": "single",
+          "dims": 1,
+          "unit": "degC"
+        },
+        {
+          "name": "status",
+          "type": "uint8",
+          "dims": 1,
+          "unit": ""
+        }
+      ],
+      "resources": [
+        "tsens:0"
+      ]
+    },
+    {
+      "id": "DK-0024",
+      "name": "watchdog",
+      "title": "SWT Watchdog",
+      "hw_row": "HW-13",
+      "params": [
+        {
+          "name": "timeout_ms",
+          "type": "uint32",
+          "default": 100,
+          "min": 1,
+          "max": 10000,
+          "unit": "ms"
+        }
+      ],
+      "inputs": [
+        {
+          "name": "kick",
+          "type": "boolean",
+          "dims": 1,
+          "unit": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "status",
+          "type": "uint8",
+          "dims": 1,
+          "unit": ""
+        }
+      ],
+      "resources": [
+        "swt:0"
+      ]
+    },
+    {
+      "id": "DK-0023",
+      "name": "reset_cause",
+      "title": "Reset Cause",
+      "hw_row": "HW-12",
+      "params": [],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "cause",
+          "type": "uint32",
+          "dims": 1,
+          "unit": ""
+        },
+        {
+          "name": "status",
+          "type": "uint8",
+          "dims": 1,
+          "unit": ""
+        }
+      ],
+      "resources": []
+    }
+  ],
+  "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
+  "planned_blocks": [
     {
       "id": "DK-0014",
       "name": "adc_injected",
@@ -964,32 +1054,6 @@
       ]
     },
     {
-      "id": "DK-0021",
-      "name": "temperature_sensor",
-      "title": "Temperature Sensor",
-      "hw_row": "HW-10",
-      "coverage_row": "C-0022",
-      "params": [],
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "temp",
-          "type": "single",
-          "dims": 1,
-          "unit": "degC"
-        },
-        {
-          "name": "status",
-          "type": "uint8",
-          "dims": 1,
-          "unit": ""
-        }
-      ],
-      "resources": [
-        "tsens:0"
-      ]
-    },
-    {
       "id": "DK-0022",
       "name": "edma_transfer",
       "title": "eDMA Transfer",
@@ -1029,66 +1093,6 @@
       ],
       "resources": [
         "edma:{channel}"
-      ]
-    },
-    {
-      "id": "DK-0023",
-      "name": "reset_cause",
-      "title": "Reset Cause",
-      "hw_row": "HW-12",
-      "coverage_row": "C-0024",
-      "params": [],
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "cause",
-          "type": "uint32",
-          "dims": 1,
-          "unit": ""
-        },
-        {
-          "name": "status",
-          "type": "uint8",
-          "dims": 1,
-          "unit": ""
-        }
-      ],
-      "resources": []
-    },
-    {
-      "id": "DK-0024",
-      "name": "watchdog",
-      "title": "SWT Watchdog",
-      "hw_row": "HW-13",
-      "coverage_row": "C-0025",
-      "params": [
-        {
-          "name": "timeout_ms",
-          "type": "uint32",
-          "default": 100,
-          "min": 1,
-          "max": 10000,
-          "unit": "ms"
-        }
-      ],
-      "inputs": [
-        {
-          "name": "kick",
-          "type": "boolean",
-          "dims": 1,
-          "unit": ""
-        }
-      ],
-      "outputs": [
-        {
-          "name": "status",
-          "type": "uint8",
-          "dims": 1,
-          "unit": ""
-        }
-      ],
-      "resources": [
-        "swt:0"
       ]
     },
     {

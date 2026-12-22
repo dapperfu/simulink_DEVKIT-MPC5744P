@@ -341,3 +341,84 @@ dk_status_t dk_eirq_read(uint8_t eirq, uint32_t *count)
     *count = g_eirq_count[eirq];
     return DK_OK;
 }
+
+/*
+ * Purpose: On-chip temperature sensor read through ADC0 with a linear conversion.
+ * Assumptions: Channel and calibration constants in dk_mpc5744p_regs.h are UNVERIFIED.
+ * Reference: Req: HW-10, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+dk_status_t dk_tsens_init(void)
+{
+    return dk_adc_init(DK_TSENS_ADC_MODULE);
+}
+
+dk_status_t dk_tsens_read(float *degc)
+{
+    uint16_t raw = 0U;
+    dk_status_t s;
+    if (degc == 0) { return DK_E_PARAM; }
+    s = dk_adc_read(DK_TSENS_ADC_MODULE, DK_TSENS_ADC_CH, &raw);
+    if (s != DK_OK) { return s; }
+    *degc = ((float)raw * DK_TSENS_C_PER_LSB) + DK_TSENS_OFFSET_C;
+    return DK_OK;
+}
+
+/*
+ * Purpose: SWT_0 watchdog: set the timeout, enable and soft-lock, then service by key sequence.
+ * Assumptions: Clocked from the 16 MHz IRC; base, keys and bits UNVERIFIED.
+ * Constraints: Started once; later init calls return DK_E_BUSY rather than reprogram it.
+ * Reference: Req: HW-13, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+static uint8_t g_swt_on;
+
+dk_status_t dk_swt_init(uint32_t timeout_ms)
+{
+    if ((timeout_ms < 1UL) || (timeout_ms > 10000UL)) { return DK_E_PARAM; }
+    if (g_swt_on != 0U) { return DK_E_BUSY; }
+    DK_SWT0_SR = DK_SWT_KEY1;                       /* clear soft lock */
+    DK_SWT0_SR = DK_SWT_KEY2;
+    DK_SWT0_TO = timeout_ms * DK_SWT_CLK_PER_MS;
+    DK_SWT0_CR |= (DK_SWT_CR_WEN | DK_SWT_CR_SLK);
+    g_swt_on = 1U;
+    return DK_OK;
+}
+
+dk_status_t dk_swt_service(uint8_t kick)
+{
+    if (g_swt_on == 0U) { return DK_E_DEVICE; }
+    if (kick != 0U) {
+        DK_SWT0_SR = DK_SWT_SVC1;
+        DK_SWT0_SR = DK_SWT_SVC2;
+    }
+    return DK_OK;
+}
+
+/*
+ * Purpose: Capture and clear the MC_RGM destructive and functional reset flags once at init.
+ * Assumptions: Flags are write-1-to-clear; offsets UNVERIFIED.
+ * Reference: Req: HW-12, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+static uint8_t g_rgm_on;
+static uint32_t g_rgm_cause;
+
+dk_status_t dk_rgm_init(void)
+{
+    uint32_t des;
+    uint32_t fes;
+    if (g_rgm_on != 0U) { return DK_OK; }
+    des = DK_RGM_DES;
+    fes = DK_RGM_FES;
+    g_rgm_cause = ((des & 0xFFFFUL) << 16) | (fes & 0xFFFFUL);
+    DK_RGM_DES = des;
+    DK_RGM_FES = fes;
+    g_rgm_on = 1U;
+    return DK_OK;
+}
+
+dk_status_t dk_rgm_cause(uint32_t *cause)
+{
+    if (cause == 0) { return DK_E_PARAM; }
+    if (g_rgm_on == 0U) { return DK_E_DEVICE; }
+    *cause = g_rgm_cause;
+    return DK_OK;
+}

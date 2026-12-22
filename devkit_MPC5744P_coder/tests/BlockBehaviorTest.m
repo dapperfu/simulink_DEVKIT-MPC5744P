@@ -104,8 +104,33 @@ classdef BlockBehaviorTest < matlab.unittest.TestCase
 
         function plannedBlockReportsDeviceStatus(tc)
             % Planned blocks are interface only: the shared C answers DK_E_DEVICE.
-            r = run_block_harness('devkit_MPC5744P_coder.TemperatureSensor', struct(), {}, 'Steps', 2);
-            tc.verifyEqual(r.outputs{2}, uint8([7 7]));
+            r = run_block_harness('devkit_MPC5744P_coder.FlashEccStatus', struct(), {}, 'Steps', 2);
+            tc.verifyEqual(r.outputs{3}, uint8([7 7]));
+        end
+
+        function externalInterruptCountsRisingEdges(tc)
+            r = run_block_harness('devkit_MPC5744P_coder.ExternalInterrupt', struct('eirq', '2', 'edge', '1'), {}, ...
+                'Steps', 5, 'Vectors', ["1,eirq.2,1"; "2,eirq.2,0"; "3,eirq.2,1"]);
+            tc.verifyEqual(r.outputs{1}, uint32([0 1 1 2 2]));
+            tc.verifyEqual(r.outputs{2}, uint8([0 0 0 0 0]));
+        end
+
+        function temperatureFollowsStimulus(tc)
+            r = run_block_harness('devkit_MPC5744P_coder.TemperatureSensor', struct(), {}, ...
+                'Steps', 3, 'Vectors', ["0,tsens.0,25.5"; "2,tsens.0,-40"]);
+            tc.verifyEqual(r.outputs{1}, single([25.5 25.5 -40]));
+        end
+
+        function watchdogTracesKicks(tc)
+            r = run_block_harness('devkit_MPC5744P_coder.Watchdog', struct('timeout_ms', '50'), {logical([1 0 1])}, 'Steps', 3);
+            tc.verifySubstring(r.trace, 'w:swt.0.init');
+            tc.verifyNumElements(strfind(r.trace, 'w:swt.0,1'), 2);
+            tc.verifyEqual(r.outputs{1}, uint8([0 0 0]));
+        end
+
+        function resetCauseLatchedAtInit(tc)
+            r = run_block_harness('devkit_MPC5744P_coder.ResetCause', struct(), {}, 'Steps', 2, 'Vectors', "0,rgm.0,00000010");
+            tc.verifyEqual(r.outputs{1}, uint32([16 16]));
         end
 
         function interpretedExecutionIsRefused(tc)
