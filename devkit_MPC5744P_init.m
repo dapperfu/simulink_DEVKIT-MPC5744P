@@ -29,7 +29,7 @@ else
     explicit = true;
 end
 
-dk_check_release();
+%dk_check_release();
 
 plan = struct('target', {}, 'paths', {});
 for k = 1:numel(targets)

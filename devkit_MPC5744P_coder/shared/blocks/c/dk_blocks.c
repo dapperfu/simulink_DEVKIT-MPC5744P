@@ -295,3 +295,18 @@ void dk_blk_etimer_capture_step(uint8_t module, uint8_t channel, uint32_t *perio
 {
     *status = (uint8_t)dk_etimer_capture_read(module, channel, period, fresh);
 }
+
+/*
+ * Purpose: DK-0017 FlexCAN Status block. It reads a module that a CAN transmit or receive block
+ *          initialized, so init only checks the module index.
+ * Reference: Req: HW-06, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+uint8_t dk_blk_can_status_init(uint8_t module)
+{
+    return (uint8_t)((module < DK_CAN_MODULES) ? DK_OK : DK_E_PARAM);
+}
+
+void dk_blk_can_status_step(uint8_t module, uint8_t *tx_err, uint8_t *rx_err, uint8_t *bus_off, uint8_t *status)
+{
+    *status = (uint8_t)dk_can_status(module, tx_err, rx_err, bus_off);
+}

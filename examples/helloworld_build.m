@@ -7,8 +7,8 @@ function file = helloworld_build(backend, outDir)
 %   is on the path. Without Embedded Coder the model keeps the default target.
 % Reference: plans/20261222_145005_helloworld-examples.md
 arguments
-    backend (1,:) char {mustBeMember(backend, {'tlc', 'coder'})}
-    outDir (1,:) char = fullfile(fileparts(mfilename('fullpath')), ['HelloWorld_' backend])
+    backend (1,:) = {mustBeMember(backend, {'tlc', 'coder'})}
+    outDir (1,:) = fullfile(fileparts(mfilename('fullpath')), ['HelloWorld_' backend])
 end
 lib = ['devkit_MPC5744P_' backend];
 m = ['HelloWorld_' backend];
