@@ -12,7 +12,7 @@ function cs = targetConfig(varargin)
 p = inputParser;
 p.addParameter('Name', 'devkit_MPC5744P_coder');
 p.addParameter('Toolchain', 'DEVKIT-MPC5744P LLVM PowerPC VLE | gmake makefile (64-bit Linux)');
-p.addParameter('Runtime', 'baremetal', @(x) any(strcmp(x, {'baremetal', 'freertos'})));
+p.addParameter('Runtime', 'freertos', @(x) any(strcmp(x, {'baremetal', 'freertos'})));
 p.parse(varargin{:});
 opts = p.Results;
 if ~license('test', 'RTW_Embedded_Coder') || isempty(which('ert.tlc'))
