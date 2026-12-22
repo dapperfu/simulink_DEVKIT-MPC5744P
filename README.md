@@ -183,7 +183,7 @@ Contributions are welcome from embedded software engineers, controls engineers, 
 
 Contributions should include applicable requirements, hardware documentation references, implementation details, and verification evidence. Particular areas of interest include peripheral drivers, Embedded Coder integration, LLVM target support, OpenSDA programming, QEMU peripheral emulation, and automated verification.
 
-## License
+## Licenseg
 
 The project is intended to be distributed under the Purdue License. Third-party components retain their respective licenses.
 

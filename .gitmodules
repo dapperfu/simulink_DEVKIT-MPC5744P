@@ -1,0 +1,6 @@
+[submodule "third_party/--force"]
+	path = third_party/--force
+	url = https://github.com/dapperfu/e200_ewl2
+[submodule "third_party/e200_ewl2"]
+	path = third_party/e200_ewl2
+	url = https://github.com/dapperfu/e200_ewl2.git
