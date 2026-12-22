@@ -25,7 +25,7 @@ int main(int argc, char **argv)
     f = fopen(stim, "w");
     fputs("# dkvec v1\n0,gpio.5,1\n2,gpio.5,0\n0,adc.0.3,5000\n1,adc.0.3,100\n1,fault.adc.0.3,3\n"
           "1,can.0.rx,123:0102\n0,uart.1.rx,AABBCCDDEE\n"
-          "1,sent.1,1A2B3C\n3,fault.sent.1,3\n0,spi.2.1,A5\n1,lin.0.17,0102030405060708\n1,can.0.err,96:12\n2,can.0.err,300:4\n0,etimer.2.5,0\n1,etimer.2.5,1000\n2,etimer.2.5,0\n3,fault.etimer.2.5,3\n1,fault.pwm.1.2,3\n0,adc.0.3.inj,700\n1,adc.0.3.inj,9000\n2,fault.adc.0.3.inj,3\n0,rgm.0,00010004\n1,fault.swt.0,3\n0,tsens.0,30.5\n2,tsens.0,200\n1,fault.tsens.0,3\n0,eirq.4,0\n1,eirq.4,1\n3,eirq.4,0\n4,eirq.4,1\n0,eirq.5,0\n1,eirq.5,1\n2,eirq.5,0\n", f);
+          "1,fault.edma.3,3\n1,sent.1,1A2B3C\n3,fault.sent.1,3\n0,spi.2.1,A5\n1,lin.0.17,0102030405060708\n1,can.0.err,96:12\n2,can.0.err,300:4\n0,etimer.2.5,0\n1,etimer.2.5,1000\n2,etimer.2.5,0\n3,fault.etimer.2.5,3\n1,fault.pwm.1.2,3\n0,adc.0.3.inj,700\n1,adc.0.3.inj,9000\n2,fault.adc.0.3.inj,3\n0,rgm.0,00010004\n1,fault.swt.0,3\n0,tsens.0,30.5\n2,tsens.0,200\n1,fault.tsens.0,3\n0,eirq.4,0\n1,eirq.4,1\n3,eirq.4,0\n4,eirq.4,1\n0,eirq.5,0\n1,eirq.5,1\n2,eirq.5,0\n", f);
     fclose(f);
     remove(tr);
     setenv("DK_HOST_STIM", stim, 1);
@@ -155,6 +155,17 @@ int main(int argc, char **argv)
         CHECK(dk_sent_read(1U, nb, &fr) == DK_OK && fr == 0U && nb[5] == 0xCU);
         CHECK(dk_sent_read(1U, nb, &fr) == DK_E_TIMEOUT && fr == 0U && nb[5] == 0xCU);
     }
+    {   /* DK-0022: no start leaves dst, start copies, fault, trace */
+        uint8_t es[8] = { 1U, 2U, 3U, 4U, 5U, 6U, 7U, 8U };
+        uint8_t ed[8] = { 0U };
+        uint8_t dn = 9U;
+        CHECK(dk_edma_copy8(3U, 1U, es, ed, &dn) == DK_E_DEVICE);
+        CHECK(dk_edma_init(16U) == DK_E_PARAM);
+        CHECK(dk_edma_init(3U) == DK_OK);
+        CHECK(dk_edma_copy8(3U, 0U, es, ed, &dn) == DK_OK && dn == 0U && ed[0] == 0U);
+        CHECK(dk_edma_copy8(3U, 1U, es, ed, &dn) == DK_OK && dn == 1U && ed[7] == 8U);
+        CHECK(dk_edma_copy8(3U, 1U, es, ed, &dn) == DK_E_TIMEOUT && dn == 0U);
+    }
     f = fopen(tr, "r");
     CHECK(f != NULL);
     if (f != NULL) {
@@ -165,6 +176,7 @@ int main(int argc, char **argv)
         CHECK(strstr(buf, "0,w:pwm.1.2,1.0000") != NULL);
         CHECK(strstr(buf, "0,w:lin.0.5,A001020304050607") != NULL);
         CHECK(strstr(buf, "0,w:spi.2.1,9F0000") != NULL);
+        CHECK(strstr(buf, "0,w:edma.3,0102030405060708") != NULL);
         CHECK(strstr(buf, "2,w:pwm.1.2,0.2500") != NULL);
     }
     printf("%s (%d failures)\n", fails ? "FAILED" : "PASSED", fails);
