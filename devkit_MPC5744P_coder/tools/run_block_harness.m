@@ -1,4 +1,4 @@
-function result = run_block_harness(className, params, inputs, opts)
+function result = run_block_harness(className, params, inputs, varargin)
 % Purpose: Run one Path B block alone in a minimal model with recorded stimuli.
 % Rationale: Every block gets the same harness: inputs from timeseries, outputs
 %   logged, host vectors in, driver trace out. Tests and ST-01/ST-02 share it.
@@ -7,15 +7,20 @@ function result = run_block_harness(className, params, inputs, opts)
 % Constraints: Simulates in normal mode (code-generation simulation of the
 %   System object). SIL and PIL modes need Embedded Coder.
 % Reference: Req: ST-01, ST-02, ST-03, SIL-003, SIL-003-1, plans/20261222_125823_path-b-system-object-target.md
-arguments
-    className (1,:) char
-    params struct = struct()
-    inputs cell = {}
-    opts.Steps (1,1) double = 10
-    opts.SampleTime (1,1) double = 0.01
-    opts.Vectors (:,1) string = strings(0, 1)
-    opts.SimulationMode (1,:) char = 'normal'
+if nargin < 2
+    params = struct();
 end
+if nargin < 3
+    inputs = {};
+end
+p = inputParser;
+p.addParameter('Steps', 10);
+p.addParameter('SampleTime', 0.01);
+p.addParameter('Vectors', {});
+p.addParameter('SimulationMode', 'normal');
+p.parse(varargin{:});
+opts = p.Results;
+opts.Vectors = cellstr(opts.Vectors);
 work = fullfile(tempdir, 'devkit_coder_harness');
 if ~isfolder(work)
     mkdir(work);
@@ -61,7 +66,9 @@ set_param(mdl, 'StopTime', num2str((opts.Steps - 1) * opts.SampleTime), 'Solver'
 vecFile = '';
 if ~isempty(opts.Vectors)
     vecFile = fullfile(work, 'vectors.csv');
-    writelines(["#dkvec,1"; opts.Vectors], vecFile);
+    fid = fopen(vecFile, 'w');
+    fprintf(fid, '%s\n', '#dkvec,1', opts.Vectors{:});
+    fclose(fid);
 end
 traceFile = fullfile(work, 'trace.csv');
 if isfile(traceFile)
