@@ -15,8 +15,8 @@ A production-style Embedded Coder target used to be a team-quarter of work: targ
 | Runtimes | **Bare-metal** and **FreeRTOS**, selectable per model |
 | Calibration | XCP over CAN with generated A2L |
 | Requirements | StrictDoc SRS/SSS under `reqs/`, traced in every commit |
-| Toolchain | LLVM with PowerPC e200 / VLE support, added with the same agentic workflow |
-| History | 346 atomic, traceable commits in the first day of development |
+| Toolchain | LLVM e200/VLE compiler, QEMU e200 SIL, OpenSDA GDB server, XCP client/server and A2L tooling, all built with the same agentic workflow |
+| Timeline | **~2 months** for the target and the entire toolchain; 346 atomic, traceable commits on the first day |
 
 ### How it was built
 
@@ -51,11 +51,15 @@ Both share the same clean ERT-based system target, HAL, startup code, linker scr
 
 ### The toolchain was built the same way
 
-Downstream of code generation, everything is open source and was enabled by agentic tooling:
+Downstream of code generation, every tool is open source and was built with agentic tooling over the same ~2 months:
 
-- **PowerPC e200 instruction sets added to LLVM**, including Variable Length Encoding (VLE): [llvm-powerpc-e200-eabi](https://github.com/dapperfu/llvm-powerpc-e200-eabi).
-- **QEMU e200 VLE** for target-compiled software-in-the-loop: [qemu-eabivle-sil](https://github.com/dapperfu/qemu-eabivle-sil).
-- **FreeRTOS** port and **XCP** stack integrated into the target's makefiles and startup code.
+| Tool | What the agent built |
+|---|---|
+| **LLVM e200** | PowerPC e200 instruction sets, including Variable Length Encoding (VLE), added to LLVM: [llvm-powerpc-e200-eabi](https://github.com/dapperfu/llvm-powerpc-e200-eabi) |
+| **QEMU e200** | A QEMU fork that boots the same flash image for target-compiled software-in-the-loop: [qemu-eabivle-sil](https://github.com/dapperfu/qemu-eabivle-sil) |
+| **opensda** | A GDB server for the DEVKIT's on-board OpenSDA (P&E) debug interface, reverse engineered to replace the proprietary one |
+| **xcp-tooling** | An XCP client (CANape-style measurement and calibration), XCP server(s) for the target, and A2L generation |
+| **FreeRTOS** | Port integrated into the target's makefiles and startup code |
 
 Once Embedded Coder has generated C, the firmware rebuilds without a MATLAB installation or license.
 
@@ -130,7 +134,7 @@ The project builds upon two complementary open-source initiatives:
 - [LLVM PowerPC e200 EABI](https://github.com/dapperfu/llvm-powerpc-e200-eabi): Compiler infrastructure supporting embedded Power Architecture processors and Variable Length Encoding (VLE).
 - [QEMU EABI VLE SIL](https://github.com/dapperfu/qemu-eabivle-sil): Embedded processor emulation and deterministic software-in-the-loop integration.
 
-MATLAB and its associated code generation products remain proprietary dependencies. A fully open-source OpenSDA programming and debugging workflow is a project objective requiring independent implementation and verification.
+MATLAB and its associated code generation products remain proprietary dependencies. Flashing and debugging use the open-source opensda GDB server; its verification is tracked with the rest of the project.
 
 ## Hardware and Peripheral Support
 
