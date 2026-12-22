@@ -316,6 +316,17 @@ session.</td>
 only as install, reinstall and uninstall in the same session.</td>
 <td>PK-01, PK-03</td>
 </tr>
+<tr class="odd">
+<td>OI-15</td>
+<td>R2018b is the toolbox minimum (user decision, 2026-12-22). Path A
+tools, init and cleanup avoid newer syntax and the .slx files are
+exported for R2018B, but nothing has run on R2018b: PENDING. Packaging
+needs R2023a+ (ToolboxOptions), is a maintainer step, fails early with
+package:releaseTooOld, and sets MinimumMatlabRelease R2018b. PIL
+registration needs the target framework and fails with
+pil:noTargetFramework without it.</td>
+<td>PKG-001</td>
+</tr>
 </tbody>
 </table>
 <h2 id="requirement-disposition-path-a">Requirement disposition (Path
