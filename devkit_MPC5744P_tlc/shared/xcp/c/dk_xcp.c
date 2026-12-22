@@ -1,0 +1,254 @@
+/*
+ * Purpose: Bind one xcp-c server per transport to the dk_hal FlexCAN/LINFlexD drivers or, on the host,
+ *          to SocketCAN and TCP so an XCP tool can connect to a simulation.
+ * Rationale: The server and its checks are the same C on host and target; only the link differs,
+ *            selected by DK_XCP_HOST_LINK at compile time.
+ * Assumptions: dk_can_init/dk_uart_init own the peripheral; the build has already rejected a
+ *              second block on the same FlexCAN or LINFlexD instance.
+ * Constraints: No heap; service drains at most DK_XCP_MAX_RX packets per call to bound the step time.
+ * Reference: Req: XCP-012, plans/20261222_154813_xcp-server-config-blocks.md
+ * Reference: Req: XCP-012-2, plans/20261222_154813_xcp-server-config-blocks.md
+ * Reference: Req: XCP-012-3, plans/20261222_154813_xcp-server-config-blocks.md
+ * Reference: Req: XCP-012-4, plans/20261222_154813_xcp-server-config-blocks.md
+ */
+#if defined(DK_XCP_HOST_LINK) && !defined(_DEFAULT_SOURCE)
+#  define _DEFAULT_SOURCE
+#endif
+#include <string.h>
+#include "dk_xcp.h"
+#include "xcp.h"
+
+#if defined(DK_XCP_HOST_LINK)
+#include <stdio.h>
+#include <stdlib.h>
+#endif
+
+#define DK_XCP_MAX_RX 8U
+#define DK_XCP_ID_LEN 32U
+
+typedef struct {
+    uint8_t on;
+    uint8_t inst;
+    uint32_t cro_id;
+    uint8_t extended;
+    char station[DK_XCP_ID_LEN];
+    xcp_server_t srv;
+#if defined(DK_XCP_HOST_LINK)
+    uint8_t linked;
+    xcp_socketcan_t can_link;
+    xcp_posix_t tcp_link;
+#else
+    xcp_can_t can;
+    xcp_deframer_t rx;
+    uint16_t tx_ctr;
+#endif
+} dk_xcp_t;
+
+static dk_xcp_t g_xcp[DK_XCP_TRANSPORTS];
+
+uint16_t dk_xcp_limit_daq(void) { return (uint16_t)XCP_MAX_DAQ; }
+uint16_t dk_xcp_limit_odt_entry(void) { return (uint16_t)XCP_MAX_ODT_ENTRY; }
+uint16_t dk_xcp_limit_cto(void) { return (uint16_t)XCP_MAX_CTO; }
+uint16_t dk_xcp_limit_dto(void) { return (uint16_t)XCP_MAX_DTO; }
+
+static dk_status_t dk_xcp_budget(uint16_t max_daq, uint16_t max_odt_entry, const char *station_id)
+{
+    if ((max_daq == 0U) || (max_daq > (uint16_t)XCP_MAX_DAQ)) { return DK_E_PARAM; }
+    if ((max_odt_entry == 0U) || (max_odt_entry > (uint16_t)XCP_MAX_ODT_ENTRY)) { return DK_E_PARAM; }
+    if ((station_id == NULL) || (station_id[0] == '\0') || (strlen(station_id) >= DK_XCP_ID_LEN)) { return DK_E_PARAM; }
+    return DK_OK;
+}
+
+/* A second init of a live transport is a new simulation in the same MEX: close the old link first. */
+static void dk_xcp_close(uint8_t transport)
+{
+#if defined(DK_XCP_HOST_LINK)
+    dk_xcp_t *x = &g_xcp[transport];
+    if (x->linked != 0U) {
+        if (transport == DK_XCP_CAN) { xcp_socketcan_shutdown(&x->can_link); }
+        else { xcp_posix_shutdown(&x->tcp_link); }
+    }
+#endif
+    (void)memset(&g_xcp[transport], 0, sizeof(g_xcp[transport]));
+}
+
+static void dk_xcp_station(dk_xcp_t *x, const char *station_id)
+{
+    (void)strncpy(x->station, station_id, DK_XCP_ID_LEN - 1U);
+    x->station[DK_XCP_ID_LEN - 1U] = '\0';
+}
+
+#if !defined(DK_XCP_HOST_LINK)
+static int dk_xcp_can_tx(void *ctx, uint32_t id, const uint8_t *data, uint8_t dlc)
+{
+    dk_xcp_t *x = (dk_xcp_t *)ctx;
+    uint8_t buf[8] = { 0U };
+    (void)memcpy(buf, data, dlc);
+    return (dk_can_tx(x->inst, id, x->extended, dlc, buf) == DK_OK) ? 0 : -1;
+}
+
+static int dk_xcp_uart_tx(void *ctx, uint8_t *pkt, uint16_t len)
+{
+    dk_xcp_t *x = (dk_xcp_t *)ctx;
+    uint8_t *f = xcp_frame(pkt, len, &x->tx_ctr);
+    uint16_t n = (uint16_t)(len + XCP_TL_HEADROOM);
+    uint16_t sent = 0U;
+    while (n > 0U) {
+        uint16_t chunk = (n > (uint16_t)DK_UART_BUF) ? (uint16_t)DK_UART_BUF : n;
+        if ((dk_uart_tx(x->inst, f, chunk, &sent) != DK_OK) || (sent == 0U)) { return -1; }
+        f += sent;
+        n = (uint16_t)(n - sent);
+    }
+    return 0;
+}
+#else
+/* Host link on/off: DK_XCP_HOST_LINK=off keeps simulations that have no vcan or free port running. */
+static int dk_xcp_host_link_wanted(void)
+{
+    const char *v = getenv("DK_XCP_HOST_LINK");
+    return (v == NULL) || (strcmp(v, "off") != 0);
+}
+#endif
+
+dk_status_t dk_xcp_can_init(uint8_t module, uint32_t bitrate, uint32_t cro_id, uint32_t dto_id,
+                            uint8_t extended, uint16_t max_daq, uint16_t max_odt_entry,
+                            const char *station_id)
+{
+    dk_xcp_t *x = &g_xcp[DK_XCP_CAN];
+    uint32_t idmax = (extended != 0U) ? 0x1FFFFFFFU : 0x7FFU;
+    dk_status_t st;
+    if ((module >= DK_CAN_MODULES) || (cro_id > idmax) || (dto_id > idmax) || (cro_id == dto_id)) { return DK_E_PARAM; }
+    st = dk_xcp_budget(max_daq, max_odt_entry, station_id);
+    if (st != DK_OK) { return st; }
+    dk_xcp_close(DK_XCP_CAN);
+    st = dk_can_init(module, bitrate);
+    if (st != DK_OK) { return st; }
+    x->inst = module;
+    x->cro_id = cro_id;
+    x->extended = extended;
+    dk_xcp_station(x, station_id);
+#if defined(DK_XCP_HOST_LINK)
+    {
+        char ifname[16];
+        const char *env = getenv("DK_XCP_CAN_IF");
+        xcp_socketcan_t init = XCP_SOCKETCAN_INIT;
+        uint32_t flag = (extended != 0U) ? 0x80000000U : 0U;   /* CAN_EFF_FLAG */
+        x->can_link = init;
+        (void)snprintf(ifname, sizeof(ifname), "%s", (env != NULL) ? env : "vcan0");
+        x->linked = 0U;
+        if (dk_xcp_host_link_wanted() != 0) {
+            if (xcp_socketcan_open(&x->can_link, &x->srv, ifname, cro_id | flag, dto_id | flag, x->station) != 0) {
+                return DK_E_DEVICE;
+            }
+            x->linked = 1U;
+        } else if (xcp_server_init(&x->srv, NULL, NULL, 8U, 8U, x->station) != 0) {
+            return DK_E_DEVICE;
+        }
+    }
+#else
+    if (xcp_can_attach(&x->can, &x->srv, dk_xcp_can_tx, x, dto_id, x->station) != 0) { return DK_E_DEVICE; }
+#endif
+    x->on = 1U;
+    return DK_OK;
+}
+
+dk_status_t dk_xcp_uart_init(uint8_t instance, uint32_t baud, uint16_t max_cto, uint16_t max_dto,
+                             uint16_t max_daq, uint16_t max_odt_entry, const char *station_id)
+{
+    dk_xcp_t *x = &g_xcp[DK_XCP_UART];
+    dk_status_t st;
+    if ((instance >= DK_UART_INSTANCES) || (max_cto < 8U) || (max_cto > (uint16_t)XCP_MAX_CTO) ||
+        (max_dto < 8U) || (max_dto > (uint16_t)XCP_MAX_DTO)) { return DK_E_PARAM; }
+    st = dk_xcp_budget(max_daq, max_odt_entry, station_id);
+    if (st != DK_OK) { return st; }
+    dk_xcp_close(DK_XCP_UART);
+    st = dk_uart_init(instance, baud);
+    if (st != DK_OK) { return st; }
+    x->inst = instance;
+    dk_xcp_station(x, station_id);
+#if defined(DK_XCP_HOST_LINK)
+    {
+        const char *env = getenv("DK_XCP_TCP_PORT");
+        xcp_posix_t init = XCP_POSIX_INIT;
+        long port = (env != NULL) ? strtol(env, NULL, 10) : (5555L + (long)instance);
+        x->tcp_link = init;
+        x->linked = 0U;
+        if ((port <= 0L) || (port > 65535L)) { return DK_E_PARAM; }
+        if (dk_xcp_host_link_wanted() != 0) {
+            if (xcp_posix_open(&x->tcp_link, &x->srv, (uint16_t)port, (uint8_t)max_cto, max_dto, x->station) != 0) {
+                return DK_E_DEVICE;
+            }
+            x->linked = 1U;
+        } else if (xcp_server_init(&x->srv, NULL, NULL, (uint8_t)max_cto, max_dto, x->station) != 0) {
+            return DK_E_DEVICE;
+        }
+    }
+#else
+    (void)memset(&x->rx, 0, sizeof(x->rx));
+    x->rx.srv = &x->srv;
+    x->tx_ctr = 0U;
+    if (xcp_server_init(&x->srv, dk_xcp_uart_tx, x, (uint8_t)max_cto, max_dto, x->station) != 0) { return DK_E_DEVICE; }
+#endif
+    x->on = 1U;
+    return DK_OK;
+}
+
+dk_status_t dk_xcp_service(uint8_t transport)
+{
+    dk_xcp_t *x;
+    if (transport >= DK_XCP_TRANSPORTS) { return DK_E_PARAM; }
+    x = &g_xcp[transport];
+    if (x->on == 0U) { return DK_E_DEVICE; }
+#if defined(DK_XCP_HOST_LINK)
+    if (x->linked == 0U) { return DK_OK; }
+    if (transport == DK_XCP_CAN) {
+        return (xcp_socketcan_service(&x->can_link, 0) == 0) ? DK_OK : DK_E_DEVICE;
+    }
+    return (xcp_posix_service(&x->tcp_link, 0) == 0) ? DK_OK : DK_E_DEVICE;
+#else
+    {
+        uint32_t i;
+        if (transport == DK_XCP_CAN) {
+            uint32_t mask = (x->extended != 0U) ? 0x1FFFFFFFU : 0x7FFU;
+            for (i = 0U; i < DK_XCP_MAX_RX; i++) {
+                uint8_t data[8];
+                uint8_t dlc = 0U;
+                uint8_t fresh = 0U;
+                dk_status_t st = dk_can_rx(x->inst, x->cro_id, mask, data, &dlc, &fresh);
+                if (st != DK_OK) { return st; }
+                if (fresh == 0U) { break; }
+                xcp_can_frame_rx(&x->can, data, dlc);
+            }
+        } else {
+            for (i = 0U; i < DK_XCP_MAX_RX; i++) {
+                uint8_t buf[DK_UART_BUF];
+                uint16_t n = 0U;
+                dk_status_t st = dk_uart_rx(x->inst, buf, (uint16_t)sizeof(buf), &n);
+                if (st != DK_OK) { return st; }
+                if (n == 0U) { break; }
+                xcp_deframer_feed(&x->rx, buf, n);
+            }
+        }
+    }
+    return DK_OK;
+#endif
+}
+
+void dk_xcp_event(uint8_t transport, uint16_t channel)
+{
+    if ((transport < DK_XCP_TRANSPORTS) && (g_xcp[transport].on != 0U)) {
+        xcp_server_event(&g_xcp[transport].srv, channel);
+    }
+}
+
+uint8_t dk_xcp_connected(uint8_t transport)
+{
+    if ((transport >= DK_XCP_TRANSPORTS) || (g_xcp[transport].on == 0U)) { return 0U; }
+    return xcp_server_is_connected(&g_xcp[transport].srv);
+}
+
+void dk_xcp_reset(void)
+{
+    dk_xcp_close(DK_XCP_CAN);
+    dk_xcp_close(DK_XCP_UART);
+}

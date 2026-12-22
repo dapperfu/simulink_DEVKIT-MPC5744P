@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>readable-mask-dropdowns</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<div class="site-nav"><a href="../index.html">&larr; simulink_DEVKIT-MPC5744P docs</a></div>
+<header id="title-block-header">
+<h1 class="title">readable-mask-dropdowns</h1>
+</header>
+<h1 id="readable-block-masks-with-dropdowns">Readable block masks with
+dropdowns</h1>
+<h2 id="goal">Goal</h2>
+<p>Every block mask in both libraries (Path A TLC, Path B System object)
+shows human-readable prompts, and parameters with a fixed set of values
+are dropdowns, so a user cannot type an invalid value by accident.</p>
+<h2 id="decisions-from-user-qa-2026-12-22">Decisions (from user Q&amp;A,
+2026-12-22)</h2>
+<ol type="1">
+<li>Labels and options live in
+<code>shared/blocks/devkit_blocks.json</code>; both generators read
+them.</li>
+<li>Dropdowns for every small enum: module/instance, channel, flags,
+color, pull, edge, switch, standard bit rates, and pads by port name
+(PA[0]..PI[15]).</li>
+<li>CAN bit rates: 125k/250k/500k/1M. UART baud: 9600..921600 standard
+rates.</li>
+<li>0/1 flags are named dropdowns (e.g. Standard 11-bit / Extended
+29-bit).</li>
+<li>Pads: all 144 MSCR indices by port name (MSCR n = port n/16, pin
+n%16).</li>
+<li>Old models with numeric System object values break; blocks are
+re-placed (prototype).</li>
+<li>Dropdown labels show name plus value where useful (e.g. “500
+kbit/s”).</li>
+<li>Edit fields: readable label plus range and unit.</li>
+<li>Per-block pad filter (only pads valid for the function,
+e.g. EIRQ-capable pads).</li>
+<li>Mask description lists every parameter with label and range.</li>
+<li>No requirement change: <code>Requirements: N/A</code>.</li>
+<li>The TLC and coder copies of <code>devkit_blocks.json</code> are
+unified.</li>
+</ol>
+<h2 id="schema-addition-per-param">Schema addition (per param)</h2>
+<ul>
+<li><code>label</code>: prompt text.</li>
+<li><code>options</code>: <code>[{"value": n, "label": "..."}]</code>,
+or <code>options_ref</code>: name of a list in top-level
+<code>option_sets</code> (e.g. <code>pads</code>).
+<code>options_filter</code> (optional): list of values allowed for this
+block.</li>
+</ul>
+<p>Generated code keeps passing the numeric value to
+<code>dk_blk_*</code> C functions, so the C contract is unchanged. Path
+A: popup + mask init maps index to value. Path B:
+<code>matlab.system.StringSet</code> + index lookup in
+<code>setupImpl</code>.</p>
+<h2 id="open-item">Open item</h2>
+<p>Decision 9 needs the MPC5744P pin-mux data (NXP “IO Signal
+Description and Input Multiplexing” table). It is not in the repository
+and is not invented here; the <code>options_filter</code> hook is added,
+populated only when that table is provided.</p>
+<h2 id="todo">TODO</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />Save this plan to
+<code>plans/</code></label></li>
+<li><label><input type="checkbox" checked="" />Unify the two
+<code>devkit_blocks.json</code> copies (already identical at start of
+Build)</label></li>
+<li><label><input type="checkbox" checked="" />Add labels, options and
+the <code>pads</code> option set to
+<code>devkit_blocks.json</code></label></li>
+<li><label><input type="checkbox" />Path B:
+<code>generate_classes.m</code> emits StringSet dropdowns and readable
+prompts; regenerate classes</label></li>
+<li><label><input type="checkbox" />Path A:
+<code>dk_tlc_build_library.m</code> emits popups, readable prompts and
+descriptions</label></li>
+<li><label><input type="checkbox" />Rebuild both libraries and run both
+test suites</label></li>
+<li><label><input type="checkbox" />Per-block pad filter (blocked:
+pin-mux table needed)</label></li>
+</ul>
+</body>
+</html>

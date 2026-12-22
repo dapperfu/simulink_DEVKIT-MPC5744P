@@ -9,7 +9,8 @@
       "min": -1,
       "max": 1000000.0,
       "unit": "s",
-      "doc": "-1 inherits; otherwise a positive discrete period"
+      "doc": "-1 inherits; otherwise a positive discrete period",
+      "label": "Sample time (s, -1 = inherited)"
     }
   ],
   "resource_rules": {
@@ -31,7 +32,9 @@
           "default": 43,
           "min": 0,
           "max": 143,
-          "unit": "pad index"
+          "unit": "pad index",
+          "label": "Pad (SIUL2 MSCR)",
+          "options_ref": "pads"
         },
         {
           "name": "init_level",
@@ -39,7 +42,18 @@
           "default": 0,
           "min": 0,
           "max": 1,
-          "unit": ""
+          "unit": "",
+          "label": "Initial level",
+          "options": [
+            {
+              "value": 0,
+              "label": "Low (0)"
+            },
+            {
+              "value": 1,
+              "label": "High (1)"
+            }
+          ]
         }
       ],
       "inputs": [
@@ -74,7 +88,9 @@
           "default": 0,
           "min": 0,
           "max": 143,
-          "unit": "pad index"
+          "unit": "pad index",
+          "label": "Pad (SIUL2 MSCR)",
+          "options_ref": "pads"
         },
         {
           "name": "pull",
@@ -82,7 +98,22 @@
           "default": 0,
           "min": 0,
           "max": 2,
-          "unit": "0 none, 1 up, 2 down"
+          "unit": "0 none, 1 up, 2 down",
+          "label": "Pull resistor",
+          "options": [
+            {
+              "value": 0,
+              "label": "None"
+            },
+            {
+              "value": 1,
+              "label": "Pull-up"
+            },
+            {
+              "value": 2,
+              "label": "Pull-down"
+            }
+          ]
         }
       ],
       "inputs": [],
@@ -116,7 +147,22 @@
           "default": 0,
           "min": 0,
           "max": 2,
-          "unit": "0 red, 1 green, 2 blue"
+          "unit": "0 red, 1 green, 2 blue",
+          "label": "LED color",
+          "options": [
+            {
+              "value": 0,
+              "label": "Red"
+            },
+            {
+              "value": 1,
+              "label": "Green"
+            },
+            {
+              "value": 2,
+              "label": "Blue"
+            }
+          ]
         }
       ],
       "inputs": [
@@ -151,7 +197,18 @@
           "default": 0,
           "min": 0,
           "max": 1,
-          "unit": "0 SW1, 1 SW2"
+          "unit": "0 SW1, 1 SW2",
+          "label": "Switch",
+          "options": [
+            {
+              "value": 0,
+              "label": "SW1"
+            },
+            {
+              "value": 1,
+              "label": "SW2"
+            }
+          ]
         }
       ],
       "inputs": [],
@@ -210,7 +267,26 @@
           "default": 0,
           "min": 0,
           "max": 3,
-          "unit": ""
+          "unit": "",
+          "label": "ADC module",
+          "options": [
+            {
+              "value": 0,
+              "label": "ADC_0"
+            },
+            {
+              "value": 1,
+              "label": "ADC_1"
+            },
+            {
+              "value": 2,
+              "label": "ADC_2"
+            },
+            {
+              "value": 3,
+              "label": "ADC_3"
+            }
+          ]
         },
         {
           "name": "channel",
@@ -218,7 +294,74 @@
           "default": 0,
           "min": 0,
           "max": 15,
-          "unit": ""
+          "unit": "",
+          "label": "ADC channel",
+          "options": [
+            {
+              "value": 0,
+              "label": "Channel 0"
+            },
+            {
+              "value": 1,
+              "label": "Channel 1"
+            },
+            {
+              "value": 2,
+              "label": "Channel 2"
+            },
+            {
+              "value": 3,
+              "label": "Channel 3"
+            },
+            {
+              "value": 4,
+              "label": "Channel 4"
+            },
+            {
+              "value": 5,
+              "label": "Channel 5"
+            },
+            {
+              "value": 6,
+              "label": "Channel 6"
+            },
+            {
+              "value": 7,
+              "label": "Channel 7"
+            },
+            {
+              "value": 8,
+              "label": "Channel 8"
+            },
+            {
+              "value": 9,
+              "label": "Channel 9"
+            },
+            {
+              "value": 10,
+              "label": "Channel 10"
+            },
+            {
+              "value": 11,
+              "label": "Channel 11"
+            },
+            {
+              "value": 12,
+              "label": "Channel 12"
+            },
+            {
+              "value": 13,
+              "label": "Channel 13"
+            },
+            {
+              "value": 14,
+              "label": "Channel 14"
+            },
+            {
+              "value": 15,
+              "label": "Channel 15"
+            }
+          ]
         }
       ],
       "inputs": [],
@@ -252,7 +395,26 @@
           "default": 0,
           "min": 0,
           "max": 3,
-          "unit": ""
+          "unit": "",
+          "label": "PIT channel",
+          "options": [
+            {
+              "value": 0,
+              "label": "PIT channel 0"
+            },
+            {
+              "value": 1,
+              "label": "PIT channel 1"
+            },
+            {
+              "value": 2,
+              "label": "PIT channel 2"
+            },
+            {
+              "value": 3,
+              "label": "PIT channel 3"
+            }
+          ]
         },
         {
           "name": "period_ticks",
@@ -260,7 +422,8 @@
           "default": 1000,
           "min": 1,
           "max": 4294967295,
-          "unit": "ticks"
+          "unit": "ticks",
+          "label": "Period (ticks, 1..4294967295)"
         }
       ],
       "inputs": [],
@@ -319,7 +482,22 @@
           "default": 0,
           "min": 0,
           "max": 2,
-          "unit": ""
+          "unit": "",
+          "label": "FlexCAN module",
+          "options": [
+            {
+              "value": 0,
+              "label": "FlexCAN_0"
+            },
+            {
+              "value": 1,
+              "label": "FlexCAN_1"
+            },
+            {
+              "value": 2,
+              "label": "FlexCAN_2"
+            }
+          ]
         },
         {
           "name": "bitrate",
@@ -327,7 +505,26 @@
           "default": 500000,
           "min": 10000,
           "max": 1000000,
-          "unit": "bit/s"
+          "unit": "bit/s",
+          "label": "CAN bit rate",
+          "options": [
+            {
+              "value": 125000,
+              "label": "125 kbit/s"
+            },
+            {
+              "value": 250000,
+              "label": "250 kbit/s"
+            },
+            {
+              "value": 500000,
+              "label": "500 kbit/s"
+            },
+            {
+              "value": 1000000,
+              "label": "1 Mbit/s"
+            }
+          ]
         },
         {
           "name": "id",
@@ -335,7 +532,8 @@
           "default": 256,
           "min": 0,
           "max": 536870911,
-          "unit": ""
+          "unit": "",
+          "label": "CAN identifier (0..0x1FFFFFFF)"
         },
         {
           "name": "extended",
@@ -343,7 +541,18 @@
           "default": 0,
           "min": 0,
           "max": 1,
-          "unit": ""
+          "unit": "",
+          "label": "Identifier format",
+          "options": [
+            {
+              "value": 0,
+              "label": "Standard (11-bit)"
+            },
+            {
+              "value": 1,
+              "label": "Extended (29-bit)"
+            }
+          ]
         },
         {
           "name": "dlc",
@@ -351,7 +560,46 @@
           "default": 8,
           "min": 0,
           "max": 8,
-          "unit": "bytes"
+          "unit": "bytes",
+          "label": "Data length (DLC)",
+          "options": [
+            {
+              "value": 0,
+              "label": "0 bytes"
+            },
+            {
+              "value": 1,
+              "label": "1 bytes"
+            },
+            {
+              "value": 2,
+              "label": "2 bytes"
+            },
+            {
+              "value": 3,
+              "label": "3 bytes"
+            },
+            {
+              "value": 4,
+              "label": "4 bytes"
+            },
+            {
+              "value": 5,
+              "label": "5 bytes"
+            },
+            {
+              "value": 6,
+              "label": "6 bytes"
+            },
+            {
+              "value": 7,
+              "label": "7 bytes"
+            },
+            {
+              "value": 8,
+              "label": "8 bytes"
+            }
+          ]
         }
       ],
       "inputs": [
@@ -387,7 +635,22 @@
           "default": 0,
           "min": 0,
           "max": 2,
-          "unit": ""
+          "unit": "",
+          "label": "FlexCAN module",
+          "options": [
+            {
+              "value": 0,
+              "label": "FlexCAN_0"
+            },
+            {
+              "value": 1,
+              "label": "FlexCAN_1"
+            },
+            {
+              "value": 2,
+              "label": "FlexCAN_2"
+            }
+          ]
         },
         {
           "name": "bitrate",
@@ -395,7 +658,26 @@
           "default": 500000,
           "min": 10000,
           "max": 1000000,
-          "unit": "bit/s"
+          "unit": "bit/s",
+          "label": "CAN bit rate",
+          "options": [
+            {
+              "value": 125000,
+              "label": "125 kbit/s"
+            },
+            {
+              "value": 250000,
+              "label": "250 kbit/s"
+            },
+            {
+              "value": 500000,
+              "label": "500 kbit/s"
+            },
+            {
+              "value": 1000000,
+              "label": "1 Mbit/s"
+            }
+          ]
         },
         {
           "name": "id",
@@ -403,7 +685,8 @@
           "default": 256,
           "min": 0,
           "max": 536870911,
-          "unit": ""
+          "unit": "",
+          "label": "CAN identifier (0..0x1FFFFFFF)"
         },
         {
           "name": "id_mask",
@@ -411,7 +694,8 @@
           "default": 2047,
           "min": 0,
           "max": 536870911,
-          "unit": ""
+          "unit": "",
+          "label": "CAN acceptance mask (0..0x1FFFFFFF)"
         }
       ],
       "inputs": [],
@@ -458,7 +742,18 @@
           "default": 0,
           "min": 0,
           "max": 1,
-          "unit": ""
+          "unit": "",
+          "label": "LINFlexD instance",
+          "options": [
+            {
+              "value": 0,
+              "label": "LINFlexD_0"
+            },
+            {
+              "value": 1,
+              "label": "LINFlexD_1"
+            }
+          ]
         },
         {
           "name": "baud",
@@ -466,7 +761,42 @@
           "default": 115200,
           "min": 1200,
           "max": 2000000,
-          "unit": "bit/s"
+          "unit": "bit/s",
+          "label": "Baud rate",
+          "options": [
+            {
+              "value": 9600,
+              "label": "9600 bit/s"
+            },
+            {
+              "value": 19200,
+              "label": "19200 bit/s"
+            },
+            {
+              "value": 38400,
+              "label": "38400 bit/s"
+            },
+            {
+              "value": 57600,
+              "label": "57600 bit/s"
+            },
+            {
+              "value": 115200,
+              "label": "115200 bit/s"
+            },
+            {
+              "value": 230400,
+              "label": "230400 bit/s"
+            },
+            {
+              "value": 460800,
+              "label": "460800 bit/s"
+            },
+            {
+              "value": 921600,
+              "label": "921600 bit/s"
+            }
+          ]
         }
       ],
       "inputs": [
@@ -514,7 +844,18 @@
           "default": 0,
           "min": 0,
           "max": 1,
-          "unit": ""
+          "unit": "",
+          "label": "LINFlexD instance",
+          "options": [
+            {
+              "value": 0,
+              "label": "LINFlexD_0"
+            },
+            {
+              "value": 1,
+              "label": "LINFlexD_1"
+            }
+          ]
         },
         {
           "name": "baud",
@@ -522,7 +863,42 @@
           "default": 115200,
           "min": 1200,
           "max": 2000000,
-          "unit": "bit/s"
+          "unit": "bit/s",
+          "label": "Baud rate",
+          "options": [
+            {
+              "value": 9600,
+              "label": "9600 bit/s"
+            },
+            {
+              "value": 19200,
+              "label": "19200 bit/s"
+            },
+            {
+              "value": 38400,
+              "label": "38400 bit/s"
+            },
+            {
+              "value": 57600,
+              "label": "57600 bit/s"
+            },
+            {
+              "value": 115200,
+              "label": "115200 bit/s"
+            },
+            {
+              "value": 230400,
+              "label": "230400 bit/s"
+            },
+            {
+              "value": 460800,
+              "label": "460800 bit/s"
+            },
+            {
+              "value": 921600,
+              "label": "921600 bit/s"
+            }
+          ]
         }
       ],
       "inputs": [],
@@ -563,7 +939,9 @@
           "default": 92,
           "min": 0,
           "max": 143,
-          "unit": "pad index"
+          "unit": "pad index",
+          "label": "Pad (SIUL2 MSCR)",
+          "options_ref": "pads"
         },
         {
           "name": "eirq",
@@ -571,7 +949,138 @@
           "default": 0,
           "min": 0,
           "max": 31,
-          "unit": "EIRQ line"
+          "unit": "EIRQ line",
+          "label": "EIRQ line",
+          "options": [
+            {
+              "value": 0,
+              "label": "EIRQ[0]"
+            },
+            {
+              "value": 1,
+              "label": "EIRQ[1]"
+            },
+            {
+              "value": 2,
+              "label": "EIRQ[2]"
+            },
+            {
+              "value": 3,
+              "label": "EIRQ[3]"
+            },
+            {
+              "value": 4,
+              "label": "EIRQ[4]"
+            },
+            {
+              "value": 5,
+              "label": "EIRQ[5]"
+            },
+            {
+              "value": 6,
+              "label": "EIRQ[6]"
+            },
+            {
+              "value": 7,
+              "label": "EIRQ[7]"
+            },
+            {
+              "value": 8,
+              "label": "EIRQ[8]"
+            },
+            {
+              "value": 9,
+              "label": "EIRQ[9]"
+            },
+            {
+              "value": 10,
+              "label": "EIRQ[10]"
+            },
+            {
+              "value": 11,
+              "label": "EIRQ[11]"
+            },
+            {
+              "value": 12,
+              "label": "EIRQ[12]"
+            },
+            {
+              "value": 13,
+              "label": "EIRQ[13]"
+            },
+            {
+              "value": 14,
+              "label": "EIRQ[14]"
+            },
+            {
+              "value": 15,
+              "label": "EIRQ[15]"
+            },
+            {
+              "value": 16,
+              "label": "EIRQ[16]"
+            },
+            {
+              "value": 17,
+              "label": "EIRQ[17]"
+            },
+            {
+              "value": 18,
+              "label": "EIRQ[18]"
+            },
+            {
+              "value": 19,
+              "label": "EIRQ[19]"
+            },
+            {
+              "value": 20,
+              "label": "EIRQ[20]"
+            },
+            {
+              "value": 21,
+              "label": "EIRQ[21]"
+            },
+            {
+              "value": 22,
+              "label": "EIRQ[22]"
+            },
+            {
+              "value": 23,
+              "label": "EIRQ[23]"
+            },
+            {
+              "value": 24,
+              "label": "EIRQ[24]"
+            },
+            {
+              "value": 25,
+              "label": "EIRQ[25]"
+            },
+            {
+              "value": 26,
+              "label": "EIRQ[26]"
+            },
+            {
+              "value": 27,
+              "label": "EIRQ[27]"
+            },
+            {
+              "value": 28,
+              "label": "EIRQ[28]"
+            },
+            {
+              "value": 29,
+              "label": "EIRQ[29]"
+            },
+            {
+              "value": 30,
+              "label": "EIRQ[30]"
+            },
+            {
+              "value": 31,
+              "label": "EIRQ[31]"
+            }
+          ]
         },
         {
           "name": "edge",
@@ -579,7 +1088,22 @@
           "default": 1,
           "min": 1,
           "max": 3,
-          "unit": "1 rise 2 fall 3 both"
+          "unit": "1 rise 2 fall 3 both",
+          "label": "Trigger edge",
+          "options": [
+            {
+              "value": 1,
+              "label": "Rising"
+            },
+            {
+              "value": 2,
+              "label": "Falling"
+            },
+            {
+              "value": 3,
+              "label": "Both"
+            }
+          ]
         }
       ],
       "inputs": [],
@@ -639,7 +1163,8 @@
           "default": 100,
           "min": 1,
           "max": 10000,
-          "unit": "ms"
+          "unit": "ms",
+          "label": "Timeout (ms, 1..10000)"
         }
       ],
       "inputs": [
@@ -697,7 +1222,26 @@
           "default": 0,
           "min": 0,
           "max": 3,
-          "unit": ""
+          "unit": "",
+          "label": "ADC module",
+          "options": [
+            {
+              "value": 0,
+              "label": "ADC_0"
+            },
+            {
+              "value": 1,
+              "label": "ADC_1"
+            },
+            {
+              "value": 2,
+              "label": "ADC_2"
+            },
+            {
+              "value": 3,
+              "label": "ADC_3"
+            }
+          ]
         },
         {
           "name": "channel",
@@ -705,7 +1249,74 @@
           "default": 0,
           "min": 0,
           "max": 15,
-          "unit": ""
+          "unit": "",
+          "label": "ADC channel",
+          "options": [
+            {
+              "value": 0,
+              "label": "Channel 0"
+            },
+            {
+              "value": 1,
+              "label": "Channel 1"
+            },
+            {
+              "value": 2,
+              "label": "Channel 2"
+            },
+            {
+              "value": 3,
+              "label": "Channel 3"
+            },
+            {
+              "value": 4,
+              "label": "Channel 4"
+            },
+            {
+              "value": 5,
+              "label": "Channel 5"
+            },
+            {
+              "value": 6,
+              "label": "Channel 6"
+            },
+            {
+              "value": 7,
+              "label": "Channel 7"
+            },
+            {
+              "value": 8,
+              "label": "Channel 8"
+            },
+            {
+              "value": 9,
+              "label": "Channel 9"
+            },
+            {
+              "value": 10,
+              "label": "Channel 10"
+            },
+            {
+              "value": 11,
+              "label": "Channel 11"
+            },
+            {
+              "value": 12,
+              "label": "Channel 12"
+            },
+            {
+              "value": 13,
+              "label": "Channel 13"
+            },
+            {
+              "value": 14,
+              "label": "Channel 14"
+            },
+            {
+              "value": 15,
+              "label": "Channel 15"
+            }
+          ]
         }
       ],
       "inputs": [
@@ -752,7 +1363,18 @@
           "default": 0,
           "min": 0,
           "max": 1,
-          "unit": ""
+          "unit": "",
+          "label": "FlexPWM module",
+          "options": [
+            {
+              "value": 0,
+              "label": "FlexPWM_0"
+            },
+            {
+              "value": 1,
+              "label": "FlexPWM_1"
+            }
+          ]
         },
         {
           "name": "submodule",
@@ -760,7 +1382,26 @@
           "default": 0,
           "min": 0,
           "max": 3,
-          "unit": ""
+          "unit": "",
+          "label": "Submodule",
+          "options": [
+            {
+              "value": 0,
+              "label": "Submodule 0"
+            },
+            {
+              "value": 1,
+              "label": "Submodule 1"
+            },
+            {
+              "value": 2,
+              "label": "Submodule 2"
+            },
+            {
+              "value": 3,
+              "label": "Submodule 3"
+            }
+          ]
         },
         {
           "name": "frequency_hz",
@@ -768,7 +1409,8 @@
           "default": 20000,
           "min": 1,
           "max": 1000000,
-          "unit": "Hz"
+          "unit": "Hz",
+          "label": "PWM frequency (Hz, 1..1000000)"
         }
       ],
       "inputs": [
@@ -803,7 +1445,22 @@
           "default": 0,
           "min": 0,
           "max": 2,
-          "unit": ""
+          "unit": "",
+          "label": "eTimer module",
+          "options": [
+            {
+              "value": 0,
+              "label": "eTimer_0"
+            },
+            {
+              "value": 1,
+              "label": "eTimer_1"
+            },
+            {
+              "value": 2,
+              "label": "eTimer_2"
+            }
+          ]
         },
         {
           "name": "channel",
@@ -811,7 +1468,34 @@
           "default": 0,
           "min": 0,
           "max": 5,
-          "unit": ""
+          "unit": "",
+          "label": "eTimer channel",
+          "options": [
+            {
+              "value": 0,
+              "label": "Channel 0"
+            },
+            {
+              "value": 1,
+              "label": "Channel 1"
+            },
+            {
+              "value": 2,
+              "label": "Channel 2"
+            },
+            {
+              "value": 3,
+              "label": "Channel 3"
+            },
+            {
+              "value": 4,
+              "label": "Channel 4"
+            },
+            {
+              "value": 5,
+              "label": "Channel 5"
+            }
+          ]
         }
       ],
       "inputs": [],
@@ -851,7 +1535,22 @@
           "default": 0,
           "min": 0,
           "max": 2,
-          "unit": ""
+          "unit": "",
+          "label": "FlexCAN module",
+          "options": [
+            {
+              "value": 0,
+              "label": "FlexCAN_0"
+            },
+            {
+              "value": 1,
+              "label": "FlexCAN_1"
+            },
+            {
+              "value": 2,
+              "label": "FlexCAN_2"
+            }
+          ]
         }
       ],
       "inputs": [],
@@ -895,7 +1594,18 @@
           "default": 0,
           "min": 0,
           "max": 1,
-          "unit": ""
+          "unit": "",
+          "label": "LINFlexD instance",
+          "options": [
+            {
+              "value": 0,
+              "label": "LINFlexD_0"
+            },
+            {
+              "value": 1,
+              "label": "LINFlexD_1"
+            }
+          ]
         },
         {
           "name": "baud",
@@ -903,7 +1613,26 @@
           "default": 19200,
           "min": 1000,
           "max": 20000,
-          "unit": "bit/s"
+          "unit": "bit/s",
+          "label": "LIN baud rate",
+          "options": [
+            {
+              "value": 2400,
+              "label": "2400 bit/s"
+            },
+            {
+              "value": 9600,
+              "label": "9600 bit/s"
+            },
+            {
+              "value": 10417,
+              "label": "10417 bit/s"
+            },
+            {
+              "value": 19200,
+              "label": "19200 bit/s"
+            }
+          ]
         },
         {
           "name": "frame_id",
@@ -911,7 +1640,266 @@
           "default": 0,
           "min": 0,
           "max": 63,
-          "unit": ""
+          "unit": "",
+          "label": "Frame ID",
+          "options": [
+            {
+              "value": 0,
+              "label": "0x00"
+            },
+            {
+              "value": 1,
+              "label": "0x01"
+            },
+            {
+              "value": 2,
+              "label": "0x02"
+            },
+            {
+              "value": 3,
+              "label": "0x03"
+            },
+            {
+              "value": 4,
+              "label": "0x04"
+            },
+            {
+              "value": 5,
+              "label": "0x05"
+            },
+            {
+              "value": 6,
+              "label": "0x06"
+            },
+            {
+              "value": 7,
+              "label": "0x07"
+            },
+            {
+              "value": 8,
+              "label": "0x08"
+            },
+            {
+              "value": 9,
+              "label": "0x09"
+            },
+            {
+              "value": 10,
+              "label": "0x0A"
+            },
+            {
+              "value": 11,
+              "label": "0x0B"
+            },
+            {
+              "value": 12,
+              "label": "0x0C"
+            },
+            {
+              "value": 13,
+              "label": "0x0D"
+            },
+            {
+              "value": 14,
+              "label": "0x0E"
+            },
+            {
+              "value": 15,
+              "label": "0x0F"
+            },
+            {
+              "value": 16,
+              "label": "0x10"
+            },
+            {
+              "value": 17,
+              "label": "0x11"
+            },
+            {
+              "value": 18,
+              "label": "0x12"
+            },
+            {
+              "value": 19,
+              "label": "0x13"
+            },
+            {
+              "value": 20,
+              "label": "0x14"
+            },
+            {
+              "value": 21,
+              "label": "0x15"
+            },
+            {
+              "value": 22,
+              "label": "0x16"
+            },
+            {
+              "value": 23,
+              "label": "0x17"
+            },
+            {
+              "value": 24,
+              "label": "0x18"
+            },
+            {
+              "value": 25,
+              "label": "0x19"
+            },
+            {
+              "value": 26,
+              "label": "0x1A"
+            },
+            {
+              "value": 27,
+              "label": "0x1B"
+            },
+            {
+              "value": 28,
+              "label": "0x1C"
+            },
+            {
+              "value": 29,
+              "label": "0x1D"
+            },
+            {
+              "value": 30,
+              "label": "0x1E"
+            },
+            {
+              "value": 31,
+              "label": "0x1F"
+            },
+            {
+              "value": 32,
+              "label": "0x20"
+            },
+            {
+              "value": 33,
+              "label": "0x21"
+            },
+            {
+              "value": 34,
+              "label": "0x22"
+            },
+            {
+              "value": 35,
+              "label": "0x23"
+            },
+            {
+              "value": 36,
+              "label": "0x24"
+            },
+            {
+              "value": 37,
+              "label": "0x25"
+            },
+            {
+              "value": 38,
+              "label": "0x26"
+            },
+            {
+              "value": 39,
+              "label": "0x27"
+            },
+            {
+              "value": 40,
+              "label": "0x28"
+            },
+            {
+              "value": 41,
+              "label": "0x29"
+            },
+            {
+              "value": 42,
+              "label": "0x2A"
+            },
+            {
+              "value": 43,
+              "label": "0x2B"
+            },
+            {
+              "value": 44,
+              "label": "0x2C"
+            },
+            {
+              "value": 45,
+              "label": "0x2D"
+            },
+            {
+              "value": 46,
+              "label": "0x2E"
+            },
+            {
+              "value": 47,
+              "label": "0x2F"
+            },
+            {
+              "value": 48,
+              "label": "0x30"
+            },
+            {
+              "value": 49,
+              "label": "0x31"
+            },
+            {
+              "value": 50,
+              "label": "0x32"
+            },
+            {
+              "value": 51,
+              "label": "0x33"
+            },
+            {
+              "value": 52,
+              "label": "0x34"
+            },
+            {
+              "value": 53,
+              "label": "0x35"
+            },
+            {
+              "value": 54,
+              "label": "0x36"
+            },
+            {
+              "value": 55,
+              "label": "0x37"
+            },
+            {
+              "value": 56,
+              "label": "0x38"
+            },
+            {
+              "value": 57,
+              "label": "0x39"
+            },
+            {
+              "value": 58,
+              "label": "0x3A"
+            },
+            {
+              "value": 59,
+              "label": "0x3B"
+            },
+            {
+              "value": 60,
+              "label": "0x3C"
+            },
+            {
+              "value": 61,
+              "label": "0x3D"
+            },
+            {
+              "value": 62,
+              "label": "0x3E"
+            },
+            {
+              "value": 63,
+              "label": "0x3F"
+            }
+          ]
         },
         {
           "name": "publish",
@@ -919,7 +1907,18 @@
           "default": 0,
           "min": 0,
           "max": 1,
-          "unit": "1 master publishes data, 0 slave responds"
+          "unit": "1 master publishes data, 0 slave responds",
+          "label": "Data direction",
+          "options": [
+            {
+              "value": 0,
+              "label": "Slave responds"
+            },
+            {
+              "value": 1,
+              "label": "Master publishes"
+            }
+          ]
         }
       ],
       "inputs": [
@@ -966,7 +1965,26 @@
           "default": 0,
           "min": 0,
           "max": 3,
-          "unit": ""
+          "unit": "",
+          "label": "DSPI module",
+          "options": [
+            {
+              "value": 0,
+              "label": "DSPI_0"
+            },
+            {
+              "value": 1,
+              "label": "DSPI_1"
+            },
+            {
+              "value": 2,
+              "label": "DSPI_2"
+            },
+            {
+              "value": 3,
+              "label": "DSPI_3"
+            }
+          ]
         },
         {
           "name": "cs",
@@ -974,7 +1992,42 @@
           "default": 0,
           "min": 0,
           "max": 7,
-          "unit": ""
+          "unit": "",
+          "label": "Chip select",
+          "options": [
+            {
+              "value": 0,
+              "label": "PCS0"
+            },
+            {
+              "value": 1,
+              "label": "PCS1"
+            },
+            {
+              "value": 2,
+              "label": "PCS2"
+            },
+            {
+              "value": 3,
+              "label": "PCS3"
+            },
+            {
+              "value": 4,
+              "label": "PCS4"
+            },
+            {
+              "value": 5,
+              "label": "PCS5"
+            },
+            {
+              "value": 6,
+              "label": "PCS6"
+            },
+            {
+              "value": 7,
+              "label": "PCS7"
+            }
+          ]
         },
         {
           "name": "baud",
@@ -982,7 +2035,42 @@
           "default": 1000000,
           "min": 1000,
           "max": 10000000,
-          "unit": "bit/s"
+          "unit": "bit/s",
+          "label": "SPI clock",
+          "options": [
+            {
+              "value": 125000,
+              "label": "125 kbit/s"
+            },
+            {
+              "value": 250000,
+              "label": "250 kbit/s"
+            },
+            {
+              "value": 500000,
+              "label": "500 kbit/s"
+            },
+            {
+              "value": 1000000,
+              "label": "1 Mbit/s"
+            },
+            {
+              "value": 2000000,
+              "label": "2 Mbit/s"
+            },
+            {
+              "value": 4000000,
+              "label": "4 Mbit/s"
+            },
+            {
+              "value": 8000000,
+              "label": "8 Mbit/s"
+            },
+            {
+              "value": 10000000,
+              "label": "10 Mbit/s"
+            }
+          ]
         }
       ],
       "inputs": [
@@ -1030,7 +2118,18 @@
           "default": 0,
           "min": 0,
           "max": 1,
-          "unit": ""
+          "unit": "",
+          "label": "SENT channel",
+          "options": [
+            {
+              "value": 0,
+              "label": "Channel 0"
+            },
+            {
+              "value": 1,
+              "label": "Channel 1"
+            }
+          ]
         }
       ],
       "inputs": [],
@@ -1071,7 +2170,74 @@
           "default": 0,
           "min": 0,
           "max": 15,
-          "unit": ""
+          "unit": "",
+          "label": "eDMA channel",
+          "options": [
+            {
+              "value": 0,
+              "label": "Channel 0"
+            },
+            {
+              "value": 1,
+              "label": "Channel 1"
+            },
+            {
+              "value": 2,
+              "label": "Channel 2"
+            },
+            {
+              "value": 3,
+              "label": "Channel 3"
+            },
+            {
+              "value": 4,
+              "label": "Channel 4"
+            },
+            {
+              "value": 5,
+              "label": "Channel 5"
+            },
+            {
+              "value": 6,
+              "label": "Channel 6"
+            },
+            {
+              "value": 7,
+              "label": "Channel 7"
+            },
+            {
+              "value": 8,
+              "label": "Channel 8"
+            },
+            {
+              "value": 9,
+              "label": "Channel 9"
+            },
+            {
+              "value": 10,
+              "label": "Channel 10"
+            },
+            {
+              "value": 11,
+              "label": "Channel 11"
+            },
+            {
+              "value": 12,
+              "label": "Channel 12"
+            },
+            {
+              "value": 13,
+              "label": "Channel 13"
+            },
+            {
+              "value": 14,
+              "label": "Channel 14"
+            },
+            {
+              "value": 15,
+              "label": "Channel 15"
+            }
+          ]
         }
       ],
       "inputs": [
@@ -1154,5 +2320,585 @@
       ],
       "resources": []
     }
-  ]
+  ],
+  "option_sets": {
+    "pads": [
+      {
+        "value": 0,
+        "label": "PA[0] (0)"
+      },
+      {
+        "value": 1,
+        "label": "PA[1] (1)"
+      },
+      {
+        "value": 2,
+        "label": "PA[2] (2)"
+      },
+      {
+        "value": 3,
+        "label": "PA[3] (3)"
+      },
+      {
+        "value": 4,
+        "label": "PA[4] (4)"
+      },
+      {
+        "value": 5,
+        "label": "PA[5] (5)"
+      },
+      {
+        "value": 6,
+        "label": "PA[6] (6)"
+      },
+      {
+        "value": 7,
+        "label": "PA[7] (7)"
+      },
+      {
+        "value": 8,
+        "label": "PA[8] (8)"
+      },
+      {
+        "value": 9,
+        "label": "PA[9] (9)"
+      },
+      {
+        "value": 10,
+        "label": "PA[10] (10)"
+      },
+      {
+        "value": 11,
+        "label": "PA[11] (11)"
+      },
+      {
+        "value": 12,
+        "label": "PA[12] (12)"
+      },
+      {
+        "value": 13,
+        "label": "PA[13] (13)"
+      },
+      {
+        "value": 14,
+        "label": "PA[14] (14)"
+      },
+      {
+        "value": 15,
+        "label": "PA[15] (15)"
+      },
+      {
+        "value": 16,
+        "label": "PB[0] (16)"
+      },
+      {
+        "value": 17,
+        "label": "PB[1] (17)"
+      },
+      {
+        "value": 18,
+        "label": "PB[2] (18)"
+      },
+      {
+        "value": 19,
+        "label": "PB[3] (19)"
+      },
+      {
+        "value": 20,
+        "label": "PB[4] (20)"
+      },
+      {
+        "value": 21,
+        "label": "PB[5] (21)"
+      },
+      {
+        "value": 22,
+        "label": "PB[6] (22)"
+      },
+      {
+        "value": 23,
+        "label": "PB[7] (23)"
+      },
+      {
+        "value": 24,
+        "label": "PB[8] (24)"
+      },
+      {
+        "value": 25,
+        "label": "PB[9] (25)"
+      },
+      {
+        "value": 26,
+        "label": "PB[10] (26)"
+      },
+      {
+        "value": 27,
+        "label": "PB[11] (27)"
+      },
+      {
+        "value": 28,
+        "label": "PB[12] (28)"
+      },
+      {
+        "value": 29,
+        "label": "PB[13] (29)"
+      },
+      {
+        "value": 30,
+        "label": "PB[14] (30)"
+      },
+      {
+        "value": 31,
+        "label": "PB[15] (31)"
+      },
+      {
+        "value": 32,
+        "label": "PC[0] (32)"
+      },
+      {
+        "value": 33,
+        "label": "PC[1] (33)"
+      },
+      {
+        "value": 34,
+        "label": "PC[2] (34)"
+      },
+      {
+        "value": 35,
+        "label": "PC[3] (35)"
+      },
+      {
+        "value": 36,
+        "label": "PC[4] (36)"
+      },
+      {
+        "value": 37,
+        "label": "PC[5] (37)"
+      },
+      {
+        "value": 38,
+        "label": "PC[6] (38)"
+      },
+      {
+        "value": 39,
+        "label": "PC[7] (39)"
+      },
+      {
+        "value": 40,
+        "label": "PC[8] (40)"
+      },
+      {
+        "value": 41,
+        "label": "PC[9] (41)"
+      },
+      {
+        "value": 42,
+        "label": "PC[10] (42)"
+      },
+      {
+        "value": 43,
+        "label": "PC[11] (43)"
+      },
+      {
+        "value": 44,
+        "label": "PC[12] (44)"
+      },
+      {
+        "value": 45,
+        "label": "PC[13] (45)"
+      },
+      {
+        "value": 46,
+        "label": "PC[14] (46)"
+      },
+      {
+        "value": 47,
+        "label": "PC[15] (47)"
+      },
+      {
+        "value": 48,
+        "label": "PD[0] (48)"
+      },
+      {
+        "value": 49,
+        "label": "PD[1] (49)"
+      },
+      {
+        "value": 50,
+        "label": "PD[2] (50)"
+      },
+      {
+        "value": 51,
+        "label": "PD[3] (51)"
+      },
+      {
+        "value": 52,
+        "label": "PD[4] (52)"
+      },
+      {
+        "value": 53,
+        "label": "PD[5] (53)"
+      },
+      {
+        "value": 54,
+        "label": "PD[6] (54)"
+      },
+      {
+        "value": 55,
+        "label": "PD[7] (55)"
+      },
+      {
+        "value": 56,
+        "label": "PD[8] (56)"
+      },
+      {
+        "value": 57,
+        "label": "PD[9] (57)"
+      },
+      {
+        "value": 58,
+        "label": "PD[10] (58)"
+      },
+      {
+        "value": 59,
+        "label": "PD[11] (59)"
+      },
+      {
+        "value": 60,
+        "label": "PD[12] (60)"
+      },
+      {
+        "value": 61,
+        "label": "PD[13] (61)"
+      },
+      {
+        "value": 62,
+        "label": "PD[14] (62)"
+      },
+      {
+        "value": 63,
+        "label": "PD[15] (63)"
+      },
+      {
+        "value": 64,
+        "label": "PE[0] (64)"
+      },
+      {
+        "value": 65,
+        "label": "PE[1] (65)"
+      },
+      {
+        "value": 66,
+        "label": "PE[2] (66)"
+      },
+      {
+        "value": 67,
+        "label": "PE[3] (67)"
+      },
+      {
+        "value": 68,
+        "label": "PE[4] (68)"
+      },
+      {
+        "value": 69,
+        "label": "PE[5] (69)"
+      },
+      {
+        "value": 70,
+        "label": "PE[6] (70)"
+      },
+      {
+        "value": 71,
+        "label": "PE[7] (71)"
+      },
+      {
+        "value": 72,
+        "label": "PE[8] (72)"
+      },
+      {
+        "value": 73,
+        "label": "PE[9] (73)"
+      },
+      {
+        "value": 74,
+        "label": "PE[10] (74)"
+      },
+      {
+        "value": 75,
+        "label": "PE[11] (75)"
+      },
+      {
+        "value": 76,
+        "label": "PE[12] (76)"
+      },
+      {
+        "value": 77,
+        "label": "PE[13] (77)"
+      },
+      {
+        "value": 78,
+        "label": "PE[14] (78)"
+      },
+      {
+        "value": 79,
+        "label": "PE[15] (79)"
+      },
+      {
+        "value": 80,
+        "label": "PF[0] (80)"
+      },
+      {
+        "value": 81,
+        "label": "PF[1] (81)"
+      },
+      {
+        "value": 82,
+        "label": "PF[2] (82)"
+      },
+      {
+        "value": 83,
+        "label": "PF[3] (83)"
+      },
+      {
+        "value": 84,
+        "label": "PF[4] (84)"
+      },
+      {
+        "value": 85,
+        "label": "PF[5] (85)"
+      },
+      {
+        "value": 86,
+        "label": "PF[6] (86)"
+      },
+      {
+        "value": 87,
+        "label": "PF[7] (87)"
+      },
+      {
+        "value": 88,
+        "label": "PF[8] (88)"
+      },
+      {
+        "value": 89,
+        "label": "PF[9] (89)"
+      },
+      {
+        "value": 90,
+        "label": "PF[10] (90)"
+      },
+      {
+        "value": 91,
+        "label": "PF[11] (91)"
+      },
+      {
+        "value": 92,
+        "label": "PF[12] (92)"
+      },
+      {
+        "value": 93,
+        "label": "PF[13] (93)"
+      },
+      {
+        "value": 94,
+        "label": "PF[14] (94)"
+      },
+      {
+        "value": 95,
+        "label": "PF[15] (95)"
+      },
+      {
+        "value": 96,
+        "label": "PG[0] (96)"
+      },
+      {
+        "value": 97,
+        "label": "PG[1] (97)"
+      },
+      {
+        "value": 98,
+        "label": "PG[2] (98)"
+      },
+      {
+        "value": 99,
+        "label": "PG[3] (99)"
+      },
+      {
+        "value": 100,
+        "label": "PG[4] (100)"
+      },
+      {
+        "value": 101,
+        "label": "PG[5] (101)"
+      },
+      {
+        "value": 102,
+        "label": "PG[6] (102)"
+      },
+      {
+        "value": 103,
+        "label": "PG[7] (103)"
+      },
+      {
+        "value": 104,
+        "label": "PG[8] (104)"
+      },
+      {
+        "value": 105,
+        "label": "PG[9] (105)"
+      },
+      {
+        "value": 106,
+        "label": "PG[10] (106)"
+      },
+      {
+        "value": 107,
+        "label": "PG[11] (107)"
+      },
+      {
+        "value": 108,
+        "label": "PG[12] (108)"
+      },
+      {
+        "value": 109,
+        "label": "PG[13] (109)"
+      },
+      {
+        "value": 110,
+        "label": "PG[14] (110)"
+      },
+      {
+        "value": 111,
+        "label": "PG[15] (111)"
+      },
+      {
+        "value": 112,
+        "label": "PH[0] (112)"
+      },
+      {
+        "value": 113,
+        "label": "PH[1] (113)"
+      },
+      {
+        "value": 114,
+        "label": "PH[2] (114)"
+      },
+      {
+        "value": 115,
+        "label": "PH[3] (115)"
+      },
+      {
+        "value": 116,
+        "label": "PH[4] (116)"
+      },
+      {
+        "value": 117,
+        "label": "PH[5] (117)"
+      },
+      {
+        "value": 118,
+        "label": "PH[6] (118)"
+      },
+      {
+        "value": 119,
+        "label": "PH[7] (119)"
+      },
+      {
+        "value": 120,
+        "label": "PH[8] (120)"
+      },
+      {
+        "value": 121,
+        "label": "PH[9] (121)"
+      },
+      {
+        "value": 122,
+        "label": "PH[10] (122)"
+      },
+      {
+        "value": 123,
+        "label": "PH[11] (123)"
+      },
+      {
+        "value": 124,
+        "label": "PH[12] (124)"
+      },
+      {
+        "value": 125,
+        "label": "PH[13] (125)"
+      },
+      {
+        "value": 126,
+        "label": "PH[14] (126)"
+      },
+      {
+        "value": 127,
+        "label": "PH[15] (127)"
+      },
+      {
+        "value": 128,
+        "label": "PI[0] (128)"
+      },
+      {
+        "value": 129,
+        "label": "PI[1] (129)"
+      },
+      {
+        "value": 130,
+        "label": "PI[2] (130)"
+      },
+      {
+        "value": 131,
+        "label": "PI[3] (131)"
+      },
+      {
+        "value": 132,
+        "label": "PI[4] (132)"
+      },
+      {
+        "value": 133,
+        "label": "PI[5] (133)"
+      },
+      {
+        "value": 134,
+        "label": "PI[6] (134)"
+      },
+      {
+        "value": 135,
+        "label": "PI[7] (135)"
+      },
+      {
+        "value": 136,
+        "label": "PI[8] (136)"
+      },
+      {
+        "value": 137,
+        "label": "PI[9] (137)"
+      },
+      {
+        "value": 138,
+        "label": "PI[10] (138)"
+      },
+      {
+        "value": 139,
+        "label": "PI[11] (139)"
+      },
+      {
+        "value": 140,
+        "label": "PI[12] (140)"
+      },
+      {
+        "value": 141,
+        "label": "PI[13] (141)"
+      },
+      {
+        "value": 142,
+        "label": "PI[14] (142)"
+      },
+      {
+        "value": 143,
+        "label": "PI[15] (143)"
+      }
+    ]
+  }
 }
