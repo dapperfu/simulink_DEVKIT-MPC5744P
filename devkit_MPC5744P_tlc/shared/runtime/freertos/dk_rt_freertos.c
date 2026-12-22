@@ -18,6 +18,10 @@
 
 #include "dk_rt.h"
 
+#if configTICK_RATE_HZ != DK_RT_TICK_HZ
+#error "FreeRTOSConfig.h tick rate differs from DK_RT_TICK_HZ, which the generated rate table uses"
+#endif
+
 #define DK_RT_STACK_WORDS    512U
 #define DK_RT_BG_PRIORITY    (tskIDLE_PRIORITY + 1U)
 #define DK_RT_TOP_PRIORITY   (configMAX_PRIORITIES - 1U)

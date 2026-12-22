@@ -14,7 +14,6 @@
 #include "derivative.h"
 
 #define DK_RT_PIT_HZ   40000000UL
-#define DK_RT_TICK_HZ  1000UL
 
 void dk_rt_run(const dk_rt_rate_t *rates, uint32_t n)
 {

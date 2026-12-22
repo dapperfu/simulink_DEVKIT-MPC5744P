@@ -13,6 +13,7 @@
 
 #include <stdint.h>
 
+#define DK_RT_TICK_HZ 1000U                   /* runtime tick; dk_file_process.tlc converts rates with it */
 #define DK_RT_MAX_RATES 6U                    /* FreeRTOS priorities 2..7 */
 #define DK_RT_BACKGROUND DK_RT_MAX_RATES      /* index of the background (XCP) task profile */
 
