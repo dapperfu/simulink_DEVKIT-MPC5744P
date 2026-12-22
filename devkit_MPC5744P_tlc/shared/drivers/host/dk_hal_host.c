@@ -43,6 +43,8 @@ static uint32_t g_pit_elapsed[DK_PIT_CHANNELS];
 static uint32_t g_stm;
 static uint8_t g_tsens_on;
 static uint32_t g_swt_timeout;
+static uint8_t g_rgm_on;
+static uint32_t g_rgm_cause;
 static uint8_t g_eirq_edge[DK_EIRQ_MAX + 1U];
 static uint8_t g_eirq_level[DK_EIRQ_MAX + 1U];
 static uint32_t g_eirq_count[DK_EIRQ_MAX + 1U];
@@ -166,6 +168,8 @@ void dk_host_reset(void)
     memset(g_eirq_edge, 0, sizeof(g_eirq_edge));
     g_tsens_on = 0U;
     g_swt_timeout = 0U;
+    g_rgm_on = 0U;
+    g_rgm_cause = 0U;
     memset(g_eirq_level, 0, sizeof(g_eirq_level));
     memset(g_eirq_count, 0, sizeof(g_eirq_count));
     memset(g_gpio_init, 0, sizeof(g_gpio_init));
@@ -506,5 +510,32 @@ dk_status_t dk_swt_service(uint8_t kick)
     (void)take("swt.0", &f);
     if (f != DK_OK) { return f; }
     if (kick != 0U) { trace("w", "swt.0", "1"); }
+    return DK_OK;
+}
+
+/*
+ * Purpose: Host model of the reset cause.
+ * Rationale: Captured once at init from stimulus rgm.0 (hex) at k=0, like the hardware latch; with no
+ *            stimulus it reads 0 (power-on, no flags).
+ * Reference: Req: HW-12, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+dk_status_t dk_rgm_init(void)
+{
+    dk_status_t f;
+    const char *v = take("rgm.0", &f);
+    if (f != DK_OK) { return f; }
+    g_rgm_cause = (v == NULL) ? 0U : (uint32_t)strtoul(v, NULL, 16);
+    g_rgm_on = 1U;
+    return DK_OK;
+}
+
+dk_status_t dk_rgm_cause(uint32_t *cause)
+{
+    char val[12];
+    if (cause == NULL) { return DK_E_PARAM; }
+    if (g_rgm_on == 0U) { return DK_E_DEVICE; }
+    *cause = g_rgm_cause;
+    (void)snprintf(val, sizeof(val), "%08lX", (unsigned long)g_rgm_cause);
+    trace("r", "rgm.0", val);
     return DK_OK;
 }

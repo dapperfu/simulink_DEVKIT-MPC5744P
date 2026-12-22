@@ -392,3 +392,33 @@ dk_status_t dk_swt_service(uint8_t kick)
     }
     return DK_OK;
 }
+
+/*
+ * Purpose: Capture and clear the MC_RGM destructive and functional reset flags once at init.
+ * Assumptions: Flags are write-1-to-clear; offsets UNVERIFIED.
+ * Reference: Req: HW-12, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+static uint8_t g_rgm_on;
+static uint32_t g_rgm_cause;
+
+dk_status_t dk_rgm_init(void)
+{
+    uint32_t des;
+    uint32_t fes;
+    if (g_rgm_on != 0U) { return DK_OK; }
+    des = DK_RGM_DES;
+    fes = DK_RGM_FES;
+    g_rgm_cause = ((des & 0xFFFFUL) << 16) | (fes & 0xFFFFUL);
+    DK_RGM_DES = des;
+    DK_RGM_FES = fes;
+    g_rgm_on = 1U;
+    return DK_OK;
+}
+
+dk_status_t dk_rgm_cause(uint32_t *cause)
+{
+    if (cause == 0) { return DK_E_PARAM; }
+    if (g_rgm_on == 0U) { return DK_E_DEVICE; }
+    *cause = g_rgm_cause;
+    return DK_OK;
+}

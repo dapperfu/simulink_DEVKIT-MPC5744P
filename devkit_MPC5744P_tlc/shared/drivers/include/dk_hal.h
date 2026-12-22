@@ -78,4 +78,9 @@ dk_status_t dk_tsens_read(float *degc);
 dk_status_t dk_swt_init(uint32_t timeout_ms);
 dk_status_t dk_swt_service(uint8_t kick);
 
+/* Reset cause from MC_RGM (HW-12, DK-0023): destructive flags in bits 31..16, functional in 15..0,
+ * captured once at init and then cleared in hardware. */
+dk_status_t dk_rgm_init(void);
+dk_status_t dk_rgm_cause(uint32_t *cause);
+
 #endif /* DK_HAL_H */

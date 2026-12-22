@@ -45,6 +45,10 @@
 #define DK_SWT_SVC1        0x0000A602UL
 #define DK_SWT_SVC2        0x0000B480UL
 #define DK_SWT_CLK_PER_MS  16000UL   /* 16 MHz IRC */
+/* MC_RGM (base and offsets UNVERIFIED against the reference manual) */
+#define DK_RGM_BASE        0xFFFA8000UL
+#define DK_RGM_DES         DK_REG32(DK_RGM_BASE + 0x000UL)
+#define DK_RGM_FES         DK_REG32(DK_RGM_BASE + 0x300UL)
 /* SIUL2 external interrupts (offsets UNVERIFIED against the reference manual) */
 #define DK_SIUL2_DISR0     DK_REG32(DK_SIUL2_BASE + 0x010UL)
 #define DK_SIUL2_IREER0    DK_REG32(DK_SIUL2_BASE + 0x028UL)
