@@ -251,3 +251,18 @@ void dk_blk_reset_cause_step(uint32_t *cause, uint8_t *status)
     *cause = (s == DK_OK) ? c : 0U;
     *status = (uint8_t)s;
 }
+
+/*
+ * Purpose: DK-0014 ADC Injected Conversion block.
+ * Reference: Req: HW-03, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+uint8_t dk_blk_adc_injected_init(uint8_t module, uint8_t channel)
+{
+    if (channel >= DK_ADC_CHANNELS) { return (uint8_t)DK_E_PARAM; }
+    return (uint8_t)dk_adc_init(module);
+}
+
+void dk_blk_adc_injected_step(uint8_t module, uint8_t channel, uint8_t trigger, uint16_t *value, uint8_t *fresh, uint8_t *status)
+{
+    *status = (uint8_t)dk_adc_inject(module, channel, trigger, value, fresh);
+}

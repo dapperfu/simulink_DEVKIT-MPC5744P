@@ -48,5 +48,7 @@ uint8_t dk_blk_watchdog_init(uint32_t timeout_ms);
 void dk_blk_watchdog_step(uint32_t timeout_ms, uint8_t kick, uint8_t *status);
 uint8_t dk_blk_reset_cause_init(void);
 void dk_blk_reset_cause_step(uint32_t *cause, uint8_t *status);
+uint8_t dk_blk_adc_injected_init(uint8_t module, uint8_t channel);
+void dk_blk_adc_injected_step(uint8_t module, uint8_t channel, uint8_t trigger, uint16_t *value, uint8_t *fresh, uint8_t *status);
 
 #endif /* DK_BLOCKS_H */
