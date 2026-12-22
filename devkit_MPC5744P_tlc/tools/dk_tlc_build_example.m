@@ -5,6 +5,7 @@ function file = dk_tlc_build_example(outDir)
 % Assumptions: devkit_MPC5744P_tlc is initialized.
 % Reference: Req: LIB-001, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: PK-02, plans/20261222_125834_path-a-sfunction-tlc-target.md
+% Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
 if nargin < 1
     outDir = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'examples');
 end
@@ -21,6 +22,7 @@ new_system(m);
 set_param(m, 'SolverType', 'Fixed-step', 'Solver', 'FixedStepDiscrete', 'FixedStep', '0.01', 'StopTime', 'inf');
 try
     set_param(m, 'SystemTargetFile', 'devkit_MPC5744P_tlc.tlc');
+    set_param(m, 'DkRuntime', 'FreeRTOS', 'DkMemory', 'Flash');
 catch err
     warning('devkit_MPC5744P:target:setting', ...
         'Example %s keeps the default target: %s. Select devkit_MPC5744P_tlc.tlc with Embedded Coder.', m, err.message);
