@@ -37,7 +37,7 @@ classdef BlockInterfaceTest < matlab.unittest.TestCase
             for k = 1:numel(params)
                 p = params{k};
                 tc.verifyTrue(isprop(obj, p.name), ['missing property ' p.name]);
-                tc.verifyEqual(double(obj.(p.name)), double(p.default), ['default of ' p.name]);
+                tc.verifyEqual(devkit_MPC5744P_coder.DriverBlock.paramValue(class(obj), p.name, obj.(p.name)), double(p.default), ['default of ' p.name]);
             end
             mc = metaclass(obj);
             pub = mc.PropertyList(strcmp({mc.PropertyList.SetAccess}, 'public') & ~[mc.PropertyList.Hidden] & ~[mc.PropertyList.Constant]);

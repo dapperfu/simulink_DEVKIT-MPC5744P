@@ -2152,6 +2152,261 @@
       "resources": [
         "sent:{channel}"
       ]
+    },
+    {
+      "id": "DK-0027",
+      "name": "xcp_can",
+      "title": "XCP Server on CAN",
+      "hw_row": "XCP-012",
+      "doc": "One XCP server per transport (exclusive xcp:<transport>). canbitrate/uartbaud=xcp makes any other block on the same instance a build conflict (XCP-012-2).",
+      "params": [
+        {
+          "name": "module",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 2,
+          "unit": "",
+          "label": "FlexCAN module",
+          "options": [
+            {
+              "value": 0,
+              "label": "FlexCAN_0"
+            },
+            {
+              "value": 1,
+              "label": "FlexCAN_1"
+            },
+            {
+              "value": 2,
+              "label": "FlexCAN_2"
+            }
+          ]
+        },
+        {
+          "name": "bitrate",
+          "type": "uint32",
+          "default": 500000,
+          "min": 10000,
+          "max": 1000000,
+          "unit": "bit/s",
+          "label": "CAN bit rate",
+          "options": [
+            {
+              "value": 125000,
+              "label": "125 kbit/s"
+            },
+            {
+              "value": 250000,
+              "label": "250 kbit/s"
+            },
+            {
+              "value": 500000,
+              "label": "500 kbit/s"
+            },
+            {
+              "value": 1000000,
+              "label": "1 Mbit/s"
+            }
+          ]
+        },
+        {
+          "name": "cro_id",
+          "type": "uint32",
+          "default": 2016,
+          "min": 0,
+          "max": 536870911,
+          "unit": "",
+          "label": "CRO identifier, master to ECU (default 0x7E0)"
+        },
+        {
+          "name": "dto_id",
+          "type": "uint32",
+          "default": 2017,
+          "min": 0,
+          "max": 536870911,
+          "unit": "",
+          "label": "DTO identifier, ECU to master (default 0x7E1)"
+        },
+        {
+          "name": "extended",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Identifier format",
+          "options": [
+            {
+              "value": 0,
+              "label": "Standard (11-bit)"
+            },
+            {
+              "value": 1,
+              "label": "Extended (29-bit)"
+            }
+          ]
+        },
+        {
+          "name": "max_daq",
+          "type": "uint16",
+          "default": 8,
+          "min": 1,
+          "max": 8,
+          "unit": "",
+          "label": "Max DAQ lists (pool XCP_MAX_DAQ = 8)"
+        },
+        {
+          "name": "max_odt_entries",
+          "type": "uint16",
+          "default": 256,
+          "min": 1,
+          "max": 256,
+          "unit": "",
+          "label": "Max ODT entries (pool XCP_MAX_ODT_ENTRY = 256)"
+        },
+        {
+          "name": "station_id",
+          "type": "string",
+          "default": "DEVKIT_MPC5744P",
+          "min": 1,
+          "max": 31,
+          "unit": "",
+          "label": "Station ID / A2L name (A2L identifier, 1..31 chars)"
+        }
+      ],
+      "inputs": [],
+      "outputs": [],
+      "resources": [
+        "xcp:can",
+        "canbitrate:{module}=xcp",
+        "canid:{module}.{cro_id}.{extended}",
+        "canid:{module}.{dto_id}.{extended}"
+      ]
+    },
+    {
+      "id": "DK-0028",
+      "name": "xcp_uart",
+      "title": "XCP Server on UART",
+      "hw_row": "XCP-012",
+      "doc": "One XCP server per transport (exclusive xcp:<transport>). canbitrate/uartbaud=xcp makes any other block on the same instance a build conflict (XCP-012-2).",
+      "params": [
+        {
+          "name": "instance",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "LINFlexD instance",
+          "options": [
+            {
+              "value": 0,
+              "label": "LINFlexD_0"
+            },
+            {
+              "value": 1,
+              "label": "LINFlexD_1"
+            }
+          ]
+        },
+        {
+          "name": "baud",
+          "type": "uint32",
+          "default": 115200,
+          "min": 1200,
+          "max": 2000000,
+          "unit": "bit/s",
+          "label": "Baud rate",
+          "options": [
+            {
+              "value": 9600,
+              "label": "9600 bit/s"
+            },
+            {
+              "value": 19200,
+              "label": "19200 bit/s"
+            },
+            {
+              "value": 38400,
+              "label": "38400 bit/s"
+            },
+            {
+              "value": 57600,
+              "label": "57600 bit/s"
+            },
+            {
+              "value": 115200,
+              "label": "115200 bit/s"
+            },
+            {
+              "value": 230400,
+              "label": "230400 bit/s"
+            },
+            {
+              "value": 460800,
+              "label": "460800 bit/s"
+            },
+            {
+              "value": 921600,
+              "label": "921600 bit/s"
+            }
+          ]
+        },
+        {
+          "name": "max_cto",
+          "type": "uint16",
+          "default": 64,
+          "min": 8,
+          "max": 248,
+          "unit": "bytes",
+          "label": "Max CTO bytes (8..248)"
+        },
+        {
+          "name": "max_dto",
+          "type": "uint16",
+          "default": 64,
+          "min": 8,
+          "max": 248,
+          "unit": "bytes",
+          "label": "Max DTO bytes (8..248)"
+        },
+        {
+          "name": "max_daq",
+          "type": "uint16",
+          "default": 8,
+          "min": 1,
+          "max": 8,
+          "unit": "",
+          "label": "Max DAQ lists (pool XCP_MAX_DAQ = 8)"
+        },
+        {
+          "name": "max_odt_entries",
+          "type": "uint16",
+          "default": 256,
+          "min": 1,
+          "max": 256,
+          "unit": "",
+          "label": "Max ODT entries (pool XCP_MAX_ODT_ENTRY = 256)"
+        },
+        {
+          "name": "station_id",
+          "type": "string",
+          "default": "DEVKIT_MPC5744P",
+          "min": 1,
+          "max": 31,
+          "unit": "",
+          "label": "Station ID / A2L name (A2L identifier, 1..31 chars)"
+        }
+      ],
+      "inputs": [],
+      "outputs": [],
+      "resources": [
+        "xcp:uart",
+        "uarttx:{instance}",
+        "uartrx:{instance}",
+        "uartbaud:{instance}=xcp"
+      ]
     }
   ],
   "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",

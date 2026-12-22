@@ -117,7 +117,8 @@ classdef tSil < matlab.unittest.TestCase
             r = dk_resource_report(m, fullfile(tc.Work, 'res.json'));
             tc.verifyTrue(isfile(fullfile(tc.Work, 'res.json')));
             tc.verifyTrue(any(strcmp({r.claims.resource}, 'pad:44')), 'RGB green alias resolves to its pad');
-            h = add_block('devkit_MPC5744P_tlc/SIUL2 Digital Output', [m '/Clash'], 'pad', '44');
+            h = add_block('devkit_MPC5744P_tlc/SIUL2 Digital Output', [m '/Clash']);
+            dk_set_params(h, 'pad', '44');
             tc.verifyError(@() dk_resource_report(m), 'devkit_MPC5744P:resource:conflict');
             try
                 dk_resource_report(m);
@@ -126,9 +127,9 @@ classdef tSil < matlab.unittest.TestCase
                 tc.verifySubstring(err.message, 'Clash');
             end
             delete_block(h);
-            add_block('devkit_MPC5744P_tlc/FlexCAN Receive', [m '/SameBus'], 'module', '0', 'id', '300', 'bitrate', '500000');
+            dk_set_params(add_block('devkit_MPC5744P_tlc/FlexCAN Receive', [m '/SameBus']), 'module', '0', 'id', '300', 'bitrate', '500000');
             tc.verifyWarningFree(@() dk_resource_report(m), 'compatible shared bit rate accepted');
-            add_block('devkit_MPC5744P_tlc/FlexCAN Receive', [m '/OtherRate'], 'module', '0', 'id', '301', 'bitrate', '250000');
+            dk_set_params(add_block('devkit_MPC5744P_tlc/FlexCAN Receive', [m '/OtherRate']), 'module', '0', 'id', '301', 'bitrate', '250000');
             tc.verifyError(@() dk_resource_report(m), 'devkit_MPC5744P:resource:conflict');
         end
 
@@ -136,7 +137,7 @@ classdef tSil < matlab.unittest.TestCase
             m = 'dk_param';
             new_system(m);
             try
-                add_block('devkit_MPC5744P_tlc/ADC Single Conversion', [m '/adc'], 'channel', '16');
+                dk_set_params(add_block('devkit_MPC5744P_tlc/ADC Single Conversion', [m '/adc']), 'channel', '16');
                 set_param(m, 'SimulationCommand', 'update');
                 tc.verifyFail('out-of-range channel accepted');
             catch err

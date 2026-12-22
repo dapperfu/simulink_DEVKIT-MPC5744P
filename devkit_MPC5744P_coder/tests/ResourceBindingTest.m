@@ -30,7 +30,12 @@ classdef ResourceBindingTest < matlab.unittest.TestCase
 
     methods
         function add(tc, libBlock, name, varargin)
-            add_block(['devkit_MPC5744P_coder/' libBlock], [tc.Model '/' name], varargin{:});
+            dst = [tc.Model '/' name];
+            add_block(['devkit_MPC5744P_coder/' libBlock], dst);
+            cls = get_param(dst, 'System');
+            for k = 1:2:numel(varargin)
+                set_param(dst, varargin{k}, devkit_MPC5744P_coder.DriverBlock.paramLabel(cls, varargin{k}, varargin{k + 1}));
+            end
         end
     end
 

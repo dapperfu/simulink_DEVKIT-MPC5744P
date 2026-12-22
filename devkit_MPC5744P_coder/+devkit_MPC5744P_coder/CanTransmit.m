@@ -9,16 +9,27 @@ classdef CanTransmit < devkit_MPC5744P_coder.DriverBlock
     end
 
     properties (Nontunable)
-        % module uint8, 0..2
-        module = 0
-        % bitrate uint32, 10000..1000000 bit/s
-        bitrate = 500000
-        % id uint32, 0..536870911
+        % module FlexCAN module
+        module = 'FlexCAN_0'
+        % bitrate CAN bit rate
+        bitrate = '500 kbit/s'
+        % id CAN identifier (0..0x1FFFFFFF)
         id = 256
-        % extended uint8, 0..1
-        extended = 0
-        % dlc uint8, 0..8 bytes
-        dlc = 8
+        % extended Identifier format
+        extended = 'Standard (11-bit)'
+        % dlc Data length (DLC)
+        dlc = '8 bytes'
+    end
+
+    properties (Constant, Hidden)
+        moduleSet = matlab.system.StringSet({'FlexCAN_0', 'FlexCAN_1', 'FlexCAN_2'})
+        moduleValues = uint8([0 1 2])
+        bitrateSet = matlab.system.StringSet({'125 kbit/s', '250 kbit/s', '500 kbit/s', '1 Mbit/s'})
+        bitrateValues = uint32([125000 250000 500000 1000000])
+        extendedSet = matlab.system.StringSet({'Standard (11-bit)', 'Extended (29-bit)'})
+        extendedValues = uint8([0 1])
+        dlcSet = matlab.system.StringSet({'0 bytes', '1 bytes', '2 bytes', '3 bytes', '4 bytes', '5 bytes', '6 bytes', '7 bytes', '8 bytes'})
+        dlcValues = uint8([0 1 2 3 4 5 6 7 8])
     end
 
     methods
@@ -31,11 +42,7 @@ classdef CanTransmit < devkit_MPC5744P_coder.DriverBlock
         function validatePropertiesImpl(obj)
             validateSampleTime(obj);
             if coder.target('MATLAB')
-                devkit_MPC5744P_coder.DriverBlock.checkRange('module', obj.module, 0, 2);
-                devkit_MPC5744P_coder.DriverBlock.checkRange('bitrate', obj.bitrate, 10000, 1000000);
                 devkit_MPC5744P_coder.DriverBlock.checkRange('id', obj.id, 0, 536870911);
-                devkit_MPC5744P_coder.DriverBlock.checkRange('extended', obj.extended, 0, 1);
-                devkit_MPC5744P_coder.DriverBlock.checkRange('dlc', obj.dlc, 0, 8);
             end
         end
 
@@ -43,13 +50,13 @@ classdef CanTransmit < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_can_transmit_init', uint8(obj.module), uint32(obj.bitrate), uint32(obj.id), uint8(obj.extended), uint8(obj.dlc));
+            st = coder.ceval('dk_blk_can_transmit_init', obj.moduleValues(getIndex(obj.moduleSet, obj.module)), obj.bitrateValues(getIndex(obj.bitrateSet, obj.bitrate)), uint32(obj.id), obj.extendedValues(getIndex(obj.extendedSet, obj.extended)), obj.dlcValues(getIndex(obj.dlcSet, obj.dlc)));
             obj.InitStatus = st;
         end
 
         function status = stepImpl(obj, data)
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_can_transmit_step', uint8(obj.module), uint32(obj.bitrate), uint32(obj.id), uint8(obj.extended), uint8(obj.dlc), coder.rref(data), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_can_transmit_step', obj.moduleValues(getIndex(obj.moduleSet, obj.module)), obj.bitrateValues(getIndex(obj.bitrateSet, obj.bitrate)), uint32(obj.id), obj.extendedValues(getIndex(obj.extendedSet, obj.extended)), obj.dlcValues(getIndex(obj.dlcSet, obj.dlc)), coder.rref(data), coder.wref(c_status(1)));
             status = c_status;
             if obj.InitStatus ~= 0
                 status = obj.InitStatus;

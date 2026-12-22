@@ -9,12 +9,21 @@ classdef ExternalInterrupt < devkit_MPC5744P_coder.DriverBlock
     end
 
     properties (Nontunable)
-        % pad uint16, 0..143 pad index
-        pad = 92
-        % eirq uint8, 0..31 EIRQ line
-        eirq = 0
-        % edge uint8, 1..3 1 rise 2 fall 3 both
-        edge = 1
+        % pad Pad (SIUL2 MSCR)
+        pad = 'PF[12] (92)'
+        % eirq EIRQ line
+        eirq = 'EIRQ[0]'
+        % edge Trigger edge
+        edge = 'Rising'
+    end
+
+    properties (Constant, Hidden)
+        padSet = matlab.system.StringSet({'PA[0] (0)', 'PA[1] (1)', 'PA[2] (2)', 'PA[3] (3)', 'PA[4] (4)', 'PA[5] (5)', 'PA[6] (6)', 'PA[7] (7)', 'PA[8] (8)', 'PA[9] (9)', 'PA[10] (10)', 'PA[11] (11)', 'PA[12] (12)', 'PA[13] (13)', 'PA[14] (14)', 'PA[15] (15)', 'PB[0] (16)', 'PB[1] (17)', 'PB[2] (18)', 'PB[3] (19)', 'PB[4] (20)', 'PB[5] (21)', 'PB[6] (22)', 'PB[7] (23)', 'PB[8] (24)', 'PB[9] (25)', 'PB[10] (26)', 'PB[11] (27)', 'PB[12] (28)', 'PB[13] (29)', 'PB[14] (30)', 'PB[15] (31)', 'PC[0] (32)', 'PC[1] (33)', 'PC[2] (34)', 'PC[3] (35)', 'PC[4] (36)', 'PC[5] (37)', 'PC[6] (38)', 'PC[7] (39)', 'PC[8] (40)', 'PC[9] (41)', 'PC[10] (42)', 'PC[11] (43)', 'PC[12] (44)', 'PC[13] (45)', 'PC[14] (46)', 'PC[15] (47)', 'PD[0] (48)', 'PD[1] (49)', 'PD[2] (50)', 'PD[3] (51)', 'PD[4] (52)', 'PD[5] (53)', 'PD[6] (54)', 'PD[7] (55)', 'PD[8] (56)', 'PD[9] (57)', 'PD[10] (58)', 'PD[11] (59)', 'PD[12] (60)', 'PD[13] (61)', 'PD[14] (62)', 'PD[15] (63)', 'PE[0] (64)', 'PE[1] (65)', 'PE[2] (66)', 'PE[3] (67)', 'PE[4] (68)', 'PE[5] (69)', 'PE[6] (70)', 'PE[7] (71)', 'PE[8] (72)', 'PE[9] (73)', 'PE[10] (74)', 'PE[11] (75)', 'PE[12] (76)', 'PE[13] (77)', 'PE[14] (78)', 'PE[15] (79)', 'PF[0] (80)', 'PF[1] (81)', 'PF[2] (82)', 'PF[3] (83)', 'PF[4] (84)', 'PF[5] (85)', 'PF[6] (86)', 'PF[7] (87)', 'PF[8] (88)', 'PF[9] (89)', 'PF[10] (90)', 'PF[11] (91)', 'PF[12] (92)', 'PF[13] (93)', 'PF[14] (94)', 'PF[15] (95)', 'PG[0] (96)', 'PG[1] (97)', 'PG[2] (98)', 'PG[3] (99)', 'PG[4] (100)', 'PG[5] (101)', 'PG[6] (102)', 'PG[7] (103)', 'PG[8] (104)', 'PG[9] (105)', 'PG[10] (106)', 'PG[11] (107)', 'PG[12] (108)', 'PG[13] (109)', 'PG[14] (110)', 'PG[15] (111)', 'PH[0] (112)', 'PH[1] (113)', 'PH[2] (114)', 'PH[3] (115)', 'PH[4] (116)', 'PH[5] (117)', 'PH[6] (118)', 'PH[7] (119)', 'PH[8] (120)', 'PH[9] (121)', 'PH[10] (122)', 'PH[11] (123)', 'PH[12] (124)', 'PH[13] (125)', 'PH[14] (126)', 'PH[15] (127)', 'PI[0] (128)', 'PI[1] (129)', 'PI[2] (130)', 'PI[3] (131)', 'PI[4] (132)', 'PI[5] (133)', 'PI[6] (134)', 'PI[7] (135)', 'PI[8] (136)', 'PI[9] (137)', 'PI[10] (138)', 'PI[11] (139)', 'PI[12] (140)', 'PI[13] (141)', 'PI[14] (142)', 'PI[15] (143)'})
+        padValues = uint16([0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143])
+        eirqSet = matlab.system.StringSet({'EIRQ[0]', 'EIRQ[1]', 'EIRQ[2]', 'EIRQ[3]', 'EIRQ[4]', 'EIRQ[5]', 'EIRQ[6]', 'EIRQ[7]', 'EIRQ[8]', 'EIRQ[9]', 'EIRQ[10]', 'EIRQ[11]', 'EIRQ[12]', 'EIRQ[13]', 'EIRQ[14]', 'EIRQ[15]', 'EIRQ[16]', 'EIRQ[17]', 'EIRQ[18]', 'EIRQ[19]', 'EIRQ[20]', 'EIRQ[21]', 'EIRQ[22]', 'EIRQ[23]', 'EIRQ[24]', 'EIRQ[25]', 'EIRQ[26]', 'EIRQ[27]', 'EIRQ[28]', 'EIRQ[29]', 'EIRQ[30]', 'EIRQ[31]'})
+        eirqValues = uint8([0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31])
+        edgeSet = matlab.system.StringSet({'Rising', 'Falling', 'Both'})
+        edgeValues = uint8([1 2 3])
     end
 
     methods
@@ -27,9 +36,6 @@ classdef ExternalInterrupt < devkit_MPC5744P_coder.DriverBlock
         function validatePropertiesImpl(obj)
             validateSampleTime(obj);
             if coder.target('MATLAB')
-                devkit_MPC5744P_coder.DriverBlock.checkRange('pad', obj.pad, 0, 143);
-                devkit_MPC5744P_coder.DriverBlock.checkRange('eirq', obj.eirq, 0, 31);
-                devkit_MPC5744P_coder.DriverBlock.checkRange('edge', obj.edge, 1, 3);
             end
         end
 
@@ -37,14 +43,14 @@ classdef ExternalInterrupt < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_external_interrupt_init', uint16(obj.pad), uint8(obj.eirq), uint8(obj.edge));
+            st = coder.ceval('dk_blk_external_interrupt_init', obj.padValues(getIndex(obj.padSet, obj.pad)), obj.eirqValues(getIndex(obj.eirqSet, obj.eirq)), obj.edgeValues(getIndex(obj.edgeSet, obj.edge)));
             obj.InitStatus = st;
         end
 
         function [count, status] = stepImpl(obj)
             c_count = zeros(1, 1, 'uint32');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_external_interrupt_step', uint16(obj.pad), uint8(obj.eirq), uint8(obj.edge), coder.wref(c_count(1)), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_external_interrupt_step', obj.padValues(getIndex(obj.padSet, obj.pad)), obj.eirqValues(getIndex(obj.eirqSet, obj.eirq)), obj.edgeValues(getIndex(obj.edgeSet, obj.edge)), coder.wref(c_count(1)), coder.wref(c_status(1)));
             count = c_count;
             status = c_status;
             if obj.InitStatus ~= 0

@@ -9,10 +9,17 @@ classdef UartReceive < devkit_MPC5744P_coder.DriverBlock
     end
 
     properties (Nontunable)
-        % instance uint8, 0..1
-        instance = 0
-        % baud uint32, 1200..2000000 bit/s
-        baud = 115200
+        % instance LINFlexD instance
+        instance = 'LINFlexD_0'
+        % baud Baud rate
+        baud = '115200 bit/s'
+    end
+
+    properties (Constant, Hidden)
+        instanceSet = matlab.system.StringSet({'LINFlexD_0', 'LINFlexD_1'})
+        instanceValues = uint8([0 1])
+        baudSet = matlab.system.StringSet({'9600 bit/s', '19200 bit/s', '38400 bit/s', '57600 bit/s', '115200 bit/s', '230400 bit/s', '460800 bit/s', '921600 bit/s'})
+        baudValues = uint32([9600 19200 38400 57600 115200 230400 460800 921600])
     end
 
     methods
@@ -25,8 +32,6 @@ classdef UartReceive < devkit_MPC5744P_coder.DriverBlock
         function validatePropertiesImpl(obj)
             validateSampleTime(obj);
             if coder.target('MATLAB')
-                devkit_MPC5744P_coder.DriverBlock.checkRange('instance', obj.instance, 0, 1);
-                devkit_MPC5744P_coder.DriverBlock.checkRange('baud', obj.baud, 1200, 2000000);
             end
         end
 
@@ -34,7 +39,7 @@ classdef UartReceive < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_uart_receive_init', uint8(obj.instance), uint32(obj.baud));
+            st = coder.ceval('dk_blk_uart_receive_init', obj.instanceValues(getIndex(obj.instanceSet, obj.instance)), obj.baudValues(getIndex(obj.baudSet, obj.baud)));
             obj.InitStatus = st;
         end
 
@@ -42,7 +47,7 @@ classdef UartReceive < devkit_MPC5744P_coder.DriverBlock
             c_data = zeros(8, 1, 'uint8');
             c_count = zeros(1, 1, 'uint8');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_uart_receive_step', uint8(obj.instance), uint32(obj.baud), coder.wref(c_data), coder.wref(c_count(1)), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_uart_receive_step', obj.instanceValues(getIndex(obj.instanceSet, obj.instance)), obj.baudValues(getIndex(obj.baudSet, obj.baud)), coder.wref(c_data), coder.wref(c_count(1)), coder.wref(c_status(1)));
             data = c_data;
             count = c_count;
             status = c_status;

@@ -52,7 +52,7 @@ function t = expand(template, path)
 t = template;
 tok = regexp(template, '\{(\w+)\}', 'tokens');
 for i = 1:numel(tok)
-    v = str2double(get_param(path, tok{i}{1}));
+    v = devkit_MPC5744P_coder.DriverBlock.paramValue(get_param(path, 'System'), tok{i}{1}, get_param(path, tok{i}{1}));
     t = strrep(t, ['{' tok{i}{1} '}'], sprintf('%d', v));
 end
 end

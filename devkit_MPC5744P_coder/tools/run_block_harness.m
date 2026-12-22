@@ -41,7 +41,7 @@ blk = [mdl '/DUT'];
 add_block('simulink/User-Defined Functions/MATLAB System', blk, 'System', className);
 names = fieldnames(params);
 for k = 1:numel(names)
-    set_param(blk, names{k}, params.(names{k}));
+    set_param(blk, names{k}, dialogText(className, names{k}, params.(names{k})));
 end
 set_param(blk, 'sample_time', num2str(opts.SampleTime));
 if ~isempty(opts.With)
@@ -49,7 +49,7 @@ if ~isempty(opts.With)
     add_block('simulink/User-Defined Functions/MATLAB System', cmp, 'System', opts.With{1});
     cn = fieldnames(opts.With{2});
     for k = 1:numel(cn)
-        set_param(cmp, cn{k}, opts.With{2}.(cn{k}));
+        set_param(cmp, cn{k}, dialogText(opts.With{1}, cn{k}, opts.With{2}.(cn{k})));
     end
     set_param(cmp, 'sample_time', num2str(opts.SampleTime));
     cph = get_param(cmp, 'PortHandles');
@@ -123,4 +123,10 @@ result.trace = '';
 if isfile(traceFile)
     result.trace = fileread(traceFile);
 end
+end
+
+function s = dialogText(cls, name, value)
+% Callers give numbers; dropdown parameters take the matching label.
+% Reference: plans/20261222_155722_readable-mask-dropdowns.md
+s = devkit_MPC5744P_coder.DriverBlock.paramLabel(cls, name, value);
 end

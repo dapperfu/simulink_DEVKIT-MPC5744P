@@ -40,7 +40,7 @@ outIdx = 0;
 for k = 1:size(spec, 1)
     dst = sprintf('%s/B%02d', model, k);
     h = add_block([lib '/' spec{k, 1}], dst, 'Position', [300, 80 * k, 420, 80 * k + 50]);
-    set_param(h, spec{k, 2}{:});
+    dk_set_params(h, spec{k, 2}{:});
     ph = get_param(h, 'PortHandles');
     for i = 1:numel(ph.Inport)
         src = add_block('simulink/Sources/Counter Free-Running', sprintf('%s/In%02d_%d', model, k, i), ...

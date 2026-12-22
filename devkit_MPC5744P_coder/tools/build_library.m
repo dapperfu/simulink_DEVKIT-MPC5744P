@@ -53,24 +53,12 @@ for k = 1:numel(blocks)
     end
     params = [params(:); num2cell(ifc.common_params(:))];
     for p = 1:numel(params)
-        set_param(path, params{p}.name, toText(params{p}.default));
+        % Dropdown parameters take the label of the default value.
+        set_param(path, params{p}.name, devkit_MPC5744P_coder.DriverBlock.paramLabel(classes(b.id), params{p}.name, params{p}.default));
     end
     set_param(path, 'Description', sprintf('BlockId=%s; implementation=coder; HW=%s', b.id, b.hw_row));
     set_param(path, 'Tag', b.id);
 end
 libFile = fullfile(outDir, [lib '.slx']);
 save_for_release(lib, libFile);
-end
-
-function t = toText(v)
-if islogical(v)
-    t = 'off';
-    if v
-        t = 'on';
-    end
-elseif ischar(v)
-    t = v;
-else
-    t = sprintf('%.17g', v);
-end
 end

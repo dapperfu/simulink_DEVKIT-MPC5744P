@@ -8,6 +8,7 @@ function files = generate_classes(outDir)
 % Constraints: Generated files carry a header saying so and are not edited by
 %   hand; rerun this function after refreshing the vendored shared/ folder.
 % Reference: Req: DP-004, DP-004-1, DP-002-1, LIB-002, plans/20261222_125823_path-b-system-object-target.md
+% Reference: plans/20261222_155722_readable-mask-dropdowns.md (readable prompts, dropdowns)
 if nargin < 1
     outDir = fullfile(fileparts(fileparts(mfilename('fullpath'))), '+devkit_MPC5744P_coder');
 end
@@ -23,7 +24,7 @@ for k = 1:numel(blocks)
     cls = className(b.name);
     files{k} = fullfile(outDir, [cls '.m']);
     fid = fopen(files{k}, 'w');
-    fwrite(fid, classText(b, cls, k > nCore), 'char');
+    fwrite(fid, classText(b, cls, k > nCore, ifc.option_sets), 'char');
     fclose(fid);
 end
 end
@@ -55,8 +56,9 @@ else
 end
 end
 
-function s = classText(b, cls, planned)
+function s = classText(b, cls, planned, sets)
 params = asCell(b.params);
+opts = cellfun(@(p) paramOptions(p, sets), params, 'UniformOutput', false);
 ins = asCell(b.inputs);
 outs = asCell(b.outputs);
 L = {};
@@ -80,10 +82,30 @@ if ~isempty(params)
     L{end + 1} = '    properties (Nontunable)';
     for i = 1:numel(params)
         p = params{i};
-        L{end + 1} = sprintf('        %% %s %s, %s..%s %s', p.name, p.type, num2str(p.min), num2str(p.max), p.unit); %#ok<*AGROW>
-        L{end + 1} = sprintf('        %s = %s', p.name, num2str(p.default, 17));
+        % The comment after the name is the dialog prompt.
+        L{end + 1} = sprintf('        %% %s %s', p.name, p.label); %#ok<*AGROW>
+        o = opts{i};
+        if isempty(o)
+            L{end + 1} = sprintf('        %s = %s', p.name, num2str(p.default, 17));
+        else
+            L{end + 1} = sprintf('        %s = ''%s''', p.name, o([o.value] == p.default).label);
+        end
     end
     L{end + 1} = '    end';
+    % Dropdowns: a StringSet of labels and the numeric value of each label.
+    hasOpts = find(~cellfun(@isempty, opts));
+    if ~isempty(hasOpts)
+        L{end + 1} = '';
+        L{end + 1} = '    properties (Constant, Hidden)';
+        for i = hasOpts
+            p = params{i};
+            o = opts{i};
+            labels = strjoin(cellfun(@(x) ['''' x ''''], {o.label}, 'UniformOutput', false), ', ');
+            L{end + 1} = sprintf('        %sSet = matlab.system.StringSet({%s})', p.name, labels);
+            L{end + 1} = sprintf('        %sValues = %s([%s])', p.name, p.type, strjoin(arrayfun(@(v) num2str(v, 17), [o.value], 'UniformOutput', false), ' '));
+        end
+        L{end + 1} = '    end';
+    end
 end
 L{end + 1} = '';
 L{end + 1} = '    methods';
@@ -96,7 +118,7 @@ L{end + 1} = '    methods (Access = protected)';
 L{end + 1} = '        function validatePropertiesImpl(obj)';
 L{end + 1} = '            validateSampleTime(obj);';
 L{end + 1} = '            if coder.target(''MATLAB'')';
-for i = 1:numel(params)
+for i = find(cellfun(@isempty, opts))
     p = params{i};
     L{end + 1} = sprintf('                devkit_MPC5744P_coder.DriverBlock.checkRange(''%s'', obj.%s, %s, %s);', ...
         p.name, p.name, num2str(p.min, 17), num2str(p.max, 17));
@@ -104,7 +126,7 @@ end
 L{end + 1} = '            end';
 L{end + 1} = '        end';
 L{end + 1} = '';
-pargs = cellfun(@(p) sprintf('%s(obj.%s)', p.type, p.name), params, 'UniformOutput', false);
+pargs = cellfun(@paramArg, params, opts, 'UniformOutput', false);
 L{end + 1} = '        function setupImpl(obj)';
 L{end + 1} = '            requireGeneratedCode(obj);';
 L{end + 1} = sprintf('            coder.cinclude(''%s'');', header);
@@ -208,4 +230,27 @@ L{end + 1} = '';
 L{end + 1} = sprintf('        function varargout = %s(~)', fname);
 L{end + 1} = sprintf('            varargout = {%s};', strjoin(vals, ', '));
 L{end + 1} = '        end';
+end
+
+function a = paramArg(p, o)
+% Dropdown parameters pass the numeric value of the selected label to C.
+if isempty(o)
+    a = sprintf('%s(obj.%s)', p.type, p.name);
+else
+    a = sprintf('obj.%sValues(getIndex(obj.%sSet, obj.%s))', p.name, p.name, p.name);
+end
+end
+
+function o = paramOptions(p, sets)
+% Options listed on the parameter, or a shared list named by options_ref.
+if isfield(p, 'options')
+    o = p.options;
+elseif isfield(p, 'options_ref')
+    o = sets.(p.options_ref);
+else
+    o = [];
+end
+if iscell(o)
+    o = [o{:}];
+end
 end

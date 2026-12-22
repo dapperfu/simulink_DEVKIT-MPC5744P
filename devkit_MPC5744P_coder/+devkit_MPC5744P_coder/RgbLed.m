@@ -9,8 +9,13 @@ classdef RgbLed < devkit_MPC5744P_coder.DriverBlock
     end
 
     properties (Nontunable)
-        % color uint8, 0..2 0 red, 1 green, 2 blue
-        color = 0
+        % color LED color
+        color = 'Red'
+    end
+
+    properties (Constant, Hidden)
+        colorSet = matlab.system.StringSet({'Red', 'Green', 'Blue'})
+        colorValues = uint8([0 1 2])
     end
 
     methods
@@ -23,7 +28,6 @@ classdef RgbLed < devkit_MPC5744P_coder.DriverBlock
         function validatePropertiesImpl(obj)
             validateSampleTime(obj);
             if coder.target('MATLAB')
-                devkit_MPC5744P_coder.DriverBlock.checkRange('color', obj.color, 0, 2);
             end
         end
 
@@ -31,13 +35,13 @@ classdef RgbLed < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_rgb_led_init', uint8(obj.color));
+            st = coder.ceval('dk_blk_rgb_led_init', obj.colorValues(getIndex(obj.colorSet, obj.color)));
             obj.InitStatus = st;
         end
 
         function status = stepImpl(obj, on)
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_rgb_led_step', uint8(obj.color), uint8(on), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_rgb_led_step', obj.colorValues(getIndex(obj.colorSet, obj.color)), uint8(on), coder.wref(c_status(1)));
             status = c_status;
             if obj.InitStatus ~= 0
                 status = obj.InitStatus;

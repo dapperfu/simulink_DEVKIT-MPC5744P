@@ -11,8 +11,13 @@ classdef SentReceive < devkit_MPC5744P_coder.DriverBlock
     end
 
     properties (Nontunable)
-        % channel uint8, 0..1
-        channel = 0
+        % channel SENT channel
+        channel = 'Channel 0'
+    end
+
+    properties (Constant, Hidden)
+        channelSet = matlab.system.StringSet({'Channel 0', 'Channel 1'})
+        channelValues = uint8([0 1])
     end
 
     methods
@@ -25,7 +30,6 @@ classdef SentReceive < devkit_MPC5744P_coder.DriverBlock
         function validatePropertiesImpl(obj)
             validateSampleTime(obj);
             if coder.target('MATLAB')
-                devkit_MPC5744P_coder.DriverBlock.checkRange('channel', obj.channel, 0, 1);
             end
         end
 
@@ -33,7 +37,7 @@ classdef SentReceive < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks_planned.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_sent_receive_init', uint8(obj.channel));
+            st = coder.ceval('dk_blk_sent_receive_init', obj.channelValues(getIndex(obj.channelSet, obj.channel)));
             obj.InitStatus = st;
         end
 
@@ -41,7 +45,7 @@ classdef SentReceive < devkit_MPC5744P_coder.DriverBlock
             c_nibbles = zeros(6, 1, 'uint8');
             c_fresh = zeros(1, 1, 'uint8');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_sent_receive_step', uint8(obj.channel), coder.wref(c_nibbles), coder.wref(c_fresh(1)), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_sent_receive_step', obj.channelValues(getIndex(obj.channelSet, obj.channel)), coder.wref(c_nibbles), coder.wref(c_fresh(1)), coder.wref(c_status(1)));
             nibbles = c_nibbles;
             fresh = c_fresh ~= 0;
             status = c_status;

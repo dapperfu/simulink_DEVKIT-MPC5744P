@@ -9,14 +9,25 @@ classdef LinMaster < devkit_MPC5744P_coder.DriverBlock
     end
 
     properties (Nontunable)
-        % instance uint8, 0..1
-        instance = 0
-        % baud uint32, 1000..20000 bit/s
-        baud = 19200
-        % frame_id uint8, 0..63
-        frame_id = 0
-        % publish uint8, 0..1 1 master publishes data, 0 slave responds
-        publish = 0
+        % instance LINFlexD instance
+        instance = 'LINFlexD_0'
+        % baud LIN baud rate
+        baud = '19200 bit/s'
+        % frame_id Frame ID
+        frame_id = '0x00'
+        % publish Data direction
+        publish = 'Slave responds'
+    end
+
+    properties (Constant, Hidden)
+        instanceSet = matlab.system.StringSet({'LINFlexD_0', 'LINFlexD_1'})
+        instanceValues = uint8([0 1])
+        baudSet = matlab.system.StringSet({'2400 bit/s', '9600 bit/s', '10417 bit/s', '19200 bit/s'})
+        baudValues = uint32([2400 9600 10417 19200])
+        frame_idSet = matlab.system.StringSet({'0x00', '0x01', '0x02', '0x03', '0x04', '0x05', '0x06', '0x07', '0x08', '0x09', '0x0A', '0x0B', '0x0C', '0x0D', '0x0E', '0x0F', '0x10', '0x11', '0x12', '0x13', '0x14', '0x15', '0x16', '0x17', '0x18', '0x19', '0x1A', '0x1B', '0x1C', '0x1D', '0x1E', '0x1F', '0x20', '0x21', '0x22', '0x23', '0x24', '0x25', '0x26', '0x27', '0x28', '0x29', '0x2A', '0x2B', '0x2C', '0x2D', '0x2E', '0x2F', '0x30', '0x31', '0x32', '0x33', '0x34', '0x35', '0x36', '0x37', '0x38', '0x39', '0x3A', '0x3B', '0x3C', '0x3D', '0x3E', '0x3F'})
+        frame_idValues = uint8([0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63])
+        publishSet = matlab.system.StringSet({'Slave responds', 'Master publishes'})
+        publishValues = uint8([0 1])
     end
 
     methods
@@ -29,10 +40,6 @@ classdef LinMaster < devkit_MPC5744P_coder.DriverBlock
         function validatePropertiesImpl(obj)
             validateSampleTime(obj);
             if coder.target('MATLAB')
-                devkit_MPC5744P_coder.DriverBlock.checkRange('instance', obj.instance, 0, 1);
-                devkit_MPC5744P_coder.DriverBlock.checkRange('baud', obj.baud, 1000, 20000);
-                devkit_MPC5744P_coder.DriverBlock.checkRange('frame_id', obj.frame_id, 0, 63);
-                devkit_MPC5744P_coder.DriverBlock.checkRange('publish', obj.publish, 0, 1);
             end
         end
 
@@ -40,14 +47,14 @@ classdef LinMaster < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_lin_master_init', uint8(obj.instance), uint32(obj.baud), uint8(obj.frame_id), uint8(obj.publish));
+            st = coder.ceval('dk_blk_lin_master_init', obj.instanceValues(getIndex(obj.instanceSet, obj.instance)), obj.baudValues(getIndex(obj.baudSet, obj.baud)), obj.frame_idValues(getIndex(obj.frame_idSet, obj.frame_id)), obj.publishValues(getIndex(obj.publishSet, obj.publish)));
             obj.InitStatus = st;
         end
 
         function [response, status] = stepImpl(obj, data)
             c_response = zeros(8, 1, 'uint8');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_lin_master_step', uint8(obj.instance), uint32(obj.baud), uint8(obj.frame_id), uint8(obj.publish), coder.rref(data), coder.wref(c_response), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_lin_master_step', obj.instanceValues(getIndex(obj.instanceSet, obj.instance)), obj.baudValues(getIndex(obj.baudSet, obj.baud)), obj.frame_idValues(getIndex(obj.frame_idSet, obj.frame_id)), obj.publishValues(getIndex(obj.publishSet, obj.publish)), coder.rref(data), coder.wref(c_response), coder.wref(c_status(1)));
             response = c_response;
             status = c_status;
             if obj.InitStatus ~= 0

@@ -2,7 +2,8 @@
  * Purpose: Bind one xcp-c server per transport to the dk_hal FlexCAN/LINFlexD drivers or, on the host,
  *          to SocketCAN and TCP so an XCP tool can connect to a simulation.
  * Rationale: The server and its checks are the same C on host and target; only the link differs,
- *            selected by DK_XCP_HOST_LINK at compile time.
+ *            selected at compile time: a Linux/macOS build uses the host link unless DK_XCP_TARGET_LINK is
+ *            defined (host unit test of the target link); other builds use the dk_hal link.
  * Assumptions: dk_can_init/dk_uart_init own the peripheral; the build has already rejected a
  *              second block on the same FlexCAN or LINFlexD instance.
  * Constraints: No heap; service drains at most DK_XCP_MAX_RX packets per call to bound the step time.
@@ -11,6 +12,9 @@
  * Reference: Req: XCP-012-3, plans/20261222_154813_xcp-server-config-blocks.md
  * Reference: Req: XCP-012-4, plans/20261222_154813_xcp-server-config-blocks.md
  */
+#if !defined(DK_XCP_HOST_LINK) && !defined(DK_XCP_TARGET_LINK) && (defined(__linux__) || defined(__APPLE__))
+#  define DK_XCP_HOST_LINK
+#endif
 #if defined(DK_XCP_HOST_LINK) && !defined(_DEFAULT_SOURCE)
 #  define _DEFAULT_SOURCE
 #endif

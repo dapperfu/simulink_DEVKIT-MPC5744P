@@ -34,7 +34,14 @@ for k = 1:numel(blocks)
         names = {b.params.name};
     end
     for n = names
-        vals.(n{1}) = slResolve(get_param(blocks{k}, n{1}), blocks{k});
+        % Popups hold a label; the mask computes the numeric value as <name>_v.
+        ws = get_param(blocks{k}, 'MaskWSVariables');
+        hit = strcmp({ws.Name}, [n{1} '_v']);
+        if any(hit)
+            vals.(n{1}) = ws(hit).Value;
+        else
+            vals.(n{1}) = slResolve(get_param(blocks{k}, n{1}), blocks{k});
+        end
     end
     for r = reshape(cellstr(b.resources), 1, [])
         txt = r{1};

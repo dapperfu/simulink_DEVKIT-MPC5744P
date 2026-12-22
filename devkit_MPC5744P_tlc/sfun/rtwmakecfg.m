@@ -16,9 +16,17 @@ else
     drv = fullfile(shared, 'drivers', 'host');
     halSrc = 'dk_hal_host.c';
 end
-makeInfo.includePath = {blocks, inc, drv};
-makeInfo.sourcePath = {blocks, drv};
-makeInfo.sources = {'dk_blocks.c', halSrc};
+% XCP Server blocks (XCP-012): target links FlexCAN/LINFlexD through dk_hal; host SIL adds the
+% SocketCAN/TCP link (XCP-012-4).
+xcp = fullfile(shared, 'xcp', 'c');
+xcpc = fullfile(xcp, 'xcp-c');
+xcpSrc = {'dk_xcp.c', 'xcp_core.c', 'xcp_symbols.c'};
+if ~dk_is_target_build()
+    xcpSrc = [xcpSrc, {'xcp_posix.c', 'xcp_socketcan.c'}];
+end
+makeInfo.includePath = {blocks, inc, drv, xcp, xcpc};
+makeInfo.sourcePath = {blocks, drv, xcp, xcpc};
+makeInfo.sources = [{'dk_blocks.c', halSrc}, xcpSrc];
 makeInfo.precompile = 0;
 makeInfo.library = [];
 end
