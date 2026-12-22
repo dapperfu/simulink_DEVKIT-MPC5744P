@@ -3,9 +3,10 @@ function files = dk_tlc_generate_doc(outDir)
 % Rationale: Paired blocks share one page (DP-016-1); generating it from the shared description
 %   keeps ports, ranges and resources in the help identical to the implementation.
 % Reference: Req: DP-016-1, plans/20261222_125834_path-a-sfunction-tlc-target.md
-arguments
-    outDir (1,:) char = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'doc')
+if nargin < 1
+    outDir = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'doc');
 end
+validateattributes(outDir, {'char'}, {}, mfilename, 'outDir');
 root = fileparts(fileparts(mfilename('fullpath')));
 spec = jsondecode(fileread(fullfile(root, 'shared', 'blocks', 'devkit_blocks.json')));
 if ~isfolder(outDir)
