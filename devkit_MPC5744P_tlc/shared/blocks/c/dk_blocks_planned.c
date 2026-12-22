@@ -133,17 +133,6 @@ void dk_blk_edma_transfer_step(uint8_t channel, const uint8_t start, uint8_t *do
     *status = (uint8_t)DK_E_DEVICE;
 }
 
-uint8_t dk_blk_reset_cause_init(void)
-{
-    return (uint8_t)DK_E_DEVICE;
-}
-
-void dk_blk_reset_cause_step(uint32_t *cause, uint8_t *status)
-{
-    *cause = 0;
-    *status = (uint8_t)DK_E_DEVICE;
-}
-
 uint8_t dk_blk_flash_ecc_status_init(void)
 {
     return (uint8_t)DK_E_DEVICE;

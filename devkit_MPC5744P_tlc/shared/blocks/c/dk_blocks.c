@@ -234,3 +234,20 @@ void dk_blk_watchdog_step(uint32_t timeout_ms, uint8_t kick, uint8_t *status)
     (void)timeout_ms;
     *status = (uint8_t)dk_swt_service(kick);
 }
+
+/*
+ * Purpose: DK-0023 Reset Cause block.
+ * Reference: Req: HW-12, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+uint8_t dk_blk_reset_cause_init(void)
+{
+    return (uint8_t)dk_rgm_init();
+}
+
+void dk_blk_reset_cause_step(uint32_t *cause, uint8_t *status)
+{
+    uint32_t c = 0U;
+    dk_status_t s = dk_rgm_cause(&c);
+    *cause = (s == DK_OK) ? c : 0U;
+    *status = (uint8_t)s;
+}

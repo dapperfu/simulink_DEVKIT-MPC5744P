@@ -661,6 +661,29 @@
       "resources": [
         "swt:0"
       ]
+    },
+    {
+      "id": "DK-0023",
+      "name": "reset_cause",
+      "title": "Reset Cause",
+      "hw_row": "HW-12",
+      "params": [],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "cause",
+          "type": "uint32",
+          "dims": 1,
+          "unit": ""
+        },
+        {
+          "name": "status",
+          "type": "uint8",
+          "dims": 1,
+          "unit": ""
+        }
+      ],
+      "resources": []
     }
   ],
   "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
@@ -1071,30 +1094,6 @@
       "resources": [
         "edma:{channel}"
       ]
-    },
-    {
-      "id": "DK-0023",
-      "name": "reset_cause",
-      "title": "Reset Cause",
-      "hw_row": "HW-12",
-      "coverage_row": "C-0024",
-      "params": [],
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "cause",
-          "type": "uint32",
-          "dims": 1,
-          "unit": ""
-        },
-        {
-          "name": "status",
-          "type": "uint8",
-          "dims": 1,
-          "unit": ""
-        }
-      ],
-      "resources": []
     },
     {
       "id": "DK-0025",

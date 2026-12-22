@@ -35,10 +35,6 @@ void dk_blk_sent_receive_step(uint8_t channel, uint8_t nibbles[6], uint8_t *fres
 uint8_t dk_blk_edma_transfer_init(uint8_t channel);
 void dk_blk_edma_transfer_step(uint8_t channel, const uint8_t start, uint8_t *done, uint8_t *status);
 
-/* DK-0023 Reset Cause (HW-12, C-0024) */
-uint8_t dk_blk_reset_cause_init(void);
-void dk_blk_reset_cause_step(uint32_t *cause, uint8_t *status);
-
 /* DK-0025 Flash/SRAM ECC Status (HW-14, C-0026) */
 uint8_t dk_blk_flash_ecc_status_init(void);
 void dk_blk_flash_ecc_status_step(uint32_t *corrected, uint32_t *uncorrected, uint8_t *status);

@@ -46,5 +46,7 @@ uint8_t dk_blk_temperature_sensor_init(void);
 void dk_blk_temperature_sensor_step(float *temp, uint8_t *status);
 uint8_t dk_blk_watchdog_init(uint32_t timeout_ms);
 void dk_blk_watchdog_step(uint32_t timeout_ms, uint8_t kick, uint8_t *status);
+uint8_t dk_blk_reset_cause_init(void);
+void dk_blk_reset_cause_step(uint32_t *cause, uint8_t *status);
 
 #endif /* DK_BLOCKS_H */
