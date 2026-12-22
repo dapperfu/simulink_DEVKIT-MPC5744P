@@ -3,25 +3,6 @@
 #include "dk_blocks_planned.h"
 #include "dk_hal.h"
 
-uint8_t dk_blk_spi_transfer_init(uint8_t module, uint8_t cs, uint32_t baud)
-{
-    (void)module;
-    (void)cs;
-    (void)baud;
-    return (uint8_t)DK_E_DEVICE;
-}
-
-void dk_blk_spi_transfer_step(uint8_t module, uint8_t cs, uint32_t baud, const uint8_t tx[8], const uint8_t len, uint8_t rx[8], uint8_t *status)
-{
-    (void)module;
-    (void)cs;
-    (void)baud;
-    (void)tx;
-    (void)len;
-    rx[0] = 0;
-    *status = (uint8_t)DK_E_DEVICE;
-}
-
 uint8_t dk_blk_sent_receive_init(uint8_t channel)
 {
     (void)channel;

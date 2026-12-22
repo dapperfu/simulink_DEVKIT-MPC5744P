@@ -328,3 +328,19 @@ void dk_blk_lin_master_step(uint8_t instance, uint32_t baud, uint8_t frame_id, u
     (void)baud;
     *status = (uint8_t)dk_lin_frame(instance, frame_id, publish, data, response);
 }
+
+/*
+ * Purpose: DK-0019 DSPI Transfer block: one transfer of len bytes per step.
+ * Reference: Req: HW-08, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+uint8_t dk_blk_spi_transfer_init(uint8_t module, uint8_t cs, uint32_t baud)
+{
+    return (uint8_t)dk_spi_init(module, cs, baud);
+}
+
+void dk_blk_spi_transfer_step(uint8_t module, uint8_t cs, uint32_t baud, const uint8_t tx[8], uint8_t len,
+                              uint8_t rx[8], uint8_t *status)
+{
+    (void)baud;
+    *status = (uint8_t)dk_spi_xfer(module, cs, tx, len, rx);
+}
