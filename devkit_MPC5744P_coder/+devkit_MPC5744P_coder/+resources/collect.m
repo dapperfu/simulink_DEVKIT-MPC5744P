@@ -7,9 +7,7 @@ function claims = collect(model)
 % Assumptions: The model is loaded. Blocks are found by their System class
 %   in namespace devkit_MPC5744P_coder, including inside referenced libraries.
 % Reference: Req: DP-009, DP-009-1, HW-02-1, plans/20261222_125823_path-b-system-object-target.md
-arguments
-    model (1,:) char
-end
+model = char(model);
 ifc = jsondecode(fileread(fullfile(devkit_MPC5744P_coder.DriverBlock.sharedRoot(), 'blocks', 'block_interfaces.json')));
 blocks = ifc.blocks;
 if ~iscell(blocks)
@@ -17,7 +15,7 @@ if ~iscell(blocks)
 end
 ids = cellfun(@(b) b.id, blocks, 'UniformOutput', false);
 found = find_system(model, 'LookUnderMasks', 'all', 'FollowLinks', 'on', ...
-    'MatchFilter', @Simulink.match.activeVariants, 'BlockType', 'MATLABSystem');
+    'BlockType', 'MATLABSystem');
 claims = struct('resource', {}, 'kind', {}, 'use', {}, 'value', {}, 'blockPath', {}, 'blockId', {});
 for k = 1:numel(found)
     path = found{k};
