@@ -1,0 +1,64 @@
+{
+ "schema_version": 1,
+ "baseline": "spec-v1.2",
+ "columns": [
+  "row_id",
+  "hw_row",
+  "source",
+  "source_rev",
+  "feature",
+  "instance",
+  "mode",
+  "route_class",
+  "prerequisites",
+  "block_id",
+  "impl_tlc",
+  "impl_coder",
+  "tests",
+  "result_sim_tlc",
+  "result_sil_tlc",
+  "result_target_tlc",
+  "result_coder",
+  "disposition"
+ ],
+ "required": [
+  "row_id",
+  "hw_row",
+  "source",
+  "source_rev",
+  "feature",
+  "instance",
+  "mode",
+  "route_class",
+  "disposition"
+ ],
+ "enums": {
+  "route_class": [
+   "on-board",
+   "connector",
+   "reconfiguration",
+   "internal",
+   "physically-unavailable",
+   "unknown"
+  ],
+  "disposition": [
+   "implemented",
+   "open",
+   "physically-unavailable-test-only"
+  ],
+  "result": [
+   "pass",
+   "fail",
+   "pending",
+   "not_run"
+  ]
+ },
+ "rules": [
+  "row_id matches C-\\d{4} and is unique",
+  "block_id empty or present in shared/blocks/block_id_map.json",
+  "every test ID in tests exists in reqs/tp or is a shared C test name",
+  "source_rev equals baseline",
+  "disposition implemented requires block_id and impl_tlc",
+  "route_class physically-unavailable requires disposition physically-unavailable-test-only and never excuses implementation (DP-006)"
+ ]
+}

@@ -36,35 +36,35 @@ classdef ResourceBindingTest < matlab.unittest.TestCase
 
     methods (Test)
         function aliasAndPadAreOneResource(tc)
-            tc.add('RGB LED', 'led', 'Channel', 'red');
-            tc.add('Digital Output', 'do', 'Pad', 'PC11');
-            tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit:resource:conflict');
+            tc.add('Board RGB LED Channel', 'led', 'color', '0');
+            tc.add('SIUL2 Digital Output', 'do', 'pad', '43');
+            tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit_MPC5744P:resource:conflict');
         end
 
         function potAndAdcChannelConflict(tc)
-            tc.add('Potentiometer', 'pot');
-            tc.add('ADC Read', 'adc', 'Module', '1', 'Channel', '0');
-            tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit:resource:conflict');
+            tc.add('Board Potentiometer', 'pot');
+            tc.add('ADC Single Conversion', 'adc', 'module', '1', 'channel', '0');
+            tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit_MPC5744P:resource:conflict');
         end
 
-        function canMailboxConflictButRxTxSameIdAllowed(tc)
-            tc.add('CAN Transmit', 'tx', 'Id', '512', 'Mailbox', '8');
-            tc.add('CAN Receive', 'rx', 'Id', '512', 'Mailbox', '16');
+        function canIdConflictButRxTxSameIdAllowed(tc)
+            tc.add('FlexCAN Transmit', 'tx', 'id', '512');
+            tc.add('FlexCAN Receive', 'rx', 'id', '512');
             devkit_MPC5744P_coder.resources.check(tc.Model);
-            tc.add('CAN Receive', 'rx2', 'Id', '768', 'Mailbox', '8');
-            tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit:resource:conflict');
+            tc.add('FlexCAN Transmit', 'tx2', 'id', '512');
+            tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit_MPC5744P:resource:conflict');
         end
 
         function canBitRateMustAgree(tc)
-            tc.add('CAN Transmit', 'tx', 'BitRate', '500000');
-            tc.add('CAN Receive', 'rx', 'BitRate', '250000');
-            tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit:resource:conflict');
+            tc.add('FlexCAN Transmit', 'tx', 'bitrate', '500000');
+            tc.add('FlexCAN Receive', 'rx', 'bitrate', '250000');
+            tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit_MPC5744P:resource:conflict');
         end
 
         function reportListsClaimsWithIds(tc)
-            tc.add('RGB LED', 'led');
-            tc.add('UART Transmit', 'utx');
-            tc.add('UART Receive', 'urx');
+            tc.add('Board RGB LED Channel', 'led');
+            tc.add('LINFlexD UART Transmit', 'utx');
+            tc.add('LINFlexD UART Receive', 'urx');
             report = devkit_MPC5744P_coder.resources.check(tc.Model, fullfile(pwd, 'report.json'));
             j = jsondecode(fileread('report.json'));
             tc.verifyEqual(j.schema, 'devkit-resource-report');
@@ -79,30 +79,30 @@ classdef ResourceBindingTest < matlab.unittest.TestCase
                 close_system(tlc, 0);
             end
             new_system(tlc, 'Library');
-            add_block('simulink/Ports & Subsystems/Subsystem', [tlc '/Digital Output']);
+            add_block('simulink/Ports & Subsystems/Subsystem', [tlc '/SIUL2 Digital Output']);
             save_system(tlc, fullfile(pwd, [tlc '.slx']));
             tc.addTeardown(@() close_system(tlc, 0));
-            tc.add('Digital Output', 'b');
-            add_block([tlc '/Digital Output'], [tc.Model '/a']);
-            tc.verifyError(@() devkit_MPC5744P_coder.bindings(tc.Model), 'devkit:bind:mixedBinding');
+            tc.add('SIUL2 Digital Output', 'b');
+            add_block([tlc '/SIUL2 Digital Output'], [tc.Model '/a']);
+            tc.verifyError(@() devkit_MPC5744P_coder.bindings(tc.Model), 'devkit_MPC5744P:bind:mixedBinding');
         end
 
         function rebindKeepsMaskValues(tc)
-            tc.add('CAN Receive', 'rx', 'Id', '777', 'IdMask', '1023', 'SampleTime', '0.005');
+            tc.add('FlexCAN Receive', 'rx', 'id', '777', 'id_mask', '1023', 'sample_time', '0.005');
             save_system(tc.Model, fullfile(pwd, [tc.Model '.slx']));
             out = devkit_MPC5744P_coder.rebind(tc.Model, 'coder', pwd);
             tc.addTeardown(@() close_system(out, 0));
             b = devkit_MPC5744P_coder.bindings(out);
             tc.verifyEqual({b.target}, {'coder'});
-            tc.verifyEqual(get_param([out '/rx'], 'Id'), '777');
-            tc.verifyEqual(get_param([out '/rx'], 'IdMask'), '1023');
-            tc.verifyEqual(get_param([out '/rx'], 'SampleTime'), '0.005');
+            tc.verifyEqual(get_param([out '/rx'], 'id'), '777');
+            tc.verifyEqual(get_param([out '/rx'], 'id_mask'), '1023');
+            tc.verifyEqual(get_param([out '/rx'], 'sample_time'), '0.005');
         end
 
         function setupFailsCleanlyWithoutEmbeddedCoder(tc)
             tc.assumeFalse(license('test', 'RTW_Embedded_Coder') == 1, 'Embedded Coder present: covered by setupIsRepeatable');
             before = path;
-            tc.verifyError(@() devkit_MPC5744P_coder_setup(), 'devkit:init:missingProduct');
+            tc.verifyError(@() devkit_MPC5744P_coder_setup(), 'devkit_MPC5744P:init:missingProduct');
             tc.verifyEqual(path, before);
         end
 
@@ -129,9 +129,9 @@ classdef ResourceBindingTest < matlab.unittest.TestCase
 
         function pilTimeoutsAreBounded(tc)
             c = devkit_MPC5744P_coder.pilConfig('uart');
-            tc.verifyEqual([c.responseTimeoutMs c.retries c.connectTimeoutMs], [1000 3 5000]);
-            tc.verifyError(@() devkit_MPC5744P_coder.pilConfig('can', struct('connectTimeoutMs', 10)), 'devkit:param:outOfRange');
-            tc.verifyError(@() devkit_MPC5744P_coder.pilConfig('can', struct('responseId', 2016)), 'devkit:resource:conflict');
+            tc.verifyEqual([c.responseTimeoutMs c.retries c.connectTimeoutMs], [500 3 2000]);
+            tc.verifyError(@() devkit_MPC5744P_coder.pilConfig('can', struct('connectTimeoutMs', 50)), 'devkit_MPC5744P:param:outOfRange');
+            tc.verifyError(@() devkit_MPC5744P_coder.pilConfig('can', struct('responseId', hex2dec('7F0'))), 'devkit_MPC5744P:resource:conflict');
         end
     end
 end

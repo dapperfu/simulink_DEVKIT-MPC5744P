@@ -10,7 +10,7 @@ if nargin < 1
     outDir = fileparts(fileparts(mfilename('fullpath')));
 end
 shared = devkit_MPC5744P_coder.DriverBlock.sharedRoot();
-ifc = jsondecode(fileread(fullfile(shared, 'blocks', 'block_interfaces.json')));
+ifc = jsondecode(fileread(fullfile(shared, 'blocks', 'devkit_blocks.json')));
 idmap = jsondecode(fileread(fullfile(shared, 'blocks', 'block_id_map.json')));
 classes = devkit_MPC5744P_coder.blockClasses();
 blocks = ifc.blocks;
@@ -41,13 +41,16 @@ for k = 1:numel(blocks)
     add_block('simulink/User-Defined Functions/MATLAB System', path, 'System', classes(b.id), ...
         'Position', [40 + 220 * col, 40 + 120 * row, 190 + 220 * col, 110 + 120 * row]);
     params = b.params;
-    if ~iscell(params)
+    if isempty(params)
+        params = {};
+    elseif ~iscell(params)
         params = num2cell(params);
     end
+    params = [params(:); num2cell(ifc.common_params(:))];
     for p = 1:numel(params)
         set_param(path, params{p}.name, toText(params{p}.default));
     end
-    set_param(path, 'Description', sprintf('BlockId=%s; implementation=coder; HW=%s', b.id, b.hw));
+    set_param(path, 'Description', sprintf('BlockId=%s; implementation=coder; HW=%s', b.id, b.hw_row));
     set_param(path, 'Tag', b.id);
 end
 libFile = fullfile(outDir, [lib '.slx']);

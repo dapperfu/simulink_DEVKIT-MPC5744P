@@ -39,7 +39,7 @@ names = fieldnames(params);
 for k = 1:numel(names)
     set_param(blk, names{k}, params.(names{k}));
 end
-set_param(blk, 'SampleTime', num2str(opts.SampleTime));
+set_param(blk, 'sample_time', num2str(opts.SampleTime));
 t = (0:opts.Steps - 1)' * opts.SampleTime;
 ph = get_param(blk, 'PortHandles');
 for k = 1:numel(inputs)
@@ -67,18 +67,18 @@ vecFile = '';
 if ~isempty(opts.Vectors)
     vecFile = fullfile(work, 'vectors.csv');
     fid = fopen(vecFile, 'w');
-    fprintf(fid, '%s\n', '#dkvec,1', opts.Vectors{:});
+    fprintf(fid, '%s\n', '# dkvec v1', opts.Vectors{:});
     fclose(fid);
 end
 traceFile = fullfile(work, 'trace.csv');
 if isfile(traceFile)
     delete(traceFile);
 end
-oldVec = getenv('DK_HOST_VECTORS');
+oldVec = getenv('DK_HOST_STIM');
 oldTrace = getenv('DK_HOST_TRACE');
-setenv('DK_HOST_VECTORS', vecFile);
+setenv('DK_HOST_STIM', vecFile);
 setenv('DK_HOST_TRACE', traceFile);
-restoreEnv = onCleanup(@() setenv('DK_HOST_VECTORS', oldVec));
+restoreEnv = onCleanup(@() setenv('DK_HOST_STIM', oldVec));
 restoreEnv2 = onCleanup(@() setenv('DK_HOST_TRACE', oldTrace));
 out = sim(mdl);
 result.outputs = cell(1, numel(ph.Outport));

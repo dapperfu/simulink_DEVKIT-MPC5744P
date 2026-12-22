@@ -23,7 +23,9 @@ classdef BlockInterfaceTest < matlab.unittest.TestCase
             tc.verifyEqual(getNumInputs(obj), numel(b.inputs), 'input count');
             tc.verifyEqual(getNumOutputs(obj), numel(b.outputs), 'output count');
             params = b.params;
-            if ~iscell(params)
+            if isempty(params)
+                params = {};
+            elseif ~iscell(params)
                 params = num2cell(params);
             end
             for k = 1:numel(params)
@@ -33,7 +35,8 @@ classdef BlockInterfaceTest < matlab.unittest.TestCase
             end
             mc = metaclass(obj);
             pub = mc.PropertyList(strcmp({mc.PropertyList.SetAccess}, 'public') & ~[mc.PropertyList.Hidden] & ~[mc.PropertyList.Constant]);
-            tc.verifyEqual(sort({pub.Name}), sort(cellfun(@(p) p.name, params, 'UniformOutput', false))', ...
+            % Every block also has the common sample_time parameter.
+            tc.verifyEqual(sort({pub.Name}), sort([cellfun(@(p) p.name, params, 'UniformOutput', false)', {'sample_time'}]), ...
                 'class exposes exactly the declared parameters');
         end
 

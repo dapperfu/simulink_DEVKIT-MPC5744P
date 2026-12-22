@@ -1,0 +1,65 @@
+/*
+ * Purpose: One driver C interface used by generated code on the host and on the MPC5744P.
+ * Rationale: SIL substitutes drivers by linking a different implementation of this header,
+ *            so generated algorithm code is identical between SIL and target builds.
+ * Assumptions: Callers are single threaded per resource; buffers are owned by the caller.
+ * Constraints: No heap use (DP-010-1); every call is bounded and returns a status.
+ * Reference: Req: SIL-002-1, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: DP-010-1, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+#ifndef DK_HAL_H
+#define DK_HAL_H
+
+#include <stdint.h>
+
+#define DK_HAL_VERSION 1U
+
+typedef enum {
+    DK_OK = 0,
+    DK_E_PARAM = 1,      /* argument out of range */
+    DK_E_DIR = 2,        /* operation not valid for the pad direction */
+    DK_E_TIMEOUT = 3,    /* bounded wait expired */
+    DK_E_BUSY = 4,       /* no free mailbox or buffer */
+    DK_E_OVERFLOW = 5,   /* receive data lost */
+    DK_E_BUSOFF = 6,     /* CAN controller bus-off */
+    DK_E_DEVICE = 7      /* peripheral reported an error */
+} dk_status_t;
+
+typedef enum { DK_DIR_IN = 0, DK_DIR_OUT = 1 } dk_dir_t;
+typedef enum { DK_PULL_NONE = 0, DK_PULL_UP = 1, DK_PULL_DOWN = 2 } dk_pull_t;
+
+#define DK_GPIO_PAD_MAX 143U   /* PA0..PJ15 index range on the 144LQFP package */
+#define DK_ADC_MODULES 4U
+#define DK_ADC_CHANNELS 16U
+#define DK_PIT_CHANNELS 4U
+#define DK_STM_CHANNELS 4U
+#define DK_CAN_MODULES 3U
+#define DK_UART_INSTANCES 2U
+#define DK_UART_BUF 64U
+
+/* SIUL2 digital I/O (HW-01) */
+dk_status_t dk_gpio_init(uint16_t pad, dk_dir_t dir, dk_pull_t pull, uint8_t init_level);
+dk_status_t dk_gpio_write(uint16_t pad, uint8_t level);
+dk_status_t dk_gpio_read(uint16_t pad, uint8_t *level);
+
+/* ADC (HW-03): one-shot normal conversion, raw 12-bit result */
+dk_status_t dk_adc_init(uint8_t module);
+dk_status_t dk_adc_read(uint8_t module, uint8_t channel, uint16_t *raw);
+
+/* PIT and STM (HW-05): free-running counters */
+dk_status_t dk_pit_init(uint8_t channel, uint32_t period_ticks);
+dk_status_t dk_pit_read(uint8_t channel, uint32_t *elapsed);
+dk_status_t dk_stm_init(void);
+dk_status_t dk_stm_read(uint32_t *count);
+
+/* FlexCAN (HW-06) */
+dk_status_t dk_can_init(uint8_t module, uint32_t bitrate);
+dk_status_t dk_can_tx(uint8_t module, uint32_t id, uint8_t extended, uint8_t dlc, const uint8_t data[8]);
+dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t data[8], uint8_t *dlc, uint8_t *fresh);
+
+/* LINFlexD UART (HW-07) */
+dk_status_t dk_uart_init(uint8_t instance, uint32_t baud);
+dk_status_t dk_uart_tx(uint8_t instance, const uint8_t *data, uint16_t len, uint16_t *sent);
+dk_status_t dk_uart_rx(uint8_t instance, uint8_t *buf, uint16_t max, uint16_t *count);
+
+#endif /* DK_HAL_H */

@@ -1,0 +1,28 @@
+row_id,hw_row,source,source_rev,feature,instance,mode,route_class,prerequisites,block_id,impl_tlc,impl_coder,tests,result_sim_tlc,result_sil_tlc,result_target_tlc,result_coder,disposition
+C-0001,HW-01,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,GPIO output with defined reset level,pads 0-143,polling,unknown,,DK-0001,sfun_dk5744p_digital_output,open,ST-01;ST-02,pass,pass,pending,not_run,implemented
+C-0002,HW-01,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,GPIO input with pull,pads 0-143,polling,unknown,,DK-0002,sfun_dk5744p_digital_input,open,ST-01;ST-02,pass,pass,pending,not_run,implemented
+C-0003,HW-01,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,Invalid direction rejection,pads 0-143,polling,internal,,DK-0001,dk_hal_host.c;dk_hal_mpc5744p.c,open,test_hal_host,pass,pass,pending,not_run,implemented
+C-0004,HW-01,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,Alternate functions / drive settings / grouped I/O / external interrupts,all,irq,unknown,,,,open,,not_run,not_run,not_run,not_run,open
+C-0005,HW-02,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,RGB LED channels by board alias,red/green/blue,polling,on-board,pad numbers unverified against Rev E schematic,DK-0003,sfun_dk5744p_rgb_led,open,ST-01;ST-02,pass,pass,pending,not_run,implemented
+C-0006,HW-02,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,User switches by board alias,SW1/SW2,polling,on-board,pad numbers unverified against Rev E schematic,DK-0004,sfun_dk5744p_user_switch,open,ST-01;ST-02,pass,pass,pending,not_run,implemented
+C-0007,HW-02,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,Potentiometer by board alias,POT,polling,on-board,ADC channel unverified against Rev E schematic,DK-0005,sfun_dk5744p_potentiometer,open,ST-01;ST-02,pass,pass,pending,not_run,implemented
+C-0008,HW-03,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,Single normal conversion / raw 12-bit,ADC0-3 ch0-15,polling,unknown,,DK-0006,sfun_dk5744p_adc_read,open,ST-01;ST-02;ST-03,pass,pass,pending,not_run,implemented
+C-0009,HW-03,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,Injected sequences / thresholds / triggers / calibration / internal channels / scaling,ADC0-3,all,internal,,,,open,,not_run,not_run,not_run,not_run,open
+C-0010,HW-04,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,CTU and FlexPWM,CTU0-1/FlexPWM0-1,all,unknown,,,,open,,not_run,not_run,not_run,not_run,open
+C-0011,HW-05,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,PIT channel counter,PIT ch0-3,polling,internal,,DK-0007,sfun_dk5744p_pit_counter,open,ST-01;ST-02,pass,pass,pending,not_run,implemented
+C-0012,HW-05,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,STM free-running counter,STM0,polling,internal,,DK-0008,sfun_dk5744p_stm_counter,open,ST-01;ST-02,pass,pass,pending,not_run,implemented
+C-0013,HW-05,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,eTimer counting / capture / compare / quadrature; PIT chaining; STM compare,eTimer0-2,all,unknown,,,,open,,not_run,not_run,not_run,not_run,open
+C-0014,HW-06,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,Classical CAN transmit / standard and extended ID,FlexCAN0-2,polling,unknown,transceiver routing per controller unverified,DK-0009,sfun_dk5744p_can_transmit,open,ST-01;ST-02;ST-03,pass,pass,pending,not_run,implemented
+C-0015,HW-06,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,Classical CAN receive with ID mask filter,FlexCAN0-2,polling,unknown,,DK-0010,sfun_dk5744p_can_receive,open,ST-01;ST-02,pass,pass,pending,not_run,implemented
+C-0016,HW-06,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,FIFO / timestamps / error counters / bus-off recovery / loopback / extended-ID receive,FlexCAN0-2,all,unknown,,,,open,,not_run,not_run,not_run,not_run,open
+C-0017,HW-07,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,UART transmit,LINFlexD0-1,polling,unknown,OpenSDA route assumed LINFlexD0 / unverified,DK-0011,sfun_dk5744p_uart_transmit,open,ST-01;ST-02,pass,pass,pending,not_run,implemented
+C-0018,HW-07,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,UART receive with overflow reporting,LINFlexD0-1,polling,unknown,,DK-0012,sfun_dk5744p_uart_receive,open,ST-01;ST-02,pass,pass,pending,not_run,implemented
+C-0019,HW-07,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,LIN master and slave / scheduling / checksums / diagnostics,LINFlexD0-1,all,unknown,,,,open,,not_run,not_run,not_run,not_run,open
+C-0020,HW-08,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,SPI controller and peripheral modes,all,all,unknown,,,,open,,not_run,not_run,not_run,not_run,open
+C-0021,HW-09,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,FlexRay / Ethernet / SENT / SIPI,all,all,unknown,,,,open,,not_run,not_run,not_run,not_run,open
+C-0022,HW-10,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,SGEN / temperature sensor / CRC,all,all,unknown,,,,open,,not_run,not_run,not_run,not_run,open
+C-0023,HW-11,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,INTC priorities and eDMA,all,all,unknown,,,,open,,not_run,not_run,not_run,not_run,open
+C-0024,HW-12,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,Clocks / modes / reset / power / SBC,all,all,unknown,,,,open,,not_run,not_run,not_run,not_run,open
+C-0025,HW-13,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,SWT / FCCU / monitoring,all,all,unknown,,,,open,,not_run,not_run,not_run,not_run,open
+C-0026,HW-14,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,Flash / SRAM / ECC / overlay,all,all,unknown,,,,open,,not_run,not_run,not_run,not_run,open
+C-0027,HW-15,plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md,spec-v1.2,OpenSDA deployment / debug / expansion,all,all,unknown,,,,open,,not_run,not_run,not_run,not_run,open
