@@ -97,10 +97,9 @@ Topics:
 - Guardrails that make AI output auditable: one file per commit, requirement IDs on every commit and function, ISO 26262 fields in each commit message, plans committed before code
 - Generating S-Function, TLC and System object code from one spec
 - Normal-sim vs SIL cross-checks and resource-conflict tests
-- Reaching back to R2018a from R2026b
 - XCP measurement and calibration from Simulink.Signal and Simulink.Parameter objects
 
-Attendees will learn a repeatable workflow for target bring-up, what to let an agent do and what to keep human, and how to keep the evidence trail an assessor needs. We will be honest about limits: register layouts still need hardware checks, and the agent produces evidence, not a safety case.
+Attendees will learn a repeatable workflow for target bring-up, what to let an agent do and what to keep human, and how to keep the evidence trail an assessor needs. I am not an ISO 26262 specialist: the process shown is my own reading of the standard, built while setting out to become that engineer. Other limits: register layouts still need hardware checks, and the agent produces evidence, not a safety case.
 
 MATLAB, Simulink, Simulink Coder, Simulink Test and the MATLAB MCP server are the backbone; the MCP server is what lets one engineer keep the whole toolchain in the loop at agent speed.</div>
 </div>
@@ -118,6 +117,7 @@ MATLAB, Simulink, Simulink Coder, Simulink Test and the MATLAB MCP server are th
 <h2>Notes before submitting</h2>
 <div class="blocker">
   <h3>Check these first</h3>
+  <p><strong>ISO 26262 depth:</strong> you have not worked through the standard in depth. The commit fields, ASIL tags and traceability rules are your interpretation of what an ISO 26262 engineer would do, and the description says so. Do not present them as assessed or certified practice.</p>
   <p>The form page currently says submission is unavailable; try again later. The ASIL-D claim is about the MCU and the process: the toolbox itself makes no safety claim (requirement DP-015-4, ASIL UNASSESSED in commits), and the description says so. "Under a week" is the stated target for new boards, not yet a measured result on a second board. The Embedded Coder trial is still blocked for an individual, so Coder codegen/SIL results are not claimed.</p>
 </div>
 
