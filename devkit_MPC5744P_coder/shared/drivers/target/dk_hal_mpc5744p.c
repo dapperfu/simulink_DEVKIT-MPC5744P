@@ -303,3 +303,41 @@ dk_status_t dk_uart_rx(uint8_t instance, uint8_t *buf, uint16_t max, uint16_t *c
     }
     return st;
 }
+
+/*
+ * Purpose: SIUL2 external interrupt edge counter on the MPC5744P.
+ * Rationale: Polls the latched DISR flag at block rate; no ISR, so generated code stays free of
+ *            interrupt configuration. Several edges between two steps count once.
+ * Assumptions: The pad is routed to EIRQ eirq by the board; register offsets are UNVERIFIED.
+ * Reference: Req: HW-01, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+static uint32_t g_eirq_count[DK_EIRQ_MAX + 1U];
+static uint8_t g_eirq_on[DK_EIRQ_MAX + 1U];
+
+dk_status_t dk_eirq_init(uint16_t pad, uint8_t eirq, uint8_t edge)
+{
+    uint32_t bit;
+    if ((pad > DK_GPIO_PAD_MAX) || (eirq > DK_EIRQ_MAX) || (edge < 1U) || (edge > 3U)) { return DK_E_PARAM; }
+    bit = 1UL << eirq;
+    DK_SIUL2_MSCR(pad) = DK_MSCR_IBE;
+    if ((edge & 1U) != 0U) { DK_SIUL2_IREER0 |= bit; } else { DK_SIUL2_IREER0 &= ~bit; }
+    if ((edge & 2U) != 0U) { DK_SIUL2_IFEER0 |= bit; } else { DK_SIUL2_IFEER0 &= ~bit; }
+    DK_SIUL2_DISR0 = bit;                                   /* write 1 to clear a stale flag */
+    g_eirq_count[eirq] = 0UL;
+    g_eirq_on[eirq] = 1U;
+    return DK_OK;
+}
+
+dk_status_t dk_eirq_read(uint8_t eirq, uint32_t *count)
+{
+    uint32_t bit;
+    if ((eirq > DK_EIRQ_MAX) || (count == 0)) { return DK_E_PARAM; }
+    if (g_eirq_on[eirq] == 0U) { return DK_E_DEVICE; }
+    bit = 1UL << eirq;
+    if ((DK_SIUL2_DISR0 & bit) != 0UL) {
+        DK_SIUL2_DISR0 = bit;
+        g_eirq_count[eirq]++;
+    }
+    *count = g_eirq_count[eirq];
+    return DK_OK;
+}

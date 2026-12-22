@@ -24,7 +24,8 @@ int main(int argc, char **argv)
     snprintf(tr, sizeof tr, "%s/trace.dkvec", dir);
     f = fopen(stim, "w");
     fputs("# dkvec v1\n0,gpio.5,1\n2,gpio.5,0\n0,adc.0.3,5000\n1,adc.0.3,100\n1,fault.adc.0.3,3\n"
-          "1,can.0.rx,123:0102\n0,uart.1.rx,AABBCCDDEE\n", f);
+          "1,can.0.rx,123:0102\n0,uart.1.rx,AABBCCDDEE\n"
+          "0,eirq.4,0\n1,eirq.4,1\n3,eirq.4,0\n4,eirq.4,1\n0,eirq.5,0\n1,eirq.5,1\n2,eirq.5,0\n", f);
     fclose(f);
     remove(tr);
     setenv("DK_HOST_STIM", stim, 1);
@@ -51,6 +52,21 @@ int main(int argc, char **argv)
     CHECK(dk_uart_rx(1U, ub, 4U, &n) == DK_E_OVERFLOW && n == 4U);
     CHECK(dk_gpio_init(7U, DK_DIR_OUT, DK_PULL_NONE, 1U) == DK_OK);
     CHECK(dk_gpio_write(7U, 0U) == DK_OK);
+    {   /* DK-0013: eirq.4 rising only over 0,1,1,0,1; eirq.5 both edges over 0,1,0 */
+        uint32_t ec = 0U;
+        CHECK(dk_eirq_read(4U, &ec) == DK_E_DEVICE);
+        CHECK(dk_eirq_init(92U, 4U, 0U) == DK_E_PARAM);
+        CHECK(dk_eirq_init(92U, 4U, 1U) == DK_OK);
+        CHECK(dk_eirq_init(92U, 5U, 3U) == DK_OK);
+        CHECK(dk_eirq_read(4U, &ec) == DK_OK && ec == 0U);
+        CHECK(dk_eirq_read(4U, &ec) == DK_OK && ec == 1U);
+        CHECK(dk_eirq_read(4U, &ec) == DK_OK && ec == 1U);
+        CHECK(dk_eirq_read(4U, &ec) == DK_OK && ec == 1U);
+        CHECK(dk_eirq_read(4U, &ec) == DK_OK && ec == 2U);
+        CHECK(dk_eirq_read(5U, &ec) == DK_OK && ec == 0U);
+        CHECK(dk_eirq_read(5U, &ec) == DK_OK && ec == 1U);
+        CHECK(dk_eirq_read(5U, &ec) == DK_OK && ec == 2U);
+    }
     f = fopen(tr, "r");
     CHECK(f != NULL);
     if (f != NULL) {
