@@ -36,6 +36,7 @@ typedef enum { DK_PULL_NONE = 0, DK_PULL_UP = 1, DK_PULL_DOWN = 2 } dk_pull_t;
 #define DK_CAN_MODULES 3U
 #define DK_UART_INSTANCES 2U
 #define DK_UART_BUF 64U
+#define DK_EIRQ_MAX 31U
 
 /* SIUL2 digital I/O (HW-01) */
 dk_status_t dk_gpio_init(uint16_t pad, dk_dir_t dir, dk_pull_t pull, uint8_t init_level);
@@ -61,5 +62,11 @@ dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t data[8
 dk_status_t dk_uart_init(uint8_t instance, uint32_t baud);
 dk_status_t dk_uart_tx(uint8_t instance, const uint8_t *data, uint16_t len, uint16_t *sent);
 dk_status_t dk_uart_rx(uint8_t instance, uint8_t *buf, uint16_t max, uint16_t *count);
+
+/* SIUL2 external interrupt edge counter (HW-01, C-0004). edge: 1 rising, 2 falling, 3 both.
+ * The edge flag is latched by hardware and counted at the block rate, so several edges between
+ * two steps count once. */
+dk_status_t dk_eirq_init(uint16_t pad, uint8_t eirq, uint8_t edge);
+dk_status_t dk_eirq_read(uint8_t eirq, uint32_t *count);
 
 #endif /* DK_HAL_H */
