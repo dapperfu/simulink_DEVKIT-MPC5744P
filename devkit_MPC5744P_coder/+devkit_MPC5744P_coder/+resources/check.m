@@ -7,9 +7,8 @@ function report = check(model, reportFile)
 %   agree; compatible clients then initialize the module once (DP-009).
 % Constraints: The error names both owners and the physical resource.
 % Reference: Req: DP-009, DP-009-1, HW-02-1, HW-11-1, PIL-007, plans/20261222_125823_path-b-system-object-target.md
-arguments
-    model (1,:) char
-    reportFile (1,:) char = ''
+if nargin < 2
+    reportFile = '';
 end
 claims = devkit_MPC5744P_coder.resources.collect(model);
 for i = 1:numel(claims)
@@ -31,6 +30,6 @@ report = struct('schema', 'devkit-resource-report', 'version', 1, 'model', model
 if ~isempty(reportFile)
     fid = fopen(reportFile, 'w');
     closer = onCleanup(@() fclose(fid));
-    fwrite(fid, jsonencode(report, 'PrettyPrint', true), 'char');
+    fwrite(fid, jsonencode(report), 'char');
 end
 end
