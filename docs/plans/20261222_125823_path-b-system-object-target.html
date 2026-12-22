@@ -291,6 +291,31 @@ host/target transport harness for CAN and UART (PIL-001..PIL-007),
 result PENDING.</label></li>
 <li><label><input type="checkbox" checked="" />Example model (VT-04
 shape) and requirement disposition table.</label></li>
+<li><label><input type="checkbox" checked="" />Align with Path A’s
+shared contract: vendor <code>shared/</code> at PINNED_REVISION,
+generate classes from <code>devkit_blocks.json</code> (DP-004-1,
+LIB-002).</label></li>
+<li><label><input type="checkbox" checked="" />Fill
+<code>impl_coder</code>/<code>result_coder</code> in the coverage matrix
+(DP-005).</label></li>
+<li><label><input type="checkbox" checked="" />PIL rtiostream over the
+shared <code>dk_pil</code> protocol, host and target sides, with a pty
+loopback test (PIL-004, PIL-005, PIL-006, PIL-006-1).</label></li>
+<li><label><input type="checkbox" checked="" />PIL connectivity
+configuration and registration for Embedded Coder, CAN and UART
+(PIL-001, PIL-002, PIL-003); board result PENDING.</label></li>
+<li><label><input type="checkbox" checked="" />XCP model discovery:
+calibrations and test points from the compiled model (XCP-001, XCP-002,
+XCP-003).</label></li>
+<li><label><input type="checkbox" checked="" />XCP identifiers from
+model data and block IDs only, ASAP2-safe with hash suffix (XCP-004,
+XCP-004-1, XCP-004-2).</label></li>
+<li><label><input type="checkbox" />XCP manifest and inventory check;
+A2L-against-ELF and the target XCP server wait for XCP-000 (spec not in
+repo).</label></li>
+<li><label><input type="checkbox" />Remaining HW rows (C-0004, C-0009,
+C-0010, C-0013, C-0016, C-0019..C-0027): pair each new block with Path
+A’s description once it is added there.</label></li>
 </ul>
 <h2 id="requirement-disposition">Requirement disposition</h2>
 <p>I = implemented with passing test; P = implemented, verification
