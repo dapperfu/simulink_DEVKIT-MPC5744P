@@ -17,12 +17,28 @@ classdef PitCounter < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         channelSet = matlab.system.StringSet({'PIT channel 0', 'PIT channel 1', 'PIT channel 2', 'PIT channel 3'})
-        channelValues = uint8([0 1 2 3])
     end
 
     methods
         function obj = PitCounter(varargin)
             setProperties(obj, nargin, varargin{:});
+        end
+    end
+
+    methods (Hidden)
+        function v = channelValue(obj)
+            switch obj.channel
+                case 'PIT channel 0'
+                    v = uint8(0);
+                case 'PIT channel 1'
+                    v = uint8(1);
+                case 'PIT channel 2'
+                    v = uint8(2);
+                case 'PIT channel 3'
+                    v = uint8(3);
+                otherwise
+                    v = uint8(0);
+            end
         end
     end
 
@@ -38,14 +54,14 @@ classdef PitCounter < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_pit_counter_init', obj.channelValues(getIndex(obj.channelSet, obj.channel)), uint32(obj.period_ticks));
+            st = coder.ceval('dk_blk_pit_counter_init', channelValue(obj), uint32(obj.period_ticks));
             obj.InitStatus = st;
         end
 
         function [elapsed, status] = stepImpl(obj)
             c_elapsed = zeros(1, 1, 'uint32');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_pit_counter_step', obj.channelValues(getIndex(obj.channelSet, obj.channel)), uint32(obj.period_ticks), coder.wref(c_elapsed(1)), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_pit_counter_step', channelValue(obj), uint32(obj.period_ticks), coder.wref(c_elapsed(1)), coder.wref(c_status(1)));
             elapsed = c_elapsed;
             status = c_status;
             if obj.InitStatus ~= 0

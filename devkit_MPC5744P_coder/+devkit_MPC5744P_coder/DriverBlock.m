@@ -123,7 +123,7 @@ classdef (Abstract) DriverBlock < matlab.System & coder.ExternalDependency
             end
             [labels, values] = devkit_MPC5744P_coder.DriverBlock.paramOptions(cls, name);
             if isempty(labels)
-                s = num2str(value, 17);
+                s = num2str(value, 15);
             elseif any(values == value)
                 s = labels{values == value};
             else
@@ -140,7 +140,12 @@ classdef (Abstract) DriverBlock < matlab.System & coder.ExternalDependency
             values = [];
             if ~isempty(set)
                 labels = cellstr(getAllowedValues(set.DefaultValue));
-                values = double(props(strcmp({props.Name}, [name 'Values'])).DefaultValue);
+                obj = feval(cls);
+                values = zeros(size(labels));
+                for i = 1:numel(labels)
+                    obj.(name) = labels{i};
+                    values(i) = double(obj.([name 'Value']));
+                end
             end
         end
 

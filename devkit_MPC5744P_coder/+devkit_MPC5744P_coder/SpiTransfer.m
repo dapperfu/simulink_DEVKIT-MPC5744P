@@ -21,16 +21,76 @@ classdef SpiTransfer < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         moduleSet = matlab.system.StringSet({'DSPI_0', 'DSPI_1', 'DSPI_2', 'DSPI_3'})
-        moduleValues = uint8([0 1 2 3])
         csSet = matlab.system.StringSet({'PCS0', 'PCS1', 'PCS2', 'PCS3', 'PCS4', 'PCS5', 'PCS6', 'PCS7'})
-        csValues = uint8([0 1 2 3 4 5 6 7])
         baudSet = matlab.system.StringSet({'125 kbit/s', '250 kbit/s', '500 kbit/s', '1 Mbit/s', '2 Mbit/s', '4 Mbit/s', '8 Mbit/s', '10 Mbit/s'})
-        baudValues = uint32([125000 250000 500000 1000000 2000000 4000000 8000000 10000000])
     end
 
     methods
         function obj = SpiTransfer(varargin)
             setProperties(obj, nargin, varargin{:});
+        end
+    end
+
+    methods (Hidden)
+        function v = moduleValue(obj)
+            switch obj.module
+                case 'DSPI_0'
+                    v = uint8(0);
+                case 'DSPI_1'
+                    v = uint8(1);
+                case 'DSPI_2'
+                    v = uint8(2);
+                case 'DSPI_3'
+                    v = uint8(3);
+                otherwise
+                    v = uint8(0);
+            end
+        end
+
+        function v = csValue(obj)
+            switch obj.cs
+                case 'PCS0'
+                    v = uint8(0);
+                case 'PCS1'
+                    v = uint8(1);
+                case 'PCS2'
+                    v = uint8(2);
+                case 'PCS3'
+                    v = uint8(3);
+                case 'PCS4'
+                    v = uint8(4);
+                case 'PCS5'
+                    v = uint8(5);
+                case 'PCS6'
+                    v = uint8(6);
+                case 'PCS7'
+                    v = uint8(7);
+                otherwise
+                    v = uint8(0);
+            end
+        end
+
+        function v = baudValue(obj)
+            switch obj.baud
+                case '125 kbit/s'
+                    v = uint32(125000);
+                case '250 kbit/s'
+                    v = uint32(250000);
+                case '500 kbit/s'
+                    v = uint32(500000);
+                case '1 Mbit/s'
+                    v = uint32(1000000);
+                case '2 Mbit/s'
+                    v = uint32(2000000);
+                case '4 Mbit/s'
+                    v = uint32(4000000);
+                case '8 Mbit/s'
+                    v = uint32(8000000);
+                case '10 Mbit/s'
+                    v = uint32(10000000);
+                otherwise
+                    v = uint32(1000000);
+            end
         end
     end
 
@@ -45,14 +105,14 @@ classdef SpiTransfer < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks_planned.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_spi_transfer_init', obj.moduleValues(getIndex(obj.moduleSet, obj.module)), obj.csValues(getIndex(obj.csSet, obj.cs)), obj.baudValues(getIndex(obj.baudSet, obj.baud)));
+            st = coder.ceval('dk_blk_spi_transfer_init', moduleValue(obj), csValue(obj), baudValue(obj));
             obj.InitStatus = st;
         end
 
         function [rx, status] = stepImpl(obj, tx, len)
             c_rx = zeros(8, 1, 'uint8');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_spi_transfer_step', obj.moduleValues(getIndex(obj.moduleSet, obj.module)), obj.csValues(getIndex(obj.csSet, obj.cs)), obj.baudValues(getIndex(obj.baudSet, obj.baud)), coder.rref(tx), uint8(len), coder.wref(c_rx), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_spi_transfer_step', moduleValue(obj), csValue(obj), baudValue(obj), coder.rref(tx), uint8(len), coder.wref(c_rx), coder.wref(c_status(1)));
             rx = c_rx;
             status = c_status;
             if obj.InitStatus ~= 0

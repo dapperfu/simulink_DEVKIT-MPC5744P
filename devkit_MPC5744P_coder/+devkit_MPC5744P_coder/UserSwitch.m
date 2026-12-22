@@ -15,12 +15,24 @@ classdef UserSwitch < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         swSet = matlab.system.StringSet({'SW1', 'SW2'})
-        swValues = uint8([0 1])
     end
 
     methods
         function obj = UserSwitch(varargin)
             setProperties(obj, nargin, varargin{:});
+        end
+    end
+
+    methods (Hidden)
+        function v = swValue(obj)
+            switch obj.sw
+                case 'SW1'
+                    v = uint8(0);
+                case 'SW2'
+                    v = uint8(1);
+                otherwise
+                    v = uint8(0);
+            end
         end
     end
 
@@ -35,14 +47,14 @@ classdef UserSwitch < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_user_switch_init', obj.swValues(getIndex(obj.swSet, obj.sw)));
+            st = coder.ceval('dk_blk_user_switch_init', swValue(obj));
             obj.InitStatus = st;
         end
 
         function [pressed, status] = stepImpl(obj)
             c_pressed = zeros(1, 1, 'uint8');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_user_switch_step', obj.swValues(getIndex(obj.swSet, obj.sw)), coder.wref(c_pressed(1)), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_user_switch_step', swValue(obj), coder.wref(c_pressed(1)), coder.wref(c_status(1)));
             pressed = c_pressed ~= 0;
             status = c_status;
             if obj.InitStatus ~= 0

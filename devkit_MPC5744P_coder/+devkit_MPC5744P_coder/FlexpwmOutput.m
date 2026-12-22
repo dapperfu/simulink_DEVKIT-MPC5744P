@@ -19,14 +19,40 @@ classdef FlexpwmOutput < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         moduleSet = matlab.system.StringSet({'FlexPWM_0', 'FlexPWM_1'})
-        moduleValues = uint8([0 1])
         submoduleSet = matlab.system.StringSet({'Submodule 0', 'Submodule 1', 'Submodule 2', 'Submodule 3'})
-        submoduleValues = uint8([0 1 2 3])
     end
 
     methods
         function obj = FlexpwmOutput(varargin)
             setProperties(obj, nargin, varargin{:});
+        end
+    end
+
+    methods (Hidden)
+        function v = moduleValue(obj)
+            switch obj.module
+                case 'FlexPWM_0'
+                    v = uint8(0);
+                case 'FlexPWM_1'
+                    v = uint8(1);
+                otherwise
+                    v = uint8(0);
+            end
+        end
+
+        function v = submoduleValue(obj)
+            switch obj.submodule
+                case 'Submodule 0'
+                    v = uint8(0);
+                case 'Submodule 1'
+                    v = uint8(1);
+                case 'Submodule 2'
+                    v = uint8(2);
+                case 'Submodule 3'
+                    v = uint8(3);
+                otherwise
+                    v = uint8(0);
+            end
         end
     end
 
@@ -42,13 +68,13 @@ classdef FlexpwmOutput < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_flexpwm_output_init', obj.moduleValues(getIndex(obj.moduleSet, obj.module)), obj.submoduleValues(getIndex(obj.submoduleSet, obj.submodule)), uint32(obj.frequency_hz));
+            st = coder.ceval('dk_blk_flexpwm_output_init', moduleValue(obj), submoduleValue(obj), uint32(obj.frequency_hz));
             obj.InitStatus = st;
         end
 
         function status = stepImpl(obj, duty)
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_flexpwm_output_step', obj.moduleValues(getIndex(obj.moduleSet, obj.module)), obj.submoduleValues(getIndex(obj.submoduleSet, obj.submodule)), uint32(obj.frequency_hz), single(duty), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_flexpwm_output_step', moduleValue(obj), submoduleValue(obj), uint32(obj.frequency_hz), single(duty), coder.wref(c_status(1)));
             status = c_status;
             if obj.InitStatus ~= 0
                 status = obj.InitStatus;

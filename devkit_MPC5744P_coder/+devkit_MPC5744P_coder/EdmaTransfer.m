@@ -17,12 +17,52 @@ classdef EdmaTransfer < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         channelSet = matlab.system.StringSet({'Channel 0', 'Channel 1', 'Channel 2', 'Channel 3', 'Channel 4', 'Channel 5', 'Channel 6', 'Channel 7', 'Channel 8', 'Channel 9', 'Channel 10', 'Channel 11', 'Channel 12', 'Channel 13', 'Channel 14', 'Channel 15'})
-        channelValues = uint8([0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15])
     end
 
     methods
         function obj = EdmaTransfer(varargin)
             setProperties(obj, nargin, varargin{:});
+        end
+    end
+
+    methods (Hidden)
+        function v = channelValue(obj)
+            switch obj.channel
+                case 'Channel 0'
+                    v = uint8(0);
+                case 'Channel 1'
+                    v = uint8(1);
+                case 'Channel 2'
+                    v = uint8(2);
+                case 'Channel 3'
+                    v = uint8(3);
+                case 'Channel 4'
+                    v = uint8(4);
+                case 'Channel 5'
+                    v = uint8(5);
+                case 'Channel 6'
+                    v = uint8(6);
+                case 'Channel 7'
+                    v = uint8(7);
+                case 'Channel 8'
+                    v = uint8(8);
+                case 'Channel 9'
+                    v = uint8(9);
+                case 'Channel 10'
+                    v = uint8(10);
+                case 'Channel 11'
+                    v = uint8(11);
+                case 'Channel 12'
+                    v = uint8(12);
+                case 'Channel 13'
+                    v = uint8(13);
+                case 'Channel 14'
+                    v = uint8(14);
+                case 'Channel 15'
+                    v = uint8(15);
+                otherwise
+                    v = uint8(0);
+            end
         end
     end
 
@@ -37,14 +77,14 @@ classdef EdmaTransfer < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks_planned.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_edma_transfer_init', obj.channelValues(getIndex(obj.channelSet, obj.channel)));
+            st = coder.ceval('dk_blk_edma_transfer_init', channelValue(obj));
             obj.InitStatus = st;
         end
 
         function [done, status] = stepImpl(obj, start)
             c_done = zeros(1, 1, 'uint8');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_edma_transfer_step', obj.channelValues(getIndex(obj.channelSet, obj.channel)), uint8(start), coder.wref(c_done(1)), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_edma_transfer_step', channelValue(obj), uint8(start), coder.wref(c_done(1)), coder.wref(c_status(1)));
             done = c_done ~= 0;
             status = c_status;
             if obj.InitStatus ~= 0

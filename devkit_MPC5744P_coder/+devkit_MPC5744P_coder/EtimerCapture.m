@@ -17,14 +17,46 @@ classdef EtimerCapture < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         moduleSet = matlab.system.StringSet({'eTimer_0', 'eTimer_1', 'eTimer_2'})
-        moduleValues = uint8([0 1 2])
         channelSet = matlab.system.StringSet({'Channel 0', 'Channel 1', 'Channel 2', 'Channel 3', 'Channel 4', 'Channel 5'})
-        channelValues = uint8([0 1 2 3 4 5])
     end
 
     methods
         function obj = EtimerCapture(varargin)
             setProperties(obj, nargin, varargin{:});
+        end
+    end
+
+    methods (Hidden)
+        function v = moduleValue(obj)
+            switch obj.module
+                case 'eTimer_0'
+                    v = uint8(0);
+                case 'eTimer_1'
+                    v = uint8(1);
+                case 'eTimer_2'
+                    v = uint8(2);
+                otherwise
+                    v = uint8(0);
+            end
+        end
+
+        function v = channelValue(obj)
+            switch obj.channel
+                case 'Channel 0'
+                    v = uint8(0);
+                case 'Channel 1'
+                    v = uint8(1);
+                case 'Channel 2'
+                    v = uint8(2);
+                case 'Channel 3'
+                    v = uint8(3);
+                case 'Channel 4'
+                    v = uint8(4);
+                case 'Channel 5'
+                    v = uint8(5);
+                otherwise
+                    v = uint8(0);
+            end
         end
     end
 
@@ -39,7 +71,7 @@ classdef EtimerCapture < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_etimer_capture_init', obj.moduleValues(getIndex(obj.moduleSet, obj.module)), obj.channelValues(getIndex(obj.channelSet, obj.channel)));
+            st = coder.ceval('dk_blk_etimer_capture_init', moduleValue(obj), channelValue(obj));
             obj.InitStatus = st;
         end
 
@@ -47,7 +79,7 @@ classdef EtimerCapture < devkit_MPC5744P_coder.DriverBlock
             c_period = zeros(1, 1, 'uint32');
             c_fresh = zeros(1, 1, 'uint8');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_etimer_capture_step', obj.moduleValues(getIndex(obj.moduleSet, obj.module)), obj.channelValues(getIndex(obj.channelSet, obj.channel)), coder.wref(c_period(1)), coder.wref(c_fresh(1)), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_etimer_capture_step', moduleValue(obj), channelValue(obj), coder.wref(c_period(1)), coder.wref(c_fresh(1)), coder.wref(c_status(1)));
             period = c_period;
             fresh = c_fresh ~= 0;
             status = c_status;

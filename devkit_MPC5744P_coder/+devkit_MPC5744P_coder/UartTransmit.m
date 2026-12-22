@@ -17,14 +17,48 @@ classdef UartTransmit < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         instanceSet = matlab.system.StringSet({'LINFlexD_0', 'LINFlexD_1'})
-        instanceValues = uint8([0 1])
         baudSet = matlab.system.StringSet({'9600 bit/s', '19200 bit/s', '38400 bit/s', '57600 bit/s', '115200 bit/s', '230400 bit/s', '460800 bit/s', '921600 bit/s'})
-        baudValues = uint32([9600 19200 38400 57600 115200 230400 460800 921600])
     end
 
     methods
         function obj = UartTransmit(varargin)
             setProperties(obj, nargin, varargin{:});
+        end
+    end
+
+    methods (Hidden)
+        function v = instanceValue(obj)
+            switch obj.instance
+                case 'LINFlexD_0'
+                    v = uint8(0);
+                case 'LINFlexD_1'
+                    v = uint8(1);
+                otherwise
+                    v = uint8(0);
+            end
+        end
+
+        function v = baudValue(obj)
+            switch obj.baud
+                case '9600 bit/s'
+                    v = uint32(9600);
+                case '19200 bit/s'
+                    v = uint32(19200);
+                case '38400 bit/s'
+                    v = uint32(38400);
+                case '57600 bit/s'
+                    v = uint32(57600);
+                case '115200 bit/s'
+                    v = uint32(115200);
+                case '230400 bit/s'
+                    v = uint32(230400);
+                case '460800 bit/s'
+                    v = uint32(460800);
+                case '921600 bit/s'
+                    v = uint32(921600);
+                otherwise
+                    v = uint32(115200);
+            end
         end
     end
 
@@ -39,14 +73,14 @@ classdef UartTransmit < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_uart_transmit_init', obj.instanceValues(getIndex(obj.instanceSet, obj.instance)), obj.baudValues(getIndex(obj.baudSet, obj.baud)));
+            st = coder.ceval('dk_blk_uart_transmit_init', instanceValue(obj), baudValue(obj));
             obj.InitStatus = st;
         end
 
         function [sent, status] = stepImpl(obj, data, len)
             c_sent = zeros(1, 1, 'uint8');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_uart_transmit_step', obj.instanceValues(getIndex(obj.instanceSet, obj.instance)), obj.baudValues(getIndex(obj.baudSet, obj.baud)), coder.rref(data), uint8(len), coder.wref(c_sent(1)), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_uart_transmit_step', instanceValue(obj), baudValue(obj), coder.rref(data), uint8(len), coder.wref(c_sent(1)), coder.wref(c_status(1)));
             sent = c_sent;
             status = c_status;
             if obj.InitStatus ~= 0

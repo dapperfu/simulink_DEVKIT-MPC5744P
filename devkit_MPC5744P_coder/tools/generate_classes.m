@@ -92,7 +92,7 @@ if ~isempty(params)
         end
     end
     L{end + 1} = '    end';
-    % Dropdowns: a StringSet of labels and the numeric value of each label.
+    % Dropdowns: a StringSet of labels; <name>Value maps a label to its number.
     hasOpts = find(~cellfun(@isempty, opts));
     if ~isempty(hasOpts)
         L{end + 1} = '';
@@ -102,7 +102,6 @@ if ~isempty(params)
             o = opts{i};
             labels = strjoin(cellfun(@(x) ['''' x ''''], {o.label}, 'UniformOutput', false), ', ');
             L{end + 1} = sprintf('        %sSet = matlab.system.StringSet({%s})', p.name, labels);
-            L{end + 1} = sprintf('        %sValues = %s([%s])', p.name, p.type, strjoin(arrayfun(@(v) num2str(v, 17), [o.value], 'UniformOutput', false), ' '));
         end
         L{end + 1} = '    end';
     end
@@ -113,6 +112,27 @@ L{end + 1} = sprintf('        function obj = %s(varargin)', cls);
 L{end + 1} = '            setProperties(obj, nargin, varargin{:});';
 L{end + 1} = '        end';
 L{end + 1} = '    end';
+if any(~cellfun(@isempty, opts))
+    % Code generation cannot read a StringSet, so each label maps to its value by switch.
+    L{end + 1} = '';
+    L{end + 1} = '    methods (Hidden)';
+    for i = find(~cellfun(@isempty, opts))
+        p = params{i};
+        o = opts{i};
+        L{end + 1} = sprintf('        function v = %sValue(obj)', p.name);
+        L{end + 1} = sprintf('            switch obj.%s', p.name);
+        for j = 1:numel(o)
+            L{end + 1} = sprintf('                case ''%s''', o(j).label);
+            L{end + 1} = sprintf('                    v = %s(%s);', p.type, num2str(o(j).value, 17));
+        end
+        L{end + 1} = '                otherwise';
+        L{end + 1} = sprintf('                    v = %s(%s);', p.type, num2str(p.default, 17));
+        L{end + 1} = '            end';
+        L{end + 1} = '        end';
+        L{end + 1} = '';
+    end
+    L{end} = '    end';
+end
 L{end + 1} = '';
 L{end + 1} = '    methods (Access = protected)';
 L{end + 1} = '        function validatePropertiesImpl(obj)';
@@ -237,7 +257,7 @@ function a = paramArg(p, o)
 if isempty(o)
     a = sprintf('%s(obj.%s)', p.type, p.name);
 else
-    a = sprintf('obj.%sValues(getIndex(obj.%sSet, obj.%s))', p.name, p.name, p.name);
+    a = sprintf('%sValue(obj)', p.name);
 end
 end
 

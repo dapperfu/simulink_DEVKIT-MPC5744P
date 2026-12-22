@@ -23,18 +23,80 @@ classdef CanTransmit < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         moduleSet = matlab.system.StringSet({'FlexCAN_0', 'FlexCAN_1', 'FlexCAN_2'})
-        moduleValues = uint8([0 1 2])
         bitrateSet = matlab.system.StringSet({'125 kbit/s', '250 kbit/s', '500 kbit/s', '1 Mbit/s'})
-        bitrateValues = uint32([125000 250000 500000 1000000])
         extendedSet = matlab.system.StringSet({'Standard (11-bit)', 'Extended (29-bit)'})
-        extendedValues = uint8([0 1])
         dlcSet = matlab.system.StringSet({'0 bytes', '1 bytes', '2 bytes', '3 bytes', '4 bytes', '5 bytes', '6 bytes', '7 bytes', '8 bytes'})
-        dlcValues = uint8([0 1 2 3 4 5 6 7 8])
     end
 
     methods
         function obj = CanTransmit(varargin)
             setProperties(obj, nargin, varargin{:});
+        end
+    end
+
+    methods (Hidden)
+        function v = moduleValue(obj)
+            switch obj.module
+                case 'FlexCAN_0'
+                    v = uint8(0);
+                case 'FlexCAN_1'
+                    v = uint8(1);
+                case 'FlexCAN_2'
+                    v = uint8(2);
+                otherwise
+                    v = uint8(0);
+            end
+        end
+
+        function v = bitrateValue(obj)
+            switch obj.bitrate
+                case '125 kbit/s'
+                    v = uint32(125000);
+                case '250 kbit/s'
+                    v = uint32(250000);
+                case '500 kbit/s'
+                    v = uint32(500000);
+                case '1 Mbit/s'
+                    v = uint32(1000000);
+                otherwise
+                    v = uint32(500000);
+            end
+        end
+
+        function v = extendedValue(obj)
+            switch obj.extended
+                case 'Standard (11-bit)'
+                    v = uint8(0);
+                case 'Extended (29-bit)'
+                    v = uint8(1);
+                otherwise
+                    v = uint8(0);
+            end
+        end
+
+        function v = dlcValue(obj)
+            switch obj.dlc
+                case '0 bytes'
+                    v = uint8(0);
+                case '1 bytes'
+                    v = uint8(1);
+                case '2 bytes'
+                    v = uint8(2);
+                case '3 bytes'
+                    v = uint8(3);
+                case '4 bytes'
+                    v = uint8(4);
+                case '5 bytes'
+                    v = uint8(5);
+                case '6 bytes'
+                    v = uint8(6);
+                case '7 bytes'
+                    v = uint8(7);
+                case '8 bytes'
+                    v = uint8(8);
+                otherwise
+                    v = uint8(8);
+            end
         end
     end
 
@@ -50,13 +112,13 @@ classdef CanTransmit < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_can_transmit_init', obj.moduleValues(getIndex(obj.moduleSet, obj.module)), obj.bitrateValues(getIndex(obj.bitrateSet, obj.bitrate)), uint32(obj.id), obj.extendedValues(getIndex(obj.extendedSet, obj.extended)), obj.dlcValues(getIndex(obj.dlcSet, obj.dlc)));
+            st = coder.ceval('dk_blk_can_transmit_init', moduleValue(obj), bitrateValue(obj), uint32(obj.id), extendedValue(obj), dlcValue(obj));
             obj.InitStatus = st;
         end
 
         function status = stepImpl(obj, data)
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_can_transmit_step', obj.moduleValues(getIndex(obj.moduleSet, obj.module)), obj.bitrateValues(getIndex(obj.bitrateSet, obj.bitrate)), uint32(obj.id), obj.extendedValues(getIndex(obj.extendedSet, obj.extended)), obj.dlcValues(getIndex(obj.dlcSet, obj.dlc)), coder.rref(data), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_can_transmit_step', moduleValue(obj), bitrateValue(obj), uint32(obj.id), extendedValue(obj), dlcValue(obj), coder.rref(data), coder.wref(c_status(1)));
             status = c_status;
             if obj.InitStatus ~= 0
                 status = obj.InitStatus;

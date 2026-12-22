@@ -21,18 +21,188 @@ classdef LinMaster < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         instanceSet = matlab.system.StringSet({'LINFlexD_0', 'LINFlexD_1'})
-        instanceValues = uint8([0 1])
         baudSet = matlab.system.StringSet({'2400 bit/s', '9600 bit/s', '10417 bit/s', '19200 bit/s'})
-        baudValues = uint32([2400 9600 10417 19200])
         frame_idSet = matlab.system.StringSet({'0x00', '0x01', '0x02', '0x03', '0x04', '0x05', '0x06', '0x07', '0x08', '0x09', '0x0A', '0x0B', '0x0C', '0x0D', '0x0E', '0x0F', '0x10', '0x11', '0x12', '0x13', '0x14', '0x15', '0x16', '0x17', '0x18', '0x19', '0x1A', '0x1B', '0x1C', '0x1D', '0x1E', '0x1F', '0x20', '0x21', '0x22', '0x23', '0x24', '0x25', '0x26', '0x27', '0x28', '0x29', '0x2A', '0x2B', '0x2C', '0x2D', '0x2E', '0x2F', '0x30', '0x31', '0x32', '0x33', '0x34', '0x35', '0x36', '0x37', '0x38', '0x39', '0x3A', '0x3B', '0x3C', '0x3D', '0x3E', '0x3F'})
-        frame_idValues = uint8([0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63])
         publishSet = matlab.system.StringSet({'Slave responds', 'Master publishes'})
-        publishValues = uint8([0 1])
     end
 
     methods
         function obj = LinMaster(varargin)
             setProperties(obj, nargin, varargin{:});
+        end
+    end
+
+    methods (Hidden)
+        function v = instanceValue(obj)
+            switch obj.instance
+                case 'LINFlexD_0'
+                    v = uint8(0);
+                case 'LINFlexD_1'
+                    v = uint8(1);
+                otherwise
+                    v = uint8(0);
+            end
+        end
+
+        function v = baudValue(obj)
+            switch obj.baud
+                case '2400 bit/s'
+                    v = uint32(2400);
+                case '9600 bit/s'
+                    v = uint32(9600);
+                case '10417 bit/s'
+                    v = uint32(10417);
+                case '19200 bit/s'
+                    v = uint32(19200);
+                otherwise
+                    v = uint32(19200);
+            end
+        end
+
+        function v = frame_idValue(obj)
+            switch obj.frame_id
+                case '0x00'
+                    v = uint8(0);
+                case '0x01'
+                    v = uint8(1);
+                case '0x02'
+                    v = uint8(2);
+                case '0x03'
+                    v = uint8(3);
+                case '0x04'
+                    v = uint8(4);
+                case '0x05'
+                    v = uint8(5);
+                case '0x06'
+                    v = uint8(6);
+                case '0x07'
+                    v = uint8(7);
+                case '0x08'
+                    v = uint8(8);
+                case '0x09'
+                    v = uint8(9);
+                case '0x0A'
+                    v = uint8(10);
+                case '0x0B'
+                    v = uint8(11);
+                case '0x0C'
+                    v = uint8(12);
+                case '0x0D'
+                    v = uint8(13);
+                case '0x0E'
+                    v = uint8(14);
+                case '0x0F'
+                    v = uint8(15);
+                case '0x10'
+                    v = uint8(16);
+                case '0x11'
+                    v = uint8(17);
+                case '0x12'
+                    v = uint8(18);
+                case '0x13'
+                    v = uint8(19);
+                case '0x14'
+                    v = uint8(20);
+                case '0x15'
+                    v = uint8(21);
+                case '0x16'
+                    v = uint8(22);
+                case '0x17'
+                    v = uint8(23);
+                case '0x18'
+                    v = uint8(24);
+                case '0x19'
+                    v = uint8(25);
+                case '0x1A'
+                    v = uint8(26);
+                case '0x1B'
+                    v = uint8(27);
+                case '0x1C'
+                    v = uint8(28);
+                case '0x1D'
+                    v = uint8(29);
+                case '0x1E'
+                    v = uint8(30);
+                case '0x1F'
+                    v = uint8(31);
+                case '0x20'
+                    v = uint8(32);
+                case '0x21'
+                    v = uint8(33);
+                case '0x22'
+                    v = uint8(34);
+                case '0x23'
+                    v = uint8(35);
+                case '0x24'
+                    v = uint8(36);
+                case '0x25'
+                    v = uint8(37);
+                case '0x26'
+                    v = uint8(38);
+                case '0x27'
+                    v = uint8(39);
+                case '0x28'
+                    v = uint8(40);
+                case '0x29'
+                    v = uint8(41);
+                case '0x2A'
+                    v = uint8(42);
+                case '0x2B'
+                    v = uint8(43);
+                case '0x2C'
+                    v = uint8(44);
+                case '0x2D'
+                    v = uint8(45);
+                case '0x2E'
+                    v = uint8(46);
+                case '0x2F'
+                    v = uint8(47);
+                case '0x30'
+                    v = uint8(48);
+                case '0x31'
+                    v = uint8(49);
+                case '0x32'
+                    v = uint8(50);
+                case '0x33'
+                    v = uint8(51);
+                case '0x34'
+                    v = uint8(52);
+                case '0x35'
+                    v = uint8(53);
+                case '0x36'
+                    v = uint8(54);
+                case '0x37'
+                    v = uint8(55);
+                case '0x38'
+                    v = uint8(56);
+                case '0x39'
+                    v = uint8(57);
+                case '0x3A'
+                    v = uint8(58);
+                case '0x3B'
+                    v = uint8(59);
+                case '0x3C'
+                    v = uint8(60);
+                case '0x3D'
+                    v = uint8(61);
+                case '0x3E'
+                    v = uint8(62);
+                case '0x3F'
+                    v = uint8(63);
+                otherwise
+                    v = uint8(0);
+            end
+        end
+
+        function v = publishValue(obj)
+            switch obj.publish
+                case 'Slave responds'
+                    v = uint8(0);
+                case 'Master publishes'
+                    v = uint8(1);
+                otherwise
+                    v = uint8(0);
+            end
         end
     end
 
@@ -47,14 +217,14 @@ classdef LinMaster < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_lin_master_init', obj.instanceValues(getIndex(obj.instanceSet, obj.instance)), obj.baudValues(getIndex(obj.baudSet, obj.baud)), obj.frame_idValues(getIndex(obj.frame_idSet, obj.frame_id)), obj.publishValues(getIndex(obj.publishSet, obj.publish)));
+            st = coder.ceval('dk_blk_lin_master_init', instanceValue(obj), baudValue(obj), frame_idValue(obj), publishValue(obj));
             obj.InitStatus = st;
         end
 
         function [response, status] = stepImpl(obj, data)
             c_response = zeros(8, 1, 'uint8');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_lin_master_step', obj.instanceValues(getIndex(obj.instanceSet, obj.instance)), obj.baudValues(getIndex(obj.baudSet, obj.baud)), obj.frame_idValues(getIndex(obj.frame_idSet, obj.frame_id)), obj.publishValues(getIndex(obj.publishSet, obj.publish)), coder.rref(data), coder.wref(c_response), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_lin_master_step', instanceValue(obj), baudValue(obj), frame_idValue(obj), publishValue(obj), coder.rref(data), coder.wref(c_response), coder.wref(c_status(1)));
             response = c_response;
             status = c_status;
             if obj.InitStatus ~= 0

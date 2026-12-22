@@ -17,14 +17,322 @@ classdef DigitalInput < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         padSet = matlab.system.StringSet({'PA[0] (0)', 'PA[1] (1)', 'PA[2] (2)', 'PA[3] (3)', 'PA[4] (4)', 'PA[5] (5)', 'PA[6] (6)', 'PA[7] (7)', 'PA[8] (8)', 'PA[9] (9)', 'PA[10] (10)', 'PA[11] (11)', 'PA[12] (12)', 'PA[13] (13)', 'PA[14] (14)', 'PA[15] (15)', 'PB[0] (16)', 'PB[1] (17)', 'PB[2] (18)', 'PB[3] (19)', 'PB[4] (20)', 'PB[5] (21)', 'PB[6] (22)', 'PB[7] (23)', 'PB[8] (24)', 'PB[9] (25)', 'PB[10] (26)', 'PB[11] (27)', 'PB[12] (28)', 'PB[13] (29)', 'PB[14] (30)', 'PB[15] (31)', 'PC[0] (32)', 'PC[1] (33)', 'PC[2] (34)', 'PC[3] (35)', 'PC[4] (36)', 'PC[5] (37)', 'PC[6] (38)', 'PC[7] (39)', 'PC[8] (40)', 'PC[9] (41)', 'PC[10] (42)', 'PC[11] (43)', 'PC[12] (44)', 'PC[13] (45)', 'PC[14] (46)', 'PC[15] (47)', 'PD[0] (48)', 'PD[1] (49)', 'PD[2] (50)', 'PD[3] (51)', 'PD[4] (52)', 'PD[5] (53)', 'PD[6] (54)', 'PD[7] (55)', 'PD[8] (56)', 'PD[9] (57)', 'PD[10] (58)', 'PD[11] (59)', 'PD[12] (60)', 'PD[13] (61)', 'PD[14] (62)', 'PD[15] (63)', 'PE[0] (64)', 'PE[1] (65)', 'PE[2] (66)', 'PE[3] (67)', 'PE[4] (68)', 'PE[5] (69)', 'PE[6] (70)', 'PE[7] (71)', 'PE[8] (72)', 'PE[9] (73)', 'PE[10] (74)', 'PE[11] (75)', 'PE[12] (76)', 'PE[13] (77)', 'PE[14] (78)', 'PE[15] (79)', 'PF[0] (80)', 'PF[1] (81)', 'PF[2] (82)', 'PF[3] (83)', 'PF[4] (84)', 'PF[5] (85)', 'PF[6] (86)', 'PF[7] (87)', 'PF[8] (88)', 'PF[9] (89)', 'PF[10] (90)', 'PF[11] (91)', 'PF[12] (92)', 'PF[13] (93)', 'PF[14] (94)', 'PF[15] (95)', 'PG[0] (96)', 'PG[1] (97)', 'PG[2] (98)', 'PG[3] (99)', 'PG[4] (100)', 'PG[5] (101)', 'PG[6] (102)', 'PG[7] (103)', 'PG[8] (104)', 'PG[9] (105)', 'PG[10] (106)', 'PG[11] (107)', 'PG[12] (108)', 'PG[13] (109)', 'PG[14] (110)', 'PG[15] (111)', 'PH[0] (112)', 'PH[1] (113)', 'PH[2] (114)', 'PH[3] (115)', 'PH[4] (116)', 'PH[5] (117)', 'PH[6] (118)', 'PH[7] (119)', 'PH[8] (120)', 'PH[9] (121)', 'PH[10] (122)', 'PH[11] (123)', 'PH[12] (124)', 'PH[13] (125)', 'PH[14] (126)', 'PH[15] (127)', 'PI[0] (128)', 'PI[1] (129)', 'PI[2] (130)', 'PI[3] (131)', 'PI[4] (132)', 'PI[5] (133)', 'PI[6] (134)', 'PI[7] (135)', 'PI[8] (136)', 'PI[9] (137)', 'PI[10] (138)', 'PI[11] (139)', 'PI[12] (140)', 'PI[13] (141)', 'PI[14] (142)', 'PI[15] (143)'})
-        padValues = uint16([0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143])
         pullSet = matlab.system.StringSet({'None', 'Pull-up', 'Pull-down'})
-        pullValues = uint8([0 1 2])
     end
 
     methods
         function obj = DigitalInput(varargin)
             setProperties(obj, nargin, varargin{:});
+        end
+    end
+
+    methods (Hidden)
+        function v = padValue(obj)
+            switch obj.pad
+                case 'PA[0] (0)'
+                    v = uint16(0);
+                case 'PA[1] (1)'
+                    v = uint16(1);
+                case 'PA[2] (2)'
+                    v = uint16(2);
+                case 'PA[3] (3)'
+                    v = uint16(3);
+                case 'PA[4] (4)'
+                    v = uint16(4);
+                case 'PA[5] (5)'
+                    v = uint16(5);
+                case 'PA[6] (6)'
+                    v = uint16(6);
+                case 'PA[7] (7)'
+                    v = uint16(7);
+                case 'PA[8] (8)'
+                    v = uint16(8);
+                case 'PA[9] (9)'
+                    v = uint16(9);
+                case 'PA[10] (10)'
+                    v = uint16(10);
+                case 'PA[11] (11)'
+                    v = uint16(11);
+                case 'PA[12] (12)'
+                    v = uint16(12);
+                case 'PA[13] (13)'
+                    v = uint16(13);
+                case 'PA[14] (14)'
+                    v = uint16(14);
+                case 'PA[15] (15)'
+                    v = uint16(15);
+                case 'PB[0] (16)'
+                    v = uint16(16);
+                case 'PB[1] (17)'
+                    v = uint16(17);
+                case 'PB[2] (18)'
+                    v = uint16(18);
+                case 'PB[3] (19)'
+                    v = uint16(19);
+                case 'PB[4] (20)'
+                    v = uint16(20);
+                case 'PB[5] (21)'
+                    v = uint16(21);
+                case 'PB[6] (22)'
+                    v = uint16(22);
+                case 'PB[7] (23)'
+                    v = uint16(23);
+                case 'PB[8] (24)'
+                    v = uint16(24);
+                case 'PB[9] (25)'
+                    v = uint16(25);
+                case 'PB[10] (26)'
+                    v = uint16(26);
+                case 'PB[11] (27)'
+                    v = uint16(27);
+                case 'PB[12] (28)'
+                    v = uint16(28);
+                case 'PB[13] (29)'
+                    v = uint16(29);
+                case 'PB[14] (30)'
+                    v = uint16(30);
+                case 'PB[15] (31)'
+                    v = uint16(31);
+                case 'PC[0] (32)'
+                    v = uint16(32);
+                case 'PC[1] (33)'
+                    v = uint16(33);
+                case 'PC[2] (34)'
+                    v = uint16(34);
+                case 'PC[3] (35)'
+                    v = uint16(35);
+                case 'PC[4] (36)'
+                    v = uint16(36);
+                case 'PC[5] (37)'
+                    v = uint16(37);
+                case 'PC[6] (38)'
+                    v = uint16(38);
+                case 'PC[7] (39)'
+                    v = uint16(39);
+                case 'PC[8] (40)'
+                    v = uint16(40);
+                case 'PC[9] (41)'
+                    v = uint16(41);
+                case 'PC[10] (42)'
+                    v = uint16(42);
+                case 'PC[11] (43)'
+                    v = uint16(43);
+                case 'PC[12] (44)'
+                    v = uint16(44);
+                case 'PC[13] (45)'
+                    v = uint16(45);
+                case 'PC[14] (46)'
+                    v = uint16(46);
+                case 'PC[15] (47)'
+                    v = uint16(47);
+                case 'PD[0] (48)'
+                    v = uint16(48);
+                case 'PD[1] (49)'
+                    v = uint16(49);
+                case 'PD[2] (50)'
+                    v = uint16(50);
+                case 'PD[3] (51)'
+                    v = uint16(51);
+                case 'PD[4] (52)'
+                    v = uint16(52);
+                case 'PD[5] (53)'
+                    v = uint16(53);
+                case 'PD[6] (54)'
+                    v = uint16(54);
+                case 'PD[7] (55)'
+                    v = uint16(55);
+                case 'PD[8] (56)'
+                    v = uint16(56);
+                case 'PD[9] (57)'
+                    v = uint16(57);
+                case 'PD[10] (58)'
+                    v = uint16(58);
+                case 'PD[11] (59)'
+                    v = uint16(59);
+                case 'PD[12] (60)'
+                    v = uint16(60);
+                case 'PD[13] (61)'
+                    v = uint16(61);
+                case 'PD[14] (62)'
+                    v = uint16(62);
+                case 'PD[15] (63)'
+                    v = uint16(63);
+                case 'PE[0] (64)'
+                    v = uint16(64);
+                case 'PE[1] (65)'
+                    v = uint16(65);
+                case 'PE[2] (66)'
+                    v = uint16(66);
+                case 'PE[3] (67)'
+                    v = uint16(67);
+                case 'PE[4] (68)'
+                    v = uint16(68);
+                case 'PE[5] (69)'
+                    v = uint16(69);
+                case 'PE[6] (70)'
+                    v = uint16(70);
+                case 'PE[7] (71)'
+                    v = uint16(71);
+                case 'PE[8] (72)'
+                    v = uint16(72);
+                case 'PE[9] (73)'
+                    v = uint16(73);
+                case 'PE[10] (74)'
+                    v = uint16(74);
+                case 'PE[11] (75)'
+                    v = uint16(75);
+                case 'PE[12] (76)'
+                    v = uint16(76);
+                case 'PE[13] (77)'
+                    v = uint16(77);
+                case 'PE[14] (78)'
+                    v = uint16(78);
+                case 'PE[15] (79)'
+                    v = uint16(79);
+                case 'PF[0] (80)'
+                    v = uint16(80);
+                case 'PF[1] (81)'
+                    v = uint16(81);
+                case 'PF[2] (82)'
+                    v = uint16(82);
+                case 'PF[3] (83)'
+                    v = uint16(83);
+                case 'PF[4] (84)'
+                    v = uint16(84);
+                case 'PF[5] (85)'
+                    v = uint16(85);
+                case 'PF[6] (86)'
+                    v = uint16(86);
+                case 'PF[7] (87)'
+                    v = uint16(87);
+                case 'PF[8] (88)'
+                    v = uint16(88);
+                case 'PF[9] (89)'
+                    v = uint16(89);
+                case 'PF[10] (90)'
+                    v = uint16(90);
+                case 'PF[11] (91)'
+                    v = uint16(91);
+                case 'PF[12] (92)'
+                    v = uint16(92);
+                case 'PF[13] (93)'
+                    v = uint16(93);
+                case 'PF[14] (94)'
+                    v = uint16(94);
+                case 'PF[15] (95)'
+                    v = uint16(95);
+                case 'PG[0] (96)'
+                    v = uint16(96);
+                case 'PG[1] (97)'
+                    v = uint16(97);
+                case 'PG[2] (98)'
+                    v = uint16(98);
+                case 'PG[3] (99)'
+                    v = uint16(99);
+                case 'PG[4] (100)'
+                    v = uint16(100);
+                case 'PG[5] (101)'
+                    v = uint16(101);
+                case 'PG[6] (102)'
+                    v = uint16(102);
+                case 'PG[7] (103)'
+                    v = uint16(103);
+                case 'PG[8] (104)'
+                    v = uint16(104);
+                case 'PG[9] (105)'
+                    v = uint16(105);
+                case 'PG[10] (106)'
+                    v = uint16(106);
+                case 'PG[11] (107)'
+                    v = uint16(107);
+                case 'PG[12] (108)'
+                    v = uint16(108);
+                case 'PG[13] (109)'
+                    v = uint16(109);
+                case 'PG[14] (110)'
+                    v = uint16(110);
+                case 'PG[15] (111)'
+                    v = uint16(111);
+                case 'PH[0] (112)'
+                    v = uint16(112);
+                case 'PH[1] (113)'
+                    v = uint16(113);
+                case 'PH[2] (114)'
+                    v = uint16(114);
+                case 'PH[3] (115)'
+                    v = uint16(115);
+                case 'PH[4] (116)'
+                    v = uint16(116);
+                case 'PH[5] (117)'
+                    v = uint16(117);
+                case 'PH[6] (118)'
+                    v = uint16(118);
+                case 'PH[7] (119)'
+                    v = uint16(119);
+                case 'PH[8] (120)'
+                    v = uint16(120);
+                case 'PH[9] (121)'
+                    v = uint16(121);
+                case 'PH[10] (122)'
+                    v = uint16(122);
+                case 'PH[11] (123)'
+                    v = uint16(123);
+                case 'PH[12] (124)'
+                    v = uint16(124);
+                case 'PH[13] (125)'
+                    v = uint16(125);
+                case 'PH[14] (126)'
+                    v = uint16(126);
+                case 'PH[15] (127)'
+                    v = uint16(127);
+                case 'PI[0] (128)'
+                    v = uint16(128);
+                case 'PI[1] (129)'
+                    v = uint16(129);
+                case 'PI[2] (130)'
+                    v = uint16(130);
+                case 'PI[3] (131)'
+                    v = uint16(131);
+                case 'PI[4] (132)'
+                    v = uint16(132);
+                case 'PI[5] (133)'
+                    v = uint16(133);
+                case 'PI[6] (134)'
+                    v = uint16(134);
+                case 'PI[7] (135)'
+                    v = uint16(135);
+                case 'PI[8] (136)'
+                    v = uint16(136);
+                case 'PI[9] (137)'
+                    v = uint16(137);
+                case 'PI[10] (138)'
+                    v = uint16(138);
+                case 'PI[11] (139)'
+                    v = uint16(139);
+                case 'PI[12] (140)'
+                    v = uint16(140);
+                case 'PI[13] (141)'
+                    v = uint16(141);
+                case 'PI[14] (142)'
+                    v = uint16(142);
+                case 'PI[15] (143)'
+                    v = uint16(143);
+                otherwise
+                    v = uint16(0);
+            end
+        end
+
+        function v = pullValue(obj)
+            switch obj.pull
+                case 'None'
+                    v = uint8(0);
+                case 'Pull-up'
+                    v = uint8(1);
+                case 'Pull-down'
+                    v = uint8(2);
+                otherwise
+                    v = uint8(0);
+            end
         end
     end
 
@@ -39,14 +347,14 @@ classdef DigitalInput < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_digital_input_init', obj.padValues(getIndex(obj.padSet, obj.pad)), obj.pullValues(getIndex(obj.pullSet, obj.pull)));
+            st = coder.ceval('dk_blk_digital_input_init', padValue(obj), pullValue(obj));
             obj.InitStatus = st;
         end
 
         function [y, status] = stepImpl(obj)
             c_y = zeros(1, 1, 'uint8');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_digital_input_step', obj.padValues(getIndex(obj.padSet, obj.pad)), obj.pullValues(getIndex(obj.pullSet, obj.pull)), coder.wref(c_y(1)), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_digital_input_step', padValue(obj), pullValue(obj), coder.wref(c_y(1)), coder.wref(c_status(1)));
             y = c_y ~= 0;
             status = c_status;
             if obj.InitStatus ~= 0

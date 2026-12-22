@@ -15,12 +15,26 @@ classdef CanStatus < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         moduleSet = matlab.system.StringSet({'FlexCAN_0', 'FlexCAN_1', 'FlexCAN_2'})
-        moduleValues = uint8([0 1 2])
     end
 
     methods
         function obj = CanStatus(varargin)
             setProperties(obj, nargin, varargin{:});
+        end
+    end
+
+    methods (Hidden)
+        function v = moduleValue(obj)
+            switch obj.module
+                case 'FlexCAN_0'
+                    v = uint8(0);
+                case 'FlexCAN_1'
+                    v = uint8(1);
+                case 'FlexCAN_2'
+                    v = uint8(2);
+                otherwise
+                    v = uint8(0);
+            end
         end
     end
 
@@ -35,7 +49,7 @@ classdef CanStatus < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_can_status_init', obj.moduleValues(getIndex(obj.moduleSet, obj.module)));
+            st = coder.ceval('dk_blk_can_status_init', moduleValue(obj));
             obj.InitStatus = st;
         end
 
@@ -44,7 +58,7 @@ classdef CanStatus < devkit_MPC5744P_coder.DriverBlock
             c_rx_err = zeros(1, 1, 'uint8');
             c_bus_off = zeros(1, 1, 'uint8');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_can_status_step', obj.moduleValues(getIndex(obj.moduleSet, obj.module)), coder.wref(c_tx_err(1)), coder.wref(c_rx_err(1)), coder.wref(c_bus_off(1)), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_can_status_step', moduleValue(obj), coder.wref(c_tx_err(1)), coder.wref(c_rx_err(1)), coder.wref(c_bus_off(1)), coder.wref(c_status(1)));
             tx_err = c_tx_err;
             rx_err = c_rx_err;
             bus_off = c_bus_off ~= 0;
