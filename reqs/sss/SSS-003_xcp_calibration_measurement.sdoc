@@ -1,0 +1,222 @@
+[DOCUMENT]
+TITLE: SSS-003 Automatic XCP Calibration and Measurement (Annex A)
+VERSION: 1.2
+
+[TEXT]
+STATEMENT: >>>
+Source: plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md, Annex A. Normative requirements from MPC57xx-XCP-Specification.md revision 1.0 apply independently to both builds; that document is not yet in this repository (see XCP-000).
+
+The model author selects a calibration by using a Simulink.Parameter object and selects a measurement by checking Test point on a signal. A referenced Simulink.Parameter, including subclasses, maps to an A2L CHARACTERISTIC with read and write access. A signal with Test point enabled maps to an A2L MEASUREMENT readable by polling or DAQ. Numeric literals, ordinary workspace variables and unmarked signals produce no A2L entry and no XCP access by default.
+
+Requirements tagged ``derived`` were added during formalization.
+<<<
+
+[[SECTION]]
+TITLE: Scope
+
+[REQUIREMENT]
+UID: XCP-000
+STATUS: Draft
+TAGS: derived
+TITLE: XCP protocol baseline
+STATEMENT: >>>
+The XCP server shall implement the ASAM MCD-1 XCP protocol version and transport layers (at least XCP on CAN and XCP on SxI over UART) stated in MPC57xx-XCP-Specification.md revision 1.0. That specification shall be added to the repository and transcribed into StrictDoc before implementation of the XCP server begins.
+<<<
+RATIONALE: >>>
+Annex A cites an external specification that is not in the repository; protocol version, transports, seed and key, and DAQ resource limits are otherwise unspecified.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-013
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Model discovery
+
+[REQUIREMENT]
+UID: XCP-001
+STATUS: Draft
+TITLE: Parameter reference resolution
+STATEMENT: >>>
+The build shall resolve every parameter reference in the active compiled model hierarchy, including referenced models, linked blocks and active variants. It shall respect model workspace, base workspace, mask and linked data dictionary scoping. Unused definitions and inactive variants are outside the build scope.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-013
+
+[REQUIREMENT]
+UID: XCP-002
+STATUS: Draft
+TITLE: Test point selection
+STATEMENT: >>>
+The build shall select every marked signal by its compiled source port and model instance. Signal naming, logging, connection to an Outport and association with a Simulink.Signal object shall be optional. Branches from one source shall represent one measurement. Distinct instances with independent storage shall remain distinguishable.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-013
+
+[REQUIREMENT]
+UID: XCP-003
+STATUS: Draft
+TITLE: No XCP-specific model artifacts
+STATEMENT: >>>
+The target shall require no XCP-specific blocks, naming prefixes, manual storage class assignments, per-object registration or hand-edited A2L files. Selection shall apply equally to built-in blocks, MATLAB System blocks and S-Functions.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-013
+
+[REQUIREMENT]
+UID: XCP-004
+STATUS: Draft
+TITLE: Stable unique identifiers
+STATEMENT: >>>
+The build shall generate stable, unique identifiers from scoped parameter names and signal labels. For unnamed or colliding signals it shall use model instance, source block identity and output port. It shall record the original model paths. Multiple uses of the same shared calibration shall resolve to one writable value.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-013
+
+[REQUIREMENT]
+UID: XCP-004-1
+STATUS: Draft
+TAGS: derived
+TITLE: Identifier derivation independent of path
+STATEMENT: >>>
+The identifier derivation rule shall use only model-level information and the stable block ID of DP-002-1, never a library path, so that Path A and Path B builds of the same model yield identical A2L identifiers.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-004
+- TYPE: Parent
+  VALUE: DP-002-1
+
+[REQUIREMENT]
+UID: XCP-004-2
+STATUS: Draft
+TAGS: derived
+TITLE: A2L identifier length and character set
+STATEMENT: >>>
+Generated identifiers shall satisfy the ASAP2 identifier character set and length limits. Where truncation is required, a deterministic hash suffix shall preserve uniqueness, and the full model path shall be kept in the manifest.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-004
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Generated code and execution
+
+[REQUIREMENT]
+UID: XCP-005
+STATUS: Draft
+TITLE: Writable calibration storage
+STATEMENT: >>>
+Each calibration shall have addressable writable storage initialized from its model value at cold start. The generated code shall observe accepted updates by the next applicable execution after commit. Inlining, constant folding and cached derived values shall preserve this behavior. Writes shall be volatile across power cycles unless a separate persistence feature is enabled.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-013
+
+[REQUIREMENT]
+UID: XCP-006
+STATUS: Draft
+TITLE: Addressable test point storage and coherent DAQ
+STATEMENT: >>>
+The target shall preserve addressable storage for every test point through optimization and linking. Its value shall represent the last completed execution of its producer. DAQ shall capture coherent values after the producer updates them, using the corresponding task or event. A disabled producer shall retain its last value without generating a false update.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-013
+
+[REQUIREMENT]
+UID: XCP-007
+STATUS: Draft
+TITLE: Target-side access enforcement
+STATEMENT: >>>
+The XCP server shall enforce access rights on the target. It shall reject writes to measurements, out-of-bounds transfers and writes outside designated calibration storage. It shall validate declared limits and type constraints before committing writes. Multiword and aggregate updates shall be staged or synchronized so a task cannot consume a partial value.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-013
+
+[REQUIREMENT]
+UID: XCP-007-1
+STATUS: Draft
+TAGS: derived
+TITLE: XCP server resource budget
+STATEMENT: >>>
+The XCP server shall have build-time bounds on DAQ lists, ODT entries, command buffer size and CPU time per event, and shall reject a configuration that exceeds them during the build. Its worst-case execution time per event shall be included in the DP-014 timing evidence.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-006
+- TYPE: Parent
+  VALUE: DP-010-1
+
+[REQUIREMENT]
+UID: XCP-008
+STATUS: Draft
+TITLE: Untunable objects fail the build
+STATEMENT: >>>
+If an object controls a compile-time property such as array size, or its declared storage prevents runtime tuning, the build shall fail with the object name, consuming block and reason. The target shall never silently omit a required object or publish a writable copy that the application ignores.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-013
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Build outputs and verification
+
+[REQUIREMENT]
+UID: XCP-009
+STATUS: Draft
+TITLE: ELF, A2L and manifest per build
+STATEMENT: >>>
+Each successful build shall deliver a matching firmware ELF, A2L file and machine-readable XCP manifest. The manifest shall map every selected model object to its A2L identifier, access rights, final address, byte length, type, shape and applicable acquisition event, and shall identify the firmware build and transport settings.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-013
+
+[REQUIREMENT]
+UID: XCP-010
+STATUS: Draft
+TITLE: A2L resolved against final ELF
+STATEMENT: >>>
+The A2L generator shall resolve addresses against the final linked ELF and preserve target byte order, signedness, dimensions, layout, units, scaling, enumeration labels and declared limits where applicable. Structured values may use multiple entries if the manifest maps every leaf to its parent. The generator shall reject unsupported representations.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-013
+
+[REQUIREMENT]
+UID: XCP-010-1
+STATUS: Draft
+TAGS: derived
+TITLE: Firmware identity in A2L and target
+STATEMENT: >>>
+The A2L shall carry an EPK or equivalent build identifier that is also stored at a fixed address in the ELF and readable over XCP, so that a client can detect an A2L that does not match the running firmware.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-010
+- TYPE: Parent
+  VALUE: XCP-011
+
+[REQUIREMENT]
+UID: XCP-011
+STATUS: Draft
+TITLE: Inventory consistency check
+STATEMENT: >>>
+Before releasing artifacts, the build shall compare the discovered model inventory with the manifest, A2L and linked storage. Missing entries, unresolved addresses, ambiguous identifiers, conflicting access rights and stale build identifiers shall fail the build. Diagnostics shall identify the affected model element and corrective action.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-013
+
+[[/SECTION]]
