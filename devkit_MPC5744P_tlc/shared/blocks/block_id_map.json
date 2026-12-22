@@ -139,6 +139,12 @@
       "name": "sent_receive",
       "tlc": "devkit_MPC5744P_tlc/SENT Receive",
       "coder": "devkit_MPC5744P_coder/SENT Receive"
+    },
+    {
+      "id": "DK-0022",
+      "name": "edma_transfer",
+      "tlc": "devkit_MPC5744P_tlc/eDMA Transfer",
+      "coder": "devkit_MPC5744P_coder/eDMA Transfer"
     }
   ]
 }

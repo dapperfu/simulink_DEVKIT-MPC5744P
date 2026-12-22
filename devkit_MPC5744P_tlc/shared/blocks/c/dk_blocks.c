@@ -358,3 +358,19 @@ void dk_blk_sent_receive_step(uint8_t channel, uint8_t nibbles[6], uint8_t *fres
 {
     *status = (uint8_t)dk_sent_read(channel, nibbles, fresh);
 }
+
+/*
+ * Purpose: DK-0022 eDMA Transfer block: copies data to out by DMA in steps where start is true and
+ *          holds out otherwise.
+ * Reference: Req: HW-11, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+uint8_t dk_blk_edma_transfer_init(uint8_t channel)
+{
+    return (uint8_t)dk_edma_init(channel);
+}
+
+void dk_blk_edma_transfer_step(uint8_t channel, uint8_t start, const uint8_t data[8], uint8_t out[8],
+                               uint8_t *done, uint8_t *status)
+{
+    *status = (uint8_t)dk_edma_copy8(channel, start, data, out, done);
+}
