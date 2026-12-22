@@ -25,18 +25,19 @@ p.addParameter('With', {});
 p.parse(varargin{:});
 opts = p.Results;
 opts.Vectors = cellstr(opts.Vectors);
-work = fullfile(tempdir, 'devkit_coder_harness');
-if ~isfolder(work)
-    mkdir(work);
-end
+% A fresh folder and model name per run: concurrent runs, in one MATLAB or
+% several, must never share a generated simulation target. The run works in
+% that folder, so the default Simulink cache (the current folder) is private
+% to it; the global Simulink.fileGenControl setting is left alone because
+% other runs in the same MATLAB read it.
+[~, tag] = fileparts(tempname);
+work = fullfile(tempdir, ['devkit_coder_harness_' tag]);
+mkdir(work);
 old = cd(work);
-restoreDir = onCleanup(@() cd(old));
-mdl = 'dk_harness';
-if bdIsLoaded(mdl)
-    close_system(mdl, 0);
-end
+mdl = ['dk_h_' lower(tag(end-11:end))];
 new_system(mdl);
-closeModel = onCleanup(@() close_system(mdl, 0));
+% One cleanup, in a fixed order: close the model, leave the folder, remove it.
+done = onCleanup(@() endRun(mdl, old, work));
 blk = [mdl '/DUT'];
 add_block('simulink/User-Defined Functions/MATLAB System', blk, 'System', className);
 names = fieldnames(params);
@@ -123,4 +124,13 @@ result.trace = '';
 if isfile(traceFile)
     result.trace = fileread(traceFile);
 end
+end
+
+function endRun(mdl, old, work)
+% Undo one harness run in order: model, current folder, work folder.
+if bdIsLoaded(mdl)
+    close_system(mdl, 0);
+end
+cd(old);
+rmdir(work, 's');
 end
