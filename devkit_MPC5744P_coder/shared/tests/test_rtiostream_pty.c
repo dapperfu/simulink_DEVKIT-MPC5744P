@@ -65,7 +65,7 @@ int main(void)
     for (i = 0; i < 300; i++) { out[i] = (uint8_t)i; }
     CHECK(rtIOStreamSend(0, out, 300U, &n) == RTIOSTREAM_NO_ERROR && n == 300U);
     total = 0U;
-    for (i = 0; (i < 50) && (total < 300U); i++) {
+    for (i = 0; (i < 1000) && (total < 300U); i++) {
         CHECK(rtIOStreamRecv(0, &in[total], 300U - total, &n) == RTIOSTREAM_NO_ERROR);
         total += n;
     }

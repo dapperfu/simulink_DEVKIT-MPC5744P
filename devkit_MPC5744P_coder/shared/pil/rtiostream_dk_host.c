@@ -111,7 +111,8 @@ int rtIOStreamRecv(int streamID, void *dst, size_t size, size_t *sizeRecvd)
     uint32_t got = 0U;
     *sizeRecvd = 0U;
     if ((streamID != 0) || !g_open) { return RTIOSTREAM_ERROR; }
-    if (dk_pil_stream_recv(&g_stream, (uint8_t *)dst, (uint32_t)size, &got, g_stream.timeout_ms) != DK_PIL_OK) {
+    /* Short poll: rtiostream callers loop on zero-length reads, so recv must not block for the full timeout. */
+    if (dk_pil_stream_recv(&g_stream, (uint8_t *)dst, (uint32_t)size, &got, 10U) != DK_PIL_OK) {
         return RTIOSTREAM_ERROR;
     }
     *sizeRecvd = got;
