@@ -12,6 +12,7 @@ classdef XcpDiscoveryTest < matlab.unittest.TestCase
         function addPaths(tc)
             root = fileparts(fileparts(mfilename('fullpath')));
             tc.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+            tc.applyFixture(matlab.unittest.fixtures.PathFixture(fullfile(root, 'shared', 'xcp')));
             tc.applyFixture(matlab.unittest.fixtures.WorkingFolderFixture);
         end
     end
@@ -71,13 +72,13 @@ classdef XcpDiscoveryTest < matlab.unittest.TestCase
         end
 
         function longNamesGetDeterministicHash(tc)
-            a = devkit_MPC5744P_coder.xcp.identifier({'m', repmat('x', 1, 40)}, 32);
-            b = devkit_MPC5744P_coder.xcp.identifier({'m', repmat('x', 1, 40)}, 32);
-            c = devkit_MPC5744P_coder.xcp.identifier({'m', [repmat('x', 1, 39) 'y']}, 32);
+            a = dk_xcp.identifier({'m', repmat('x', 1, 40)}, 32);
+            b = dk_xcp.identifier({'m', repmat('x', 1, 40)}, 32);
+            c = dk_xcp.identifier({'m', [repmat('x', 1, 39) 'y']}, 32);
             tc.verifyEqual(numel(a), 32);
             tc.verifyEqual(a, b);
             tc.verifyNotEqual(a, c);
-            tc.verifyEqual(devkit_MPC5744P_coder.xcp.identifier({'1bad name'}), '_1bad_name');
+            tc.verifyEqual(dk_xcp.identifier({'1bad name'}), '_1bad_name');
         end
 
         function manifestListsEveryObject(tc)

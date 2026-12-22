@@ -16,15 +16,17 @@ for k = 1:size(info.products, 1)
         devkit_MPC5744P_coder_diag('missingProduct', info.products{k, 1});
     end
 end
-required = {'+devkit_MPC5744P_coder/DriverBlock.m', 'shared/drivers/include/dk_drivers.h', ...
-    'shared/drivers/host/dk_host.c', 'shared/drivers/target/dk_target_mpc5744p.c', ...
-    'shared/blocks/block_interfaces.json', 'shared/blocks/block_id_map.json', 'shared/board/board_map.json'};
+required = {'+devkit_MPC5744P_coder/DriverBlock.m', 'shared/drivers/include/dk_hal.h', ...
+    'shared/drivers/host/dk_hal_host.c', 'shared/drivers/target/dk_hal_mpc5744p.c', ...
+    'shared/blocks/devkit_blocks.json', 'shared/blocks/block_id_map.json', 'shared/blocks/c/dk_blocks.c', ...
+    'shared/blocks/c/dk_board.h', 'shared/xcp/+dk_xcp/identifier.m', 'src/dk_coder_release.c'};
 for k = 1:numel(required)
     if ~isfile(fullfile(root, required{k}))
         devkit_MPC5744P_coder_diag('missingFile', fullfile(root, required{k}));
     end
 end
-folders = {root, fullfile(root, 'tools')};
+% shared/xcp holds the shared A2L name rule (dk_xcp.identifier, XCP-004-1).
+folders = {root, fullfile(root, 'tools'), fullfile(root, 'shared', 'xcp')};
 current = strsplit(path, pathsep);
 added = folders(~ismember(folders, current));
 if ~isempty(added)

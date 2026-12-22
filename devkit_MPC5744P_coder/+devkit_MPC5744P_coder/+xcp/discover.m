@@ -22,7 +22,7 @@ for k = 1:numel(vars)
     end
     scope = scopeOf(v);
     inv(end + 1) = struct('kind', 'calibration', ... %#ok<AGROW>
-        'id', devkit_MPC5744P_coder.xcp.identifier(nonEmpty({scope, v.Name})), ...
+        'id', dk_xcp.identifier(nonEmpty({scope, v.Name})), ...
         'access', 'read-write', 'name', v.Name, 'scope', scope, 'modelPath', v.Source, ...
         'users', {v.Users}, 'blockId', '', 'port', 0);
 end
@@ -79,7 +79,7 @@ if isempty(label)
 else
     parts = {model, label};
 end
-e = struct('kind', 'measurement', 'id', devkit_MPC5744P_coder.xcp.identifier(nonEmpty(parts)), ...
+e = struct('kind', 'measurement', 'id', dk_xcp.identifier(nonEmpty(parts)), ...
     'access', 'read', 'name', label, 'scope', model, 'modelPath', blk, ...
     'users', {{blk}}, 'blockId', bid, 'port', port);
 end
@@ -105,7 +105,7 @@ for d = find(accumarray(j(:), 1) > 1)'
     for k = find(j(:)' == d)
         if strcmp(inv(k).kind, 'measurement')
             sid = strrep(Simulink.ID.getSID(inv(k).modelPath), ':', '_');
-            inv(k).id = devkit_MPC5744P_coder.xcp.identifier(nonEmpty( ...
+            inv(k).id = dk_xcp.identifier(nonEmpty( ...
                 {inv(k).scope, inv(k).name, inv(k).blockId, sid, sprintf('out%d', inv(k).port)}));
         end
     end
