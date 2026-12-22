@@ -4,7 +4,7 @@ function info = devkit_MPC5744P_coder_support()
 % Rationale: Data, not code, so setup and documentation read one declaration.
 % Reference: Req: DP-012-1, DP-012-6, plans/20261222_125823_path-b-system-object-target.md
 % Minimum supported release; later releases are supported unless listed below.
-info.minRelease = '2018b';
+info.minRelease = '2018a';
 info.minVersion = '9.5';
 info.testedReleases = {'2026b'};
 % {display name, license feature, ver() name}
