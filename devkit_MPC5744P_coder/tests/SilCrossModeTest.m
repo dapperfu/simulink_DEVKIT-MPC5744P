@@ -19,7 +19,7 @@ classdef SilCrossModeTest < matlab.unittest.TestCase
 
     methods (TestClassSetup)
         function needsEmbeddedCoder(tc)
-            tc.assumeTrue(license('test', 'RTW_Embedded_Coder') == 1, 'Embedded Coder not licensed here');
+            tc.assumeTrue(license('test', 'RTW_Embedded_Coder') == 1 && ~isempty(which('ert.tlc')), 'Embedded Coder not licensed or not installed here');
             root = fileparts(fileparts(mfilename('fullpath')));
             tc.applyFixture(matlab.unittest.fixtures.PathFixture(root));
             tc.applyFixture(matlab.unittest.fixtures.PathFixture(fullfile(root, 'tools')));

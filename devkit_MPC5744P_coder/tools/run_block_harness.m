@@ -87,7 +87,7 @@ setenv('DK_HOST_STIM', vecFile);
 setenv('DK_HOST_TRACE', traceFile);
 restoreEnv = onCleanup(@() setenv('DK_HOST_STIM', oldVec));
 restoreEnv2 = onCleanup(@() setenv('DK_HOST_TRACE', oldTrace));
-out = sim(mdl);
+out = sim(mdl, 'ReturnWorkspaceOutputs', 'on');
 result.outputs = cell(1, numel(ph.Outport));
 for k = 1:numel(ph.Outport)
     d = out.logsout.get(sprintf('out%d', k)).Values.Data;
