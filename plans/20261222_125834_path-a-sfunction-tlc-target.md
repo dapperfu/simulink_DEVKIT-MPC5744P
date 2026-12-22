@@ -54,7 +54,7 @@ session, so each has a default that this Build follows. Answers can change them.
 - [x] Generated S-Functions and TLC for the core blocks; MEX build script (rtwmakecfg).
 - [x] Library `devkit_MPC5744P_tlc.slx` built by script (LIB-001, LIB-002, slblocks).
 - [x] `devkit_MPC5744P_init.m` and cleanup (LIB-003, LIB-003-1, LIB-003-2, DP-012-1).
-- [ ] `devkit_MPC5744P_package.m` with manifest (PKG-001, PKG-001-1).
+- [x] `devkit_MPC5744P_package.m` with manifest (PKG-001, PKG-001-1).
 - [ ] Resource allocation check and resource report (DP-009, DP-009-1).
 - [ ] Tests: init, package, library, simulation, host SIL via GRT build, PIL protocol (ST-01..03, PK-02, PK-04).
 - [ ] PIL host harness for CAN and UART, results PENDING (PIL-001..007, PT-01..04).
