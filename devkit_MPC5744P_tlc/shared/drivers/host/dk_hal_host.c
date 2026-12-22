@@ -1,0 +1,404 @@
+/*
+ * Purpose: Deterministic host implementation of dk_hal.h for normal simulation and SIL.
+ * Rationale: Inputs come from a dkvec v1 stimulus file and every driver call is written to a
+ *            dkvec v1 trace, so S-Function simulation and the host SIL executable produce
+ *            comparable traces from the same vectors, with no target register access.
+ * Assumptions: One thread; the stimulus file is small enough for the static table.
+ * Constraints: Resource read counters restart when dk_host_reset() runs or the file changes.
+ * Reference: Req: DP-011, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: SIL-002, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: SIL-002-1, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: SIL-003-1, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+#include "dk_hal.h"
+#include "dk_hal_host.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAX_REC 4096
+#define MAX_KEYS 256
+#define KEY_LEN 32
+#define VAL_LEN 160
+
+typedef struct { uint32_t k; char key[KEY_LEN]; char val[VAL_LEN]; } rec_t;
+typedef struct { char key[KEY_LEN]; uint32_t count; } ctr_t;
+
+static rec_t g_rec[MAX_REC];
+static uint32_t g_nrec;
+static ctr_t g_ctr[MAX_KEYS];
+static uint32_t g_nctr;
+static int g_loaded;
+static char g_stim_path[512];
+
+static uint8_t g_gpio_dir[DK_GPIO_PAD_MAX + 1U];
+static uint8_t g_gpio_init[DK_GPIO_PAD_MAX + 1U];
+static uint8_t g_gpio_out[DK_GPIO_PAD_MAX + 1U];
+static uint8_t g_adc_on[DK_ADC_MODULES];
+static uint8_t g_can_on[DK_CAN_MODULES];
+static uint8_t g_uart_on[DK_UART_INSTANCES];
+static uint32_t g_pit_period[DK_PIT_CHANNELS];
+static uint32_t g_pit_elapsed[DK_PIT_CHANNELS];
+static uint32_t g_stm;
+
+static void trace(const char *kind, const char *key, const char *val)
+{
+    const char *path = getenv("DK_HOST_TRACE");
+    FILE *f;
+    if ((path == NULL) || (path[0] == '\0')) { return; }
+    f = fopen(path, "a");
+    if (f == NULL) { return; }
+    { uint32_t n = dk_host_count(key); fprintf(f, "%u,%s:%s,%s\n", (unsigned)((n > 0U) ? (n - 1U) : 0U), kind, key, val); }
+    fclose(f);
+}
+
+static void load(void)
+{
+    const char *path = getenv("DK_HOST_STIM");
+    FILE *f;
+    char line[256];
+    if (path == NULL) { path = ""; }
+    if (g_loaded && (strcmp(path, g_stim_path) == 0)) { return; }
+    dk_host_reset();
+    strncpy(g_stim_path, path, sizeof(g_stim_path) - 1U);
+    g_loaded = 1;
+    if (path[0] == '\0') { return; }
+    f = fopen(path, "r");
+    if (f == NULL) { return; }
+    while ((fgets(line, sizeof(line), f) != NULL) && (g_nrec < MAX_REC)) {
+        rec_t *r = &g_rec[g_nrec];
+        char *c1;
+        char *c2;
+        if ((line[0] == '#') || (line[0] == '\n')) { continue; }
+        c1 = strchr(line, ',');
+        if (c1 == NULL) { continue; }
+        c2 = strchr(c1 + 1, ',');
+        if (c2 == NULL) { continue; }
+        *c1 = '\0'; *c2 = '\0';
+        r->k = (uint32_t)strtoul(line, NULL, 10);
+        strncpy(r->key, c1 + 1, KEY_LEN - 1U);
+        strncpy(r->val, c2 + 1, VAL_LEN - 1U);
+        r->val[strcspn(r->val, "\r\n")] = '\0';
+        g_nrec++;
+    }
+    fclose(f);
+}
+
+static ctr_t *counter(const char *key)
+{
+    uint32_t i;
+    for (i = 0U; i < g_nctr; i++) {
+        if (strcmp(g_ctr[i].key, key) == 0) { return &g_ctr[i]; }
+    }
+    if (g_nctr >= MAX_KEYS) { return NULL; }
+    strncpy(g_ctr[g_nctr].key, key, KEY_LEN - 1U);
+    g_ctr[g_nctr].count = 0U;
+    return &g_ctr[g_nctr++];
+}
+
+uint32_t dk_host_count(const char *key)
+{
+    ctr_t *c = counter(key);
+    return (c == NULL) ? 0U : c->count;
+}
+
+/* Value of key held at read count k: last record with record.k <= k. */
+static const char *lookup(const char *key, uint32_t k)
+{
+    const char *v = NULL;
+    uint32_t best = 0U;
+    uint32_t i;
+    for (i = 0U; i < g_nrec; i++) {
+        if ((strcmp(g_rec[i].key, key) == 0) && (g_rec[i].k <= k) && ((v == NULL) || (g_rec[i].k >= best))) {
+            v = g_rec[i].val; best = g_rec[i].k;
+        }
+    }
+    return v;
+}
+
+/* Record of key at exactly read count k (one-shot events such as faults). */
+static const char *lookup_exact(const char *key, uint32_t k)
+{
+    uint32_t i;
+    for (i = 0U; i < g_nrec; i++) {
+        if ((g_rec[i].k == k) && (strcmp(g_rec[i].key, key) == 0)) { return g_rec[i].val; }
+    }
+    return NULL;
+}
+
+/* Reads advance the resource counter; a fault.<key> record at exactly that count overrides the status once. */
+static const char *take(const char *key, dk_status_t *fault)
+{
+    char fkey[KEY_LEN];
+    const char *v;
+    const char *fv;
+    ctr_t *c;
+    load();
+    c = counter(key);
+    if (c == NULL) { *fault = DK_E_DEVICE; return NULL; }
+    v = lookup(key, c->count);
+    (void)snprintf(fkey, sizeof(fkey), "fault.%s", key);
+    fv = lookup_exact(fkey, c->count);
+    *fault = (fv == NULL) ? DK_OK : (dk_status_t)strtoul(fv, NULL, 10);
+    c->count++;
+    return v;
+}
+
+static dk_status_t injected(const char *key)
+{
+    dk_status_t f;
+    (void)take(key, &f);
+    return f;
+}
+
+void dk_host_reset(void)
+{
+    memset(g_ctr, 0, sizeof(g_ctr)); g_nctr = 0U;
+    g_nrec = 0U; g_loaded = 0; g_stim_path[0] = '\0';
+    memset(g_gpio_dir, 0xFF, sizeof(g_gpio_dir));
+    memset(g_gpio_init, 0, sizeof(g_gpio_init));
+    memset(g_gpio_out, 0, sizeof(g_gpio_out));
+    memset(g_adc_on, 0, sizeof(g_adc_on));
+    memset(g_can_on, 0, sizeof(g_can_on));
+    memset(g_uart_on, 0, sizeof(g_uart_on));
+    memset(g_pit_period, 0, sizeof(g_pit_period));
+    memset(g_pit_elapsed, 0, sizeof(g_pit_elapsed));
+    g_stm = 0U;
+}
+
+static void hex(const uint8_t *d, uint16_t n, char *out, size_t cap)
+{
+    uint16_t i;
+    out[0] = '\0';
+    for (i = 0U; (i < n) && (((size_t)i * 2U + 3U) < cap); i++) {
+        (void)snprintf(&out[i * 2U], 3U, "%02X", d[i]);
+    }
+}
+
+static uint16_t unhex(const char *s, uint8_t *d, uint16_t max)
+{
+    uint16_t n = 0U;
+    while ((s[0] != '\0') && (s[1] != '\0') && (n < max)) {
+        char b[3] = { s[0], s[1], '\0' };
+        d[n++] = (uint8_t)strtoul(b, NULL, 16);
+        s += 2;
+    }
+    return n;
+}
+
+dk_status_t dk_gpio_init(uint16_t pad, dk_dir_t dir, dk_pull_t pull, uint8_t init_level)
+{
+    char key[KEY_LEN];
+    char val[16];
+    if ((pad > DK_GPIO_PAD_MAX) || (pull > DK_PULL_DOWN) || (dir > DK_DIR_OUT)) { return DK_E_PARAM; }
+    load();
+    g_gpio_dir[pad] = (uint8_t)dir;
+    g_gpio_init[pad] = (uint8_t)(init_level != 0U);
+    g_gpio_out[pad] = g_gpio_init[pad];
+    (void)snprintf(key, sizeof(key), "gpio.%u.init", (unsigned)pad);
+    (void)snprintf(val, sizeof(val), "%u%u%u", (unsigned)dir, (unsigned)pull, (unsigned)g_gpio_out[pad]);
+    trace("w", key, val);
+    return DK_OK;
+}
+
+dk_status_t dk_gpio_write(uint16_t pad, uint8_t level)
+{
+    char key[KEY_LEN];
+    dk_status_t f;
+    if (pad > DK_GPIO_PAD_MAX) { return DK_E_PARAM; }
+    if (g_gpio_dir[pad] != (uint8_t)DK_DIR_OUT) { return DK_E_DIR; }
+    (void)snprintf(key, sizeof(key), "gpio.%u", (unsigned)pad);
+    f = injected(key);
+    if (f != DK_OK) { return f; }
+    g_gpio_out[pad] = (uint8_t)(level != 0U);
+    trace("w", key, (g_gpio_out[pad] != 0U) ? "1" : "0");
+    return DK_OK;
+}
+
+dk_status_t dk_gpio_read(uint16_t pad, uint8_t *level)
+{
+    char key[KEY_LEN];
+    dk_status_t f;
+    const char *v;
+    if ((pad > DK_GPIO_PAD_MAX) || (level == NULL)) { return DK_E_PARAM; }
+    if (g_gpio_dir[pad] == 0xFFU) { return DK_E_DIR; }
+    (void)snprintf(key, sizeof(key), "gpio.%u", (unsigned)pad);
+    v = take(key, &f);
+    if (f != DK_OK) { return f; }
+    if (g_gpio_dir[pad] == (uint8_t)DK_DIR_OUT) {
+        *level = g_gpio_out[pad];
+    } else {
+        *level = (v == NULL) ? 0U : (uint8_t)(strtoul(v, NULL, 10) != 0UL);
+    }
+    trace("r", key, (*level != 0U) ? "1" : "0");
+    return DK_OK;
+}
+
+dk_status_t dk_adc_init(uint8_t module)
+{
+    if (module >= DK_ADC_MODULES) { return DK_E_PARAM; }
+    g_adc_on[module] = 1U;
+    return DK_OK;
+}
+
+dk_status_t dk_adc_read(uint8_t module, uint8_t channel, uint16_t *raw)
+{
+    char key[KEY_LEN];
+    char val[8];
+    dk_status_t f;
+    const char *v;
+    unsigned long x;
+    if ((module >= DK_ADC_MODULES) || (channel >= DK_ADC_CHANNELS) || (raw == NULL)) { return DK_E_PARAM; }
+    if (g_adc_on[module] == 0U) { return DK_E_DEVICE; }
+    (void)snprintf(key, sizeof(key), "adc.%u.%u", (unsigned)module, (unsigned)channel);
+    v = take(key, &f);
+    if (f != DK_OK) { return f; }
+    x = (v == NULL) ? 0UL : strtoul(v, NULL, 10);
+    *raw = (uint16_t)((x > 4095UL) ? 4095UL : x);
+    (void)snprintf(val, sizeof(val), "%u", (unsigned)*raw);
+    trace("r", key, val);
+    return DK_OK;
+}
+
+dk_status_t dk_pit_init(uint8_t channel, uint32_t period_ticks)
+{
+    if ((channel >= DK_PIT_CHANNELS) || (period_ticks == 0U)) { return DK_E_PARAM; }
+    g_pit_period[channel] = period_ticks;
+    g_pit_elapsed[channel] = 0U;
+    return DK_OK;
+}
+
+/* Host time model: each read advances the counter by one period (one sample hit). */
+dk_status_t dk_pit_read(uint8_t channel, uint32_t *elapsed)
+{
+    if ((channel >= DK_PIT_CHANNELS) || (elapsed == NULL)) { return DK_E_PARAM; }
+    if (g_pit_period[channel] == 0U) { return DK_E_DEVICE; }
+    *elapsed = g_pit_elapsed[channel];
+    g_pit_elapsed[channel] += g_pit_period[channel];
+    return DK_OK;
+}
+
+dk_status_t dk_stm_init(void) { g_stm = 0U; return DK_OK; }
+
+dk_status_t dk_stm_read(uint32_t *count)
+{
+    dk_status_t f;
+    const char *v;
+    if (count == NULL) { return DK_E_PARAM; }
+    v = take("stm", &f);
+    if (f != DK_OK) { return f; }
+    if (v != NULL) { g_stm = (uint32_t)strtoul(v, NULL, 10); }
+    *count = g_stm;
+    g_stm++;
+    return DK_OK;
+}
+
+dk_status_t dk_can_init(uint8_t module, uint32_t bitrate)
+{
+    if ((module >= DK_CAN_MODULES) || (bitrate == 0U) || (bitrate > 1000000U)) { return DK_E_PARAM; }
+    g_can_on[module] = 1U;
+    return DK_OK;
+}
+
+dk_status_t dk_can_tx(uint8_t module, uint32_t id, uint8_t extended, uint8_t dlc, const uint8_t data[8])
+{
+    char key[KEY_LEN];
+    char val[40];
+    char h[20];
+    dk_status_t f;
+    uint32_t idmax = (extended != 0U) ? 0x1FFFFFFFU : 0x7FFU;
+    if ((module >= DK_CAN_MODULES) || (dlc > 8U) || (id > idmax) || (data == NULL)) { return DK_E_PARAM; }
+    if (g_can_on[module] == 0U) { return DK_E_DEVICE; }
+    (void)snprintf(key, sizeof(key), "can.%u.tx", (unsigned)module);
+    f = injected(key);
+    if (f != DK_OK) { return f; }
+    hex(data, dlc, h, sizeof(h));
+    (void)snprintf(val, sizeof(val), "%lX:%u:%s", (unsigned long)id, (unsigned)extended, h);
+    trace("w", key, val);
+    return DK_OK;
+}
+
+/* Stimulus value for can.<m>.rx is "<hexid>:<hexdata>"; a frame is fresh on the read where its record starts. */
+dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t data[8], uint8_t *dlc, uint8_t *fresh)
+{
+    char key[KEY_LEN];
+    char val[8];
+    dk_status_t f;
+    const char *v;
+    uint32_t k;
+    uint32_t i;
+    if ((module >= DK_CAN_MODULES) || (data == NULL) || (dlc == NULL) || (fresh == NULL)) { return DK_E_PARAM; }
+    if (g_can_on[module] == 0U) { return DK_E_DEVICE; }
+    (void)snprintf(key, sizeof(key), "can.%u.rx", (unsigned)module);
+    load();
+    k = dk_host_count(key);
+    v = take(key, &f);
+    *fresh = 0U;
+    if (f != DK_OK) { return f; }
+    for (i = 0U; (v != NULL) && (i < g_nrec); i++) {
+        if ((g_rec[i].k == k) && (strcmp(g_rec[i].key, key) == 0)) {
+            char *colon = NULL;
+            uint32_t rid = (uint32_t)strtoul(v, &colon, 16);
+            if (((rid & mask) == (id & mask)) && (colon != NULL) && (*colon == ':')) {
+                memset(data, 0, 8U);
+                *dlc = (uint8_t)unhex(colon + 1, data, 8U);
+                *fresh = 1U;
+            }
+        }
+    }
+    (void)snprintf(val, sizeof(val), "%u", (unsigned)*fresh);
+    trace("r", key, val);
+    return DK_OK;
+}
+
+dk_status_t dk_uart_init(uint8_t instance, uint32_t baud)
+{
+    if ((instance >= DK_UART_INSTANCES) || (baud < 1200U) || (baud > 2000000U)) { return DK_E_PARAM; }
+    g_uart_on[instance] = 1U;
+    return DK_OK;
+}
+
+dk_status_t dk_uart_tx(uint8_t instance, const uint8_t *data, uint16_t len, uint16_t *sent)
+{
+    char key[KEY_LEN];
+    char h[DK_UART_BUF * 2U + 1U];
+    dk_status_t f;
+    if ((instance >= DK_UART_INSTANCES) || (data == NULL) || (sent == NULL) || (len > DK_UART_BUF)) { return DK_E_PARAM; }
+    if (g_uart_on[instance] == 0U) { return DK_E_DEVICE; }
+    (void)snprintf(key, sizeof(key), "uart.%u.tx", (unsigned)instance);
+    *sent = 0U;
+    f = injected(key);
+    if (f != DK_OK) { return f; }
+    hex(data, len, h, sizeof(h));
+    trace("w", key, h);
+    *sent = len;
+    return DK_OK;
+}
+
+dk_status_t dk_uart_rx(uint8_t instance, uint8_t *buf, uint16_t max, uint16_t *count)
+{
+    char key[KEY_LEN];
+    char val[8];
+    dk_status_t f;
+    const char *v;
+    uint32_t k;
+    uint32_t i;
+    if ((instance >= DK_UART_INSTANCES) || (buf == NULL) || (count == NULL)) { return DK_E_PARAM; }
+    if (g_uart_on[instance] == 0U) { return DK_E_DEVICE; }
+    (void)snprintf(key, sizeof(key), "uart.%u.rx", (unsigned)instance);
+    load();
+    k = dk_host_count(key);
+    v = take(key, &f);
+    *count = 0U;
+    if (f != DK_OK) { return f; }
+    for (i = 0U; (v != NULL) && (i < g_nrec); i++) {
+        if ((g_rec[i].k == k) && (strcmp(g_rec[i].key, key) == 0)) {
+            if ((strlen(v) / 2U) > (size_t)max) { *count = unhex(v, buf, max); return DK_E_OVERFLOW; }
+            *count = unhex(v, buf, max);
+        }
+    }
+    (void)snprintf(val, sizeof(val), "%u", (unsigned)*count);
+    trace("r", key, val);
+    return DK_OK;
+}
