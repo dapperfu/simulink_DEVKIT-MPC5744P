@@ -159,7 +159,7 @@ classdef tSil < matlab.unittest.TestCase
                 delete(f);
             end
             setenv('DK_HOST_TRACE', f);
-            out = sim(m);
+            out = sim(m, 'ReturnWorkspaceOutputs', 'on');   % R2018a returns a SimulationOutput only when asked
             setenv('DK_HOST_TRACE', '');
             y = out.yout;
             trace = fileread(f);
