@@ -65,7 +65,7 @@ a stand-in model that has the entry points ERT generates.
 - [x] Add the TLC main generator `dk_file_process.tlc`
 - [ ] Add the `Memory` rtwoption and select the file template in Path A
 - [x] Add `dk_add_runtime` build hook
-- [ ] Register the LLVM VLE toolchain (`dk_vle_toolchain`, `rtwTargetInfo`)
+- [x] Register the LLVM VLE toolchain (`dk_vle_toolchain`, `rtwTargetInfo`)
 - [ ] Wire Path B `targetConfig` to the template, hook, toolchain and Memory
 - [ ] Vendor the new shared folders into `devkit_MPC5744P_coder/shared`
 - [ ] Set FreeRTOS in the example generator scripts
