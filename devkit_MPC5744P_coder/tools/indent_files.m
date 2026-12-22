@@ -5,10 +5,9 @@ function indent_files(files)
 %   Editor indent preferences.
 % Constraints: Only rewrites a file when its indentation changes.
 % Reference: .claude/rules/matlab/matlab-indent.md
-arguments
-    files (1,:) string
-end
-for f = files
+files = cellstr(files);
+for k = 1:numel(files)
+    f = files{k};
     old = fileread(f);
     new = indentcode(old);
     if ~strcmp(old, new)
