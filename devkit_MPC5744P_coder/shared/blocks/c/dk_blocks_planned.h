@@ -3,10 +3,6 @@
 #define DK_BLOCKS_PLANNED_H
 #include <stdint.h>
 
-/* DK-0018 LINFlexD LIN Master (HW-07, C-0019) */
-uint8_t dk_blk_lin_master_init(uint8_t instance, uint32_t baud, uint8_t frame_id);
-void dk_blk_lin_master_step(uint8_t instance, uint32_t baud, uint8_t frame_id, const uint8_t data[8], uint8_t response[8], uint8_t *status);
-
 /* DK-0019 DSPI Transfer (HW-08, C-0020) */
 uint8_t dk_blk_spi_transfer_init(uint8_t module, uint8_t cs, uint32_t baud);
 void dk_blk_spi_transfer_step(uint8_t module, uint8_t cs, uint32_t baud, const uint8_t tx[8], const uint8_t len, uint8_t rx[8], uint8_t *status);
