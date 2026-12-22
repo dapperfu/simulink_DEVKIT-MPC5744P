@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>freertos-runtime-wiring</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<div class="site-nav"><a href="../index.html">&larr; simulink_DEVKIT-MPC5744P docs</a></div>
+<header id="title-block-header">
+<h1 class="title">freertos-runtime-wiring</h1>
+</header>
+<h1
+id="wire-the-freertos-and-bare-metal-runtime-into-the-executable-build">Wire
+the FreeRTOS (and bare-metal) runtime into the executable build</h1>
+<h2 id="goal">Goal</h2>
+<p><code>DK_RUNTIME</code> (Path A rtwoption) and <code>runtime=</code>
+(Path B <code>targetConfig</code>) are recorded but read by nothing, and
+neither path can link an executable: there is no startup code, linker
+script, vector table, <code>main</code>, FreeRTOSConfig or registered
+toolchain. This plan makes both runtimes build an ELF for the MPC5744P
+with the LLVM VLE toolchain in <code>/opt/e200-toolchain</code>, with
+FreeRTOS the default, adds per-task profiling over XCP, and switches the
+examples to FreeRTOS.</p>
+<h2 id="constraint-found-during-scoping">Constraint found during
+scoping</h2>
+<p>This MATLAB (R2026b Update 3) has no Embedded Coder and no
+<code>ert.tlc</code>. The TLC <code>main</code>, toolchain registration
+and example regeneration cannot be run here. The user chose to build
+now; only the C runtime is compiled and linked here, against a stand-in
+model that has the entry points ERT generates.</p>
+<h2 id="decisions-user-answers">Decisions (user answers)</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>How is <code>main()</code> produced</td>
+<td>TLC-generated main (ERT custom file template)</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Rates to tasks</td>
+<td>One FreeRTOS task per rate, rate-monotonic priorities</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>What drives the rate tasks</td>
+<td><code>vTaskDelayUntil</code> on the FreeRTOS tick; base rate must be
+whole ticks or the build fails</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Overrun</td>
+<td>Count and continue, counter readable over XCP</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>BSP source</td>
+<td>Unchanged copies from DEVKIT-MPC5744P-Examples, source commit
+recorded</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Link map</td>
+<td>Flash and RAM, as an option; Flash by default</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Toolchain hook</td>
+<td>Register a <code>coder.make.ToolchainInfo</code> with
+<code>rtwTargetInfo.m</code></td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>FreeRTOSConfig</td>
+<td>Fixed header; tick rate checked against the model base rate</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>Bare metal</td>
+<td>Wired in this plan too</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>XCP under FreeRTOS</td>
+<td>Own lowest-priority task</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>Examples</td>
+<td>Set in generator scripts and regenerate</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>Verification</td>
+<td>ELF build and board flash (board flash blocked: no Embedded
+Coder)</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>Profiling (added mid-build)</td>
+<td>Per task: stack high-water mark and last/max/total run time, exposed
+over XCP</td>
+</tr>
+</tbody>
+</table>
+<h2 id="design">Design</h2>
+<ul>
+<li><code>shared/platform/MPC5744P/</code>: BSP copy (startup.S, linker
+scripts, INTC init, IVOR table, SW-mode ISR vector table, PLL mode
+entry, RCHW, MPC5744P.h and its headers, ewl.mk to build the EWL C
+library).</li>
+<li><code>shared/runtime/</code>: <code>dk_rt.h</code> (target-neutral
+rate-table interface: <code>dk_rt_run(rates, n)</code>),
+<code>dk_rt_board.c</code> (clocks, INTC), <code>dk_rt_freertos.c</code>
+(task per rate, XCP background task, profiling),
+<code>dk_rt_baremetal.c</code> (polled PIT scheduler, same profiling
+minus stack), <code>FreeRTOSConfig.h</code>.</li>
+<li>Profiling: <code>dk_rt_prof[]</code> per task (overruns, stack free
+words, run time last, max, total, steps) as an XCP_MEAS record. Time
+from STM_0 (free-running).</li>
+<li>Path A: rtwoption <code>Memory</code> (Flash|RAM);
+<code>dk_file_process.tlc</code> writes <code>ert_main.c</code> with the
+rate table and calls <code>dk_rt_run</code>.</li>
+<li>Both paths: <code>dk_add_runtime</code> (PostCodeGenCommand) adds
+BSP, runtime and FreeRTOS sources, includes and linker scripts for the
+selected runtime/memory; <code>dk_vle_toolchain</code> +
+<code>rtwTargetInfo</code> register the toolchain.</li>
+<li>Path B: <code>targetConfig</code> sets the custom file template,
+multitasking, the PostCodeGenCommand and the toolchain;
+<code>Memory</code> parameter.</li>
+</ul>
+<h2 id="todo">TODO</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />Save this plan in
+<code>plans/</code> and commit it</label></li>
+<li><label><input type="checkbox" />Import the MPC5744P BSP into
+<code>devkit_MPC5744P_tlc/shared/platform/MPC5744P</code></label></li>
+<li><label><input type="checkbox" />Add <code>FreeRTOSConfig.h</code>
+for the generated runtime</label></li>
+<li><label><input type="checkbox" />Add the runtime interface and board
+init (<code>dk_rt.h</code>, <code>dk_rt_board.c</code>)</label></li>
+<li><label><input type="checkbox" />Add the FreeRTOS runtime with
+per-task profiling over XCP</label></li>
+<li><label><input type="checkbox" />Add the bare-metal
+runtime</label></li>
+<li><label><input type="checkbox" />Add a <code>target-runtime</code>
+make check that links both runtimes against a stand-in
+model</label></li>
+<li><label><input type="checkbox" />Add the TLC main generator
+<code>dk_file_process.tlc</code></label></li>
+<li><label><input type="checkbox" />Add the <code>Memory</code>
+rtwoption and select the file template in Path A</label></li>
+<li><label><input type="checkbox" />Add <code>dk_add_runtime</code>
+build hook</label></li>
+<li><label><input type="checkbox" />Register the LLVM VLE toolchain
+(<code>dk_vle_toolchain</code>, <code>rtwTargetInfo</code>)</label></li>
+<li><label><input type="checkbox" />Wire Path B
+<code>targetConfig</code> to the template, hook, toolchain and
+Memory</label></li>
+<li><label><input type="checkbox" />Vendor the new shared folders into
+<code>devkit_MPC5744P_coder/shared</code></label></li>
+<li><label><input type="checkbox" />Set FreeRTOS in the example
+generator scripts</label></li>
+<li><label><input type="checkbox" />Regenerate the example models (needs
+Embedded Coder; otherwise record why not)</label></li>
+</ul>
+</body>
+</html>
