@@ -105,7 +105,7 @@ if ~isfile(lib)
 end
 switch target
     case 'tlc'
-        rel = {'', 'sfun', 'target', 'tools'};
+        rel = {'', 'sfun', 'target', 'tools', fullfile('shared', 'runtime', 'codegen')};
         mexes = dir(fullfile(base, 'sfun', ['sfun_dk5744p_*.' mexext]));
         if isempty(mexes)
             why = sprintf('no S-Function MEX files in %s; run dk_tlc_build_mex', fullfile(base, 'sfun'));

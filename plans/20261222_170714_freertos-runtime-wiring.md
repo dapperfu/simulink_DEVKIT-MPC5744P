@@ -63,7 +63,7 @@ a stand-in model that has the entry points ERT generates.
 - [x] Add the bare-metal runtime
 - [x] Add a `target-runtime` make check that links both runtimes against a stand-in model
 - [x] Add the TLC main generator `dk_file_process.tlc`
-- [ ] Add the `Memory` rtwoption and select the file template in Path A
+- [x] Add the `Memory` rtwoption and select the file template in Path A
 - [x] Add `dk_add_runtime` build hook
 - [x] Register the LLVM VLE toolchain (`dk_vle_toolchain`, `rtwTargetInfo`)
 - [ ] Wire Path B `targetConfig` to the template, hook, toolchain and Memory
