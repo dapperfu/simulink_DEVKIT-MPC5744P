@@ -1,0 +1,19 @@
+{
+  "schema": "devkit-board-map",
+  "version": 1,
+  "board": "DEVKIT-MPC5744P",
+  "revision": "E",
+  "notes": "Board aliases and their underlying resource (HW-02, HW-02-1, DP-007). verified=false means the entry was not checked against the Rev E schematic in this repository and its route remains open (DP-006). Do not deploy to hardware on an unverified alias without checking it first.",
+  "aliases": [
+    {"alias": "LED_red",   "kind": "pad", "pad": "PC11", "polarity": "active-low", "reset": "off", "route": "on-board", "verified": false},
+    {"alias": "LED_green", "kind": "pad", "pad": "PC12", "polarity": "active-low", "reset": "off", "route": "on-board", "verified": false},
+    {"alias": "LED_blue",  "kind": "pad", "pad": "PC13", "polarity": "active-low", "reset": "off", "route": "on-board", "verified": false},
+    {"alias": "SW1",       "kind": "pad", "pad": "PF12", "polarity": "active-high", "pull": "none", "route": "on-board", "verified": false},
+    {"alias": "SW2",       "kind": "pad", "pad": "PF13", "polarity": "active-high", "pull": "none", "route": "on-board", "verified": false},
+    {"alias": "POT",       "kind": "adc", "module": 1, "channel": 0, "pad": "PE4", "range": [0, 4095], "route": "on-board", "verified": false}
+  ],
+  "pil": {
+    "can":  {"module": 0, "requestId": 2016, "responseId": 2024, "mailboxes": [0, 1], "bitRate": 500000, "verified": false},
+    "uart": {"instance": 0, "baudRate": 115200, "route": "OpenSDA virtual COM", "verified": false}
+  }
+}
