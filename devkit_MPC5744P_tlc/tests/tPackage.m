@@ -15,6 +15,8 @@ classdef tPackage < matlab.unittest.TestCase
         function buildDevelopmentPackage(tc)
             tc.Root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
             tc.Out = tempname;
+            tc.assumeFalse(verLessThan('matlab', '9.14'), ...
+                'Packaging is a maintainer step on R2023a or newer; the toolbox itself runs on R2018a.');
             p = addpath(tc.Root);
             tc.addTeardown(@() path(p));
             tc.addTeardown(@() rmdir(tc.Out, 's'));

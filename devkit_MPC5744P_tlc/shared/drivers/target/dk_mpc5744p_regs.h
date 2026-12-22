@@ -101,6 +101,21 @@
 #define DK_SRX_DATA(n)     DK_REG32(DK_SRX_BASE + 0x80UL + (8UL * (uint32_t)(n)))
 #define DK_SRX_CS(n)       DK_REG32(DK_SRX_BASE + 0x84UL + (8UL * (uint32_t)(n)))
 #define DK_SRX_CS_CRC_ERR  0x00008000UL
+/* eDMA (base, TCD layout and bits UNVERIFIED against the reference manual) */
+#define DK_EDMA_BASE       0xFC0A0000UL
+#define DK_EDMA_ERR        DK_REG32(DK_EDMA_BASE + 0x2CUL)
+#define DK_EDMA_SSRT       DK_REG8(DK_EDMA_BASE + 0x1DUL)
+#define DK_EDMA_CDNE       DK_REG8(DK_EDMA_BASE + 0x1CUL)
+#define DK_EDMA_TCD(ch)    (DK_EDMA_BASE + 0x1000UL + (32UL * (uint32_t)(ch)))
+#define DK_TCD_SADDR       0x00UL
+#define DK_TCD_ATTR_SOFF   0x04UL   /* SMOD/SSIZE/DMOD/DSIZE (16) | SOFF (16) */
+#define DK_TCD_NBYTES      0x08UL
+#define DK_TCD_SLAST       0x0CUL
+#define DK_TCD_DADDR       0x10UL
+#define DK_TCD_CITER_DOFF  0x14UL
+#define DK_TCD_DLAST       0x18UL
+#define DK_TCD_BITER_CSR   0x1CUL
+#define DK_TCD_CSR_DONE    0x00000080UL
 /* SIUL2 external interrupts (offsets UNVERIFIED against the reference manual) */
 #define DK_SIUL2_DISR0     DK_REG32(DK_SIUL2_BASE + 0x010UL)
 #define DK_SIUL2_IREER0    DK_REG32(DK_SIUL2_BASE + 0x028UL)

@@ -168,8 +168,8 @@
       "id": "devkit_MPC5744P:param:identifier",
       "severity": "error",
       "paths": "both",
-      "condition": "A text parameter (XCP station ID) is not an A2L identifier.",
-      "action": "Use letters, digits and _, not starting with a digit."
+      "condition": "A text parameter used as an A2L identifier has characters other than letters, digits and _ or does not start with a letter or _.",
+      "action": "Rename it to a valid A2L identifier."
     },
     {
       "id": "devkit_MPC5744P:param:notScalar",
@@ -196,8 +196,8 @@
       "id": "devkit_MPC5744P:param:string",
       "severity": "error",
       "paths": "both",
-      "condition": "A text parameter is not text or its length is outside the allowed range.",
-      "action": "Enter a quoted name of the allowed length."
+      "condition": "A text parameter is not text or its length is outside its limits.",
+      "action": "Enter a quoted name within the stated length."
     },
     {
       "id": "devkit_MPC5744P:pil:aborted",

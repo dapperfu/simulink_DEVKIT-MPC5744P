@@ -151,6 +151,12 @@
       "name": "xcp_uart",
       "tlc": "devkit_MPC5744P_tlc/XCP Server on UART",
       "coder": "devkit_MPC5744P_coder/XCP Server on UART"
+    },
+    {
+      "id": "DK-0022",
+      "name": "edma_transfer",
+      "tlc": "devkit_MPC5744P_tlc/eDMA Transfer",
+      "coder": "devkit_MPC5744P_coder/eDMA Transfer"
     }
   ]
 }

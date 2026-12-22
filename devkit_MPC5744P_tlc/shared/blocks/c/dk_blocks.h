@@ -62,6 +62,9 @@ void dk_blk_spi_transfer_step(uint8_t module, uint8_t cs, uint32_t baud, const u
                               uint8_t rx[8], uint8_t *status);
 uint8_t dk_blk_sent_receive_init(uint8_t channel);
 void dk_blk_sent_receive_step(uint8_t channel, uint8_t nibbles[6], uint8_t *fresh, uint8_t *status);
+uint8_t dk_blk_edma_transfer_init(uint8_t channel);
+void dk_blk_edma_transfer_step(uint8_t channel, uint8_t start, const uint8_t data[8], uint8_t out[8],
+                               uint8_t *done, uint8_t *status);
 uint8_t dk_blk_adc_injected_init(uint8_t module, uint8_t channel);
 void dk_blk_adc_injected_step(uint8_t module, uint8_t channel, uint8_t trigger, uint16_t *value, uint8_t *fresh, uint8_t *status);
 

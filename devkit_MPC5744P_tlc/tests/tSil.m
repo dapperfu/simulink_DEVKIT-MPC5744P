@@ -37,6 +37,11 @@ classdef tSil < matlab.unittest.TestCase
             tc.Stim = fullfile(fileparts(mfilename('fullpath')), 'vectors', 'core_v1.dkvec');
             tc.addTeardown(@() setenv('DK_HOST_STIM', ''));
             tc.addTeardown(@() setenv('DK_HOST_TRACE', ''));
+            % The XCP Server blocks open vcan0 or a TCP port in simulation unless told not to;
+            % ST-01 checks generated code, not a calibration link.
+            xl = getenv('DK_XCP_HOST_LINK');
+            setenv('DK_XCP_HOST_LINK', 'off');
+            tc.addTeardown(@() setenv('DK_XCP_HOST_LINK', xl));
         end
     end
 
@@ -154,7 +159,7 @@ classdef tSil < matlab.unittest.TestCase
                 delete(f);
             end
             setenv('DK_HOST_TRACE', f);
-            out = sim(m);
+            out = sim(m, 'ReturnWorkspaceOutputs', 'on');   % R2018a returns a SimulationOutput only when asked
             setenv('DK_HOST_TRACE', '');
             y = out.yout;
             trace = fileread(f);

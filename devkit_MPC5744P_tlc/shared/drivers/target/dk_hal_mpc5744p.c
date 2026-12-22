@@ -706,3 +706,43 @@ dk_status_t dk_sent_read(uint8_t channel, uint8_t nibbles[6], uint8_t *fresh)
     for (i = 0U; i < 6U; i++) { nibbles[i] = g_sent_nib[channel][i]; }
     return s;
 }
+
+/*
+ * Purpose: eDMA copy of 8 bytes with one major iteration, software-started and polled to DONE.
+ * Assumptions: 32-bit system addresses; caches off or coherent for the buffers; TCD layout UNVERIFIED.
+ * Reference: Req: HW-11, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+static uint8_t g_edma_on[DK_EDMA_CHANNELS];
+
+dk_status_t dk_edma_init(uint8_t channel)
+{
+    if (channel >= DK_EDMA_CHANNELS) { return DK_E_PARAM; }
+    g_edma_on[channel] = 1U;
+    return DK_OK;
+}
+
+dk_status_t dk_edma_copy8(uint8_t channel, uint8_t start, const uint8_t src[8], uint8_t dst[8], uint8_t *done)
+{
+    uint32_t t;
+    uint32_t spin = 0UL;
+    if ((channel >= DK_EDMA_CHANNELS) || (src == 0) || (dst == 0) || (done == 0)) { return DK_E_PARAM; }
+    if (g_edma_on[channel] == 0U) { return DK_E_DEVICE; }
+    *done = 0U;
+    if (start == 0U) { return DK_OK; }
+    t = DK_EDMA_TCD(channel);
+    DK_REG32(t + DK_TCD_SADDR) = (uint32_t)(uintptr_t)src;
+    DK_REG32(t + DK_TCD_ATTR_SOFF) = 0x00000001UL;          /* 8-bit transfers, SOFF 1 */
+    DK_REG32(t + DK_TCD_NBYTES) = 8UL;
+    DK_REG32(t + DK_TCD_SLAST) = 0UL;
+    DK_REG32(t + DK_TCD_DADDR) = (uint32_t)(uintptr_t)dst;
+    DK_REG32(t + DK_TCD_CITER_DOFF) = 0x00010001UL;         /* CITER 1, DOFF 1 */
+    DK_REG32(t + DK_TCD_DLAST) = 0UL;
+    DK_REG32(t + DK_TCD_BITER_CSR) = 0x00010000UL;          /* BITER 1 */
+    DK_EDMA_SSRT = channel;
+    while (((DK_REG32(t + DK_TCD_BITER_CSR) & DK_TCD_CSR_DONE) == 0UL) && (spin < DK_SPIN_MAX)) { spin++; }
+    if (spin >= DK_SPIN_MAX) { return DK_E_TIMEOUT; }
+    DK_EDMA_CDNE = channel;
+    if ((DK_EDMA_ERR & (1UL << channel)) != 0UL) { return DK_E_DEVICE; }
+    *done = 1U;
+    return DK_OK;
+}

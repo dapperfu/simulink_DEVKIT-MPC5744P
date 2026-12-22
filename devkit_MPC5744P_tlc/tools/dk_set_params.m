@@ -5,7 +5,7 @@ function dk_set_params(blk, varargin)
 % Constraints: A number with no matching choice raises devkit_MPC5744P:param:outOfRange.
 % Reference: plans/20261222_155722_readable-mask-dropdowns.md
 root = fileparts(fileparts(mfilename('fullpath')));
-spec = jsondecode(fileread(fullfile(root, 'shared', 'blocks', 'devkit_blocks.json')));
+spec = dk_load_spec(fullfile(root, 'shared', 'blocks', 'devkit_blocks.json'));
 b = spec.blocks(strcmp({spec.blocks.id}, get_param(blk, 'Tag')));
 % Parameters with and without a choice list decode as a cell of differing structs; keep one struct each.
 params = b.params;

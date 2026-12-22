@@ -44,6 +44,7 @@ typedef enum { DK_PULL_NONE = 0, DK_PULL_UP = 1, DK_PULL_DOWN = 2 } dk_pull_t;
 #define DK_SPI_MODULES 4U
 #define DK_SPI_CS 8U
 #define DK_SENT_CHANNELS 2U
+#define DK_EDMA_CHANNELS 16U
 
 /* SIUL2 digital I/O (HW-01) */
 dk_status_t dk_gpio_init(uint16_t pad, dk_dir_t dir, dk_pull_t pull, uint8_t init_level);
@@ -123,5 +124,10 @@ dk_status_t dk_spi_xfer(uint8_t module, uint8_t cs, const uint8_t tx[8], uint8_t
  * a valid CRC; fresh is 1 when a new frame arrived since the last read. */
 dk_status_t dk_sent_init(uint8_t channel);
 dk_status_t dk_sent_read(uint8_t channel, uint8_t nibbles[6], uint8_t *fresh);
+
+/* eDMA memory-to-memory copy of 8 bytes (HW-11, DK-0022): with start != 0 copies src to dst by DMA
+ * and waits for completion; done is 1 in that step. Without start, dst is left unchanged. */
+dk_status_t dk_edma_init(uint8_t channel);
+dk_status_t dk_edma_copy8(uint8_t channel, uint8_t start, const uint8_t src[8], uint8_t dst[8], uint8_t *done);
 
 #endif /* DK_HAL_H */

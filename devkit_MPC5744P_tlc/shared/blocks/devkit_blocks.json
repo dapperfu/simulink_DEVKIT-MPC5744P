@@ -2406,16 +2406,12 @@
         "uartrx:{instance}",
         "uartbaud:{instance}=xcp"
       ]
-    }
-  ],
-  "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
-  "planned_blocks": [
+    },
     {
       "id": "DK-0022",
       "name": "edma_transfer",
       "title": "eDMA Transfer",
       "hw_row": "HW-11",
-      "coverage_row": "C-0023",
       "params": [
         {
           "name": "channel",
@@ -2499,9 +2495,21 @@
           "type": "boolean",
           "dims": 1,
           "unit": ""
+        },
+        {
+          "name": "data",
+          "type": "uint8",
+          "dims": 8,
+          "unit": ""
         }
       ],
       "outputs": [
+        {
+          "name": "out",
+          "type": "uint8",
+          "dims": 8,
+          "unit": ""
+        },
         {
           "name": "done",
           "type": "boolean",
@@ -2518,7 +2526,10 @@
       "resources": [
         "edma:{channel}"
       ]
-    },
+    }
+  ],
+  "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
+  "planned_blocks": [
     {
       "id": "DK-0025",
       "name": "flash_ecc_status",

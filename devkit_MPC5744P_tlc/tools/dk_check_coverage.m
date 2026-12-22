@@ -25,7 +25,7 @@ if isfolder(reqsDir)
     end
 end
 T = readtable(matrixFile, 'TextType', 'char', 'Delimiter', ',', 'ReadVariableNames', true, ...
-    'VariableNamingRule', 'preserve', 'Format', repmat('%s', 1, numel(schema.columns)));
+    'Format', repmat('%s', 1, numel(schema.columns)));
 problems = {};
 if ~isequal(T.Properties.VariableNames, reshape(schema.columns, 1, []))
     problems{end+1} = 'columns differ from schema';
