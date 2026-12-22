@@ -76,6 +76,23 @@
 #define DK_ETM_CTRL1_RUN   0x3000U   /* count rising edges of the primary clock (IP bus /1) */
 #define DK_ETM_CCCTRL_CPT1 0x0141U   /* capture 1 on rising edge, free-running, ARM */
 #define DK_ETM_STS_ICF1    0x0040U
+/* DSPI_0..3 (bases, offsets and bits UNVERIFIED against the reference manual) */
+#define DK_SPI_BASE0       0xFFE70000UL
+#define DK_SPI_BASE1       0xFFE74000UL
+#define DK_SPI_BASE2       0xFFE78000UL
+#define DK_SPI_BASE3       0xFFE7C000UL
+#define DK_SPI_MCR_OFF     0x00UL
+#define DK_SPI_CTAR0_OFF   0x0CUL
+#define DK_SPI_SR_OFF      0x2CUL
+#define DK_SPI_PUSHR_OFF   0x34UL
+#define DK_SPI_POPR_OFF    0x38UL
+#define DK_SPI_MCR_MSTR    0x80000000UL
+#define DK_SPI_MCR_PCSIS   0x00FF0000UL   /* all chip selects idle high */
+#define DK_SPI_MCR_HALT    0x00000001UL
+#define DK_SPI_SR_TCF      0x80000000UL
+#define DK_SPI_SR_RFDF     0x00020000UL
+#define DK_SPI_CTAR_FMSZ8  0x38000000UL
+#define DK_CLK_SPI_HZ      80000000UL
 /* SIUL2 external interrupts (offsets UNVERIFIED against the reference manual) */
 #define DK_SIUL2_DISR0     DK_REG32(DK_SIUL2_BASE + 0x010UL)
 #define DK_SIUL2_IREER0    DK_REG32(DK_SIUL2_BASE + 0x028UL)

@@ -44,6 +44,7 @@ static uint32_t g_stm;
 static uint8_t g_tsens_on;
 static uint32_t g_swt_timeout;
 static uint8_t g_rgm_on;
+static uint32_t g_spi_baud[DK_SPI_MODULES];
 static uint8_t g_lin_on[DK_UART_INSTANCES];
 static uint8_t g_etm_on[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 static uint32_t g_etm_period[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
@@ -174,6 +175,7 @@ void dk_host_reset(void)
     g_tsens_on = 0U;
     g_swt_timeout = 0U;
     g_rgm_on = 0U;
+    memset(g_spi_baud, 0, sizeof(g_spi_baud));
     memset(g_lin_on, 0, sizeof(g_lin_on));
     memset(g_etm_on, 0, sizeof(g_etm_on));
     memset(g_etm_period, 0, sizeof(g_etm_period));
@@ -721,5 +723,39 @@ dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, co
     if ((v == NULL) || (unhex(v, resp, 8U) != 8U)) { return DK_E_TIMEOUT; }
     hex(resp, 8U, val, sizeof(val));
     trace("r", key, val);
+    return DK_OK;
+}
+
+/*
+ * Purpose: Host model of a DSPI transfer.
+ * Rationale: The bytes sent are traced as w:spi.<m>.<cs>; the bytes received come from stimulus
+ *            spi.<m>.<cs> (hex), and missing bytes read 0xFF, as from an undriven MISO line (DP-011).
+ * Reference: Req: HW-08, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+dk_status_t dk_spi_init(uint8_t module, uint8_t cs, uint32_t baud)
+{
+    if ((module >= DK_SPI_MODULES) || (cs >= DK_SPI_CS) || (baud < 1000U) || (baud > 10000000U)) { return DK_E_PARAM; }
+    if ((g_spi_baud[module] != 0U) && (g_spi_baud[module] != baud)) { return DK_E_BUSY; }
+    g_spi_baud[module] = baud;
+    return DK_OK;
+}
+
+dk_status_t dk_spi_xfer(uint8_t module, uint8_t cs, const uint8_t tx[8], uint8_t len, uint8_t rx[8])
+{
+    char key[KEY_LEN];
+    char val[24];
+    dk_status_t f;
+    const char *v;
+    uint16_t n = 0U;
+    uint8_t i;
+    if ((module >= DK_SPI_MODULES) || (cs >= DK_SPI_CS) || (tx == NULL) || (rx == NULL) || (len > 8U)) { return DK_E_PARAM; }
+    if (g_spi_baud[module] == 0U) { return DK_E_DEVICE; }
+    (void)snprintf(key, sizeof(key), "spi.%u.%u", (unsigned)module, (unsigned)cs);
+    v = take(key, &f);
+    if (f != DK_OK) { return f; }
+    hex(tx, len, val, sizeof(val));
+    trace("w", key, val);
+    if (v != NULL) { n = unhex(v, rx, len); }
+    for (i = (uint8_t)n; i < 8U; i++) { rx[i] = (i < len) ? 0xFFU : 0U; }
     return DK_OK;
 }

@@ -41,6 +41,8 @@ typedef enum { DK_PULL_NONE = 0, DK_PULL_UP = 1, DK_PULL_DOWN = 2 } dk_pull_t;
 #define DK_PWM_SUBMODULES 4U
 #define DK_ETIMER_MODULES 3U
 #define DK_ETIMER_CHANNELS 6U
+#define DK_SPI_MODULES 4U
+#define DK_SPI_CS 8U
 
 /* SIUL2 digital I/O (HW-01) */
 dk_status_t dk_gpio_init(uint16_t pad, dk_dir_t dir, dk_pull_t pull, uint8_t init_level);
@@ -110,5 +112,10 @@ dk_status_t dk_can_status(uint8_t module, uint8_t *tec, uint8_t *rec, uint8_t *b
  * response into resp. Enhanced checksum. An instance used for LIN cannot also be a UART. */
 dk_status_t dk_lin_init(uint8_t instance, uint32_t baud);
 dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, const uint8_t data[8], uint8_t resp[8]);
+
+/* DSPI controller transfer (HW-08, DK-0019): len (0..8) 8-bit frames on chip select cs, mode 0,
+ * full duplex; rx receives the same number of bytes. */
+dk_status_t dk_spi_init(uint8_t module, uint8_t cs, uint32_t baud);
+dk_status_t dk_spi_xfer(uint8_t module, uint8_t cs, const uint8_t tx[8], uint8_t len, uint8_t rx[8]);
 
 #endif /* DK_HAL_H */
