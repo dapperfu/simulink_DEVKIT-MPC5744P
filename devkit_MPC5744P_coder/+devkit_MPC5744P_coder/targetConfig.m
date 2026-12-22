@@ -9,10 +9,12 @@ function cs = targetConfig(varargin)
 % Constraints: Without Embedded Coder this raises devkit:init:missingProduct
 %   instead of falling back to GRT.
 % Reference: Req: DP-012, DP-012-3, DP-012-5, LIB-002, SIL-002-1, plans/20261222_125823_path-b-system-object-target.md
+% Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
 p = inputParser;
 p.addParameter('Name', 'devkit_MPC5744P_coder');
 p.addParameter('Toolchain', 'DEVKIT-MPC5744P LLVM PowerPC VLE | gmake makefile (64-bit Linux)');
 p.addParameter('Runtime', 'freertos', @(x) any(strcmp(x, {'baremetal', 'freertos'})));
+p.addParameter('Memory', 'flash', @(x) any(strcmp(x, {'flash', 'ram'})));
 p.parse(varargin{:});
 opts = p.Results;
 if ~license('test', 'RTW_Embedded_Coder') || isempty(which('ert.tlc'))
@@ -20,7 +22,9 @@ if ~license('test', 'RTW_Embedded_Coder') || isempty(which('ert.tlc'))
 end
 cs = Simulink.ConfigSet;
 cs.Name = opts.Name;
-cs.Description = sprintf('devkit_MPC5744P target, implementation=coder, runtime=%s', opts.Runtime);
+% dk_add_runtime reads runtime= and memory= back from this description.
+cs.Description = sprintf('devkit_MPC5744P target, implementation=coder, runtime=%s, memory=%s', ...
+    opts.Runtime, opts.Memory);
 cs.switchTarget('ert.tlc', []);
 settings = {
     'SolverType', 'Fixed-step'
@@ -38,7 +42,10 @@ settings = {
     'TargetLangStandard', 'C99 (ISO)'
     'MultiInstanceERTCode', 'off'
     'ZeroExternalMemoryAtStartup', 'on'
-    'SupportDynamicMemory', 'off'};
+    'SupportDynamicMemory', 'off'
+    'ERTCustomFileTemplate', 'dk_file_process.tlc'
+    'EnableMultiTasking', 'on'
+    'PostCodeGenCommand', 'dk_add_runtime(buildInfo)'};
 for k = 1:size(settings, 1)
     set_param(cs, settings{k, 1}, settings{k, 2});
 end
