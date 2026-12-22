@@ -626,6 +626,41 @@
       "resources": [
         "tsens:0"
       ]
+    },
+    {
+      "id": "DK-0024",
+      "name": "watchdog",
+      "title": "SWT Watchdog",
+      "hw_row": "HW-13",
+      "params": [
+        {
+          "name": "timeout_ms",
+          "type": "uint32",
+          "default": 100,
+          "min": 1,
+          "max": 10000,
+          "unit": "ms"
+        }
+      ],
+      "inputs": [
+        {
+          "name": "kick",
+          "type": "boolean",
+          "dims": 1,
+          "unit": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "status",
+          "type": "uint8",
+          "dims": 1,
+          "unit": ""
+        }
+      ],
+      "resources": [
+        "swt:0"
+      ]
     }
   ],
   "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
@@ -1060,42 +1095,6 @@
         }
       ],
       "resources": []
-    },
-    {
-      "id": "DK-0024",
-      "name": "watchdog",
-      "title": "SWT Watchdog",
-      "hw_row": "HW-13",
-      "coverage_row": "C-0025",
-      "params": [
-        {
-          "name": "timeout_ms",
-          "type": "uint32",
-          "default": 100,
-          "min": 1,
-          "max": 10000,
-          "unit": "ms"
-        }
-      ],
-      "inputs": [
-        {
-          "name": "kick",
-          "type": "boolean",
-          "dims": 1,
-          "unit": ""
-        }
-      ],
-      "outputs": [
-        {
-          "name": "status",
-          "type": "uint8",
-          "dims": 1,
-          "unit": ""
-        }
-      ],
-      "resources": [
-        "swt:0"
-      ]
     },
     {
       "id": "DK-0025",

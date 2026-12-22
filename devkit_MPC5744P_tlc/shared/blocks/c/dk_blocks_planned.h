@@ -39,10 +39,6 @@ void dk_blk_edma_transfer_step(uint8_t channel, const uint8_t start, uint8_t *do
 uint8_t dk_blk_reset_cause_init(void);
 void dk_blk_reset_cause_step(uint32_t *cause, uint8_t *status);
 
-/* DK-0024 SWT Watchdog (HW-13, C-0025) */
-uint8_t dk_blk_watchdog_init(uint32_t timeout_ms);
-void dk_blk_watchdog_step(uint32_t timeout_ms, const uint8_t kick, uint8_t *status);
-
 /* DK-0025 Flash/SRAM ECC Status (HW-14, C-0026) */
 uint8_t dk_blk_flash_ecc_status_init(void);
 void dk_blk_flash_ecc_status_step(uint32_t *corrected, uint32_t *uncorrected, uint8_t *status);

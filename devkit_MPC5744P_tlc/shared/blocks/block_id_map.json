@@ -85,6 +85,12 @@
       "name": "temperature_sensor",
       "tlc": "devkit_MPC5744P_tlc/Temperature Sensor",
       "coder": "devkit_MPC5744P_coder/Temperature Sensor"
+    },
+    {
+      "id": "DK-0024",
+      "name": "watchdog",
+      "tlc": "devkit_MPC5744P_tlc/SWT Watchdog",
+      "coder": "devkit_MPC5744P_coder/SWT Watchdog"
     }
   ]
 }

@@ -144,19 +144,6 @@ void dk_blk_reset_cause_step(uint32_t *cause, uint8_t *status)
     *status = (uint8_t)DK_E_DEVICE;
 }
 
-uint8_t dk_blk_watchdog_init(uint32_t timeout_ms)
-{
-    (void)timeout_ms;
-    return (uint8_t)DK_E_DEVICE;
-}
-
-void dk_blk_watchdog_step(uint32_t timeout_ms, const uint8_t kick, uint8_t *status)
-{
-    (void)timeout_ms;
-    (void)kick;
-    *status = (uint8_t)DK_E_DEVICE;
-}
-
 uint8_t dk_blk_flash_ecc_status_init(void)
 {
     return (uint8_t)DK_E_DEVICE;

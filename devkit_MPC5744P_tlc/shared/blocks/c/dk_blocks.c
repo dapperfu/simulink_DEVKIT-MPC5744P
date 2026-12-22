@@ -219,3 +219,18 @@ void dk_blk_temperature_sensor_step(float *temp, uint8_t *status)
     *temp = (s == DK_OK) ? t : 0.0f;
     *status = (uint8_t)s;
 }
+
+/*
+ * Purpose: DK-0024 SWT Watchdog block: services the watchdog in steps where kick is true.
+ * Reference: Req: HW-13, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+uint8_t dk_blk_watchdog_init(uint32_t timeout_ms)
+{
+    return (uint8_t)dk_swt_init(timeout_ms);
+}
+
+void dk_blk_watchdog_step(uint32_t timeout_ms, uint8_t kick, uint8_t *status)
+{
+    (void)timeout_ms;
+    *status = (uint8_t)dk_swt_service(kick);
+}
