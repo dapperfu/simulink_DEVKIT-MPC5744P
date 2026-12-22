@@ -10,10 +10,11 @@ function report = dk_resource_report(model, outFile)
 % Reference: Req: DP-009-1, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: HW-02-1, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: PIL-007, plans/20261222_125834_path-a-sfunction-tlc-target.md
-arguments
-    model (1,:) char
-    outFile (1,:) char = ''
+validateattributes(model, {'char'}, {}, mfilename, 'model');
+if nargin < 2
+    outFile = '';
 end
+validateattributes(outFile, {'char'}, {}, mfilename, 'outFile');
 root = fileparts(fileparts(mfilename('fullpath')));
 spec = jsondecode(fileread(fullfile(root, 'shared', 'blocks', 'devkit_blocks.json')));
 board = dk_board_aliases(fullfile(root, 'shared', 'blocks', 'c', 'dk_board.h'));
@@ -62,7 +63,7 @@ end
 report = struct('model', model, 'implementation', 'tlc', 'claims', claims, 'conflicts', {conflicts});
 if ~isempty(outFile)
     fid = fopen(outFile, 'w');
-    fwrite(fid, jsonencode(rmfield(report, 'conflicts'), 'PrettyPrint', true));
+    fwrite(fid, jsonencode(rmfield(report, 'conflicts')));
     fclose(fid);
 end
 if ~isempty(conflicts)
