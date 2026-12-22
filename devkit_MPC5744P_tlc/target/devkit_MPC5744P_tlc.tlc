@@ -1,5 +1,4 @@
-%% SYSTLC: DEVKIT-MPC5744P Path A (S-Function and TLC, ERT based) \
-%%    TMF: NULL MAKE: make_rtw EXTMODE: no_ext_comm
+%% SYSTLC: DEVKIT-MPC5744P Path A (S-Function and TLC, ERT based) TMF: ert_default_tmf MAKE: make_rtw EXTMODE: no_ext_comm
 %%
 %% Purpose: Embedded Coder system target file for Path A, derived from ert.tlc.
 %% Rationale: Production code for the MPC5744P must come from ERT (DP-012); the target
@@ -20,8 +19,8 @@
 
 %include "codegenentry.tlc"
 
-%% BEGIN_RTW_OPTIONS
 /%
+  BEGIN_RTW_OPTIONS
   rtwoptions(1).prompt       = 'DEVKIT-MPC5744P';
   rtwoptions(1).type         = 'Category';
   rtwoptions(1).enable       = 'on';
@@ -106,5 +105,5 @@
   rtwgensettings.BuildDirSuffix = '_dk5744p_tlc';
   rtwgensettings.Version        = '1';
   rtwgensettings.SelectCallback = 'devkit_MPC5744P_tlc_select_callback(hDlg, hSrc)';
+  END_RTW_OPTIONS
 %/
-%% END_RTW_OPTIONS
