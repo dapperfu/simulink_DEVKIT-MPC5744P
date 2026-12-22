@@ -50,9 +50,9 @@ endif
 
 ifeq ($(DK_MEMORY),flash)
 DK_RT_DEFS     += START_FROM_FLASH
-DK_LDSCRIPTS   := $(BSP)/ld/libs.ld $(BSP)/ld/57xx_flash.ld
+DK_LDSCRIPTS   := $(BSP)/ld/libs.ld $(BSP)/ld/57xx_flash.ld $(RT)/region_flash.ld $(RT)/xcp_symbols.ld
 else
-DK_LDSCRIPTS   := $(BSP)/ld/libs.ld $(BSP)/ld/57xx_ram.ld
+DK_LDSCRIPTS   := $(BSP)/ld/libs.ld $(BSP)/ld/57xx_ram.ld $(RT)/region_ram.ld $(RT)/xcp_symbols.ld
 endif
 
 DK_CFLAGS  := $(DK_CPU) -std=c99 -fsigned-char -ffunction-sections -fdata-sections \
