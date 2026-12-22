@@ -3,24 +3,6 @@
 #include "dk_blocks_planned.h"
 #include "dk_hal.h"
 
-uint8_t dk_blk_lin_master_init(uint8_t instance, uint32_t baud, uint8_t frame_id)
-{
-    (void)instance;
-    (void)baud;
-    (void)frame_id;
-    return (uint8_t)DK_E_DEVICE;
-}
-
-void dk_blk_lin_master_step(uint8_t instance, uint32_t baud, uint8_t frame_id, const uint8_t data[8], uint8_t response[8], uint8_t *status)
-{
-    (void)instance;
-    (void)baud;
-    (void)frame_id;
-    (void)data;
-    response[0] = 0;
-    *status = (uint8_t)DK_E_DEVICE;
-}
-
 uint8_t dk_blk_spi_transfer_init(uint8_t module, uint8_t cs, uint32_t baud)
 {
     (void)module;
