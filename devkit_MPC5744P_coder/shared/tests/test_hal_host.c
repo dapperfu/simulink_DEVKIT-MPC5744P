@@ -25,7 +25,7 @@ int main(int argc, char **argv)
     f = fopen(stim, "w");
     fputs("# dkvec v1\n0,gpio.5,1\n2,gpio.5,0\n0,adc.0.3,5000\n1,adc.0.3,100\n1,fault.adc.0.3,3\n"
           "1,can.0.rx,123:0102\n0,uart.1.rx,AABBCCDDEE\n"
-          "0,adc.0.3.inj,700\n1,adc.0.3.inj,9000\n2,fault.adc.0.3.inj,3\n0,rgm.0,00010004\n1,fault.swt.0,3\n0,tsens.0,30.5\n2,tsens.0,200\n1,fault.tsens.0,3\n0,eirq.4,0\n1,eirq.4,1\n3,eirq.4,0\n4,eirq.4,1\n0,eirq.5,0\n1,eirq.5,1\n2,eirq.5,0\n", f);
+          "0,etimer.2.5,0\n1,etimer.2.5,1000\n2,etimer.2.5,0\n3,fault.etimer.2.5,3\n1,fault.pwm.1.2,3\n0,adc.0.3.inj,700\n1,adc.0.3.inj,9000\n2,fault.adc.0.3.inj,3\n0,rgm.0,00010004\n1,fault.swt.0,3\n0,tsens.0,30.5\n2,tsens.0,200\n1,fault.tsens.0,3\n0,eirq.4,0\n1,eirq.4,1\n3,eirq.4,0\n4,eirq.4,1\n0,eirq.5,0\n1,eirq.5,1\n2,eirq.5,0\n", f);
     fclose(f);
     remove(tr);
     setenv("DK_HOST_STIM", stim, 1);
@@ -99,6 +99,24 @@ int main(int argc, char **argv)
         CHECK(dk_adc_inject(0U, 3U, 1U, &iv, &fr) == DK_E_TIMEOUT && fr == 0U && iv == 4095U);
         CHECK(dk_adc_inject(1U, 3U, 1U, &iv, &fr) == DK_E_DEVICE);
     }
+    {   /* DK-0015: range, clamp in trace, fault */
+        CHECK(dk_pwm_set(1U, 2U, 0.5f) == DK_E_DEVICE);
+        CHECK(dk_pwm_init(1U, 4U, 20000U) == DK_E_PARAM);
+        CHECK(dk_pwm_init(1U, 2U, 20000U) == DK_OK);
+        CHECK(dk_pwm_set(1U, 2U, 1.5f) == DK_OK);
+        CHECK(dk_pwm_set(1U, 2U, 0.25f) == DK_E_TIMEOUT);
+        CHECK(dk_pwm_set(1U, 2U, 0.25f) == DK_OK);
+    }
+    {   /* DK-0016: no capture, capture, hold, fault keeps the period */
+        uint32_t pe = 7U; uint8_t fr = 9U;
+        CHECK(dk_etimer_capture_read(2U, 5U, &pe, &fr) == DK_E_DEVICE);
+        CHECK(dk_etimer_capture_init(2U, 6U) == DK_E_PARAM);
+        CHECK(dk_etimer_capture_init(2U, 5U) == DK_OK);
+        CHECK(dk_etimer_capture_read(2U, 5U, &pe, &fr) == DK_OK && fr == 0U && pe == 0U);
+        CHECK(dk_etimer_capture_read(2U, 5U, &pe, &fr) == DK_OK && fr == 1U && pe == 1000U);
+        CHECK(dk_etimer_capture_read(2U, 5U, &pe, &fr) == DK_OK && fr == 0U && pe == 1000U);
+        CHECK(dk_etimer_capture_read(2U, 5U, &pe, &fr) == DK_E_TIMEOUT && fr == 0U && pe == 1000U);
+    }
     f = fopen(tr, "r");
     CHECK(f != NULL);
     if (f != NULL) {
@@ -106,6 +124,8 @@ int main(int argc, char **argv)
         CHECK(strstr(buf, "0,w:gpio.7,0") != NULL);
         CHECK(strstr(buf, "2,r:gpio.5,0") != NULL);
         CHECK(strstr(buf, "2,w:swt.0,1") != NULL);
+        CHECK(strstr(buf, "0,w:pwm.1.2,1.0000") != NULL);
+        CHECK(strstr(buf, "2,w:pwm.1.2,0.2500") != NULL);
     }
     printf("%s (%d failures)\n", fails ? "FAILED" : "PASSED", fails);
     return fails ? 1 : 0;

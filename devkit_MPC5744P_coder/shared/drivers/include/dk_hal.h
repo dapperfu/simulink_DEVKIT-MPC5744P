@@ -37,6 +37,10 @@ typedef enum { DK_PULL_NONE = 0, DK_PULL_UP = 1, DK_PULL_DOWN = 2 } dk_pull_t;
 #define DK_UART_INSTANCES 2U
 #define DK_UART_BUF 64U
 #define DK_EIRQ_MAX 31U
+#define DK_PWM_MODULES 2U
+#define DK_PWM_SUBMODULES 4U
+#define DK_ETIMER_MODULES 3U
+#define DK_ETIMER_CHANNELS 6U
 
 /* SIUL2 digital I/O (HW-01) */
 dk_status_t dk_gpio_init(uint16_t pad, dk_dir_t dir, dk_pull_t pull, uint8_t init_level);
@@ -86,5 +90,15 @@ dk_status_t dk_rgm_cause(uint32_t *cause);
 /* ADC injected conversion (HW-03, DK-0014): when trigger != 0 converts channel ahead of the normal
  * chain and sets fresh; otherwise fresh is 0 and raw holds the last result. */
 dk_status_t dk_adc_inject(uint8_t module, uint8_t channel, uint8_t trigger, uint16_t *raw, uint8_t *fresh);
+
+/* FlexPWM edge-aligned output on PWMA of one submodule (HW-04, DK-0015). duty is a fraction,
+ * clamped to 0..1 and applied at the next PWM reload. */
+dk_status_t dk_pwm_init(uint8_t module, uint8_t submodule, uint32_t frequency_hz);
+dk_status_t dk_pwm_set(uint8_t module, uint8_t submodule, float duty);
+
+/* eTimer input capture of the rising-edge period in timer ticks (HW-05, DK-0016). fresh is 1 when
+ * a new period was captured since the last read; otherwise period holds the last value. */
+dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel);
+dk_status_t dk_etimer_capture_read(uint8_t module, uint8_t channel, uint32_t *period, uint8_t *fresh);
 
 #endif /* DK_HAL_H */

@@ -453,3 +453,90 @@ dk_status_t dk_adc_inject(uint8_t module, uint8_t channel, uint8_t trigger, uint
     *raw = g_adc_inj[module][channel];
     return DK_OK;
 }
+
+/*
+ * Purpose: FlexPWM edge-aligned PWMA output: period in VAL1, duty edge in VAL3, buffered reload.
+ * Assumptions: Pad muxing to PWMA is board configuration; bases, offsets and clock UNVERIFIED.
+ * Constraints: Period counts must fit 16 bits, so frequency_hz >= DK_PWM_CLK_HZ / 65535.
+ * Reference: Req: HW-04, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+static const uint32_t k_pwm[DK_PWM_MODULES] = { DK_PWM_BASE0, DK_PWM_BASE1 };
+static uint16_t g_pwm_period[DK_PWM_MODULES][DK_PWM_SUBMODULES];
+
+dk_status_t dk_pwm_init(uint8_t module, uint8_t submodule, uint32_t frequency_hz)
+{
+    uint32_t sub;
+    uint32_t period;
+    if ((module >= DK_PWM_MODULES) || (submodule >= DK_PWM_SUBMODULES) || (frequency_hz < 1UL) || (frequency_hz > 1000000UL)) { return DK_E_PARAM; }
+    period = DK_PWM_CLK_HZ / frequency_hz;
+    if ((period < 2UL) || (period > 65535UL)) { return DK_E_PARAM; }
+    sub = k_pwm[module] + (DK_PWM_SUB_STRIDE * (uint32_t)submodule);
+    DK_REG16(sub + DK_PWM_CTRL1_OFF) = DK_PWM_CTRL1_FULL;
+    DK_REG16(sub + DK_PWM_INIT_OFF) = 0U;
+    DK_REG16(sub + DK_PWM_VAL1_OFF) = (uint16_t)(period - 1UL);
+    DK_REG16(sub + DK_PWM_VAL2_OFF) = 0U;
+    DK_REG16(sub + DK_PWM_VAL3_OFF) = 0U;
+    DK_REG16(k_pwm[module] + DK_PWM_OUTEN_OFF) |= (uint16_t)(0x100U << submodule);          /* PWMA_EN */
+    DK_REG16(k_pwm[module] + DK_PWM_MCTRL_OFF) |= (uint16_t)((0x100U | 0x1U) << submodule); /* RUN, LDOK */
+    g_pwm_period[module][submodule] = (uint16_t)period;
+    return DK_OK;
+}
+
+dk_status_t dk_pwm_set(uint8_t module, uint8_t submodule, float duty)
+{
+    uint32_t sub;
+    float d = duty;
+    if ((module >= DK_PWM_MODULES) || (submodule >= DK_PWM_SUBMODULES)) { return DK_E_PARAM; }
+    if (g_pwm_period[module][submodule] == 0U) { return DK_E_DEVICE; }
+    d = (d < 0.0f) ? 0.0f : ((d > 1.0f) ? 1.0f : d);
+    sub = k_pwm[module] + (DK_PWM_SUB_STRIDE * (uint32_t)submodule);
+    DK_REG16(sub + DK_PWM_VAL3_OFF) = (uint16_t)(d * (float)g_pwm_period[module][submodule]);
+    DK_REG16(k_pwm[module] + DK_PWM_MCTRL_OFF) |= (uint16_t)(0x1U << submodule);             /* LDOK */
+    return DK_OK;
+}
+
+/*
+ * Purpose: eTimer channel capturing the counter on each rising input edge; the period is the
+ *          16-bit difference between successive captures.
+ * Assumptions: Input pad routed to the channel by board configuration; offsets UNVERIFIED.
+ * Constraints: Periods longer than 65535 ticks wrap.
+ * Reference: Req: HW-05, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+static const uint32_t k_etm[DK_ETIMER_MODULES] = { DK_ETM_BASE0, DK_ETM_BASE1, DK_ETM_BASE2 };
+static uint8_t g_etm_on[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
+static uint16_t g_etm_last[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
+static uint32_t g_etm_period[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
+
+dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel)
+{
+    uint32_t ch;
+    if ((module >= DK_ETIMER_MODULES) || (channel >= DK_ETIMER_CHANNELS)) { return DK_E_PARAM; }
+    ch = k_etm[module] + (DK_ETM_CH_STRIDE * (uint32_t)channel);
+    DK_REG16(ch + DK_ETM_CTRL1_OFF) = DK_ETM_CTRL1_RUN;
+    DK_REG16(ch + DK_ETM_CCCTRL_OFF) = DK_ETM_CCCTRL_CPT1;
+    DK_REG16(ch + DK_ETM_STS_OFF) = DK_ETM_STS_ICF1;
+    DK_REG16(k_etm[module] + DK_ETM_ENBL_OFF) |= (uint16_t)(1U << channel);
+    g_etm_on[module][channel] = 1U;
+    g_etm_last[module][channel] = 0U;
+    g_etm_period[module][channel] = 0UL;
+    return DK_OK;
+}
+
+dk_status_t dk_etimer_capture_read(uint8_t module, uint8_t channel, uint32_t *period, uint8_t *fresh)
+{
+    uint32_t ch;
+    uint16_t c;
+    if ((module >= DK_ETIMER_MODULES) || (channel >= DK_ETIMER_CHANNELS) || (period == 0) || (fresh == 0)) { return DK_E_PARAM; }
+    if (g_etm_on[module][channel] == 0U) { return DK_E_DEVICE; }
+    ch = k_etm[module] + (DK_ETM_CH_STRIDE * (uint32_t)channel);
+    *fresh = 0U;
+    if ((DK_REG16(ch + DK_ETM_STS_OFF) & DK_ETM_STS_ICF1) != 0U) {
+        c = DK_REG16(ch + DK_ETM_CAPT1_OFF);
+        DK_REG16(ch + DK_ETM_STS_OFF) = DK_ETM_STS_ICF1;
+        g_etm_period[module][channel] = (uint32_t)(uint16_t)(c - g_etm_last[module][channel]);
+        g_etm_last[module][channel] = c;
+        *fresh = 1U;
+    }
+    *period = g_etm_period[module][channel];
+    return DK_OK;
+}

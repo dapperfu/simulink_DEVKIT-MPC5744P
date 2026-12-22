@@ -137,6 +137,13 @@ classdef BlockBehaviorTest < matlab.unittest.TestCase
             tc.verifyEqual(r.outputs{1}(1:2), uint16([100 100]));
         end
 
+        function flexpwmTracesDuty(tc)
+            r = run_block_harness('devkit_MPC5744P_coder.FlexpwmOutput', struct('module', '0', 'submodule', '1'), {single([0.25 0.5])}, 'Steps', 2);
+            tc.verifySubstring(r.trace, 'w:pwm.0.1.init');
+            tc.verifySubstring(r.trace, 'w:pwm.0.1,');
+            tc.verifyEqual(r.outputs{1}, uint8([0 0]));
+        end
+
         function resetCauseLatchedAtInit(tc)
             r = run_block_harness('devkit_MPC5744P_coder.ResetCause', struct(), {}, 'Steps', 2, 'Vectors', "0,rgm.0,00000010");
             tc.verifyEqual(r.outputs{1}, uint32([16 16]));
