@@ -1,5 +1,5 @@
 ---
-description: "Source comment template for C, C++, Python, and Rust. Records why the code exists, and a Reference for a plan TODO or a markdown requirement line item."
+description: "Source comment template for C, C++, Python, Rust, and MATLAB, with ISO 26262 traceability. Records why the code exists, and a Reference for a plan TODO or a markdown requirement line item."
 paths:
   - "**/*.c"
   - "**/*.h"
@@ -11,6 +11,7 @@ paths:
   - "**/*.hxx"
   - "**/*.py"
   - "**/*.rs"
+  - "**/*.m"
 ---
 
 # Source Comment Template
@@ -33,7 +34,19 @@ Rationale: {{why_this_approach}}
 Assumptions: {{what_this_relies_on}}
 Constraints: {{limits_that_shaped_this}}
 Reference: {{plan_requirement_or_technical_document}}
+Safety requirement: {{safety_requirement_ids}}
+ASIL: {{asil_level}}
+Verification: {{test_or_review_ids}}
 ```
+
+## ISO 26262 traceability
+
+ISO 26262-6:2018 clauses 7 to 9 require bidirectional traceability between software safety requirements, software unit design and implementation, and unit verification. The last three fields carry that trace in the source.
+
+- `Safety requirement` SHALL be written when the code implements or contributes to a software safety requirement. It lists the requirement IDs, comma separated. Repeat the line per requirement source when needed.
+- `ASIL` SHALL be written whenever `Safety requirement` is written: `QM`, `A`, `B`, `C`, or `D`, the highest ASIL of the cited requirements, with `(decomposed)` when ASIL decomposition per ISO 26262-9 clause 5 applies.
+- `Verification` SHALL name the unit test, review, or analysis IDs that verify this code, so a reviewer can walk from requirement to code to test. Use `PENDING` until verification exists.
+- Code with no safety requirement skips all three fields. Code generated from a Simulink model carries the trace in the model, and the generated code SHALL NOT be hand edited to add it.
 
 `Reference` uses one label. Repeat that line when more than one reference applies.
 
@@ -55,6 +68,9 @@ One `/* */` block SHALL immediately precede the function or the block it explain
  * Constraints: Only one retry, and only on connection reset.
  * Reference: docs/storage-api.pdf, clause 4.2
  * Reference: Req: REQ-014, plans/20261210_205900_upload-retry.md
+ * Safety requirement: SWSR-COM-014
+ * ASIL: B
+ * Verification: UT-COM-014-01
  */
 void upload_with_retry(void)
 {
@@ -109,9 +125,27 @@ fn upload_with_retry() {
 }
 ```
 
+## MATLAB
+
+The record SHALL be consecutive `%` lines, one field per line, placed immediately after the `function` line so `help` shows it. `%{ %}` blocks SHALL NOT be used for this record.
+
+```matlab
+function y = saturate_torque(u, limit)
+% Purpose: Clamp the torque request before it reaches the inverter.
+% Rationale: The inverter faults above its rated torque.
+% Constraints: limit is positive and constant per calibration.
+% Reference: Req: REQ-031, plans/20261210_205900_torque-limit.md
+% Safety requirement: SWSR-TQ-031
+% ASIL: C
+% Verification: UT-TQ-031-01
+y = min(max(u, -limit), limit);
+end
+```
+
 ## Mandatory Rules
 
 - Comments SHALL explain why the code exists, not simply restate what the code does. The TODO and requirement cases above still use this block when the purpose is obvious.
 - Field labels and order SHALL match the comment block above.
 - `Reference` SHALL be repeated once per reference. It SHALL NOT be skipped when the code completes a checked-off plan TODO or implements a requirement line item from a markdown file.
+- `Safety requirement`, `ASIL`, and `Verification` SHALL be written for code that implements a software safety requirement, and SHALL agree with the commit message's ISO 26262 traceability fields (`commit-template.md`).
 - Prompts, model names, and token counts SHALL stay in the commit message (`commit-template.md`), not in source comments.
