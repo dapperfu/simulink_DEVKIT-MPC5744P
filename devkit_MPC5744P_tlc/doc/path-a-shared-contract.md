@@ -31,3 +31,6 @@ Root `devkit_MPC5744P_init.m` / `_package.m` are Path A's; they tolerate an abse
 ## XCP identifier (XCP-004-1), 2026-12-22
 
 `shared/xcp/+dk_xcp/identifier.m` is the single A2L name derivation, called as `dk_xcp.identifier(parts, maxLen)`. It was moved unchanged from Path B's `+devkit_MPC5744P_coder/+xcp/identifier.m`. Its discovery rules remain in Path B's `+xcp/discover.m` for now. Path B re-vendors it from shared/. Path A must call this function and never derive names another way. Correction to decision 2: Path B has already switched to `shared/pil` and deleted its own copy.
+
+## Release minimum (2026-12-22)
+The toolbox runs on R2018b or newer, including both targets, init and cleanup. Path A exports its .slx files with `dk_save_r2018b` (Simulink.exportToVersion R2018B). Packaging is a maintainer step that needs R2023a+ and fails with `package:releaseTooOld` on older releases. Nothing has been checked on R2018b yet: PENDING. The package script ships Path B's `shared/PINNED_REVISION` unchanged, and rejects a coder target that has blocks but no shared/ with `package:sharedMissing`.
