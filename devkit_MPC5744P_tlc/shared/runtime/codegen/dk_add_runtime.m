@@ -1,0 +1,66 @@
+function dk_add_runtime(buildInfo)
+% Purpose: Add the selected runtime (FreeRTOS or bare metal), the MPC5744P
+%   board support and the link map to a generated model's build.
+% Rationale: Runs as PostCodeGenCommand for both paths. The file lists come
+%   from runtime.mk (`make print`), the same lists target-runtime links, so
+%   the Simulink build and the shared check cannot differ (plan decision 7).
+% Assumptions: GNU make is on the PATH. Path A records the runtime and memory
+%   in its rtwoptions DkRuntime/DkMemory; Path B in the configuration set
+%   description as runtime=<x> and memory=<y> (targetConfig).
+% Constraints: Builds the EWL C library once into build/e200_ewl2. Not run in
+%   the authoring environment: Embedded Coder is not installed.
+% Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
+[runtime, memory] = selection(buildInfo.ModelName);
+mk = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'runtime.mk');
+make(mk, 'ewl', '');
+vars = make(mk, 'print', sprintf('DK_RUNTIME=%s DK_MEMORY=%s', runtime, memory));
+
+for f = [vars.DK_RT_SRCS, vars.DK_RT_ASM]
+    [folder, name, ext] = fileparts(f{1});
+    buildInfo.addSourceFiles([name ext], folder, 'DK_RUNTIME');
+end
+buildInfo.addIncludePaths(vars.DK_RT_INCS, 'DK_RUNTIME');
+buildInfo.addDefines(vars.DK_RT_DEFS, 'DK_RUNTIME');
+buildInfo.addCompileFlags(strjoin(vars.DK_CFLAGS, ' '), 'DK_RUNTIME');
+buildInfo.addLinkFlags(strjoin([vars.DK_LDFLAGS, vars.DK_LIBS], ' '), 'DK_RUNTIME');
+end
+
+function [runtime, memory] = selection(model)
+% Runtime and memory of the active configuration set, lower case.
+cs = getActiveConfigSet(model);
+if strcmp(get_param(cs, 'SystemTargetFile'), 'devkit_MPC5744P_tlc.tlc')
+    runtime = get_param(cs, 'DkRuntime');
+    memory = get_param(cs, 'DkMemory');
+else
+    d = get_param(cs, 'Description');
+    runtime = field(d, 'runtime', 'freertos');
+    memory = field(d, 'memory', 'flash');
+end
+runtime = lower(runtime);
+memory = lower(memory);
+end
+
+function v = field(text, key, default)
+% value of key=value in a description, or the default.
+t = regexp(text, [key '=(\w+)'], 'tokens', 'once');
+if isempty(t)
+    v = default;
+else
+    v = t{1};
+end
+end
+
+function vars = make(mk, target, args)
+% Run runtime.mk and return its print output as a struct of cellstr values.
+[status, out] = system(sprintf('make -s -f "%s" %s %s', mk, target, args));
+if status ~= 0
+    error('devkit_MPC5744P:runtime:make', 'make -f %s %s failed:\n%s', mk, target, out);
+end
+vars = struct();
+for line = splitlines(strtrim(out))'
+    kv = regexp(line{1}, '^(DK_\w+)=(.*)$', 'tokens', 'once');
+    if ~isempty(kv)
+        vars.(kv{1}) = strsplit(strtrim(kv{2}));
+    end
+end
+end
