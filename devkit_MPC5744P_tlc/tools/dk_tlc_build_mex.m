@@ -5,9 +5,11 @@ function mexFiles = dk_tlc_build_mex(regenerate)
 % Assumptions: A C compiler is configured for mex.
 % Reference: Req: DP-011, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: LIB-002, plans/20261222_125834_path-a-sfunction-tlc-target.md
-arguments
-    regenerate (1,1) logical = true
+if nargin < 1
+    regenerate = true;
 end
+validateattributes(regenerate, {'logical', 'numeric'}, {'scalar'}, mfilename, 'regenerate');
+regenerate = logical(regenerate);
 root = fileparts(fileparts(mfilename('fullpath')));
 sfunDir = fullfile(root, 'sfun');
 shared = fullfile(root, 'shared');
