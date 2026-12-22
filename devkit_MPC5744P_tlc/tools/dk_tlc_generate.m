@@ -8,9 +8,10 @@ function files = dk_tlc_generate(outDir)
 % Reference: Req: DP-001, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: DP-016-2, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: LIB-002, plans/20261222_125834_path-a-sfunction-tlc-target.md
-arguments
-    outDir (1,:) char = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'sfun')
+if nargin < 1
+    outDir = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'sfun');
 end
+validateattributes(outDir, {'char'}, {}, mfilename, 'outDir');
 root = fileparts(fileparts(mfilename('fullpath')));
 spec = jsondecode(fileread(fullfile(root, 'shared', 'blocks', 'devkit_blocks.json')));
 if ~isfolder(outDir)
