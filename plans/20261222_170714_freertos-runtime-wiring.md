@@ -60,7 +60,7 @@ a stand-in model that has the entry points ERT generates.
 - [x] Add `FreeRTOSConfig.h` for the generated runtime
 - [x] Add the runtime interface and board init (`dk_rt.h`, `dk_rt_board.c`)
 - [x] Add the FreeRTOS runtime with per-task profiling over XCP
-- [ ] Add the bare-metal runtime
+- [x] Add the bare-metal runtime
 - [ ] Add a `target-runtime` make check that links both runtimes against a stand-in model
 - [ ] Add the TLC main generator `dk_file_process.tlc`
 - [ ] Add the `Memory` rtwoption and select the file template in Path A
