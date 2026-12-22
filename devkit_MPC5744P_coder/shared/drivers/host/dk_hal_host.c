@@ -651,3 +651,35 @@ dk_status_t dk_etimer_capture_read(uint8_t module, uint8_t channel, uint32_t *pe
     trace("r", key, val);
     return DK_OK;
 }
+
+/*
+ * Purpose: Host model of the FlexCAN error state.
+ * Rationale: Stimulus can.<m>.err is "TEC:REC" with counts as the controller would hold them; a TEC
+ *            of 256 or more means bus-off, and both outputs saturate at 255 (ISO 11898-1 rules).
+ * Reference: Req: HW-06, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+dk_status_t dk_can_status(uint8_t module, uint8_t *tec, uint8_t *rec, uint8_t *bus_off)
+{
+    char key[KEY_LEN];
+    char val[24];
+    dk_status_t f;
+    const char *v;
+    char *end = NULL;
+    unsigned long t = 0UL;
+    unsigned long r = 0UL;
+    if ((module >= DK_CAN_MODULES) || (tec == NULL) || (rec == NULL) || (bus_off == NULL)) { return DK_E_PARAM; }
+    if (g_can_on[module] == 0U) { return DK_E_DEVICE; }
+    (void)snprintf(key, sizeof(key), "can.%u.err", (unsigned)module);
+    v = take(key, &f);
+    if (f != DK_OK) { return f; }
+    if (v != NULL) {
+        t = strtoul(v, &end, 10);
+        if ((end != NULL) && (*end == ':')) { r = strtoul(end + 1, NULL, 10); }
+    }
+    *bus_off = (uint8_t)(t >= 256UL);
+    *tec = (uint8_t)((t > 255UL) ? 255UL : t);
+    *rec = (uint8_t)((r > 255UL) ? 255UL : r);
+    (void)snprintf(val, sizeof(val), "%u:%u:%u", (unsigned)*tec, (unsigned)*rec, (unsigned)*bus_off);
+    trace("r", key, val);
+    return DK_OK;
+}

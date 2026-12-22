@@ -152,6 +152,12 @@ classdef BlockBehaviorTest < matlab.unittest.TestCase
             tc.verifyEqual(r.outputs{2}, logical([1 0 1]));
         end
 
+        function canStatusNeedsStartedModule(tc)
+            % CAN status only reads a module that a CAN transmit or receive block started.
+            r = run_block_harness('devkit_MPC5744P_coder.CanStatus', struct('module', '0'), {}, 'Steps', 2, 'Vectors', "0,can.0.err,96:3");
+            tc.verifyEqual(r.outputs{4}, uint8([7 7]));
+        end
+
         function resetCauseLatchedAtInit(tc)
             r = run_block_harness('devkit_MPC5744P_coder.ResetCause', struct(), {}, 'Steps', 2, 'Vectors', "0,rgm.0,00000010");
             tc.verifyEqual(r.outputs{1}, uint32([16 16]));

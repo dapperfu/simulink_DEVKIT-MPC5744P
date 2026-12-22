@@ -3,10 +3,6 @@
 #define DK_BLOCKS_PLANNED_H
 #include <stdint.h>
 
-/* DK-0017 FlexCAN Status (HW-06, C-0016) */
-uint8_t dk_blk_can_status_init(uint8_t module);
-void dk_blk_can_status_step(uint8_t module, uint8_t *tx_err, uint8_t *rx_err, uint8_t *bus_off, uint8_t *status);
-
 /* DK-0018 LINFlexD LIN Master (HW-07, C-0019) */
 uint8_t dk_blk_lin_master_init(uint8_t instance, uint32_t baud, uint8_t frame_id);
 void dk_blk_lin_master_step(uint8_t instance, uint32_t baud, uint8_t frame_id, const uint8_t data[8], uint8_t response[8], uint8_t *status);

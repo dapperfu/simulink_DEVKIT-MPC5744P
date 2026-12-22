@@ -101,4 +101,8 @@ dk_status_t dk_pwm_set(uint8_t module, uint8_t submodule, float duty);
 dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel);
 dk_status_t dk_etimer_capture_read(uint8_t module, uint8_t channel, uint32_t *period, uint8_t *fresh);
 
+/* FlexCAN error state (HW-06, DK-0017): transmit and receive error counters and bus-off flag.
+ * The module must be initialized by dk_can_init. */
+dk_status_t dk_can_status(uint8_t module, uint8_t *tec, uint8_t *rec, uint8_t *bus_off);
+
 #endif /* DK_HAL_H */
