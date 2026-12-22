@@ -46,7 +46,7 @@ session, so each has a default that this Build follows. Answers can change them.
 ## TODOs
 
 - [x] Save this plan to `plans/` and commit it.
-- [ ] Shared data: block interface description, block ID map, diagnostic catalog (DP-004-1, DP-002-1, DP-016-2).
+- [x] Shared data: block interface description, block ID map, diagnostic catalog (DP-004-1, DP-002-1, DP-016-2).
 - [x] Shared host driver C interface and host implementation with trace and fault injection (DP-011, SIL-002-1).
 - [ ] Shared PIL protocol C with host unit tests (PIL-006, PIL-006-1, PIL-006-2).
 - [ ] Target-side driver C for core peripherals, syntax-checked for powerpc (HW-01..03, 05..07, DP-010-1).
