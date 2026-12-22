@@ -47,13 +47,13 @@ session, so each has a default that this Build follows. Answers can change them.
 
 - [x] Save this plan to `plans/` and commit it.
 - [ ] Shared data: block interface description, block ID map, diagnostic catalog (DP-004-1, DP-002-1, DP-016-2).
-- [ ] Shared host driver C interface and host implementation with trace and fault injection (DP-011, SIL-002-1).
+- [x] Shared host driver C interface and host implementation with trace and fault injection (DP-011, SIL-002-1).
 - [ ] Shared PIL protocol C with host unit tests (PIL-006, PIL-006-1, PIL-006-2).
 - [ ] Target-side driver C for core peripherals, syntax-checked for powerpc (HW-01..03, 05..07, DP-010-1).
-- [ ] Generator that emits S-Function C, block TLC and masks from the interface description.
-- [ ] Generated S-Functions and TLC for the core blocks; MEX build script (rtwmakecfg).
-- [ ] Library `devkit_MPC5744P_tlc.slx` built by script (LIB-001, LIB-002, slblocks).
-- [ ] `devkit_MPC5744P_init.m` and cleanup (LIB-003, LIB-003-1, LIB-003-2, DP-012-1).
+- [x] Generator that emits S-Function C, block TLC and masks from the interface description.
+- [x] Generated S-Functions and TLC for the core blocks; MEX build script (rtwmakecfg).
+- [x] Library `devkit_MPC5744P_tlc.slx` built by script (LIB-001, LIB-002, slblocks).
+- [x] `devkit_MPC5744P_init.m` and cleanup (LIB-003, LIB-003-1, LIB-003-2, DP-012-1).
 - [ ] `devkit_MPC5744P_package.m` with manifest (PKG-001, PKG-001-1).
 - [ ] Resource allocation check and resource report (DP-009, DP-009-1).
 - [ ] Tests: init, package, library, simulation, host SIL via GRT build, PIL protocol (ST-01..03, PK-02, PK-04).
