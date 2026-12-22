@@ -6,6 +6,7 @@ function file = helloworld_build(backend, outDir)
 % Assumptions: The backend library (devkit_MPC5744P_tlc or devkit_MPC5744P_coder)
 %   is on the path. Without Embedded Coder the model keeps the default target.
 % Reference: plans/20261222_145005_helloworld-examples.md
+% Reference: plans/20261222_170714_freertos-runtime-wiring.md
 arguments
     backend (1,:) = {mustBeMember(backend, {'tlc', 'coder'})}
     outDir (1,:) = fullfile(fileparts(mfilename('fullpath')), ['HelloWorld_' backend])
@@ -49,11 +50,15 @@ save_for_release(m, file);
 end
 
 function setTarget(m, backend)
+% Purpose: Select the backend's MPC5744P target with the FreeRTOS runtime and
+%   the flash link map, stated here rather than left to the target defaults.
+% Reference: plans/20261222_170714_freertos-runtime-wiring.md
 try
     if strcmp(backend, 'tlc')
         set_param(m, 'SystemTargetFile', 'devkit_MPC5744P_tlc.tlc');
+        set_param(m, 'DkRuntime', 'FreeRTOS', 'DkMemory', 'Flash');
     else
-        cs = devkit_MPC5744P_coder.targetConfig();
+        cs = devkit_MPC5744P_coder.targetConfig('Runtime', 'freertos', 'Memory', 'flash');
         attachConfigSet(m, cs, true);
         setActiveConfigSet(m, cs.Name);
     end
