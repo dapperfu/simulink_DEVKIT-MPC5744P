@@ -33,6 +33,18 @@
 #define DK_TSENS_ADC_CH     15U
 #define DK_TSENS_C_PER_LSB  0.1f
 #define DK_TSENS_OFFSET_C   (-273.0f)
+/* SWT_0 (base and keys UNVERIFIED against the reference manual) */
+#define DK_SWT0_BASE       0xFC050000UL
+#define DK_SWT0_CR         DK_REG32(DK_SWT0_BASE + 0x00UL)
+#define DK_SWT0_TO         DK_REG32(DK_SWT0_BASE + 0x08UL)
+#define DK_SWT0_SR         DK_REG32(DK_SWT0_BASE + 0x10UL)
+#define DK_SWT_CR_WEN      0x00000001UL
+#define DK_SWT_CR_SLK      0x00000010UL
+#define DK_SWT_KEY1        0x0000C520UL
+#define DK_SWT_KEY2        0x0000D928UL
+#define DK_SWT_SVC1        0x0000A602UL
+#define DK_SWT_SVC2        0x0000B480UL
+#define DK_SWT_CLK_PER_MS  16000UL   /* 16 MHz IRC */
 /* SIUL2 external interrupts (offsets UNVERIFIED against the reference manual) */
 #define DK_SIUL2_DISR0     DK_REG32(DK_SIUL2_BASE + 0x010UL)
 #define DK_SIUL2_IREER0    DK_REG32(DK_SIUL2_BASE + 0x028UL)

@@ -42,6 +42,7 @@ static uint32_t g_pit_period[DK_PIT_CHANNELS];
 static uint32_t g_pit_elapsed[DK_PIT_CHANNELS];
 static uint32_t g_stm;
 static uint8_t g_tsens_on;
+static uint32_t g_swt_timeout;
 static uint8_t g_eirq_edge[DK_EIRQ_MAX + 1U];
 static uint8_t g_eirq_level[DK_EIRQ_MAX + 1U];
 static uint32_t g_eirq_count[DK_EIRQ_MAX + 1U];
@@ -164,6 +165,7 @@ void dk_host_reset(void)
     memset(g_gpio_dir, 0xFF, sizeof(g_gpio_dir));
     memset(g_eirq_edge, 0, sizeof(g_eirq_edge));
     g_tsens_on = 0U;
+    g_swt_timeout = 0U;
     memset(g_eirq_level, 0, sizeof(g_eirq_level));
     memset(g_eirq_count, 0, sizeof(g_eirq_count));
     memset(g_gpio_init, 0, sizeof(g_gpio_init));
@@ -477,5 +479,32 @@ dk_status_t dk_tsens_read(float *degc)
     *degc = (float)t;
     (void)snprintf(val, sizeof(val), "%.2f", t);
     trace("r", "tsens.0", val);
+    return DK_OK;
+}
+
+/*
+ * Purpose: Host model of the SWT watchdog.
+ * Rationale: The host has no time base, so the model records every service as w:swt.0 in the trace,
+ *            which SIL comparison checks against simulation, and reports an expiry only when the
+ *            stimulus injects fault.swt.0 (DP-011).
+ * Reference: Req: HW-13, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+dk_status_t dk_swt_init(uint32_t timeout_ms)
+{
+    char val[12];
+    if ((timeout_ms < 1U) || (timeout_ms > 10000U)) { return DK_E_PARAM; }
+    g_swt_timeout = timeout_ms;
+    (void)snprintf(val, sizeof(val), "%lu", (unsigned long)timeout_ms);
+    trace("w", "swt.0.init", val);
+    return DK_OK;
+}
+
+dk_status_t dk_swt_service(uint8_t kick)
+{
+    dk_status_t f;
+    if (g_swt_timeout == 0U) { return DK_E_DEVICE; }
+    (void)take("swt.0", &f);
+    if (f != DK_OK) { return f; }
+    if (kick != 0U) { trace("w", "swt.0", "1"); }
     return DK_OK;
 }

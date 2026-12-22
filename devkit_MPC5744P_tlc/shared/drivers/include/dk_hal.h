@@ -73,4 +73,9 @@ dk_status_t dk_eirq_read(uint8_t eirq, uint32_t *count);
 dk_status_t dk_tsens_init(void);
 dk_status_t dk_tsens_read(float *degc);
 
+/* Software watchdog SWT_0 (HW-13, DK-0024). Once started it cannot be stopped; a missed service
+ * within timeout_ms resets the device. kick != 0 services it in this step. */
+dk_status_t dk_swt_init(uint32_t timeout_ms);
+dk_status_t dk_swt_service(uint8_t kick);
+
 #endif /* DK_HAL_H */

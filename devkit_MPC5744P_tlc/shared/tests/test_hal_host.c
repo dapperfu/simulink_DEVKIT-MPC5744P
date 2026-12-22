@@ -25,7 +25,7 @@ int main(int argc, char **argv)
     f = fopen(stim, "w");
     fputs("# dkvec v1\n0,gpio.5,1\n2,gpio.5,0\n0,adc.0.3,5000\n1,adc.0.3,100\n1,fault.adc.0.3,3\n"
           "1,can.0.rx,123:0102\n0,uart.1.rx,AABBCCDDEE\n"
-          "0,tsens.0,30.5\n2,tsens.0,200\n1,fault.tsens.0,3\n0,eirq.4,0\n1,eirq.4,1\n3,eirq.4,0\n4,eirq.4,1\n0,eirq.5,0\n1,eirq.5,1\n2,eirq.5,0\n", f);
+          "1,fault.swt.0,3\n0,tsens.0,30.5\n2,tsens.0,200\n1,fault.tsens.0,3\n0,eirq.4,0\n1,eirq.4,1\n3,eirq.4,0\n4,eirq.4,1\n0,eirq.5,0\n1,eirq.5,1\n2,eirq.5,0\n", f);
     fclose(f);
     remove(tr);
     setenv("DK_HOST_STIM", stim, 1);
@@ -75,12 +75,21 @@ int main(int argc, char **argv)
         CHECK(dk_tsens_read(&tc) == DK_E_TIMEOUT);
         CHECK(dk_tsens_read(&tc) == DK_OK && tc > 149.9f);
     }
+    {   /* DK-0024: range, service, injected expiry, trace of kicks */
+        CHECK(dk_swt_service(1U) == DK_E_DEVICE);
+        CHECK(dk_swt_init(0U) == DK_E_PARAM);
+        CHECK(dk_swt_init(100U) == DK_OK);
+        CHECK(dk_swt_service(1U) == DK_OK);
+        CHECK(dk_swt_service(0U) == DK_E_TIMEOUT);
+        CHECK(dk_swt_service(1U) == DK_OK);
+    }
     f = fopen(tr, "r");
     CHECK(f != NULL);
     if (f != NULL) {
         char buf[4096]; size_t m = fread(buf, 1, sizeof buf - 1, f); buf[m] = '\0'; fclose(f);
         CHECK(strstr(buf, "0,w:gpio.7,0") != NULL);
         CHECK(strstr(buf, "2,r:gpio.5,0") != NULL);
+        CHECK(strstr(buf, "2,w:swt.0,1") != NULL);
     }
     printf("%s (%d failures)\n", fails ? "FAILED" : "PASSED", fails);
     return fails ? 1 : 0;

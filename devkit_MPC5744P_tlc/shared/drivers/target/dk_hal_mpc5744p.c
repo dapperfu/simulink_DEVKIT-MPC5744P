@@ -362,3 +362,33 @@ dk_status_t dk_tsens_read(float *degc)
     *degc = ((float)raw * DK_TSENS_C_PER_LSB) + DK_TSENS_OFFSET_C;
     return DK_OK;
 }
+
+/*
+ * Purpose: SWT_0 watchdog: set the timeout, enable and soft-lock, then service by key sequence.
+ * Assumptions: Clocked from the 16 MHz IRC; base, keys and bits UNVERIFIED.
+ * Constraints: Started once; later init calls return DK_E_BUSY rather than reprogram it.
+ * Reference: Req: HW-13, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+static uint8_t g_swt_on;
+
+dk_status_t dk_swt_init(uint32_t timeout_ms)
+{
+    if ((timeout_ms < 1UL) || (timeout_ms > 10000UL)) { return DK_E_PARAM; }
+    if (g_swt_on != 0U) { return DK_E_BUSY; }
+    DK_SWT0_SR = DK_SWT_KEY1;                       /* clear soft lock */
+    DK_SWT0_SR = DK_SWT_KEY2;
+    DK_SWT0_TO = timeout_ms * DK_SWT_CLK_PER_MS;
+    DK_SWT0_CR |= (DK_SWT_CR_WEN | DK_SWT_CR_SLK);
+    g_swt_on = 1U;
+    return DK_OK;
+}
+
+dk_status_t dk_swt_service(uint8_t kick)
+{
+    if (g_swt_on == 0U) { return DK_E_DEVICE; }
+    if (kick != 0U) {
+        DK_SWT0_SR = DK_SWT_SVC1;
+        DK_SWT0_SR = DK_SWT_SVC2;
+    }
+    return DK_OK;
+}
