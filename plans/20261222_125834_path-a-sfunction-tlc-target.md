@@ -63,7 +63,7 @@ session, so each has a default that this Build follows. Answers can change them.
 ### Phase 2 (requested after the first merge to dev/mcp)
 
 - [x] rtiostream adapters for PIL over UART and CAN on the shared protocol, target PIL main, host rtiostream library tested over a pty (PIL-002..006, OI-06).
-- [ ] Embedded Coder connectivity configuration and target registration for PIL-A-CAN and PIL-A-UART; board runs PENDING (PIL-001, PIL-002).
+- [x] Embedded Coder connectivity configuration and target registration for PIL-A-CAN and PIL-A-UART; board runs PENDING (PIL-001, PIL-002). Done: dk_pil_bridge (TCP to UART or CAN, host end-to-end test passes) and dk_tlc_register_pil (objects validate); a PIL run needs Embedded Coder, which is not licensed here, so it is PENDING.
 - [ ] XCP discovery of Simulink.Parameter and test points with path-independent identifiers (XCP-001..004-2).
 - [ ] XCP manifest and A2L generation resolved against a linked ELF, inventory check (XCP-009..011).
 - [ ] XCP target integration and access enforcement with the vendored xcp-c server (XCP-005..008).
