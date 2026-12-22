@@ -5,12 +5,10 @@ function b = bindings(model)
 %   that mixes them would build half of each path, so it is refused with the
 %   offending block paths.
 % Reference: Req: DP-002, DP-002-1, plans/20261222_125823_path-b-system-object-target.md
-arguments
-    model (1,:) char
-end
+model = char(model);
 idmap = jsondecode(fileread(fullfile(devkit_MPC5744P_coder.DriverBlock.sharedRoot(), 'blocks', 'block_id_map.json')));
 blocks = find_system(model, 'LookUnderMasks', 'all', 'FollowLinks', 'off', ...
-    'MatchFilter', @Simulink.match.allVariants, 'LinkStatus', 'resolved');
+    'LinkStatus', 'resolved');
 b = struct('path', {}, 'target', {}, 'blockId', {});
 for k = 1:numel(blocks)
     ref = get_param(blocks{k}, 'ReferenceBlock');
