@@ -1,4 +1,4 @@
-function cs = targetConfig(opts)
+function cs = targetConfig(varargin)
 % Purpose: Build the Path B production configuration set, derived from ERT.
 % Rationale: Both paths generate code for the same PowerPC e200 VLE ABI with
 %   the same ERT system target file (DP-012, DP-003 allows a shared ERT target).
@@ -9,11 +9,12 @@ function cs = targetConfig(opts)
 % Constraints: Without Embedded Coder this raises devkit:init:missingProduct
 %   instead of falling back to GRT.
 % Reference: Req: DP-012, DP-012-3, DP-012-5, LIB-002, SIL-002-1, plans/20261222_125823_path-b-system-object-target.md
-arguments
-    opts.Name (1,:) char = 'devkit_MPC5744P_coder'
-    opts.Toolchain (1,:) char = 'DEVKIT-MPC5744P LLVM PowerPC VLE | gmake makefile (64-bit Linux)'
-    opts.Runtime (1,:) char {mustBeMember(opts.Runtime, {'baremetal', 'freertos'})} = 'baremetal'
-end
+p = inputParser;
+p.addParameter('Name', 'devkit_MPC5744P_coder');
+p.addParameter('Toolchain', 'DEVKIT-MPC5744P LLVM PowerPC VLE | gmake makefile (64-bit Linux)');
+p.addParameter('Runtime', 'baremetal', @(x) any(strcmp(x, {'baremetal', 'freertos'})));
+p.parse(varargin{:});
+opts = p.Results;
 if ~license('test', 'RTW_Embedded_Coder') || isempty(which('ert.tlc'))
     devkit_MPC5744P_coder.diag('missingProduct', 'Embedded Coder');
 end
