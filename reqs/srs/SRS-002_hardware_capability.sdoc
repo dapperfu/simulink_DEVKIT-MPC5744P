@@ -1,0 +1,259 @@
+[DOCUMENT]
+TITLE: SRS-002 MPC5744P Minimum Hardware Capability Matrix
+VERSION: 1.2
+
+[TEXT]
+STATEMENT: >>>
+Source: plans/00_DEVKIT-MPC5744P-Dual-Path-v1.2.md, section 2, minimum capability matrix.
+Counts refer to silicon resources in NXP MPC5744P data sheet Table 1. Connector availability requires separate evidence. Each requirement applies equally to Path A and Path B. Requirements tagged ``derived`` were added during formalization.
+<<<
+
+[[SECTION]]
+TITLE: Capability rows
+
+[REQUIREMENT]
+UID: HW-01
+STATUS: Draft
+TITLE: SIUL2 and digital I/O
+STATEMENT: >>>
+Both paths shall configure all valid pad functions, input routes, pulls, drive settings, grouped I/O and external interrupts of SIUL2. Verification shall cover input, output, edge capture and invalid direction rejection on the mapped headers.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-005
+
+[REQUIREMENT]
+UID: HW-02
+STATUS: Draft
+TITLE: Board controls and indicators
+STATEMENT: >>>
+Both paths shall address each controllable RGB channel, user switch, potentiometer and other fitted user I/O by board alias and by underlying resource. Verification shall cover polarity, analog endpoints, reset state and alias conflicts.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-005
+
+[REQUIREMENT]
+UID: HW-02-1
+STATUS: Draft
+TAGS: derived
+TITLE: Board alias and resource claim are one resource
+STATEMENT: >>>
+A board alias and its underlying pad shall resolve to one resource for DP-009. A model that uses both the alias and the pad for incompatible purposes shall be rejected.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-02
+- TYPE: Parent
+  VALUE: DP-009
+
+[REQUIREMENT]
+UID: HW-03
+STATUS: Draft
+TITLE: Four 12-bit ADC modules
+STATEMENT: >>>
+Both paths shall expose external, shared and internal channels, references, timing, calibration, normal and injected sequences, thresholds, triggers and result handling of the four 12-bit ADC modules. Verification shall compare raw and scaled readings against known inputs.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-005
+
+[REQUIREMENT]
+UID: HW-04
+STATUS: Draft
+TITLE: CTU and FlexPWM
+STATEMENT: >>>
+Both paths shall support, for two CTUs and two FlexPWM modules of four submodules each, synchronized conversions, trigger lists, queues, independent and complementary outputs, phase, dead time, reload, masking and fault handling. Verification shall measure edges and sample timing together.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-005
+
+[REQUIREMENT]
+UID: HW-04-1
+STATUS: Draft
+TAGS: derived
+TITLE: PWM safe state on fault and halt
+STATEMENT: >>>
+Every FlexPWM output shall have a configured safe state that is applied at reset, on a fault input, and on debugger halt where the hardware supports it. The safe state shall be a mandatory block parameter with no implicit default for complementary pairs.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-04
+- TYPE: Parent
+  VALUE: DP-010
+
+[REQUIREMENT]
+UID: HW-05
+STATUS: Draft
+TITLE: eTimer, PIT and STM
+STATEMENT: >>>
+Both paths shall supply counting, compare, capture, period, duty, quadrature, chaining, timebase and event functions as applicable for three six-channel eTimers, four PIT channels and four STM channels. Verification shall cover rollover and compare measured timing against a reference.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-005
+
+[REQUIREMENT]
+UID: HW-06
+STATUS: Draft
+TITLE: Three FlexCAN modules
+STATEMENT: >>>
+Both paths shall support timing, standard and extended IDs, mailboxes, filtering, FIFO where available, timestamps, error reporting, bus-off handling and loopback for the three FlexCAN modules. Each routed CAN port shall be exercised with an external peer, including simultaneous application and XCP traffic.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-005
+
+[REQUIREMENT]
+UID: HW-07
+STATUS: Draft
+TITLE: Two LINFlexD modules
+STATEMENT: >>>
+Both paths shall provide LIN master and slave operation, frame scheduling, checksums, diagnostics and UART operation for the two LINFlexD modules. Verification shall cover the OpenSDA serial route and each available physical LIN route with a peer.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-005
+
+[REQUIREMENT]
+UID: HW-08
+STATUS: Draft
+TITLE: Four SPI modules
+STATEMENT: >>>
+Both paths shall provide controller and peripheral modes, chip selects, framing, clock modes, queues and transfer completion for the four SPI modules. Verification shall cover each available route and any board device sharing the bus.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-005
+
+[REQUIREMENT]
+UID: HW-09
+STATUS: Draft
+TITLE: FlexRay, Ethernet, SENT and SIPI
+STATEMENT: >>>
+Both paths shall implement the documented modes, data, timing, events, errors and recovery of the dual-channel FlexRay controller, the Ethernet controller, two two-channel SENT modules and SIPI. Verification shall use an appropriate peer or signal source wherever routed. Required PHYs and fixtures shall be documented.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-005
+
+[REQUIREMENT]
+UID: HW-10
+STATUS: Draft
+TITLE: SGEN, temperature sensing and CRC
+STATEMENT: >>>
+Both paths shall support SGEN waveform configuration, internal temperature sensor conversion and all CRC modes. Verification shall compare outputs with reference waveforms, conversion data and known vectors.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-005
+
+[REQUIREMENT]
+UID: HW-11
+STATUS: Draft
+TITLE: Interrupt controller and eDMA
+STATEMENT: >>>
+Both paths shall configure interrupt priorities, vector ownership, trigger sources, eDMA descriptors for the 32 channels, request routing, completion, cancellation and faults. Verification shall exercise concurrent requests and contention.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-005
+
+[REQUIREMENT]
+UID: HW-11-1
+STATUS: Draft
+TAGS: derived
+TITLE: Single owner per vector and DMA channel
+STATEMENT: >>>
+Each interrupt vector, DMAMUX source and eDMA channel shall have exactly one owner in the resource allocation. The generated vector table shall route every unused vector to a handler that records the vector number as an unexpected-interrupt fault.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-11
+- TYPE: Parent
+  VALUE: DP-009
+
+[REQUIREMENT]
+UID: HW-12
+STATUS: Draft
+TITLE: Clocks, modes, reset, power and board support
+STATEMENT: >>>
+Both paths shall configure the oscillator, PLLs, clock distribution, clock output, mode changes, wakeup, reset cause, SBC and transceiver controls where fitted. Verification shall cover startup and restart with the documented board power configurations.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-005
+
+[REQUIREMENT]
+UID: HW-12-1
+STATUS: Draft
+TAGS: derived
+TITLE: Clock configuration validated at build time
+STATEMENT: >>>
+The build shall compute every derived peripheral clock from the selected clock configuration and reject any configuration that exceeds a data sheet frequency limit or yields a peripheral setting (baud rate, bit timing, PWM period, ADC conversion time) outside its requested tolerance.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-12
+
+[REQUIREMENT]
+UID: HW-13
+STATUS: Draft
+TITLE: Watchdog, FCCU, monitoring, diagnostics and protection
+STATEMENT: >>>
+Both paths shall implement watchdog timing, fault reporting, reactions, diagnostics, error injection and protection controls as documented. Verification shall use isolated fixtures and recoverable test cases.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-005
+
+[REQUIREMENT]
+UID: HW-13-1
+STATUS: Draft
+TAGS: derived
+TITLE: Irreversible protection settings guarded
+STATEMENT: >>>
+Any setting that is irreversible on the device, such as one-time-programmable fields, censorship or permanent lock bits, shall require an explicit confirmation parameter and shall never be written by examples, tests or default configurations.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-13
+- TYPE: Parent
+  VALUE: HW-14
+
+[REQUIREMENT]
+UID: HW-14
+STATUS: Draft
+TITLE: Flash, SRAM, ECC, overlay and memory services
+STATEMENT: >>>
+Both paths shall provide initialization, status, error reporting, calibration layout and supported memory operations for flash, SRAM, ECC and overlay. Verification shall perform writes in dedicated test regions and preserve the boot image.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-005
+
+[REQUIREMENT]
+UID: HW-15
+STATUS: Draft
+TITLE: Programming, debug and expansion
+STATEMENT: >>>
+The target shall support repeatable OpenSDA deployment, reset, serial access and connector-level expansion. External debug access and exclusive pin reservations shall be documented. Verification shall confirm both path images after a cold restart.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-005
+
+[REQUIREMENT]
+UID: HW-15-1
+STATUS: Draft
+TAGS: derived
+TITLE: Deployment verification
+STATEMENT: >>>
+After programming, the deployment tool shall verify the written image against the ELF and shall report the board identity, image identity and programming result. A failed verification shall leave the run in a failed state.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-15
+
+[[/SECTION]]
