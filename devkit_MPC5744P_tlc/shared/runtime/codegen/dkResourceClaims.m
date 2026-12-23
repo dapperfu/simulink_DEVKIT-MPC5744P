@@ -1,4 +1,4 @@
-function claims = dkResourceClaims(model, raw)
+function [claims, needs] = dkResourceClaims(model, raw)
 % Purpose: List every resource and pad claimed by the devkit blocks of a model, in either path.
 % Rationale: Claims are expanded from the resource templates in devkit_blocks.json, config blocks
 %   included. Board aliases resolve to their pad or ADC channel, so an alias and its raw resource
@@ -9,6 +9,9 @@ function claims = dkResourceClaims(model, raw)
 %   devkit_blocks.json decoded by jsondecode.
 %   A chosen option may carry claims of its own (Clock Config: every CLKOUT0 choice but Off claims
 %   PB6), so a pad that only some settings use is claimed only then (HW-12-2).
+%   A template starting with ? is a need, not a claim: the block needs another block to claim that
+%   resource (a Software Interrupt Trigger needs a Software Interrupt on its channel, HW-11-2). Needs
+%   are returned in needs (resource, blockPath, blockId, hint) and never conflict.
 % Constraints: A pad claim of 65535 (Not used) claims nothing. claims has fields resource, shared,
 %   value, blockPath, blockId and pad (pad name, or '' for other resources).
 % Reference: Req: HW-01-4, plans/20261223_003204_hal-peripheral-audit-fixes.md
@@ -16,6 +19,7 @@ function claims = dkResourceClaims(model, raw)
 % Reference: Req: HW-02-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
 % Reference: Req: HW-03-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
 % Reference: Req: HW-12-2, plans/20261223_025308_vendor-example-coder-remakes.md
+% Reference: Req: HW-11-2, plans/20261223_025308_vendor-example-coder-remakes.md
 blocksDir = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'blocks');
 if nargin < 2
     raw = jsondecode(fileread(fullfile(blocksDir, 'devkit_blocks.json')));
@@ -26,6 +30,7 @@ byId = containers.Map(cellfun(@(b) b.id, entries, 'UniformOutput', false), entri
 board = boardAliases(fullfile(blocksDir, 'c', 'dk_board.h'));
 names = padNames(fullfile(blocksDir, 'pins.json'));
 claims = struct('resource', {}, 'shared', {}, 'value', {}, 'blockPath', {}, 'blockId', {}, 'pad', {});
+needs = struct('resource', {}, 'blockPath', {}, 'blockId', {}, 'hint', {});
 for blk = reshape(find_system(model, 'LookUnderMasks', 'all', 'FollowLinks', 'on', ...
         'Regexp', 'on', 'Tag', '^DK-\d{4}$'), 1, [])
     id = get_param(blk{1}, 'Tag');
@@ -35,6 +40,11 @@ for blk = reshape(find_system(model, 'LookUnderMasks', 'all', 'FollowLinks', 'on
     e = byId(id);
     for r = [resourceList(e), optionClaims(e, blk{1})]
         [res, val] = strtok(expand(r{1}, blk{1}, asCell(e.params)), '=');
+        if startsWith(res, '?')
+            needs(end + 1) = struct('resource', res(2:end), 'blockPath', blk{1}, 'blockId', id, ...
+                'hint', e.needs_hint); %#ok<AGROW> one per triggering block.
+            continue
+        end
         res = resolveAlias(res, board);
         if strcmp(res, 'pad:65535')
             continue
