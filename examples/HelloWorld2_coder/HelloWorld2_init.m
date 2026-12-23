@@ -6,9 +6,12 @@ function HelloWorld2_init()
 % Assumptions: Called by the model's PreLoadFcn and by the build script.
 % Reference: plans/20261222_202657_helloworld2-coder-freertos-can-xcp.md
 
-% name, value, data type, description
+% Base rate of the signal-processing task (s). A plain number, not a
+% Simulink.Parameter, because a sample time is not an XCP calibration.
+assignin('base', 'Ts', 0.05);
+
+% name, value, data type, description (all are XCP calibrations)
 params = {
-    'Ts',              0.05,  'double', 'Base rate of the signal-processing task (s)'
     'tauFast',         1,     'single', 'Fast filter time constant on SW1 (s)'
     'tauSlow',         10,    'single', 'Slow filter time constant on SW1 (s)'
     'greenFreqLowHz',  0.5,   'single', 'Green LED blink frequency at pot = 0 (Hz)'
@@ -18,9 +21,7 @@ for k = 1:size(params, 1)
     p = Simulink.Parameter(params{k, 2});
     p.DataType = params{k, 3};
     p.Description = params{k, 4};
-    if ~strcmp(params{k, 1}, 'Ts')
-        p.CoderInfo.StorageClass = 'ExportedGlobal';
-    end
+    p.CoderInfo.StorageClass = 'ExportedGlobal';
     assignin('base', params{k, 1}, p);
 end
 
