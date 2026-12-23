@@ -362,7 +362,7 @@ STATUS: Draft
 TAGS: derived
 TITLE: FlexPWM clock and frequency range
 STATEMENT: >>>
-FlexPWM shall count on the 160 MHz motor-control clock (auxiliary clock 0 divider 0 from PLL0). The FlexPWM Output block shall cover 1 Hz to 1 MHz using the prescaler, run channel A independently with zero deadtime, and route its output pad.
+FlexPWM shall count on the 160 MHz motor-control clock (auxiliary clock 0 divider 0 from PLL0). The FlexPWM Output block shall cover 1 Hz to 1 MHz using the prescaler, run channel A or channel B independently with zero deadtime, and route its output pad from the pin table, rejecting a pad that does not carry the selected channel. The frequency shall be settable at run time from a block input and shall take effect at the next PWM reload with the duty fraction kept.
 <<<
 RELATIONS:
 - TYPE: Parent

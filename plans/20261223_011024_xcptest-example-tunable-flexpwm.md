@@ -60,8 +60,8 @@ Calibrations: `sineFreqHz`, `sineAmp`, `redLedOn`, `greenLedOn`, `blueLedOn`, `p
 
 ## TODO
 
-- [ ] Save this plan to `plans/` (own commit)
-- [ ] Amend HW-04-2 in `reqs/srs/SRS-002_hardware_capability.sdoc`: channel B, pad table, run-time frequency
+- [x] Save this plan to `plans/` (own commit)
+- [x] Amend HW-04-2 in `reqs/srs/SRS-002_hardware_capability.sdoc`: channel B, pad table, run-time frequency
 - [ ] `scripts/gen_pin_tables.py` + regenerated `dk_pins_gen.h`: FlexPWM pad table
 - [ ] FlexPWM HAL (target, host model, `dk_hal.h`, host test): new init/set/set_freq
 - [ ] Block spec DK-0015 (`devkit_blocks.json`), `dk_blocks.c/h`, regenerated `_tlc` S-function and `_coder` class
