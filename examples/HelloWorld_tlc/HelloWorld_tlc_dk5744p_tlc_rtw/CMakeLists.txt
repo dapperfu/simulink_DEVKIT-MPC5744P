@@ -7,7 +7,6 @@ project(HelloWorld_tlc LANGUAGES C ASM)
 add_executable(HelloWorld_tlc
   "/projects/simulink_DEVKIT-MPC5744P-2/examples/HelloWorld_tlc/HelloWorld_tlc_dk5744p_tlc_rtw/HelloWorld_tlc.c"
   "/projects/simulink_DEVKIT-MPC5744P-2/examples/HelloWorld_tlc/HelloWorld_tlc_dk5744p_tlc_rtw/HelloWorld_tlc_data.c"
-  "/projects/simulink_DEVKIT-MPC5744P-2/examples/HelloWorld_tlc/HelloWorld_tlc_dk5744p_tlc_rtw/HelloWorld_tlc_xcp.c"
   "/projects/simulink_DEVKIT-MPC5744P-2/examples/HelloWorld_tlc/HelloWorld_tlc_dk5744p_tlc_rtw/rt_nonfinite.c"
   "/projects/simulink_DEVKIT-MPC5744P-2/examples/HelloWorld_tlc/HelloWorld_tlc_dk5744p_tlc_rtw/rtmodel.c"
   "/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/blocks/c/dk_blocks.c"
