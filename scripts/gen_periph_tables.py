@@ -6,7 +6,9 @@
 # Assumptions: pins.json comes from scripts/rm_pin_table.py. Only pads bonded on the 144 LQFP
 #   DEVKIT are kept.
 # Reference: Req: HW-01-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
-"""Usage: python3 scripts/gen_periph_tables.py PINS_JSON OUT_H"""
+"""Usage: python3 scripts/gen_periph_tables.py PINS_JSON OUT_H [BLOCKS_JSON]
+
+With BLOCKS_JSON, also rewrite its option_sets etimer<m>_ch<c> (the eTimer Config pad dropdowns)."""
 import json
 import re
 import sys
@@ -89,8 +91,25 @@ def spi_lines(spi):
     return out
 
 
+# Purpose: Write the eTimer Config pad dropdowns (option_sets etimer<m>_ch<c>) into the block spec.
+# Rationale: The dropdowns list exactly the pads k_etm_in accepts, from the same data, so a mask can
+#   only offer a pad the driver routes (HW-01-7). "Not used" (DK_ROUTE_NONE) leaves the channel off.
+# Reference: Req: HW-01-7, plans/20261223_003204_hal-peripheral-audit-fixes.md
+def update_spec(path, etm):
+    with open(path, encoding="utf-8") as f:
+        raw = f.read()
+    spec = json.loads(raw)
+    sets = spec.setdefault("option_sets", {})
+    for m in range(ETM_MODULES):
+        for c in range(ETM_CHANNELS):
+            sets[f"etimer{m}_ch{c}"] = [{"value": NONE, "label": "Not used"}] + \
+                [{"value": mscr, "label": name} for mscr, _, name in etm[m][c]]
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(json.dumps(spec, indent=2) + ("\n" if raw.endswith("\n") else ""))
+
+
 def main():
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
     with open(sys.argv[1], encoding="utf-8") as f:
         pads = json.load(f)["pads"]
@@ -125,6 +144,8 @@ def main():
     out += ["#endif /* DK_PERIPH_GEN_H */", ""]
     with open(sys.argv[2], "w", encoding="utf-8") as f:
         f.write("\n".join(out))
+    if len(sys.argv) == 4:
+        update_spec(sys.argv[3], etm)
 
 
 if __name__ == "__main__":

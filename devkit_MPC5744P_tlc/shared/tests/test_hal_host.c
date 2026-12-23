@@ -6,6 +6,7 @@
  */
 #include "dk_hal.h"
 #include "dk_hal_host.h"
+#include "dk_spi_timing.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -141,10 +142,11 @@ int main(int argc, char **argv)
     {   /* DK-0016: no capture, capture, hold, fault keeps the period */
         uint32_t pe = 7U; uint8_t fr = 9U;
         CHECK(dk_etimer_capture_read(2U, 5U, &pe, &fr) == DK_E_DEVICE);
-        CHECK(dk_etimer_capture_init(2U, 6U, 9U, 0U) == DK_E_PARAM);    /* no channel 6 */
-        CHECK(dk_etimer_capture_init(2U, 5U, 8U, 0U) == DK_E_PARAM);    /* PA8 is ETC4, not ETC5 */
-        CHECK(dk_etimer_capture_init(2U, 0U, 116U, 0U) == DK_E_PARAM);  /* PH4 not on 144 LQFP */
-        CHECK(dk_etimer_capture_init(2U, 5U, 9U, 0U) == DK_OK);         /* PA9 = eTimer_2 ETC5 */
+        CHECK(dk_etimer_capture_init(2U, 6U, 9U, 0U, DK_ETM_EDGE_RISING) == DK_E_PARAM);    /* no channel 6 */
+        CHECK(dk_etimer_capture_init(2U, 5U, 8U, 0U, DK_ETM_EDGE_RISING) == DK_E_PARAM);    /* PA8 is ETC4, not ETC5 */
+        CHECK(dk_etimer_capture_init(2U, 0U, 116U, 0U, DK_ETM_EDGE_RISING) == DK_E_PARAM);  /* PH4 not on 144 LQFP */
+        CHECK(dk_etimer_capture_init(2U, 5U, 9U, 0U, 2U) == DK_E_PARAM);  /* edge code 2 invalid */
+        CHECK(dk_etimer_capture_init(2U, 5U, 9U, 0U, DK_ETM_EDGE_RISING) == DK_OK);   /* PA9 = eTimer_2 ETC5 */
         CHECK(dk_etimer_capture_read(2U, 5U, &pe, &fr) == DK_OK && fr == 0U && pe == 0U);
         CHECK(dk_etimer_capture_read(2U, 5U, &pe, &fr) == DK_OK && fr == 1U && pe == 1000U);
         CHECK(dk_etimer_capture_read(2U, 5U, &pe, &fr) == DK_OK && fr == 0U && pe == 1000U);
@@ -171,14 +173,27 @@ int main(int argc, char **argv)
         CHECK(dk_lin_frame(0U, 5U, 1U, ld, lr) == DK_OK);
         CHECK(dk_lin_frame(0U, 64U, 1U, ld, lr) == DK_E_PARAM);
     }
+    {   /* DSPI Config rates (DK-0104): every listed rate has an exact PBR x BR pair */
+        static const uint32_t rates[12] = { 31250U, 62500U, 125000U, 250000U, 500000U, 1000000U, 1250000U,
+                                            2000000U, 2500000U, 4000000U, 5000000U, 10000000U };
+        uint32_t pc = 9U, bc = 99U, k;
+        for (k = 0U; k < 12U; k++) { CHECK(dk_spi_divider(rates[k], &pc, &bc) == 1); }
+        CHECK(dk_spi_divider(1000000U, &pc, &bc) == 1 && pc == 2U && bc == 3U);    /* 40 MHz / 5 / 8 */
+        CHECK(dk_spi_divider(10000000U, &pc, &bc) == 1 && pc == 0U && bc == 0U);   /* 40 MHz / 2 / 2 */
+        CHECK(dk_spi_divider(0U, &pc, &bc) == 0);
+    }
     {   /* DK-0019: baud conflict, short response padded with 0xFF, trace of sent bytes */
         uint8_t st[8] = { 0x9FU, 0U, 0U, 0U, 0U, 0U, 0U, 0U };
         uint8_t sr[8];
         CHECK(dk_spi_xfer(2U, 1U, st, 3U, sr) == DK_E_DEVICE);
-        CHECK(dk_spi_init(2U, 1U, 1000000U) == DK_OK);
-        CHECK(dk_spi_init(2U, 2U, 2000000U) == DK_E_BUSY);
-        CHECK(dk_spi_init(2U, 4U, 1000000U) == DK_E_PARAM);     /* DSPI_2 has CS0..CS3 */
-        CHECK(dk_spi_init(0U, 7U, 1000000U) == DK_OK);
+        CHECK(dk_spi_init(2U, 1U, 100000U, DK_SPI_MODE0) == DK_E_PARAM);   /* 400 = no PBR x BR pair */
+        CHECK(dk_spi_init(2U, 1U, 3000000U, DK_SPI_MODE0) == DK_E_PARAM);  /* not a divisor of 40 MHz */
+        CHECK(dk_spi_init(2U, 1U, 1000000U, 0x10U) == DK_E_PARAM);         /* unknown format bits */
+        CHECK(dk_spi_init(2U, 1U, 1000000U, DK_SPI_MODE0) == DK_OK);
+        CHECK(dk_spi_init(2U, 2U, 2000000U, DK_SPI_MODE0) == DK_E_BUSY);
+        CHECK(dk_spi_init(2U, 2U, 1000000U, DK_SPI_FORMAT(3U, 0U, 0U)) == DK_E_BUSY);   /* second mode */
+        CHECK(dk_spi_init(2U, 4U, 1000000U, DK_SPI_MODE0) == DK_E_PARAM);  /* DSPI_2 has CS0..CS3 */
+        CHECK(dk_spi_init(0U, 7U, 10000000U, DK_SPI_FORMAT(1U, 1U, 1U)) == DK_OK);
         CHECK(dk_spi_xfer(2U, 1U, st, 9U, sr) == DK_E_PARAM);
         CHECK(dk_spi_xfer(2U, 1U, st, 3U, sr) == DK_OK && sr[0] == 0xA5U && sr[1] == 0xFFU && sr[2] == 0xFFU && sr[3] == 0U);
     }

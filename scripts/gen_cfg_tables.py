@@ -6,8 +6,9 @@
 #   defines those macros in dk_cfg_model.h (written by dkConfigEmit from the model's config
 #   blocks), and every macro it does not define falls back to the default declared here, which is
 #   also what S-function and System object simulation use.
-# Assumptions: Each config block has an instance parameter with options 0..N-1 and numeric
-#   settings; cname is a short C name (CAN, UART, ...).
+# Assumptions: Each config block has an instance parameter with distinct instance numbers and
+#   numeric settings; cname is a short C name (CAN, UART, ...). Entries sharing a cname (one per
+#   instance, e.g. eTimer_0..2 Config) must have the same parameters and form one set of tables.
 # Reference: Req: HW-01-6, plans/20261223_003204_hal-peripheral-audit-fixes.md
 """Usage: python3 scripts/gen_cfg_tables.py BLOCKS_JSON OUT_H"""
 import json
@@ -16,33 +17,57 @@ import sys
 CTYPE = {"uint8": "uint8_t", "uint16": "uint16_t", "uint32": "uint32_t"}
 
 
-def block_lines(b):
+def instances(b):
     inst = next(p for p in b["params"] if p["name"] == b["instance"])
     values = [o["value"] for o in inst["options"]]
     if len(set(values)) != len(values) or min(values) < 0:
         sys.exit(f"{b['id']}: instance options must be distinct non-negative numbers")
-    n = max(values) + 1   # tables are indexed by instance number; unlisted instances keep defaults
-    out = [f"/* {b['id']} {b['title']} ({b['hw_row']}): {n} instance(s) */"]
+    return values
+
+
+def options(p, sets):
+    return sets[p["options_ref"]] if "options_ref" in p else p.get("options")
+
+
+def group_lines(group, sets):
+    """Tables for all config entries sharing one cname; each entry covers its own instances."""
+    cname = group[0]["cname"]
+    owner = {}                                   # instance -> entry that configures it
+    for b in group:
+        for v in instances(b):
+            if v in owner:
+                sys.exit(f"{b['id']}: {cname} instance {v} also in {owner[v]['id']}")
+            owner[v] = b
+    n = max(owner) + 1   # tables are indexed by instance number; unlisted instances keep defaults
+    out = [f"/* {', '.join(b['id'] + ' ' + b['title'] for b in group)}: {cname}, {n} instance(s) */"]
     for i in range(n):
-        out.append(f"#ifndef DK_CFG_{b['cname']}{i}_USED")
-        out.append(f"#define DK_CFG_{b['cname']}{i}_USED 0U   /* 1 when the model has this config block */")
+        out.append(f"#ifndef DK_CFG_{cname}{i}_USED")
+        out.append(f"#define DK_CFG_{cname}{i}_USED 0U   /* 1 when the model has this config block */")
         out.append("#endif")
-    out.append(f"static const uint8_t dk_cfg_{b['cname'].lower()}_used[{n}] = {{ "
-               + ", ".join(f"DK_CFG_{b['cname']}{i}_USED" for i in range(n)) + " };")
-    for p in b["params"]:
-        if p["name"] == b["instance"]:
-            continue
-        if p["type"] not in CTYPE:
-            sys.exit(f"{b['id']}.{p['name']}: type {p['type']} not supported")
-        if "options" in p and p["default"] not in [o["value"] for o in p["options"]]:
-            sys.exit(f"{b['id']}.{p['name']}: default not among the options")
-        macro = [f"DK_CFG_{b['cname']}{i}_{p['name'].upper()}" for i in range(n)]
-        for m in macro:
+    out.append(f"static const uint8_t dk_cfg_{cname.lower()}_used[{n}] = {{ "
+               + ", ".join(f"DK_CFG_{cname}{i}_USED" for i in range(n)) + " };")
+    names = [p["name"] for p in group[0]["params"] if p["name"] != group[0]["instance"]]
+    for b in group:
+        if [p["name"] for p in b["params"] if p["name"] != b["instance"]] != names:
+            sys.exit(f"{b['id']}: parameters differ from {group[0]['id']}")
+    for k, name in enumerate(names):
+        per = []
+        for i in range(n):
+            b = owner.get(i, group[0])
+            p = next(q for q in b["params"] if q["name"] == name)
+            if p["type"] not in CTYPE:
+                sys.exit(f"{b['id']}.{name}: type {p['type']} not supported")
+            o = options(p, sets)
+            if o is not None and p["default"] not in [x["value"] for x in o]:
+                sys.exit(f"{b['id']}.{name}: default not among the options")
+            per.append(p)
+        macro = [f"DK_CFG_{cname}{i}_{name.upper()}" for i in range(n)]
+        for m, p in zip(macro, per):
             out.append(f"#ifndef {m}")
             out.append(f"#define {m} {p['default']}U")
             out.append("#endif")
-        out.append(f"static const {CTYPE[p['type']]} dk_cfg_{b['cname'].lower()}_{p['name']}[{n}] = {{ "
-                   + ", ".join(macro) + " };   /* " + p["label"] + " */")
+        out.append(f"static const {CTYPE[per[0]['type']]} dk_cfg_{cname.lower()}_{name}[{n}] = {{ "
+                   + ", ".join(macro) + " };   /* " + per[0]["label"] + " */")
     out.append("")
     return out
 
@@ -64,8 +89,11 @@ def main():
         "#endif",
         "",
     ]
+    groups = {}
     for b in spec.get("config_blocks", []):
-        out += block_lines(b)
+        groups.setdefault(b["cname"], []).append(b)
+    for group in groups.values():
+        out += group_lines(group, spec.get("option_sets", {}))
     out += ["#endif /* DK_CFG_GEN_H */", ""]
     with open(sys.argv[2], "w", encoding="utf-8") as f:
         f.write("\n".join(out))

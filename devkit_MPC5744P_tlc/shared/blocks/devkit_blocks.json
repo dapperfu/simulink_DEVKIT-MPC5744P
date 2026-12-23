@@ -1426,7 +1426,8 @@
         }
       ],
       "resources": [
-        "etimer:{module}.{channel}"
+        "etimer:{module}.{channel}",
+        "etmmod:{module}=used"
       ]
     },
     {
@@ -1901,49 +1902,6 @@
               "label": "PCS7"
             }
           ]
-        },
-        {
-          "name": "baud",
-          "type": "uint32",
-          "default": 1000000,
-          "min": 1000,
-          "max": 10000000,
-          "unit": "bit/s",
-          "label": "SPI clock",
-          "options": [
-            {
-              "value": 125000,
-              "label": "125 kbit/s"
-            },
-            {
-              "value": 250000,
-              "label": "250 kbit/s"
-            },
-            {
-              "value": 500000,
-              "label": "500 kbit/s"
-            },
-            {
-              "value": 1000000,
-              "label": "1 Mbit/s"
-            },
-            {
-              "value": 2000000,
-              "label": "2 Mbit/s"
-            },
-            {
-              "value": 4000000,
-              "label": "4 Mbit/s"
-            },
-            {
-              "value": 8000000,
-              "label": "8 Mbit/s"
-            },
-            {
-              "value": 10000000,
-              "label": "10 Mbit/s"
-            }
-          ]
         }
       ],
       "inputs": [
@@ -1976,7 +1934,7 @@
       ],
       "resources": [
         "spics:{module}.{cs}",
-        "spibaud:{module}={baud}"
+        "spimod:{module}=used"
       ]
     },
     {
@@ -2965,9 +2923,281 @@
         "value": 143,
         "label": "PI[15] (143)"
       }
+    ],
+    "etimer0_ch0": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      },
+      {
+        "value": 0,
+        "label": "PA0"
+      },
+      {
+        "value": 58,
+        "label": "PD10"
+      }
+    ],
+    "etimer0_ch1": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      },
+      {
+        "value": 1,
+        "label": "PA1"
+      },
+      {
+        "value": 59,
+        "label": "PD11"
+      }
+    ],
+    "etimer0_ch2": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      },
+      {
+        "value": 2,
+        "label": "PA2"
+      },
+      {
+        "value": 80,
+        "label": "PF0"
+      }
+    ],
+    "etimer0_ch3": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      },
+      {
+        "value": 3,
+        "label": "PA3"
+      },
+      {
+        "value": 62,
+        "label": "PD14"
+      }
+    ],
+    "etimer0_ch4": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      },
+      {
+        "value": 4,
+        "label": "PA4"
+      },
+      {
+        "value": 30,
+        "label": "PB14"
+      },
+      {
+        "value": 43,
+        "label": "PC11"
+      },
+      {
+        "value": 99,
+        "label": "PG3"
+      }
+    ],
+    "etimer0_ch5": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      },
+      {
+        "value": 24,
+        "label": "PB8"
+      },
+      {
+        "value": 44,
+        "label": "PC12"
+      },
+      {
+        "value": 77,
+        "label": "PE13"
+      },
+      {
+        "value": 100,
+        "label": "PG4"
+      }
+    ],
+    "etimer1_ch0": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      },
+      {
+        "value": 4,
+        "label": "PA4"
+      },
+      {
+        "value": 47,
+        "label": "PC15"
+      }
+    ],
+    "etimer1_ch1": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      },
+      {
+        "value": 45,
+        "label": "PC13"
+      },
+      {
+        "value": 48,
+        "label": "PD0"
+      }
+    ],
+    "etimer1_ch2": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      },
+      {
+        "value": 16,
+        "label": "PB0"
+      },
+      {
+        "value": 46,
+        "label": "PC14"
+      },
+      {
+        "value": 49,
+        "label": "PD1"
+      }
+    ],
+    "etimer1_ch3": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      },
+      {
+        "value": 17,
+        "label": "PB1"
+      },
+      {
+        "value": 50,
+        "label": "PD2"
+      },
+      {
+        "value": 92,
+        "label": "PF12"
+      }
+    ],
+    "etimer1_ch4": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      },
+      {
+        "value": 14,
+        "label": "PA14"
+      },
+      {
+        "value": 51,
+        "label": "PD3"
+      },
+      {
+        "value": 56,
+        "label": "PD8"
+      },
+      {
+        "value": 93,
+        "label": "PF13"
+      }
+    ],
+    "etimer1_ch5": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      },
+      {
+        "value": 5,
+        "label": "PA5"
+      },
+      {
+        "value": 15,
+        "label": "PA15"
+      },
+      {
+        "value": 52,
+        "label": "PD4"
+      },
+      {
+        "value": 78,
+        "label": "PE14"
+      }
+    ],
+    "etimer2_ch0": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      }
+    ],
+    "etimer2_ch1": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      }
+    ],
+    "etimer2_ch2": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      },
+      {
+        "value": 6,
+        "label": "PA6"
+      },
+      {
+        "value": 152,
+        "label": "PJ8"
+      }
+    ],
+    "etimer2_ch3": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      },
+      {
+        "value": 7,
+        "label": "PA7"
+      }
+    ],
+    "etimer2_ch4": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      },
+      {
+        "value": 8,
+        "label": "PA8"
+      },
+      {
+        "value": 152,
+        "label": "PJ8"
+      }
+    ],
+    "etimer2_ch5": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      },
+      {
+        "value": 9,
+        "label": "PA9"
+      },
+      {
+        "value": 153,
+        "label": "PJ9"
+      }
     ]
   },
-  "config_blocks_doc": "One block per module instance that holds the module-wide settings (HW-01-6). It generates no code: the build hook dkConfigEmit reads every config block, writes dk_cfg_model.h (DK_CFG_<CNAME><inst>_<PARAM>) and rejects a module used by an I/O block without its config block (resource kind in uses) or configured twice. scripts/gen_cfg_tables.py turns this list into blocks/c/dk_cfg_gen.h, the defaults used by simulation.",
+  "config_blocks_doc": "One block per module instance that holds the module-wide settings (HW-01-6). It generates no code: the build hook dkConfigEmit reads every config block, writes dk_cfg_model.h (DK_CFG_<CNAME><inst>_<PARAM>) and rejects a module used by an I/O block without its config block (resource kind in uses) or configured twice. scripts/gen_cfg_tables.py turns this list into blocks/c/dk_cfg_gen.h, the defaults used by simulation. Several entries may share cname and uses, one per instance, when an instance's dropdowns differ (eTimer pads). A parameter with needed_by must not be at its first option (Not used) when an I/O block on that instance has needed_by.param equal to needed_by.value. options_ref names an option_sets list.",
   "config_blocks": [
     {
       "id": "DK-0101",
@@ -3230,6 +3460,684 @@
               "label": "Classic (LIN 1.3)"
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "DK-0104",
+      "name": "dspi_config",
+      "title": "DSPI Config",
+      "hw_row": "HW-08",
+      "cname": "SPI",
+      "uses": "spimod",
+      "instance": "module",
+      "params": [
+        {
+          "name": "module",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 3,
+          "unit": "",
+          "label": "DSPI module",
+          "options": [
+            {
+              "value": 0,
+              "label": "DSPI_0 (SCK PC5, SOUT PC6, SIN PC7)"
+            },
+            {
+              "value": 1,
+              "label": "DSPI_1 (SCK PA6, SOUT PA7, SIN PA8)"
+            },
+            {
+              "value": 2,
+              "label": "DSPI_2 (SCK PA0, SOUT PA1, SIN PA2)"
+            },
+            {
+              "value": 3,
+              "label": "DSPI_3 (SCK PD6, SOUT PD5, SIN PD7)"
+            }
+          ]
+        },
+        {
+          "name": "baud",
+          "type": "uint32",
+          "default": 1000000,
+          "min": 31250,
+          "max": 10000000,
+          "unit": "bit/s",
+          "label": "SCK rate (exact, 40 MHz clock)",
+          "options": [
+            {
+              "value": 31250,
+              "label": "31.25 kbit/s"
+            },
+            {
+              "value": 62500,
+              "label": "62.5 kbit/s"
+            },
+            {
+              "value": 125000,
+              "label": "125 kbit/s"
+            },
+            {
+              "value": 250000,
+              "label": "250 kbit/s"
+            },
+            {
+              "value": 500000,
+              "label": "500 kbit/s"
+            },
+            {
+              "value": 1000000,
+              "label": "1 Mbit/s"
+            },
+            {
+              "value": 1250000,
+              "label": "1.25 Mbit/s"
+            },
+            {
+              "value": 2000000,
+              "label": "2 Mbit/s"
+            },
+            {
+              "value": 2500000,
+              "label": "2.5 Mbit/s"
+            },
+            {
+              "value": 4000000,
+              "label": "4 Mbit/s"
+            },
+            {
+              "value": 5000000,
+              "label": "5 Mbit/s"
+            },
+            {
+              "value": 10000000,
+              "label": "10 Mbit/s"
+            }
+          ]
+        },
+        {
+          "name": "mode",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 3,
+          "unit": "",
+          "label": "SPI mode",
+          "options": [
+            {
+              "value": 0,
+              "label": "Mode 0 (CPOL 0, CPHA 0)"
+            },
+            {
+              "value": 1,
+              "label": "Mode 1 (CPOL 0, CPHA 1)"
+            },
+            {
+              "value": 2,
+              "label": "Mode 2 (CPOL 1, CPHA 0)"
+            },
+            {
+              "value": 3,
+              "label": "Mode 3 (CPOL 1, CPHA 1)"
+            }
+          ]
+        },
+        {
+          "name": "bit_order",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Bit order",
+          "options": [
+            {
+              "value": 0,
+              "label": "MSB first"
+            },
+            {
+              "value": 1,
+              "label": "LSB first"
+            }
+          ]
+        },
+        {
+          "name": "cs_polarity",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Chip selects",
+          "options": [
+            {
+              "value": 0,
+              "label": "Active low"
+            },
+            {
+              "value": 1,
+              "label": "Active high"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DK-0105",
+      "name": "etimer0_config",
+      "title": "eTimer_0 Config",
+      "hw_row": "HW-05",
+      "cname": "ETM",
+      "uses": "etmmod",
+      "instance": "module",
+      "params": [
+        {
+          "name": "module",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 0,
+          "unit": "",
+          "label": "eTimer module",
+          "options": [
+            {
+              "value": 0,
+              "label": "eTimer_0"
+            }
+          ]
+        },
+        {
+          "name": "prescale",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 7,
+          "unit": "",
+          "label": "Counter clock (MOTC_CLK 160 MHz / 2^n)",
+          "options": [
+            {
+              "value": 0,
+              "label": "160 MHz (6.25 ns steps, periods up to 409.6 us)"
+            },
+            {
+              "value": 1,
+              "label": "80 MHz (12.5 ns steps, periods up to 819.2 us)"
+            },
+            {
+              "value": 2,
+              "label": "40 MHz (25 ns steps, periods up to 1.638 ms)"
+            },
+            {
+              "value": 3,
+              "label": "20 MHz (50 ns steps, periods up to 3.277 ms)"
+            },
+            {
+              "value": 4,
+              "label": "10 MHz (100 ns steps, periods up to 6.554 ms)"
+            },
+            {
+              "value": 5,
+              "label": "5 MHz (200 ns steps, periods up to 13.11 ms)"
+            },
+            {
+              "value": 6,
+              "label": "2.5 MHz (400 ns steps, periods up to 26.21 ms)"
+            },
+            {
+              "value": 7,
+              "label": "1.25 MHz (800 ns steps, periods up to 52.43 ms)"
+            }
+          ]
+        },
+        {
+          "name": "edge",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Capture edge",
+          "options": [
+            {
+              "value": 0,
+              "label": "Rising"
+            },
+            {
+              "value": 1,
+              "label": "Falling"
+            }
+          ]
+        },
+        {
+          "name": "pad_ch0",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 0 input pin",
+          "options_ref": "etimer0_ch0",
+          "needed_by": {
+            "param": "channel",
+            "value": 0
+          }
+        },
+        {
+          "name": "pad_ch1",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 1 input pin",
+          "options_ref": "etimer0_ch1",
+          "needed_by": {
+            "param": "channel",
+            "value": 1
+          }
+        },
+        {
+          "name": "pad_ch2",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 2 input pin",
+          "options_ref": "etimer0_ch2",
+          "needed_by": {
+            "param": "channel",
+            "value": 2
+          }
+        },
+        {
+          "name": "pad_ch3",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 3 input pin",
+          "options_ref": "etimer0_ch3",
+          "needed_by": {
+            "param": "channel",
+            "value": 3
+          }
+        },
+        {
+          "name": "pad_ch4",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 4 input pin",
+          "options_ref": "etimer0_ch4",
+          "needed_by": {
+            "param": "channel",
+            "value": 4
+          }
+        },
+        {
+          "name": "pad_ch5",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 5 input pin",
+          "options_ref": "etimer0_ch5",
+          "needed_by": {
+            "param": "channel",
+            "value": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "DK-0106",
+      "name": "etimer1_config",
+      "title": "eTimer_1 Config",
+      "hw_row": "HW-05",
+      "cname": "ETM",
+      "uses": "etmmod",
+      "instance": "module",
+      "params": [
+        {
+          "name": "module",
+          "type": "uint8",
+          "default": 1,
+          "min": 1,
+          "max": 1,
+          "unit": "",
+          "label": "eTimer module",
+          "options": [
+            {
+              "value": 1,
+              "label": "eTimer_1"
+            }
+          ]
+        },
+        {
+          "name": "prescale",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 7,
+          "unit": "",
+          "label": "Counter clock (MOTC_CLK 160 MHz / 2^n)",
+          "options": [
+            {
+              "value": 0,
+              "label": "160 MHz (6.25 ns steps, periods up to 409.6 us)"
+            },
+            {
+              "value": 1,
+              "label": "80 MHz (12.5 ns steps, periods up to 819.2 us)"
+            },
+            {
+              "value": 2,
+              "label": "40 MHz (25 ns steps, periods up to 1.638 ms)"
+            },
+            {
+              "value": 3,
+              "label": "20 MHz (50 ns steps, periods up to 3.277 ms)"
+            },
+            {
+              "value": 4,
+              "label": "10 MHz (100 ns steps, periods up to 6.554 ms)"
+            },
+            {
+              "value": 5,
+              "label": "5 MHz (200 ns steps, periods up to 13.11 ms)"
+            },
+            {
+              "value": 6,
+              "label": "2.5 MHz (400 ns steps, periods up to 26.21 ms)"
+            },
+            {
+              "value": 7,
+              "label": "1.25 MHz (800 ns steps, periods up to 52.43 ms)"
+            }
+          ]
+        },
+        {
+          "name": "edge",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Capture edge",
+          "options": [
+            {
+              "value": 0,
+              "label": "Rising"
+            },
+            {
+              "value": 1,
+              "label": "Falling"
+            }
+          ]
+        },
+        {
+          "name": "pad_ch0",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 0 input pin",
+          "options_ref": "etimer1_ch0",
+          "needed_by": {
+            "param": "channel",
+            "value": 0
+          }
+        },
+        {
+          "name": "pad_ch1",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 1 input pin",
+          "options_ref": "etimer1_ch1",
+          "needed_by": {
+            "param": "channel",
+            "value": 1
+          }
+        },
+        {
+          "name": "pad_ch2",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 2 input pin",
+          "options_ref": "etimer1_ch2",
+          "needed_by": {
+            "param": "channel",
+            "value": 2
+          }
+        },
+        {
+          "name": "pad_ch3",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 3 input pin",
+          "options_ref": "etimer1_ch3",
+          "needed_by": {
+            "param": "channel",
+            "value": 3
+          }
+        },
+        {
+          "name": "pad_ch4",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 4 input pin",
+          "options_ref": "etimer1_ch4",
+          "needed_by": {
+            "param": "channel",
+            "value": 4
+          }
+        },
+        {
+          "name": "pad_ch5",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 5 input pin",
+          "options_ref": "etimer1_ch5",
+          "needed_by": {
+            "param": "channel",
+            "value": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "DK-0107",
+      "name": "etimer2_config",
+      "title": "eTimer_2 Config",
+      "hw_row": "HW-05",
+      "cname": "ETM",
+      "uses": "etmmod",
+      "instance": "module",
+      "params": [
+        {
+          "name": "module",
+          "type": "uint8",
+          "default": 2,
+          "min": 2,
+          "max": 2,
+          "unit": "",
+          "label": "eTimer module",
+          "options": [
+            {
+              "value": 2,
+              "label": "eTimer_2"
+            }
+          ]
+        },
+        {
+          "name": "prescale",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 7,
+          "unit": "",
+          "label": "Counter clock (MOTC_CLK 160 MHz / 2^n)",
+          "options": [
+            {
+              "value": 0,
+              "label": "160 MHz (6.25 ns steps, periods up to 409.6 us)"
+            },
+            {
+              "value": 1,
+              "label": "80 MHz (12.5 ns steps, periods up to 819.2 us)"
+            },
+            {
+              "value": 2,
+              "label": "40 MHz (25 ns steps, periods up to 1.638 ms)"
+            },
+            {
+              "value": 3,
+              "label": "20 MHz (50 ns steps, periods up to 3.277 ms)"
+            },
+            {
+              "value": 4,
+              "label": "10 MHz (100 ns steps, periods up to 6.554 ms)"
+            },
+            {
+              "value": 5,
+              "label": "5 MHz (200 ns steps, periods up to 13.11 ms)"
+            },
+            {
+              "value": 6,
+              "label": "2.5 MHz (400 ns steps, periods up to 26.21 ms)"
+            },
+            {
+              "value": 7,
+              "label": "1.25 MHz (800 ns steps, periods up to 52.43 ms)"
+            }
+          ]
+        },
+        {
+          "name": "edge",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Capture edge",
+          "options": [
+            {
+              "value": 0,
+              "label": "Rising"
+            },
+            {
+              "value": 1,
+              "label": "Falling"
+            }
+          ]
+        },
+        {
+          "name": "pad_ch0",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 0 input pin",
+          "options_ref": "etimer2_ch0",
+          "needed_by": {
+            "param": "channel",
+            "value": 0
+          }
+        },
+        {
+          "name": "pad_ch1",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 1 input pin",
+          "options_ref": "etimer2_ch1",
+          "needed_by": {
+            "param": "channel",
+            "value": 1
+          }
+        },
+        {
+          "name": "pad_ch2",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 2 input pin",
+          "options_ref": "etimer2_ch2",
+          "needed_by": {
+            "param": "channel",
+            "value": 2
+          }
+        },
+        {
+          "name": "pad_ch3",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 3 input pin",
+          "options_ref": "etimer2_ch3",
+          "needed_by": {
+            "param": "channel",
+            "value": 3
+          }
+        },
+        {
+          "name": "pad_ch4",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 4 input pin",
+          "options_ref": "etimer2_ch4",
+          "needed_by": {
+            "param": "channel",
+            "value": 4
+          }
+        },
+        {
+          "name": "pad_ch5",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 5 input pin",
+          "options_ref": "etimer2_ch5",
+          "needed_by": {
+            "param": "channel",
+            "value": 5
+          }
         }
       ]
     }

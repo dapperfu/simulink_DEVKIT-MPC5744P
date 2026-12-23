@@ -98,6 +98,7 @@
 #define DK_ETM_ENBL_OFF    0x10CUL
 #define DK_ETM_CTRL1_CAPTURE 0x3800U /* CNTMODE 001, PRISRC 11000 (IP bus /1); add prescale<<8, SECSRC */
 #define DK_ETM_CCCTRL_CPT1 0x0021U   /* CPT1MODE = 10 (rising edges, bits 5:4), ARM (bit 0); RM 39.3.15 */
+#define DK_ETM_CCCTRL_CPT1_FALL 0x0011U   /* CPT1MODE = 01 (falling edges), ARM */
 #define DK_ETM_STS_ICF1    0x0040U
 /* DSPI_0..3 (MPC5744PRM Rev 6.1 chapter 49; offsets checked by tests/test_regs_map.c) */
 #define DK_SPI_BASE0       0xFFE70000UL
@@ -117,6 +118,10 @@
 #define DK_SPI_SR_TCF      0x80000000UL
 #define DK_SPI_SR_RFDF     0x00020000UL
 #define DK_SPI_CTAR_FMSZ8  0x38000000UL
+#define DK_SPI_CTAR_CPOL   0x04000000UL
+#define DK_SPI_CTAR_CPHA   0x02000000UL
+#define DK_SPI_CTAR_LSBFE  0x01000000UL
+#define DK_SPI_CTAR_PBR_SHIFT 16U
 #define DK_CLK_SPI_HZ      40000000UL   /* PBRIDGEx_CLK = 160 MHz / 4 (mode_entry.c); DSPI has no own clock */
 /* SRX_0 SENT receiver (MPC5744PRM Rev 6.1 chapter 51; offsets checked by tests/test_regs_map.c) */
 #define DK_SRX_BASE        0xFFE5C000UL

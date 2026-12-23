@@ -125,8 +125,11 @@ dk_status_t dk_pwm_set_freq(uint8_t module, uint8_t submodule, uint32_t frequenc
 
 /* eTimer input capture of the rising-edge period in timer ticks (HW-05, DK-0016). fresh is 1 when
  * a new period was captured since the last read; otherwise period holds the last value. */
-/* pad: one of the pads RM routes to this channel (dk_periph_gen.h k_etm_in); prescale: IP bus / 2^n. */
-dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel, uint16_t pad, uint8_t prescale);
+/* pad: one of the pads RM routes to this channel (dk_periph_gen.h k_etm_in); prescale: IP bus / 2^n;
+ * edge: DK_ETM_EDGE_RISING or DK_ETM_EDGE_FALLING. */
+#define DK_ETM_EDGE_RISING  0U
+#define DK_ETM_EDGE_FALLING 1U
+dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel, uint16_t pad, uint8_t prescale, uint8_t edge);
 dk_status_t dk_etimer_capture_read(uint8_t module, uint8_t channel, uint32_t *period, uint8_t *fresh);
 
 /* FlexCAN error state (HW-06, DK-0017): transmit and receive error counters and bus-off flag.
@@ -140,9 +143,14 @@ dk_status_t dk_can_status(uint8_t module, uint8_t *tec, uint8_t *rec, uint8_t *b
 dk_status_t dk_lin_init(uint8_t instance, uint32_t baud, uint8_t classic);
 dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, const uint8_t data[8], uint8_t resp[8]);
 
-/* DSPI controller transfer (HW-08, DK-0019): len (0..8) 8-bit frames on chip select cs, mode 0,
- * full duplex; rx receives the same number of bytes. */
-dk_status_t dk_spi_init(uint8_t module, uint8_t cs, uint32_t baud);
+/* DSPI controller transfer (HW-08, DK-0019): len (0..8) 8-bit frames on chip select cs, full duplex;
+ * rx receives the same number of bytes. baud must be exact (dk_spi_timing.h). format packs SPI mode
+ * 0..3 (CPOL*2 + CPHA) in bits 0..1, LSB first in bit 2 and active-high chip selects in bit 3. One
+ * baud and format per module: another returns DK_E_BUSY. */
+#define DK_SPI_FORMAT(mode, lsb_first, cs_active_high) \
+    ((uint8_t)(((mode) & 3U) | (((lsb_first) != 0U) ? 4U : 0U) | (((cs_active_high) != 0U) ? 8U : 0U)))
+#define DK_SPI_MODE0 DK_SPI_FORMAT(0U, 0U, 0U)
+dk_status_t dk_spi_init(uint8_t module, uint8_t cs, uint32_t baud, uint8_t format);
 dk_status_t dk_spi_xfer(uint8_t module, uint8_t cs, const uint8_t tx[8], uint8_t len, uint8_t rx[8]);
 
 /* SENT (SAE J2716) fast-channel receive (HW-09, DK-0020): six data nibbles of the latest frame with
