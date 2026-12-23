@@ -96,12 +96,12 @@ classdef XcpCan < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_xcp_can_init', moduleValue(obj), bitrateValue(obj), uint32(obj.cro_id), uint32(obj.dto_id), extendedValue(obj), uint16(obj.max_daq), uint16(obj.max_odt_entries), coder.rref([obj.station_id char(0)]));
+            st = coder.ceval('dk_blk_xcp_can_init', moduleValue(obj), bitrateValue(obj), uint32(obj.cro_id), uint32(obj.dto_id), extendedValue(obj), uint16(obj.max_daq), uint16(obj.max_odt_entries), [obj.station_id char(0)]);
             obj.InitStatus = st;
         end
 
         function stepImpl(obj)
-            coder.ceval('dk_blk_xcp_can_step', moduleValue(obj), bitrateValue(obj), uint32(obj.cro_id), uint32(obj.dto_id), extendedValue(obj), uint16(obj.max_daq), uint16(obj.max_odt_entries), coder.rref([obj.station_id char(0)]));
+            coder.ceval('dk_blk_xcp_can_step', moduleValue(obj), bitrateValue(obj), uint32(obj.cro_id), uint32(obj.dto_id), extendedValue(obj), uint16(obj.max_daq), uint16(obj.max_odt_entries), [obj.station_id char(0)]);
         end
 
         function releaseImpl(obj)

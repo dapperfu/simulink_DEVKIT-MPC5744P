@@ -263,7 +263,7 @@ function a = paramArg(p, o)
 % Dropdown parameters pass the numeric value of the selected label to C.
 % String parameters pass a NUL-terminated char array (const char * in C).
 if strcmp(p.type, 'string')
-    a = sprintf('coder.rref([obj.%s char(0)])', p.name);
+    a = sprintf('[obj.%s char(0)]', p.name);
 elseif isempty(o)
     a = sprintf('%s(obj.%s)', p.type, p.name);
 else
