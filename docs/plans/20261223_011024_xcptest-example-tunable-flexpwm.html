@@ -161,5 +161,31 @@ checked="" /><code>examples/XCPTest/tXcpTest.m</code></label></li>
 generate GRT code and compile, run the harness, record
 results</label></li>
 </ul>
+<h2
+id="follow-up-2026-12-23-user-xcp-on-can-does-not-connect-on-the-board-green-led-blink">Follow-up
+(2026-12-23, user): XCP on CAN does not connect on the board; green LED
+blink</h2>
+<ul>
+<li><p>Finding: no board on this host, so no target debugger
+(debugger-rule exception 1). On the e200 QEMU with vcan0 the current ELF
+answers CONNECT (0x6E1 <code>FF 05 01 08 00 08 01 01</code>). The first
+XCPTest ELF was built against the older FlexCAN driver (coder shared
+before b6df0c1), which wrote the CRO filter’s RXIMR on the first
+receive, possibly outside Freeze, and never initialised RXIMR; silicon
+ignores RXIMR writes outside Freeze, QEMU does not. 0f49eb0 (in b6df0c1)
+fixes both. Hardware confirmation is left to the user.</p></li>
+<li><p>Green LED: blinks at 1 Hz (0.5 s on, 0.5 s off) while
+<code>greenLedOn</code> is true; <code>greenLedOn</code> defaults to
+true. New test point <code>greenLed</code>.</p></li>
+<li><p><label><input type="checkbox" /><code>XCPTest_init.m</code>:
+<code>greenLedOn</code> default true, <code>greenLed</code>
+signal</label></p></li>
+<li><p><label><input type="checkbox" /><code>buildXcpTest.m</code> +
+<code>XCPTest.slx</code>: GreenBlink subsystem in Leds</label></p></li>
+<li><p><label><input type="checkbox" /><code>TEST_PLAN.md</code> and
+<code>tXcpTest.m</code>: XT-TC-10 green blink</label></p></li>
+<li><p><label><input type="checkbox" />Rebuild ELF, rerun harness and
+QEMU CONNECT check, regenerate XCP files</label></p></li>
+</ul>
 </body>
 </html>

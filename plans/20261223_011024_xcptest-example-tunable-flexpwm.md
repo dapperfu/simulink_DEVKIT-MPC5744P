@@ -84,3 +84,20 @@ Calibrations: `sineFreqHz`, `sineAmp`, `redLedOn`, `greenLedOn`, `blueLedOn`, `p
 - [x] `examples/XCPTest/TEST_PLAN.md`
 - [x] `examples/XCPTest/tXcpTest.m`
 - [x] Generate the model, generate GRT code and compile, run the harness, record results
+
+## Follow-up (2026-12-23, user): XCP on CAN does not connect on the board; green LED blink
+
+- Finding: no board on this host, so no target debugger (debugger-rule exception 1). On the e200
+  QEMU with vcan0 the current ELF answers CONNECT (0x6E1 `FF 05 01 08 00 08 01 01`). The first
+  XCPTest ELF was built against the older FlexCAN driver (coder shared before b6df0c1), which wrote
+  the CRO filter's RXIMR on the first receive, possibly outside Freeze, and never initialised
+  RXIMR; silicon ignores RXIMR writes outside Freeze, QEMU does not. 0f49eb0 (in b6df0c1) fixes
+  both. Hardware confirmation is left to the user.
+- Green LED: blinks at 1 Hz (0.5 s on, 0.5 s off) while `greenLedOn` is true; `greenLedOn`
+  defaults to true. New test point `greenLed`.
+
+- [ ] `XCPTest_init.m`: `greenLedOn` default true, `greenLed` signal
+- [ ] `buildXcpTest.m` + `XCPTest.slx`: GreenBlink subsystem in Leds
+- [ ] `TEST_PLAN.md` and `tXcpTest.m`: XT-TC-10 green blink
+- [ ] Rebuild ELF, rerun harness and QEMU CONNECT check, regenerate XCP files
+
