@@ -107,5 +107,13 @@
    "item": "XCP measurement and calibration",
    "reason": "Neither the vendor C ELF nor the model ELF contains an XCP slave, and the model A2L has no CHARACTERISTIC (plan decision 13)."
   }
+ ],
+ "dfmea": [
+  {
+   "check": "probe:pin-setup",
+   "effect": "Same LED behaviour in SIL, but different pad electrical setup on the board: weaker slew rate, safe-mode control and input hysteresis off, input buffer on.",
+   "cause": "The vendor code sets single MSCR fields (OBE, SRC=3 for the header LEDs) and keeps the reset SMC and HYS bits (vendor 0x32840000 or 0x02840000). The Path B HAL writes the whole register as OBE|IBE (0x02080000), clearing SMC and HYS and leaving SRC at 0.",
+   "action": "Make the HAL GPIO init read-modify-write MSCR so reset SMC/HYS survive, and give the Digital Output and RGB LED blocks a slew-rate parameter (SRC); regenerate the remakes and re-run."
+  }
  ]
 }
