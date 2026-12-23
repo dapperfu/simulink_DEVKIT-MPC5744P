@@ -63,8 +63,10 @@ for k = 1:numel(spec.blocks)
 end
 % Module config blocks (HW-01-6), after the I/O blocks.
 addpath(fullfile(root, 'shared', 'runtime', 'codegen'));
-dkAddConfigBlocks(lib, jsondecode(fileread(fullfile(root, 'shared', 'blocks', 'devkit_blocks.json'))), ...
-    ceil(numel(spec.blocks) / 4));
+cfgSpec = jsondecode(fileread(fullfile(root, 'shared', 'blocks', 'devkit_blocks.json')));
+dkAddConfigBlocks(lib, cfgSpec, ceil(numel(spec.blocks) / 4));
+% Edit-time configuration feedback on placed blocks (HW-01-8).
+dkAddConfigCallbacks(lib, cfgSpec);
 set_param(lib, 'EnableLBRepository', 'on');
 dk_save_r2018a(lib, libFile);
 end
