@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>basics/Blink5 verification · simulink_DEVKIT-MPC5744P</title>
+  <link rel="stylesheet" href="../../../style.css">
+  <style>.pass{color:#1a7f37} .fail{color:#d1242f} .plot{width:100%;max-width:900px;background:#fff}
+  pre{max-height:22em;overflow:auto}</style>
+</head>
+<body class="wide">
+<nav class="topbar">
+  <a class="brand" href="../../../index.html">simulink_DEVKIT-MPC5744P</a>
+  <a href="../../../reqs/index.html">Requirements</a>
+  <a href="../../../plans/index.html">Plans</a>
+  <a class="active" href="../../index.html">Vendor examples</a>
+</nav>
+<main>
+<h1>basics/Blink5: vendor C against Path B model</h1>
+<p class="verdict fail"><strong>FAIL</strong>: 12 of 13 checks pass. Generated 2026-12-23 by <code>tools/sil_verify</code>.</p>
+<p>Five header LEDs PA4..PA8 at 32, 16, 8, 4 and 2 Hz from FreeRTOS tasks, the red LED heartbeat, and the blue LED lit for a share of every 10 ms set by the potentiometer through ADC_1 AN6.</p>
+<table><tr><th>Side</th><th>ELF</th></tr><tr><td>vendor</td><td><code>DEVKIT-MPC5744P-Examples/examples/basics/Blink5/Blink5.elf</code></td></tr><tr><td>model</td><td><code>examples/vendor/basics/Blink5_coder/Blink5_coder.elf</code></td></tr></table>
+<h2>How it was verified</h2><p>Each ELF runs twice on the QEMU devkit-mpc5744p machine in lockstep. The <em>timing run</em> applies the stimulus with no debugger attached and compares firmware edges and CAN frames event for event. The <em>probe run</em> edits values one way and verifies them another way: SIL harness (<code>e200_sil.py</code>), the debugger (<code>powerpc-unknown-eabi-lldb</code> on the QEMU gdbstub) and the CAN bus (<code>cansend</code>, <code>candump</code>). Every check must pass.</p>
+<h2>Checks</h2><table><tr><th>Check</th><th>What</th><th>Method</th><th>Result</th></tr>
+<tr><td><a href="#edges:net:PA4">edges:net:PA4</a></td><td>Firmware edges on net:PA4 match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#edges:net:PA5">edges:net:PA5</a></td><td>Firmware edges on net:PA5 match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#edges:net:PA6">edges:net:PA6</a></td><td>Firmware edges on net:PA6 match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#edges:net:PA7">edges:net:PA7</a></td><td>Firmware edges on net:PA7 match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#edges:net:PA8">edges:net:PA8</a></td><td>Firmware edges on net:PA8 match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#edges:net:LED_RED">edges:net:LED_RED</a></td><td>Firmware edges on net:LED_RED match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#edges:net:LED_BLUE">edges:net:LED_BLUE</a></td><td>Firmware edges on net:LED_BLUE match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#edges:net:PB6">edges:net:PB6</a></td><td>Firmware edges on net:PB6 match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#probe:sil-rv1-3000-to-adc">probe:sil-rv1-3000-to-adc</a></td><td>RV1 driven to 3000 through the SIL harness reaches ADC_1 CDR[6] (PE12, AN6) as the debugger reads it, equal on both ELFs</td><td>SIL drive, GDB read</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#probe:sil-rv1-500-to-adc">probe:sil-rv1-500-to-adc</a></td><td>RV1 driven to 500 through the SIL harness reaches ADC_1 CDR[6] (PE12, AN6) as the debugger reads it, equal on both ELFs</td><td>SIL drive, GDB read</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#probe:gdb-gpio-pa4-to-sil">probe:gdb-gpio-pa4-to-sil</a></td><td>Writing the SIUL2 GPDO byte of PA4 with the debugger moves net:PA4 at the pad as the SIL harness samples it, both levels</td><td>GDB write, SIL verify</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#probe:sil-and-gdb-agree-pa8">probe:sil-and-gdb-agree-pa8</a></td><td>The net:PA8 level the SIL harness samples and the PA8 GPDO byte the debugger reads are the same on both ELFs</td><td>SIL read, GDB read</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#probe:pin-and-adc-setup">probe:pin-and-adc-setup</a></td><td>Pin mux and ADC_1 configuration is the same: SIUL2.MSCR[PA4], SIUL2.MSCR[PA5], SIUL2.MSCR[PA6], SIUL2.MSCR[PA7], SIUL2.MSCR[PA8], SIUL2.MSCR[PB6], SIUL2.MSCR[PE12], ADC_1.MCR</td><td>GDB read, both ELFs</td><td class="fail">FAIL</td></tr>
+</table>
+<h2>DFMEA</h2><table><tr><th>Item</th><th>Failure mode</th><th>Effect</th><th>Cause</th><th>Detection</th><th>Action</th></tr>
+<tr><td>probe:pin-and-adc-setup</td><td>Pin mux and ADC_1 configuration is the same: SIUL2.MSCR[PA4], SIUL2.MSCR[PA5], SIUL2.MSCR[PA6], SIUL2.MSCR[PA7], SIUL2.MSCR[PA8], SIUL2.MSCR[PB6], SIUL2.MSCR[PE12], ADC_1.MCR does not hold</td><td>Same LED behaviour in SIL, but different pad electrical setup on the board: weaker slew rate, safe-mode control and input hysteresis off, input buffer on.</td><td>The vendor code sets single MSCR fields (OBE, SRC=3 for the header LEDs) and keeps the reset SMC and HYS bits (vendor 0x32840000 or 0x02840000). The Path B HAL writes the whole register as OBE|IBE (0x02080000), clearing SMC and HYS and leaving SRC at 0.</td><td>GDB read, both ELFs</td><td>Make the HAL GPIO init read-modify-write MSCR so reset SMC/HYS survive, and give the Digital Output and RGB LED blocks a slew-rate parameter (SRC); regenerate the remakes and re-run.</td></tr>
+</table>
+<h2>Stimulus (timing run, 2200 ms, tolerance 2.0 ms, settle 5.0 ms)</h2><p>RV1 steps through 0, 1/4, 1/2, 3/4 and full scale and back, so the blue LED duty (0 to 10 ms of 10 ms) must follow the ADC in both ELFs at the same times.</p><table><tr><th>t (ms)</th><th>Action</th></tr>
+<tr><td>0</td><td><code>drive part:RV1 = 0</code></td></tr>
+<tr><td>300</td><td><code>drive part:RV1 = 1024</code></td></tr>
+<tr><td>600</td><td><code>drive part:RV1 = 2048</code></td></tr>
+<tr><td>900</td><td><code>drive part:RV1 = 3072</code></td></tr>
+<tr><td>1200</td><td><code>drive part:RV1 = 4095</code></td></tr>
+<tr><td>1500</td><td><code>drive part:RV1 = 0</code></td></tr>
+<tr><td>1800</td><td><code>drive part:RV1 = 2048</code></td></tr>
+</table>
+<h2>Timing run</h2>
+<h3 id="edges:net:PA4">edges:net:PA4: PASS</h3><p>140 vendor and 140 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:PA4 edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 76.4,25 76.4,5 82.2,5 82.2,25 88.0,25 88.0,5 93.8,5 93.8,25 99.7,25 99.7,5 105.5,5 105.5,25 111.3,25 111.3,5 117.1,5 117.1,25 123.0,25 123.0,5 128.8,5 128.8,25 134.6,25 134.6,5 140.4,5 140.4,25 146.3,25 146.3,5 152.1,5 152.1,25 157.9,25 157.9,5 163.7,5 163.7,25 169.5,25 169.5,5 175.4,5 175.4,25 181.2,25 181.2,5 187.0,5 187.0,25 192.8,25 192.8,5 198.7,5 198.7,25 204.5,25 204.5,5 210.3,5 210.3,25 216.1,25 216.1,5 222.0,5 222.0,25 227.8,25 227.8,5 233.6,5 233.6,25 239.4,25 239.4,5 245.3,5 245.3,25 251.1,25 251.1,5 256.9,5 256.9,25 262.7,25 262.7,5 268.6,5 268.6,25 274.4,25 274.4,5 280.2,5 280.2,25 286.0,25 286.0,5 291.9,5 291.9,25 297.7,25 297.7,5 303.5,5 303.5,25 309.3,25 309.3,5 315.1,5 315.1,25 321.0,25 321.0,5 326.8,5 326.8,25 332.6,25 332.6,5 338.4,5 338.4,25 344.3,25 344.3,5 350.1,5 350.1,25 355.9,25 355.9,5 361.7,5 361.7,25 367.6,25 367.6,5 373.4,5 373.4,25 379.2,25 379.2,5 385.0,5 385.0,25 390.9,25 390.9,5 396.7,5 396.7,25 402.5,25 402.5,5 408.3,5 408.3,25 414.1,25 414.1,5 420.0,5 420.0,25 425.8,25 425.8,5 431.6,5 431.6,25 437.4,25 437.4,5 443.3,5 443.3,25 449.1,25 449.1,5 454.9,5 454.9,25 460.7,25 460.7,5 466.6,5 466.6,25 472.4,25 472.4,5 478.2,5 478.2,25 484.0,25 484.0,5 489.9,5 489.9,25 495.7,25 495.7,5 501.5,5 501.5,25 507.3,25 507.3,5 513.2,5 513.2,25 519.0,25 519.0,5 524.8,5 524.8,25 530.6,25 530.6,5 536.5,5 536.5,25 542.3,25 542.3,5 548.1,5 548.1,25 553.9,25 553.9,5 559.8,5 559.8,25 565.6,25 565.6,5 571.4,5 571.4,25 577.2,25 577.2,5 583.1,5 583.1,25 588.9,25 588.9,5 594.7,5 594.7,25 600.5,25 600.5,5 606.3,5 606.3,25 612.2,25 612.2,5 618.0,5 618.0,25 623.8,25 623.8,5 629.6,5 629.6,25 635.5,25 635.5,5 641.3,5 641.3,25 647.1,25 647.1,5 652.9,5 652.9,25 658.8,25 658.8,5 664.6,5 664.6,25 670.4,25 670.4,5 676.2,5 676.2,25 682.0,25 682.0,5 687.9,5 687.9,25 693.7,25 693.7,5 699.5,5 699.5,25 705.3,25 705.3,5 711.2,5 711.2,25 717.0,25 717.0,5 722.8,5 722.8,25 728.6,25 728.6,5 734.5,5 734.5,25 740.3,25 740.3,5 746.1,5 746.1,25 751.9,25 751.9,5 757.8,5 757.8,25 763.6,25 763.6,5 769.4,5 769.4,25 775.2,25 775.2,5 781.1,5 781.1,25 786.9,25 786.9,5 792.7,5 792.7,25 798.5,25 798.5,5 804.4,5 804.4,25 810.2,25 810.2,5 816.0,5 816.0,25 821.8,25 821.8,5 827.6,5 827.6,25 833.5,25 833.5,5 839.3,5 839.3,25 845.1,25 845.1,5 850.9,5 850.9,25 856.8,25 856.8,5 862.6,5 862.6,25 868.4,25 868.4,5 874.2,5 874.2,25 880.1,25 880.1,5 885.9,5 885.9,25 890,25"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 76.5,60 76.5,40 82.4,40 82.4,60 88.0,60 88.0,40 94.0,40 94.0,60 100.0,60 100.0,40 105.6,40 105.6,60 111.5,60 111.5,40 117.1,40 117.1,60 123.1,60 123.1,40 129.0,40 129.0,60 134.6,60 134.6,40 140.6,40 140.6,60 146.6,60 146.6,40 152.1,40 152.1,60 158.1,60 158.1,40 163.7,40 163.7,60 169.7,60 169.7,40 175.6,40 175.6,60 181.2,60 181.2,40 187.2,40 187.2,60 193.1,60 193.1,40 198.7,40 198.7,60 204.7,60 204.7,40 210.3,40 210.3,60 216.3,60 216.3,40 222.2,40 222.2,60 227.8,60 227.8,40 233.8,40 233.8,60 239.7,60 239.7,40 245.3,40 245.3,60 251.3,60 251.3,40 256.9,40 256.9,60 262.8,60 262.8,40 268.8,40 268.8,60 274.4,60 274.4,40 280.4,40 280.4,60 286.3,60 286.3,40 291.9,40 291.9,60 297.9,60 297.9,40 303.5,40 303.5,60 309.4,60 309.4,40 315.4,40 315.4,60 321.0,60 321.0,40 327.0,40 327.0,60 332.9,60 332.9,40 338.5,40 338.5,60 344.5,60 344.5,40 350.1,40 350.1,60 356.0,60 356.0,40 362.0,40 362.0,60 367.6,60 367.6,40 373.5,40 373.5,60 379.5,60 379.5,40 385.1,40 385.1,60 391.1,60 391.1,40 396.7,40 396.7,60 402.6,60 402.6,40 408.6,40 408.6,60 414.2,60 414.2,40 420.1,40 420.1,60 426.1,60 426.1,40 431.7,40 431.7,60 437.7,60 437.7,40 443.2,40 443.2,60 449.2,60 449.2,40 455.2,40 455.2,60 460.8,60 460.8,40 466.7,40 466.7,60 472.7,60 472.7,40 478.3,40 478.3,60 484.2,60 484.2,40 489.8,40 489.8,60 495.8,60 495.8,40 501.8,40 501.8,60 507.4,60 507.4,40 513.3,40 513.3,60 519.3,60 519.3,40 524.9,40 524.9,60 530.8,60 530.8,40 536.4,40 536.4,60 542.4,60 542.4,40 548.4,40 548.4,60 553.9,60 553.9,40 559.9,40 559.9,60 565.9,60 565.9,40 571.5,40 571.5,60 577.4,60 577.4,40 583.0,40 583.0,60 589.0,60 589.0,40 594.9,40 594.9,60 600.5,60 600.5,40 606.5,40 606.5,60 612.5,60 612.5,40 618.1,40 618.1,60 624.0,60 624.0,40 629.6,40 629.6,60 635.6,60 635.6,40 641.5,40 641.5,60 647.1,60 647.1,40 653.1,40 653.1,60 659.1,60 659.1,40 664.6,40 664.6,60 670.6,60 670.6,40 676.2,40 676.2,60 682.2,60 682.2,40 688.1,40 688.1,60 693.7,60 693.7,40 699.7,40 699.7,60 705.6,60 705.6,40 711.2,40 711.2,60 717.2,60 717.2,40 722.8,40 722.8,60 728.8,60 728.8,40 734.7,40 734.7,60 740.3,60 740.3,40 746.3,40 746.3,60 752.2,60 752.2,40 757.8,40 757.8,60 763.8,60 763.8,40 769.4,40 769.4,60 775.3,60 775.3,40 781.3,40 781.3,60 786.9,60 786.9,40 792.9,40 792.9,60 798.8,60 798.8,40 804.4,40 804.4,60 810.4,60 810.4,40 816.0,40 816.0,60 821.9,60 821.9,40 827.9,40 827.9,60 833.5,60 833.5,40 839.5,40 839.5,60 845.4,60 845.4,40 851.0,40 851.0,60 857.0,60 857.0,40 862.6,40 862.6,60 868.5,60 868.5,40 874.5,40 874.5,60 880.1,60 880.1,40 886.0,40 886.0,60 890,60"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">440 ms</text><text x="398" y="88" font-size="10">880 ms</text><text x="562" y="88" font-size="10">1320 ms</text><text x="726" y="88" font-size="10">1760 ms</text><text x="890" y="88" font-size="10">2200 ms</text></svg>
+<h3 id="edges:net:PA5">edges:net:PA5: PASS</h3><p>70 vendor and 70 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:PA5 edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 82.2,25 82.2,5 93.8,5 93.8,25 105.5,25 105.5,5 117.1,5 117.1,25 128.8,25 128.8,5 140.4,5 140.4,25 152.1,25 152.1,5 163.7,5 163.7,25 175.4,25 175.4,5 187.0,5 187.0,25 198.7,25 198.7,5 210.3,5 210.3,25 222.0,25 222.0,5 233.6,5 233.6,25 245.3,25 245.3,5 256.9,5 256.9,25 268.6,25 268.6,5 280.2,5 280.2,25 291.8,25 291.8,5 303.5,5 303.5,25 315.1,25 315.1,5 326.8,5 326.8,25 338.4,25 338.4,5 350.1,5 350.1,25 361.7,25 361.7,5 373.4,5 373.4,25 385.0,25 385.0,5 396.7,5 396.7,25 408.3,25 408.3,5 420.0,5 420.0,25 431.6,25 431.6,5 443.3,5 443.3,25 454.9,25 454.9,5 466.6,5 466.6,25 478.2,25 478.2,5 489.9,5 489.9,25 501.5,25 501.5,5 513.2,5 513.2,25 524.8,25 524.8,5 536.5,5 536.5,25 548.1,25 548.1,5 559.8,5 559.8,25 571.4,25 571.4,5 583.1,5 583.1,25 594.7,25 594.7,5 606.3,5 606.3,25 618.0,25 618.0,5 629.6,5 629.6,25 641.3,25 641.3,5 652.9,5 652.9,25 664.6,25 664.6,5 676.2,5 676.2,25 687.9,25 687.9,5 699.5,5 699.5,25 711.2,25 711.2,5 722.8,5 722.8,25 734.5,25 734.5,5 746.1,5 746.1,25 757.8,25 757.8,5 769.4,5 769.4,25 781.1,25 781.1,5 792.7,5 792.7,25 804.3,25 804.3,5 816.0,5 816.0,25 827.6,25 827.6,5 839.3,5 839.3,25 850.9,25 850.9,5 862.6,5 862.6,25 874.2,25 874.2,5 885.9,5 885.9,25 890,25"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 82.4,60 82.4,40 94.0,40 94.0,60 105.6,60 105.6,40 117.1,40 117.1,60 129.0,60 129.0,40 140.6,40 140.6,60 152.1,60 152.1,40 163.7,40 163.7,60 175.6,60 175.6,40 187.2,40 187.2,60 198.7,60 198.7,40 210.3,40 210.3,60 222.2,60 222.2,40 233.8,40 233.8,60 245.3,60 245.3,40 256.9,40 256.9,60 268.8,60 268.8,40 280.4,40 280.4,60 291.9,60 291.9,40 303.5,40 303.5,60 315.4,60 315.4,40 327.0,40 327.0,60 338.5,60 338.5,40 350.1,40 350.1,60 362.0,60 362.0,40 373.5,40 373.5,60 385.1,60 385.1,40 396.7,40 396.7,60 408.6,60 408.6,40 420.1,40 420.1,60 431.7,60 431.7,40 443.2,40 443.2,60 455.2,60 455.2,40 466.7,40 466.7,60 478.3,60 478.3,40 489.8,40 489.8,60 501.8,60 501.8,40 513.3,40 513.3,60 524.9,60 524.9,40 536.4,40 536.4,60 548.4,60 548.4,40 559.9,40 559.9,60 571.5,60 571.5,40 583.0,40 583.0,60 594.9,60 594.9,40 606.5,40 606.5,60 618.1,60 618.1,40 629.6,40 629.6,60 641.5,60 641.5,40 653.1,40 653.1,60 664.6,60 664.6,40 676.2,40 676.2,60 688.1,60 688.1,40 699.7,40 699.7,60 711.2,60 711.2,40 722.8,40 722.8,60 734.7,60 734.7,40 746.3,40 746.3,60 757.8,60 757.8,40 769.4,40 769.4,60 781.3,60 781.3,40 792.9,40 792.9,60 804.4,60 804.4,40 816.0,40 816.0,60 827.9,60 827.9,40 839.5,40 839.5,60 851.0,60 851.0,40 862.6,40 862.6,60 874.5,60 874.5,40 886.0,40 886.0,60 890,60"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">440 ms</text><text x="398" y="88" font-size="10">880 ms</text><text x="562" y="88" font-size="10">1320 ms</text><text x="726" y="88" font-size="10">1760 ms</text><text x="890" y="88" font-size="10">2200 ms</text></svg>
+<h3 id="edges:net:PA6">edges:net:PA6: PASS</h3><p>35 vendor and 35 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:PA6 edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 93.8,25 93.8,5 117.1,5 117.1,25 140.4,25 140.4,5 163.7,5 163.7,25 187.0,25 187.0,5 210.3,5 210.3,25 233.6,25 233.6,5 256.9,5 256.9,25 280.2,25 280.2,5 303.5,5 303.5,25 326.8,25 326.8,5 350.1,5 350.1,25 373.4,25 373.4,5 396.7,5 396.7,25 420.0,25 420.0,5 443.3,5 443.3,25 466.6,25 466.6,5 489.9,5 489.9,25 513.2,25 513.2,5 536.5,5 536.5,25 559.7,25 559.7,5 583.0,5 583.0,25 606.3,25 606.3,5 629.6,5 629.6,25 652.9,25 652.9,5 676.2,5 676.2,25 699.5,25 699.5,5 722.8,5 722.8,25 746.1,25 746.1,5 769.4,5 769.4,25 792.7,25 792.7,5 816.0,5 816.0,25 839.3,25 839.3,5 862.6,5 862.6,25 885.9,25 885.9,5 890,5"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 94.0,60 94.0,40 117.1,40 117.1,60 140.6,60 140.6,40 163.7,40 163.7,60 187.2,60 187.2,40 210.3,40 210.3,60 233.8,60 233.8,40 256.9,40 256.9,60 280.4,60 280.4,40 303.5,40 303.5,60 327.0,60 327.0,40 350.1,40 350.1,60 373.5,60 373.5,40 396.7,40 396.7,60 420.1,60 420.1,40 443.2,40 443.2,60 466.7,60 466.7,40 489.8,40 489.8,60 513.3,60 513.3,40 536.4,40 536.4,60 559.9,60 559.9,40 583.0,40 583.0,60 606.5,60 606.5,40 629.6,40 629.6,60 653.1,60 653.1,40 676.2,40 676.2,60 699.7,60 699.7,40 722.8,40 722.8,60 746.3,60 746.3,40 769.4,40 769.4,60 792.9,60 792.9,40 816.0,40 816.0,60 839.5,60 839.5,40 862.6,40 862.6,60 886.0,60 886.0,40 890,40"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">440 ms</text><text x="398" y="88" font-size="10">880 ms</text><text x="562" y="88" font-size="10">1320 ms</text><text x="726" y="88" font-size="10">1760 ms</text><text x="890" y="88" font-size="10">2200 ms</text></svg>
+<h3 id="edges:net:PA7">edges:net:PA7: PASS</h3><p>17 vendor and 17 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:PA7 edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 117.1,25 117.1,5 163.7,5 163.7,25 210.3,25 210.3,5 256.9,5 256.9,25 303.5,25 303.5,5 350.1,5 350.1,25 396.7,25 396.7,5 443.3,5 443.3,25 489.9,25 489.9,5 536.5,5 536.5,25 583.0,25 583.0,5 629.6,5 629.6,25 676.2,25 676.2,5 722.8,5 722.8,25 769.4,25 769.4,5 816.0,5 816.0,25 862.6,25 862.6,5 890,5"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 117.1,60 117.1,40 163.7,40 163.7,60 210.3,60 210.3,40 256.9,40 256.9,60 303.5,60 303.5,40 350.1,40 350.1,60 396.7,60 396.7,40 443.2,40 443.2,60 489.8,60 489.8,40 536.4,40 536.4,60 583.0,60 583.0,40 629.6,40 629.6,60 676.2,60 676.2,40 722.8,40 722.8,60 769.4,60 769.4,40 816.0,40 816.0,60 862.6,60 862.6,40 890,40"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">440 ms</text><text x="398" y="88" font-size="10">880 ms</text><text x="562" y="88" font-size="10">1320 ms</text><text x="726" y="88" font-size="10">1760 ms</text><text x="890" y="88" font-size="10">2200 ms</text></svg>
+<h3 id="edges:net:PA8">edges:net:PA8: PASS</h3><p>8 vendor and 8 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:PA8 edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 163.7,25 163.7,5 256.9,5 256.9,25 350.1,25 350.1,5 443.3,5 443.3,25 536.5,25 536.5,5 629.6,5 629.6,25 722.8,25 722.8,5 816.0,5 816.0,25 890,25"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 163.7,60 163.7,40 256.9,40 256.9,60 350.1,60 350.1,40 443.2,40 443.2,60 536.4,60 536.4,40 629.6,40 629.6,60 722.8,60 722.8,40 816.0,40 816.0,60 890,60"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">440 ms</text><text x="398" y="88" font-size="10">880 ms</text><text x="562" y="88" font-size="10">1320 ms</text><text x="726" y="88" font-size="10">1760 ms</text><text x="890" y="88" font-size="10">2200 ms</text></svg>
+<h3 id="edges:net:LED_RED">edges:net:LED_RED: PASS</h3><p>9 vendor and 9 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:LED_RED edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 96.6,25 96.6,5 163.7,5 163.7,25 189.8,25 189.8,5 443.3,5 443.3,25 469.4,25 469.4,5 536.5,5 536.5,25 562.5,25 562.5,5 816.0,5 816.0,25 842.1,25 842.1,5 890,5"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 96.6,60 96.6,40 163.7,40 163.7,60 189.8,60 189.8,40 443.2,40 443.2,60 469.3,60 469.3,40 536.4,40 536.4,60 562.5,60 562.5,40 816.0,40 816.0,60 842.1,60 842.1,40 890,40"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">440 ms</text><text x="398" y="88" font-size="10">880 ms</text><text x="562" y="88" font-size="10">1320 ms</text><text x="726" y="88" font-size="10">1760 ms</text><text x="890" y="88" font-size="10">2200 ms</text></svg>
+<h3 id="edges:net:LED_BLUE">edges:net:LED_BLUE: PASS</h3><p>262 vendor and 262 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:LED_BLUE edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 182.4,25 182.4,25 183.5,25 183.5,5 186.1,5 186.1,25 187.3,25 187.3,5 189.8,5 189.8,25 191.0,25 191.0,5 193.5,5 193.5,25 194.7,25 194.7,5 197.3,5 197.3,25 198.4,25 198.4,5 201.0,5 201.0,25 202.2,25 202.2,5 204.7,5 204.7,25 205.9,25 205.9,5 208.4,5 208.4,25 209.6,25 209.6,5 212.2,5 212.2,25 213.3,25 213.3,5 215.9,5 215.9,25 217.1,25 217.1,5 219.6,5 219.6,25 220.8,25 220.8,5 223.4,5 223.4,25 224.5,25 224.5,5 227.1,5 227.1,25 228.3,25 228.3,5 230.8,5 230.8,25 232.0,25 232.0,5 234.5,5 234.5,25 235.7,25 235.7,5 238.3,5 238.3,25 239.4,25 239.4,5 242.0,5 242.0,25 243.2,25 243.2,5 245.7,5 245.7,25 246.9,25 246.9,5 249.4,5 249.4,25 250.6,25 250.6,5 253.2,5 253.2,25 254.3,25 254.3,5 256.9,5 256.9,25 258.1,25 258.1,5 260.6,5 260.6,25 261.8,25 261.8,5 264.4,5 264.4,25 265.5,25 265.5,5 268.1,5 268.1,25 269.3,25 269.3,5 271.8,5 271.8,25 273.0,25 273.0,5 275.5,5 275.5,25 276.7,25 276.7,5 279.3,5 279.3,25 280.4,25 280.4,5 283.0,5 283.0,25 284.2,25 284.2,5 286.7,5 286.7,25 287.9,25 287.9,5 290.4,5 290.4,25 291.6,25 291.6,5 294.2,5 294.2,25 296.0,25 296.0,5 297.9,5 297.9,25 299.8,25 299.8,5 301.6,5 301.6,25 303.5,25 303.5,5 305.4,5 305.4,25 307.2,25 307.2,5 309.1,5 309.1,25 310.9,25 310.9,5 312.8,5 312.8,25 314.7,25 314.7,5 316.5,5 316.5,25 318.4,25 318.4,5 320.3,5 320.3,25 322.1,25 322.1,5 324.0,5 324.0,25 325.9,25 325.9,5 327.7,5 327.7,25 329.6,25 329.6,5 331.4,5 331.4,25 333.3,25 333.3,5 335.2,5 335.2,25 337.0,25 337.0,5 338.9,5 338.9,25 340.8,25 340.8,5 342.6,5 342.6,25 344.5,25 344.5,5 346.4,5 346.4,25 348.2,25 348.2,5 350.1,5 350.1,25 351.9,25 351.9,5 353.8,5 353.8,25 355.7,25 355.7,5 357.5,5 357.5,25 359.4,25 359.4,5 361.3,5 361.3,25 363.1,25 363.1,5 365.0,5 365.0,25 366.9,25 366.9,5 368.7,5 368.7,25 370.6,25 370.6,5 372.4,5 372.4,25 374.3,25 374.3,5 376.2,5 376.2,25 378.0,25 378.0,5 379.9,5 379.9,25 381.8,25 381.8,5 383.6,5 383.6,25 385.5,25 385.5,5 387.4,5 387.4,25 389.2,25 389.2,5 391.1,5 391.1,25 392.9,25 392.9,5 394.8,5 394.8,25 396.7,25 396.7,5 398.5,5 398.5,25 400.4,25 400.4,5 402.3,5 402.3,25 404.1,25 404.1,5 406.0,5 406.0,25 409.0,25 409.0,5 409.7,5 409.7,25 412.8,25 412.8,5 413.4,5 413.4,25 416.5,25 416.5,5 417.2,5 417.2,25 420.2,25 420.2,5 420.9,5 420.9,25 423.9,25 423.9,5 424.6,5 424.6,25 427.7,25 427.7,5 428.4,5 428.4,25 431.4,25 431.4,5 432.1,5 432.1,25 435.1,25 435.1,5 435.8,5 435.8,25 438.8,25 438.8,5 439.5,5 439.5,25 442.6,25 442.6,5 443.3,5 443.3,25 446.3,25 446.3,5 447.0,5 447.0,25 450.0,25 450.0,5 450.7,5 450.7,25 453.8,25 453.8,5 454.4,5 454.4,25 457.5,25 457.5,5 458.2,5 458.2,25 461.2,25 461.2,5 461.9,5 461.9,25 464.9,25 464.9,5 465.6,5 465.6,25 468.7,25 468.7,5 469.4,5 469.4,25 472.4,25 472.4,5 473.1,5 473.1,25 476.1,25 476.1,5 476.8,5 476.8,25 479.8,25 479.8,5 480.5,5 480.5,25 483.6,25 483.6,5 484.3,5 484.3,25 487.3,25 487.3,5 488.0,5 488.0,25 491.0,25 491.0,5 491.7,5 491.7,25 494.8,25 494.8,5 495.4,5 495.4,25 498.5,25 498.5,5 499.2,5 499.2,25 502.2,25 502.2,5 502.9,5 502.9,25 505.9,25 505.9,5 506.6,5 506.6,25 509.7,25 509.7,5 510.4,5 510.4,25 513.4,25 513.4,5 514.1,5 514.1,25 517.1,25 517.1,5 517.8,5 517.8,25 629.6,25 629.6,5 741.4,5 741.4,25 743.3,25 743.3,5 745.2,5 745.2,25 747.0,25 747.0,5 748.9,5 748.9,25 750.8,25 750.8,5 752.6,5 752.6,25 754.5,25 754.5,5 756.4,5 756.4,25 758.2,25 758.2,5 760.1,5 760.1,25 761.9,25 761.9,5 763.8,5 763.8,25 765.7,25 765.7,5 767.5,5 767.5,25 769.4,25 769.4,5 771.3,5 771.3,25 773.1,25 773.1,5 775.0,5 775.0,25 776.9,25 776.9,5 778.7,5 778.7,25 780.6,25 780.6,5 782.4,5 782.4,25 784.3,25 784.3,5 786.2,5 786.2,25 788.0,25 788.0,5 789.9,5 789.9,25 791.8,25 791.8,5 793.6,5 793.6,25 795.5,25 795.5,5 797.4,5 797.4,25 799.2,25 799.2,5 801.1,5 801.1,25 802.9,25 802.9,5 804.8,5 804.8,25 806.7,25 806.7,5 808.5,5 808.5,25 810.4,25 810.4,5 812.3,5 812.3,25 814.1,25 814.1,5 816.0,5 816.0,25 817.9,25 817.9,5 819.7,5 819.7,25 821.6,25 821.6,5 823.4,5 823.4,25 825.3,25 825.3,5 827.2,5 827.2,25 829.0,25 829.0,5 830.9,5 830.9,25 832.8,25 832.8,5 834.6,5 834.6,25 836.5,25 836.5,5 838.4,5 838.4,25 840.2,25 840.2,5 842.1,5 842.1,25 843.9,25 843.9,5 845.8,5 845.8,25 847.7,25 847.7,5 849.5,5 849.5,25 851.4,25 851.4,5 853.3,5 853.3,25 855.1,25 855.1,5 857.0,5 857.0,25 858.9,25 858.9,5 860.7,5 860.7,25 862.6,25 862.6,5 864.4,5 864.4,25 866.3,25 866.3,5 868.2,5 868.2,25 870.0,25 870.0,5 871.9,5 871.9,25 873.8,25 873.8,5 875.6,5 875.6,25 877.5,25 877.5,5 879.4,5 879.4,25 881.2,25 881.2,5 883.1,5 883.1,25 884.9,25 884.9,5 886.8,5 886.8,25 888.7,25 888.7,5 890,5"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 182.3,60 182.3,60 183.5,60 183.5,40 186.1,40 186.1,60 187.2,60 187.2,40 189.8,40 189.8,60 190.9,60 190.9,40 193.5,40 193.5,60 194.6,60 194.6,40 197.2,40 197.2,60 198.4,60 198.4,40 201.0,40 201.0,60 202.1,60 202.1,40 204.7,40 204.7,60 205.8,60 205.8,40 208.4,40 208.4,60 209.5,60 209.5,40 212.2,40 212.2,60 213.3,60 213.3,40 215.9,40 215.9,60 217.0,60 217.0,40 219.6,40 219.6,60 220.7,60 220.7,40 223.3,40 223.3,60 224.5,60 224.5,40 227.1,40 227.1,60 228.2,60 228.2,40 230.8,40 230.8,60 231.9,60 231.9,40 234.5,40 234.5,60 235.6,60 235.6,40 238.2,40 238.2,60 239.4,60 239.4,40 242.0,40 242.0,60 243.1,60 243.1,40 245.7,40 245.7,60 246.8,60 246.8,40 249.4,40 249.4,60 250.5,60 250.5,40 253.2,40 253.2,60 254.3,60 254.3,40 256.9,40 256.9,60 258.0,60 258.0,40 260.6,40 260.6,60 261.7,60 261.7,40 264.3,40 264.3,60 265.5,60 265.5,40 268.1,40 268.1,60 269.2,60 269.2,40 271.8,40 271.8,60 272.9,60 272.9,40 275.5,40 275.5,60 276.6,60 276.6,40 279.2,40 279.2,60 280.4,60 280.4,40 283.0,40 283.0,60 284.1,60 284.1,40 286.7,40 286.7,60 287.8,60 287.8,40 290.4,40 290.4,60 291.5,60 291.5,40 294.2,40 294.2,60 296.4,60 296.4,40 297.9,40 297.9,60 300.1,60 300.1,40 301.6,40 301.6,60 303.8,60 303.8,40 305.3,40 305.3,60 307.6,60 307.6,40 309.1,40 309.1,60 311.3,60 311.3,40 312.8,40 312.8,60 315.0,60 315.0,40 316.5,40 316.5,60 318.8,60 318.8,40 320.2,40 320.2,60 322.5,60 322.5,40 324.0,40 324.0,60 326.2,60 326.2,40 327.7,40 327.7,60 329.9,60 329.9,40 331.4,40 331.4,60 333.7,60 333.7,40 335.2,40 335.2,60 337.4,60 337.4,40 338.9,40 338.9,60 341.1,60 341.1,40 342.6,40 342.6,60 344.8,60 344.8,40 346.3,40 346.3,60 348.6,60 348.6,40 350.1,40 350.1,60 352.3,60 352.3,40 353.8,40 353.8,60 356.0,60 356.0,40 357.5,40 357.5,60 359.8,60 359.8,40 361.2,40 361.2,60 363.5,60 363.5,40 365.0,40 365.0,60 367.2,60 367.2,40 368.7,40 368.7,60 370.9,60 370.9,40 372.4,40 372.4,60 374.7,60 374.7,40 376.2,40 376.2,60 378.4,60 378.4,40 379.9,40 379.9,60 382.1,60 382.1,40 383.6,40 383.6,60 385.8,60 385.8,40 387.3,40 387.3,60 389.6,60 389.6,40 391.1,40 391.1,60 393.3,60 393.3,40 394.8,40 394.8,60 397.0,60 397.0,40 398.5,40 398.5,60 400.8,60 400.8,40 402.2,40 402.2,60 404.5,60 404.5,40 406.0,40 406.0,60 409.0,60 409.0,40 409.7,40 409.7,60 412.7,60 412.7,40 413.4,40 413.4,60 416.4,60 416.4,40 417.2,40 417.2,60 420.1,60 420.1,40 420.9,40 420.9,60 423.9,60 423.9,40 424.6,40 424.6,60 427.6,60 427.6,40 428.3,40 428.3,60 431.3,60 431.3,40 432.1,40 432.1,60 435.0,60 435.0,40 435.8,40 435.8,60 438.8,60 438.8,40 439.5,40 439.5,60 442.5,60 442.5,40 443.2,40 443.2,60 446.2,60 446.2,40 447.0,40 447.0,60 450.0,60 450.0,40 450.7,40 450.7,60 453.7,60 453.7,40 454.4,40 454.4,60 457.4,60 457.4,40 458.2,40 458.2,60 461.1,60 461.1,40 461.9,40 461.9,60 464.9,60 464.9,40 465.6,40 465.6,60 468.6,60 468.6,40 469.3,40 469.3,60 472.3,60 472.3,40 473.1,40 473.1,60 476.0,60 476.0,40 476.8,40 476.8,60 479.8,60 479.8,40 480.5,40 480.5,60 483.5,60 483.5,40 484.2,40 484.2,60 487.2,60 487.2,40 488.0,40 488.0,60 491.0,60 491.0,40 491.7,40 491.7,60 494.7,60 494.7,40 495.4,40 495.4,60 498.4,60 498.4,40 499.2,40 499.2,60 502.1,60 502.1,40 502.9,40 502.9,60 505.9,60 505.9,40 506.6,40 506.6,60 509.6,60 509.6,40 510.3,40 510.3,60 513.3,60 513.3,40 514.1,40 514.1,60 517.0,60 517.0,40 517.8,40 517.8,60 629.6,60 629.6,40 741.4,40 741.4,60 743.7,60 743.7,40 745.2,40 745.2,60 747.4,60 747.4,40 748.9,40 748.9,60 751.1,60 751.1,40 752.6,40 752.6,60 754.8,60 754.8,40 756.3,40 756.3,60 758.6,60 758.6,40 760.1,40 760.1,60 762.3,60 762.3,40 763.8,40 763.8,60 766.0,60 766.0,40 767.5,40 767.5,60 769.8,60 769.8,40 771.2,40 771.2,60 773.5,60 773.5,40 775.0,40 775.0,60 777.2,60 777.2,40 778.7,40 778.7,60 780.9,60 780.9,40 782.4,40 782.4,60 784.7,60 784.7,40 786.2,40 786.2,60 788.4,60 788.4,40 789.9,40 789.9,60 792.1,60 792.1,40 793.6,40 793.6,60 795.8,60 795.8,40 797.3,40 797.3,60 799.6,60 799.6,40 801.1,40 801.1,60 803.3,60 803.3,40 804.8,40 804.8,60 807.0,60 807.0,40 808.5,40 808.5,60 810.8,60 810.8,40 812.2,40 812.2,60 814.5,60 814.5,40 816.0,40 816.0,60 818.2,60 818.2,40 819.7,40 819.7,60 821.9,60 821.9,40 823.4,40 823.4,60 825.7,60 825.7,40 827.2,40 827.2,60 829.4,60 829.4,40 830.9,40 830.9,60 833.1,60 833.1,40 834.6,40 834.6,60 836.8,60 836.8,40 838.3,40 838.3,60 840.6,60 840.6,40 842.1,40 842.1,60 844.3,60 844.3,40 845.8,40 845.8,60 848.0,60 848.0,40 849.5,40 849.5,60 851.8,60 851.8,40 853.2,40 853.2,60 855.5,60 855.5,40 857.0,40 857.0,60 859.2,60 859.2,40 860.7,40 860.7,60 862.9,60 862.9,40 864.4,40 864.4,60 866.7,60 866.7,40 868.2,40 868.2,60 870.4,60 870.4,40 871.9,40 871.9,60 874.1,60 874.1,40 875.6,40 875.6,60 877.8,60 877.8,40 879.3,40 879.3,60 881.6,60 881.6,40 883.1,40 883.1,60 885.3,60 885.3,40 886.8,40 886.8,60 889.0,60 889.0,40 890,40"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">440 ms</text><text x="398" y="88" font-size="10">880 ms</text><text x="562" y="88" font-size="10">1320 ms</text><text x="726" y="88" font-size="10">1760 ms</text><text x="890" y="88" font-size="10">2200 ms</text></svg>
+<h3 id="edges:net:PB6">edges:net:PB6: PASS</h3><p>1 vendor and 1 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:PB6 edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 70.5,25 70.5,25 890,25"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 70.5,60 70.5,60 890,60"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">440 ms</text><text x="398" y="88" font-size="10">880 ms</text><text x="562" y="88" font-size="10">1320 ms</text><text x="726" y="88" font-size="10">1760 ms</text><text x="890" y="88" font-size="10">2200 ms</text></svg>
+<h2>Probe run</h2>
+<h3 id="probe:sil-rv1-3000-to-adc">probe:sil-rv1-3000-to-adc: PASS</h3><p>RV1 driven to 3000 through the SIL harness reaches ADC_1 CDR[6] (PE12, AN6) as the debugger reads it, equal on both ELFs <em>(SIL drive, GDB read)</em></p>
+<details><summary>vendor transcript</summary>
+<p><code>drive</code> at 250.0 ms: PASS</p><pre>drive part:RV1 = 3000</pre>
+<p><code>wait</code> at 280.0 ms: PASS</p><pre>ran to 280.0 ms</pre>
+<p><code>lldb</code> at 280.0 ms: PASS, captured <code>0x0bb8</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
+no target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/Blink5.elf
+no target │ Parsing symbol table: Blink5.elf                                    no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:37583
+no target                                                                       (lldb) memory read -s 2 -c 1 -f x 0xFFE0411A
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x01003898 Blink5.elf`prvCheckTasksWaitingTermination at tasks.c:6100
+   6097	/*-----------------------------------------------------------*/
+   6098	
+   6099	static void prvCheckTasksWaitingTermination( void )
+-&gt; 6100	{
+   6101	    /** THIS FUNCTION IS CALLED FROM THE RTOS IDLE TASK **/
+   6102	
+   6103	    #if ( INCLUDE_vTaskDelete == 1 )
+Blink5.elf │ signal SIGTRAP                                                     0xffe0411a: 0x0bb8</pre>
+</details>
+<details><summary>model transcript</summary>
+<p><code>drive</code> at 250.0 ms: PASS</p><pre>drive part:RV1 = 3000</pre>
+<p><code>wait</code> at 280.0 ms: PASS</p><pre>ran to 280.0 ms</pre>
+<p><code>lldb</code> at 280.0 ms: PASS, captured <code>0x0bb8</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
+no target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Blink5_coder/Blink5_coder.elf
+no target │ Parsing symbol table: Blink5_coder.elf                              no target                                                                       no target │ Locating external symbol fil ...
+no target                                                                       (lldb) gdb-remote 127.0.0.1:35875
+(lldb) memory read -s 2 -c 1 -f x 0xFFE0411A
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x01003fda Blink5_coder.elf`prvIdleTask(pvParameters=&lt;unavailable&gt;) at tasks.c:5850:87 [opt]
+   5847	             * the ready list at the idle priority contains one more task than the
+   5848	             * number of idle tasks, which is equal to the configured numbers of cores
+   5849	             * then a task other than the idle task is ready to execute. */
+-&gt; 5850	            if( listCURRENT_LIST_LENGTH( &amp;( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) &gt; ( UBaseType_t ) configNUMBER_OF_CORES )
+    	                                                                                      ^
+   5851	            {
+   5852	                taskYIELD();
+   5853	            }
+Blink5_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                             warning: Blink5_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available
+Blink5_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                             0xffe0411a: 0x0bb8</pre>
+</details>
+<h3 id="probe:sil-rv1-500-to-adc">probe:sil-rv1-500-to-adc: PASS</h3><p>RV1 driven to 500 through the SIL harness reaches ADC_1 CDR[6] (PE12, AN6) as the debugger reads it, equal on both ELFs <em>(SIL drive, GDB read)</em></p>
+<details><summary>vendor transcript</summary>
+<p><code>drive</code> at 504.9 ms: PASS</p><pre>drive part:RV1 = 500</pre>
+<p><code>wait</code> at 534.9 ms: PASS</p><pre>ran to 534.9 ms</pre>
+<p><code>lldb</code> at 534.9 ms: PASS, captured <code>0x01f4</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
+(lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/Blink5.elf
+no target │ Parsing symbol table: Blink5.elf                                    no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:37583
+(lldb) memory read -s 2 -c 1 -f x 0xFFE0411A
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x01003886 Blink5.elf`prvIdleTask(pvParameters=0x00000000) at tasks.c:5850:17
+   5847	             * the ready list at the idle priority contains one more task than the
+   5848	             * number of idle tasks, which is equal to the configured numbers of cores
+   5849	             * then a task other than the idle task is ready to execute. */
+-&gt; 5850	            if( listCURRENT_LIST_LENGTH( &amp;( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) &gt; ( UBaseType_t ) configNUMBER_OF_CORES )
+    	                ^
+   5851	            {
+   5852	                taskYIELD();
+   5853	            }
+Blink5.elf │ tasks.c:5850:17 │ signal SIGTRAP                                   0xffe0411a: 0x01f4</pre>
+</details>
+<details><summary>model transcript</summary>
+<p><code>drive</code> at 400.4 ms: PASS</p><pre>drive part:RV1 = 500</pre>
+<p><code>wait</code> at 430.4 ms: PASS</p><pre>ran to 430.4 ms</pre>
+<p><code>lldb</code> at 430.4 ms: PASS, captured <code>0x01f4</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
+no target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Blink5_coder/Blink5_coder.elf
+no target │ Parsing symbol table: Blink5_coder.elf                              no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:35875
+(lldb) memory read -s 2 -c 1 -f x 0xFFE0411A
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x01002f24 Blink5_coder.elf`adc_convert(module=&lt;unavailable&gt;, channel=&#x27;\x06&#x27;, cdr=0x400011f4) at dk_hal_mpc5744p.c:173:69 [opt]
+   170 	    DK_REG32(b + DK_ADC_NCMR0_OFF) = (1UL &lt;&lt; channel);
+   171 	    DK_REG32(b + DK_ADC_ISR_OFF) = DK_ADC_ISR_ECH;
+   172 	    DK_REG32(b + DK_ADC_MCR_OFF) |= DK_ADC_MCR_NSTART;
+-&gt; 173 	    while (((DK_REG32(b + DK_ADC_ISR_OFF) &amp; DK_ADC_ISR_ECH) == 0UL) &amp;&amp; (spin &lt; DK_SPIN_MAX)) { spin++; }
+    	                                                                    ^
+   174 	    if (spin &gt;= DK_SPIN_MAX) { return DK_E_TIMEOUT; }
+   175 	    *cdr = DK_REG32(b + DK_ADC_CDR_OFF(channel));
+   176 	    return ((*cdr &amp; DK_ADC_CDR_VALID) != 0UL) ? DK_OK : DK_E_DEVICE;
+Blink5_coder.elf │ dk_hal_mpc5744p.c:173:69 │ signal SIGTRAP                    warning: Blink5_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available
+Blink5_coder.elf │ dk_hal_mpc5744p.c:173:69 │ signal SIGTRAP                    0xffe0411a: 0x01f4</pre>
+</details>
+<h3 id="probe:gdb-gpio-pa4-to-sil">probe:gdb-gpio-pa4-to-sil: PASS</h3><p>Writing the SIUL2 GPDO byte of PA4 with the debugger moves net:PA4 at the pad as the SIL harness samples it, both levels <em>(GDB write, SIL verify)</em></p>
+<details><summary>vendor transcript</summary>
+<p><code>lldb</code> at 900.4 ms: PASS</p><pre>(lldb) settings set target.process.disable-memory-cache true
+(lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/Blink5.elf
+no target │ Parsing symbol table: Blink5.elf                                    no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:37583
+no target                                                                       (lldb) memory write -s 1 0xFFFC1304 1
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x0100389e Blink5.elf`prvCheckTasksWaitingTermination at tasks.c:6100
+   6097	/*-----------------------------------------------------------*/
+   6098	
+   6099	static void prvCheckTasksWaitingTermination( void )
+-&gt; 6100	{
+   6101	    /** THIS FUNCTION IS CALLED FROM THE RTOS IDLE TASK **/
+   6102	
+   6103	    #if ( INCLUDE_vTaskDelete == 1 )
+Blink5.elf │ signal SIGTRAP                                                     (lldb) memory read -s 1 -c 1 -f x 0xFFFC1304
+0xfffc1304: 0x01</pre>
+<p><code>sample</code> at 900.4 ms: PASS, captured <code>high</code></p><pre>sample net:PA4 = high (uv 3300000)</pre>
+<p><code>lldb</code> at 900.4 ms: PASS</p><pre>(lldb) memory write -s 1 0xFFFC1304 0
+(lldb) memory read -s 1 -c 1 -f x 0xFFFC1304
+0xfffc1304: 0x00</pre>
+<p><code>sample</code> at 900.4 ms: PASS, captured <code>low</code></p><pre>sample net:PA4 = low (uv 0)</pre>
+</details>
+<details><summary>model transcript</summary>
+<p><code>lldb</code> at 900.4 ms: PASS</p><pre>(lldb) settings set target.process.disable-memory-cache true
+
+no target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Blink5_coder/Blink5_coder.elf
+no target │ Parsing symbol table: Blink5_coder.elf                              no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:35875
+(lldb) memory write -s 1 0xFFFC1304 1
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x01003fda Blink5_coder.elf`prvIdleTask(pvParameters=&lt;unavailable&gt;) at tasks.c:5850:87 [opt]
+   5847	             * the ready list at the idle priority contains one more task than the
+   5848	             * number of idle tasks, which is equal to the configured numbers of cores
+   5849	             * then a task other than the idle task is ready to execute. */
+-&gt; 5850	            if( listCURRENT_LIST_LENGTH( &amp;( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) &gt; ( UBaseType_t ) configNUMBER_OF_CORES )
+    	                                                                                      ^
+   5851	            {
+   5852	                taskYIELD();
+   5853	            }
+Blink5_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                             warning: Blink5_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available
+Blink5_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                             (lldb) memory read -s 1 -c 1 -f x 0xFFFC1304
+0xfffc1304: 0x01</pre>
+<p><code>sample</code> at 900.4 ms: PASS, captured <code>high</code></p><pre>sample net:PA4 = high (uv 3300000)</pre>
+<p><code>lldb</code> at 900.4 ms: PASS</p><pre>(lldb) memory write -s 1 0xFFFC1304 0
+(lldb) memory read -s 1 -c 1 -f x 0xFFFC1304
+0xfffc1304: 0x00</pre>
+<p><code>sample</code> at 900.4 ms: PASS, captured <code>low</code></p><pre>sample net:PA4 = low (uv 0)</pre>
+</details>
+<h3 id="probe:sil-and-gdb-agree-pa8">probe:sil-and-gdb-agree-pa8: PASS</h3><p>The net:PA8 level the SIL harness samples and the PA8 GPDO byte the debugger reads are the same on both ELFs <em>(SIL read, GDB read)</em></p>
+<details><summary>vendor transcript</summary>
+<p><code>sample</code> at 1300.8 ms: PASS, captured <code>high</code></p><pre>sample net:PA8 = high (uv 3300000)</pre>
+<p><code>lldb</code> at 1300.8 ms: PASS, captured <code>0x01</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
+(lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/Blink5.elf
+no target │ Parsing symbol table: Blink5.elf                                    no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:37583
+(lldb) memory read -s 1 -c 1 -f x 0xFFFC1308
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x010038a2 Blink5.elf`prvCheckTasksWaitingTermination at tasks.c:6172:1
+   6169	        }
+   6170	    }
+   6171	    #endif /* INCLUDE_vTaskDelete */
+-&gt; 6172	}
+    	^
+   6173	/*-----------------------------------------------------------*/
+   6174	
+   6175	#if ( configUSE_TRACE_FACILITY == 1 )
+Blink5.elf │ tasks.c:6172:1 │ signal SIGTRAP                                    0xfffc1308: 0x01</pre>
+</details>
+<details><summary>model transcript</summary>
+<p><code>sample</code> at 1300.5 ms: PASS, captured <code>high</code></p><pre>sample net:PA8 = high (uv 3300000)</pre>
+<p><code>lldb</code> at 1300.5 ms: PASS, captured <code>0x01</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
+no target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Blink5_coder/Blink5_coder.elf
+no target │ Parsing symbol table: Blink5_coder.elf                              no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:35875
+(lldb) memory read -s 1 -c 1 -f x 0xFFFC1308
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x01003792 Blink5_coder.elf`dk_rt_prof_step(idx=&lt;unavailable&gt;, start=51968368) at dk_rt_board.c:116:33 [opt]
+   113 	
+   114 	void dk_rt_prof_step(uint32_t idx, uint32_t start)
+   115 	{
+-&gt; 116 	    volatile dk_rt_prof_t *p = &amp;dk_rt_prof[idx];
+    	                                ^
+   117 	    uint32_t t = dk_rt_time() - start;  /* unsigned: correct across a wrap */
+   118 	    p-&gt;time_last = t;
+   119 	    if (t &gt; p-&gt;time_max) { p-&gt;time_max = t; }
+Blink5_coder.elf │ dk_rt_board.c:116:33 │ signal SIGTRAP                        warning: Blink5_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available
+Blink5_coder.elf │ dk_rt_board.c:116:33 │ signal SIGTRAP                        0xfffc1308: 0x01</pre>
+</details>
+<h3 id="probe:pin-and-adc-setup">probe:pin-and-adc-setup: FAIL</h3><p>Pin mux and ADC_1 configuration is the same: SIUL2.MSCR[PA4], SIUL2.MSCR[PA5], SIUL2.MSCR[PA6], SIUL2.MSCR[PA7], SIUL2.MSCR[PA8], SIUL2.MSCR[PB6], SIUL2.MSCR[PE12], ADC_1.MCR <em>(GDB read, both ELFs)</em></p><p class='fail'>captured values differ: vendor [[&#x27;0x32840000&#x27;, &#x27;0x32840000&#x27;, &#x27;0x32840000&#x27;, &#x27;0x32840000&#x27;, &#x27;0x32840000&#x27;, &#x27;0x32840000&#x27;, &#x27;0x00c40000&#x27;, &#x27;0xa1000100&#x27;]], model [[&#x27;0x02080000&#x27;, &#x27;0x02080000&#x27;, &#x27;0x02080000&#x27;, &#x27;0x02080000&#x27;, &#x27;0x02080000&#x27;, &#x27;0x02080000&#x27;, &#x27;0x00400000&#x27;, &#x27;0x00000100&#x27;]]</p>
+<details><summary>vendor transcript</summary>
+<p><code>lldb</code> at 1600.1 ms: PASS, captured <code>[&#x27;0x32840000&#x27;, &#x27;0x32840000&#x27;, &#x27;0x32840000&#x27;, &#x27;0x32840000&#x27;, &#x27;0x32840000&#x27;, &#x27;0x32840000&#x27;, &#x27;0x00c40000&#x27;, &#x27;0xa1000100&#x27;]</code></p><pre>no target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Blink5/Blink5.elf
+no target │ Parsing symbol table: Blink5.elf                                    no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:37583
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC0250
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x010038a4 Blink5.elf`prvCheckTasksWaitingTermination at tasks.c:6172:1
+   6169	        }
+   6170	    }
+   6171	    #endif /* INCLUDE_vTaskDelete */
+-&gt; 6172	}
+    	^
+   6173	/*-----------------------------------------------------------*/
+   6174	
+   6175	#if ( configUSE_TRACE_FACILITY == 1 )
+Blink5.elf │ tasks.c:6172:1 │ signal SIGTRAP                                    0xfffc0250: 0x32840000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC0254
+0xfffc0254: 0x32840000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC0258
+0xfffc0258: 0x32840000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC025C
+0xfffc025c: 0x32840000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC0260
+0xfffc0260: 0x32840000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC0298
+0xfffc0298: 0x32840000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC0370
+0xfffc0370: 0x00c40000
+(lldb) memory read -s 4 -c 1 -f x 0xFFE04000
+0xffe04000: 0xa1000100</pre>
+</details>
+<details><summary>model transcript</summary>
+<p><code>lldb</code> at 1600.4 ms: PASS, captured <code>[&#x27;0x02080000&#x27;, &#x27;0x02080000&#x27;, &#x27;0x02080000&#x27;, &#x27;0x02080000&#x27;, &#x27;0x02080000&#x27;, &#x27;0x02080000&#x27;, &#x27;0x00400000&#x27;, &#x27;0x00000100&#x27;]</code></p><pre>no target │ Parsing symbol table: Blink5_coder.elf                              no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:35875
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC0250
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x01002f14 Blink5_coder.elf`adc_convert(module=&lt;unavailable&gt;, channel=&#x27;\x06&#x27;, cdr=0x400011f4) at dk_hal_mpc5744p.c:171:34 [opt]
+   168 	    uint32_t b = k_adc[module];
+   169 	    uint32_t spin = 0UL;
+   170 	    DK_REG32(b + DK_ADC_NCMR0_OFF) = (1UL &lt;&lt; channel);
+-&gt; 171 	    DK_REG32(b + DK_ADC_ISR_OFF) = DK_ADC_ISR_ECH;
+    	                                 ^
+   172 	    DK_REG32(b + DK_ADC_MCR_OFF) |= DK_ADC_MCR_NSTART;
+   173 	    while (((DK_REG32(b + DK_ADC_ISR_OFF) &amp; DK_ADC_ISR_ECH) == 0UL) &amp;&amp; (spin &lt; DK_SPIN_MAX)) { spin++; }
+   174 	    if (spin &gt;= DK_SPIN_MAX) { return DK_E_TIMEOUT; }
+Blink5_coder.elf │ dk_hal_mpc5744p.c:171:34 │ signal SIGTRAP                    warning: Blink5_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available
+Blink5_coder.elf │ dk_hal_mpc5744p.c:171:34 │ signal SIGTRAP                    0xfffc0250: 0x02080000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC0254
+0xfffc0254: 0x02080000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC0258
+0xfffc0258: 0x02080000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC025C
+0xfffc025c: 0x02080000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC0260
+0xfffc0260: 0x02080000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC0298
+0xfffc0298: 0x02080000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC0370
+0xfffc0370: 0x00400000
+(lldb) memory read -s 4 -c 1 -f x 0xFFE04000
+0xffe04000: 0x00000100</pre>
+</details>
+<h2>Not verifiable in SIL</h2><table><tr><th>Item</th><th>Reason</th></tr><tr><td>XCP measurement and calibration</td><td>Neither the vendor C ELF nor the model ELF contains an XCP slave, and the model A2L has no CHARACTERISTIC (plan decision 13).</td></tr></table>
+<h2>Artifacts</h2><p><a href='results.json'>results.json</a> (every check with its evidence).</p>
+</main>
+</body>
+</html>
