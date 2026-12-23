@@ -32,6 +32,7 @@ DEFAULTS = {
     "DK_LLDB": "/opt/e200-toolchain/bin/powerpc-unknown-eabi-lldb",
 }
 MS = 1_000_000
+CAN_IF = os.environ.get("DK_CAN_IF", "vcan7")
 
 
 def tool(name: str) -> Path:
@@ -80,7 +81,7 @@ def free_port() -> int:
 class Session:
     """A lockstep QEMU run of one ELF with SIL, lldb and CAN access."""
 
-    def __init__(self, elf: Path, out_dir: Path, can_if: str = "", quantum_ms: float = 1.0):
+    def __init__(self, elf: Path, out_dir: Path, can_if: str = CAN_IF, quantum_ms: float = 1.0):
         self.elf, self.out, self.can_if = Path(elf), Path(out_dir), can_if
         self.quantum = int(quantum_ms * MS)
         self.out.mkdir(parents=True, exist_ok=True)
@@ -97,6 +98,7 @@ class Session:
         machine = "devkit-mpc5744p,sil=sil,sil-strict=on"
         extra: list[str] = []
         if self.can_if:
+            quiet_can([self.can_if])
             machine += ",canbus0=canbus0"
             extra += ["-object", "can-bus,id=canbus0", "-object",
                       f"can-host-socketcan,id=canhost0,if={self.can_if},canbus=canbus0"]
