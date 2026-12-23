@@ -17,29 +17,32 @@
 </nav>
 <main>
 <h1>basics/Hello_World: vendor C against Path B model</h1>
-<p class="verdict pass"><strong>PASS</strong>: 5 of 5 checks pass. Generated 2026-12-23 by <code>tools/sil_verify</code>.</p>
+<p class="verdict fail"><strong>FAIL</strong>: 4 of 5 checks pass. Generated 2026-12-23 by <code>tools/sil_verify</code>.</p>
 <p>The red LED on and PB6 switched to CLKOUT0 = IRC / 10 at 16 MHz IRC.</p>
 <table><tr><th>Side</th><th>ELF</th></tr><tr><td>vendor</td><td><code>DEVKIT-MPC5744P-Examples/examples/basics/Hello_World/Hello_World.elf</code></td></tr><tr><td>model</td><td><code>examples/vendor/basics/Hello_World_coder/Hello_World_coder.elf</code></td></tr></table>
 <h2>How it was verified</h2><p>Each ELF runs twice on the QEMU devkit-mpc5744p machine in lockstep. The <em>timing run</em> applies the stimulus with no debugger attached and compares firmware edges and CAN frames event for event. The <em>probe run</em> edits values one way and verifies them another way: SIL harness (<code>e200_sil.py</code>), the debugger (<code>powerpc-unknown-eabi-lldb</code> on the QEMU gdbstub) and the CAN bus (<code>cansend</code>, <code>candump</code>). Every check must pass.</p>
 <h2>Checks</h2><table><tr><th>Check</th><th>What</th><th>Method</th><th>Result</th></tr>
 <tr><td><a href="#edges:net:LED_RED">edges:net:LED_RED</a></td><td>Firmware edges on net:LED_RED match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
 <tr><td><a href="#edges:net:PB6">edges:net:PB6</a></td><td>Firmware edges on net:PB6 match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
-<tr><td><a href="#probe:clock-setup">probe:clock-setup</a></td><td>System clock, CLKOUT0 source and divider and PB6 mux are the same: MC_CGM.SC_SS, MC_CGM.AC6_SC, MC_CGM.AC6_DC0, MC_ME.GS, SIUL2.MSCR[PB6]</td><td>GDB read, both ELFs</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#probe:clock-setup">probe:clock-setup</a></td><td>System clock, CLKOUT0 source and divider and PB6 mux are the same: MC_CGM.SC_SS, MC_CGM.AC6_SC, MC_CGM.AC6_DC0, MC_ME.GS, SIUL2.MSCR[PB6]</td><td>GDB read, both ELFs</td><td class="fail">FAIL</td></tr>
 <tr><td><a href="#probe:gdb-gpio-red-to-sil">probe:gdb-gpio-red-to-sil</a></td><td>Writing the SIUL2 GPDO byte of PC11 with the debugger moves net:LED_RED at the pad as the SIL harness samples it, both levels</td><td>GDB write, SIL verify</td><td class="pass">PASS</td></tr>
 <tr><td><a href="#probe:sil-and-gdb-agree-red">probe:sil-and-gdb-agree-red</a></td><td>The net:LED_RED level the SIL harness samples and the PC11 GPDO byte the debugger reads are the same on both ELFs</td><td>SIL read, GDB read</td><td class="pass">PASS</td></tr>
+</table>
+<h2>DFMEA</h2><table><tr><th>Item</th><th>Failure mode</th><th>Effect</th><th>Cause</th><th>Detection</th><th>Action</th></tr>
+<tr><td>probe:clock-setup</td><td>System clock, CLKOUT0 source and divider and PB6 mux are the same: MC_CGM.SC_SS, MC_CGM.AC6_SC, MC_CGM.AC6_DC0, MC_ME.GS, SIUL2.MSCR[PB6] does not hold</td><td>Same 16 MHz IRC system clock and same LED behaviour, but the model also runs the 40 MHz crystal oscillator (more current, XOSC fault monitoring active) and has made a system-clock switch request the vendor never makes.</td><td>dk_rt_irc16mhz in dk_rt_board.c writes DRUN_MC = 0x00130030 (XOSCON plus IRCON, SYSCLK = IRC) and re-enters DRUN, so MC_ME.GS shows XOSC on (0x34130030 vs vendor 0x34130010) and MC_CGM.SC_SS shows SWTRG = 1 (0x00020000 vs 0). The vendor Hello_World leaves the reset DRUN configuration. The old qemu-system-ppc did not model GS or SC_SS and read 0 for both, so the earlier PASS never compared them.</td><td>GDB read, both ELFs</td><td>Turn XOSC on in the Clock Config block only when a block needs it (FlexCAN with CLKSRC 0, CLKOUT0 from XOSC) and skip the DRUN re-entry when the configuration equals the reset one; regenerate the remake and re-run.</td></tr>
 </table>
 <h2>Stimulus (timing run, 1000 ms, tolerance 2.0 ms, settle 5.0 ms)</h2><p>No input is read; the stimulus is empty and the checks are the clock and pin setup.</p><table><tr><th>t (ms)</th><th>Action</th></tr>
 </table>
 <h2>Timing run</h2>
-<h3 id="edges:net:LED_RED">edges:net:LED_RED: PASS</h3><p>1 vendor and 2 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:LED_RED edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 70.1,25 70.1,25 890,25"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 71.1,60 71.1,40 71.2,40 71.2,60 890,60"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">200 ms</text><text x="398" y="88" font-size="10">400 ms</text><text x="562" y="88" font-size="10">600 ms</text><text x="726" y="88" font-size="10">800 ms</text><text x="890" y="88" font-size="10">1000 ms</text></svg>
-<h3 id="edges:net:PB6">edges:net:PB6: PASS</h3><p>1 vendor and 1 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:PB6 edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 70.1,25 70.1,25 890,25"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 71.1,60 71.1,60 890,60"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">200 ms</text><text x="398" y="88" font-size="10">400 ms</text><text x="562" y="88" font-size="10">600 ms</text><text x="726" y="88" font-size="10">800 ms</text><text x="890" y="88" font-size="10">1000 ms</text></svg>
+<h3 id="edges:net:LED_RED">edges:net:LED_RED: PASS</h3><p>1 vendor and 2 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:LED_RED edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 70.1,25 70.1,25 890,25"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 71.6,60 71.6,40 71.8,40 71.8,60 890,60"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">200 ms</text><text x="398" y="88" font-size="10">400 ms</text><text x="562" y="88" font-size="10">600 ms</text><text x="726" y="88" font-size="10">800 ms</text><text x="890" y="88" font-size="10">1000 ms</text></svg>
+<h3 id="edges:net:PB6">edges:net:PB6: PASS</h3><p>1 vendor and 1 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:PB6 edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 70.1,25 70.1,25 890,25"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 71.6,60 71.6,60 890,60"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">200 ms</text><text x="398" y="88" font-size="10">400 ms</text><text x="562" y="88" font-size="10">600 ms</text><text x="726" y="88" font-size="10">800 ms</text><text x="890" y="88" font-size="10">1000 ms</text></svg>
 <h2>Probe run</h2>
-<h3 id="probe:clock-setup">probe:clock-setup: PASS</h3><p>System clock, CLKOUT0 source and divider and PB6 mux are the same: MC_CGM.SC_SS, MC_CGM.AC6_SC, MC_CGM.AC6_DC0, MC_ME.GS, SIUL2.MSCR[PB6] <em>(GDB read, both ELFs)</em></p>
+<h3 id="probe:clock-setup">probe:clock-setup: FAIL</h3><p>System clock, CLKOUT0 source and divider and PB6 mux are the same: MC_CGM.SC_SS, MC_CGM.AC6_SC, MC_CGM.AC6_DC0, MC_ME.GS, SIUL2.MSCR[PB6] <em>(GDB read, both ELFs)</em></p><p class='fail'>captured values differ: vendor [[&#x27;0x00000000&#x27;, &#x27;0x00000000&#x27;, &#x27;0x80090000&#x27;, &#x27;0x34130010&#x27;, &#x27;0x02000001&#x27;]], model [[&#x27;0x00020000&#x27;, &#x27;0x00000000&#x27;, &#x27;0x80090000&#x27;, &#x27;0x34130030&#x27;, &#x27;0x02000001&#x27;]]</p>
 <details><summary>vendor transcript</summary>
-<p><code>lldb</code> at 500.0 ms: PASS, captured <code>[&#x27;0x00000000&#x27;, &#x27;0x00000000&#x27;, &#x27;0x80090000&#x27;, &#x27;0x00000000&#x27;, &#x27;0x02000001&#x27;]</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
+<p><code>lldb</code> at 500.0 ms: PASS, captured <code>[&#x27;0x00000000&#x27;, &#x27;0x00000000&#x27;, &#x27;0x80090000&#x27;, &#x27;0x34130010&#x27;, &#x27;0x02000001&#x27;]</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
 no target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World/Hello_World.elf
 no target │ Parsing symbol table: Hello_World.elf                               no target                                                                       no target │ Locating external symbol fil ...
-(lldb) gdb-remote 127.0.0.1:45919
+(lldb) gdb-remote 127.0.0.1:59359
 (lldb) memory read -s 4 -c 1 -f x 0xFFFB07E4
 Process 1 stopped
 * thread #1, stop reason = signal SIGTRAP
@@ -58,50 +61,49 @@ Hello_World.elf │ HelloWorld.c:85:13 │ signal SIGTRAP                       
 (lldb) memory read -s 4 -c 1 -f x 0xFFFB08C8
 0xfffb08c8: 0x80090000
 (lldb) memory read -s 4 -c 1 -f x 0xFFFB8000
-0xfffb8000: 0x00000000
+0xfffb8000: 0x34130010
 (lldb) memory read -s 4 -c 1 -f x 0xFFFC0298
 0xfffc0298: 0x02000001</pre>
 </details>
 <details><summary>model transcript</summary>
-<p><code>lldb</code> at 500.0 ms: PASS, captured <code>[&#x27;0x00000000&#x27;, &#x27;0x00000000&#x27;, &#x27;0x80090000&#x27;, &#x27;0x00000000&#x27;, &#x27;0x02000001&#x27;]</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
-
-no target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_coder/Hello_World_coder.elf
+<p><code>lldb</code> at 500.0 ms: PASS, captured <code>[&#x27;0x00020000&#x27;, &#x27;0x00000000&#x27;, &#x27;0x80090000&#x27;, &#x27;0x34130030&#x27;, &#x27;0x02000001&#x27;]</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
+(lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_coder/Hello_World_coder.elf
 no target │ Parsing symbol table: Hello_World_coder.elf                         no target                                                                       no target │ Locating external symbol fil ...
-(lldb) gdb-remote 127.0.0.1:49133
-(lldb) memory read -s 4 -c 1 -f x 0xFFFB07E4
+(lldb) gdb-remote 127.0.0.1:51227
+no target                                                                       (lldb) memory read -s 4 -c 1 -f x 0xFFFB07E4
 Process 1 stopped
 * thread #1, stop reason = signal SIGTRAP
-       frame #0: 0x01003a42 Hello_World_coder.elf`prvTaskCheckFreeStackSpace(pucStackByte=&lt;unavailable&gt;) at tasks.c:6368:16 [opt] [inlined]
-   6365	    {
-   6366	        configSTACK_DEPTH_TYPE uxCount = 0U;
-   6367	
--&gt; 6368	        while( *pucStackByte == ( uint8_t ) tskSTACK_FILL_BYTE )
-    	               ^
-   6369	        {
-   6370	            pucStackByte -= portSTACK_GROWTH;
-   6371	            uxCount++;
-Hello_World_coder.elf │ tasks.c:6368:16 │ signal SIGTRAP                        warning: Hello_World_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available
-Hello_World_coder.elf │ tasks.c:6368:16 │ signal SIGTRAP                        0xfffb07e4: 0x00000000
+       frame #0: 0x01003a70 Hello_World_coder.elf`prvIdleTask(pvParameters=&lt;unavailable&gt;) at tasks.c:5850:87 [opt]
+   5847	             * the ready list at the idle priority contains one more task than the
+   5848	             * number of idle tasks, which is equal to the configured numbers of cores
+   5849	             * then a task other than the idle task is ready to execute. */
+-&gt; 5850	            if( listCURRENT_LIST_LENGTH( &amp;( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) &gt; ( UBaseType_t ) configNUMBER_OF_CORES )
+    	                                                                                      ^
+   5851	            {
+   5852	                taskYIELD();
+   5853	            }
+Hello_World_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                        warning: Hello_World_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available
+Hello_World_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                        0xfffb07e4: 0x00020000
 (lldb) memory read -s 4 -c 1 -f x 0xFFFB08C0
 0xfffb08c0: 0x00000000
 (lldb) memory read -s 4 -c 1 -f x 0xFFFB08C8
 0xfffb08c8: 0x80090000
 (lldb) memory read -s 4 -c 1 -f x 0xFFFB8000
-0xfffb8000: 0x00000000
+0xfffb8000: 0x34130030
 (lldb) memory read -s 4 -c 1 -f x 0xFFFC0298
 0xfffc0298: 0x02000001</pre>
 </details>
 <h3 id="probe:gdb-gpio-red-to-sil">probe:gdb-gpio-red-to-sil: PASS</h3><p>Writing the SIUL2 GPDO byte of PC11 with the debugger moves net:LED_RED at the pad as the SIL harness samples it, both levels <em>(GDB write, SIL verify)</em></p>
 <details><summary>vendor transcript</summary>
-<p><code>lldb</code> at 600.9 ms: PASS</p><pre>(lldb) settings set target.process.disable-memory-cache true
+<p><code>lldb</code> at 600.0 ms: PASS</p><pre>(lldb) settings set target.process.disable-memory-cache true
 
 no target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World/Hello_World.elf
 no target │ Parsing symbol table: Hello_World.elf                               no target                                                                       no target │ Locating external symbol fil ...
-(lldb) gdb-remote 127.0.0.1:45919
-(lldb) memory write -s 1 0xFFFC132B 1
+(lldb) gdb-remote 127.0.0.1:59359
+no target                                                                       (lldb) memory write -s 1 0xFFFC132B 1
 Process 1 stopped
 * thread #1, stop reason = signal SIGTRAP
-       frame #0: 0x01002bac Hello_World.elf`main at HelloWorld.c:85:13
+       frame #0: 0x01002bb0 Hello_World.elf`main at HelloWorld.c:85:13
    82  		clock_out_FIRC();           /* Pad PB6 = CLOCKOUT = FIRC / 10 */
    83  	
    84  		for(;;) {	   
@@ -112,49 +114,49 @@ Process 1 stopped
    88  		return 0;
 Hello_World.elf │ HelloWorld.c:85:13 │ signal SIGTRAP                           (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B
 0xfffc132b: 0x01</pre>
-<p><code>sample</code> at 600.9 ms: PASS, captured <code>high</code></p><pre>sample net:LED_RED = high (uv 3300000)</pre>
-<p><code>lldb</code> at 600.9 ms: PASS</p><pre>(lldb) memory write -s 1 0xFFFC132B 0
+<p><code>sample</code> at 600.0 ms: PASS, captured <code>high</code></p><pre>sample net:LED_RED = high (uv 3300000)</pre>
+<p><code>lldb</code> at 600.0 ms: PASS</p><pre>(lldb) memory write -s 1 0xFFFC132B 0
 (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B
 0xfffc132b: 0x00</pre>
-<p><code>sample</code> at 600.9 ms: PASS, captured <code>low</code></p><pre>sample net:LED_RED = low (uv 0)</pre>
+<p><code>sample</code> at 600.0 ms: PASS, captured <code>low</code></p><pre>sample net:LED_RED = low (uv 0)</pre>
 </details>
 <details><summary>model transcript</summary>
-<p><code>lldb</code> at 726.0 ms: PASS</p><pre>(lldb) settings set target.process.disable-memory-cache true
-no target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_coder/Hello_World_coder.elf
+<p><code>lldb</code> at 600.0 ms: PASS</p><pre>(lldb) settings set target.process.disable-memory-cache true
+(lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_coder/Hello_World_coder.elf
 no target │ Parsing symbol table: Hello_World_coder.elf                         no target                                                                       no target │ Locating external symbol fil ...
-(lldb) gdb-remote 127.0.0.1:49133
+(lldb) gdb-remote 127.0.0.1:51227
 (lldb) memory write -s 1 0xFFFC132B 1
 Process 1 stopped
 * thread #1, stop reason = signal SIGTRAP
-       frame #0: 0x01003a42 Hello_World_coder.elf`prvTaskCheckFreeStackSpace(pucStackByte=&lt;unavailable&gt;) at tasks.c:6368:16 [opt] [inlined]
-   6365	    {
-   6366	        configSTACK_DEPTH_TYPE uxCount = 0U;
-   6367	
--&gt; 6368	        while( *pucStackByte == ( uint8_t ) tskSTACK_FILL_BYTE )
-    	               ^
-   6369	        {
-   6370	            pucStackByte -= portSTACK_GROWTH;
-   6371	            uxCount++;
-Hello_World_coder.elf │ tasks.c:6368:16 │ signal SIGTRAP                        warning: Hello_World_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available
-Hello_World_coder.elf │ tasks.c:6368:16 │ signal SIGTRAP                        (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B
+       frame #0: 0x01003a70 Hello_World_coder.elf`prvIdleTask(pvParameters=&lt;unavailable&gt;) at tasks.c:5850:87 [opt]
+   5847	             * the ready list at the idle priority contains one more task than the
+   5848	             * number of idle tasks, which is equal to the configured numbers of cores
+   5849	             * then a task other than the idle task is ready to execute. */
+-&gt; 5850	            if( listCURRENT_LIST_LENGTH( &amp;( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) &gt; ( UBaseType_t ) configNUMBER_OF_CORES )
+    	                                                                                      ^
+   5851	            {
+   5852	                taskYIELD();
+   5853	            }
+Hello_World_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                        warning: Hello_World_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available
+Hello_World_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                        (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B
 0xfffc132b: 0x01</pre>
-<p><code>sample</code> at 726.0 ms: PASS, captured <code>high</code></p><pre>sample net:LED_RED = high (uv 3300000)</pre>
-<p><code>lldb</code> at 726.0 ms: PASS</p><pre>(lldb) memory write -s 1 0xFFFC132B 0
+<p><code>sample</code> at 600.0 ms: PASS, captured <code>high</code></p><pre>sample net:LED_RED = high (uv 3300000)</pre>
+<p><code>lldb</code> at 600.0 ms: PASS</p><pre>(lldb) memory write -s 1 0xFFFC132B 0
 (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B
 0xfffc132b: 0x00</pre>
-<p><code>sample</code> at 726.0 ms: PASS, captured <code>low</code></p><pre>sample net:LED_RED = low (uv 0)</pre>
+<p><code>sample</code> at 600.0 ms: PASS, captured <code>low</code></p><pre>sample net:LED_RED = low (uv 0)</pre>
 </details>
 <h3 id="probe:sil-and-gdb-agree-red">probe:sil-and-gdb-agree-red: PASS</h3><p>The net:LED_RED level the SIL harness samples and the PC11 GPDO byte the debugger reads are the same on both ELFs <em>(SIL read, GDB read)</em></p>
 <details><summary>vendor transcript</summary>
-<p><code>sample</code> at 800.9 ms: PASS, captured <code>low</code></p><pre>sample net:LED_RED = low (uv 0)</pre>
-<p><code>lldb</code> at 800.9 ms: PASS, captured <code>0x00</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
-no target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World/Hello_World.elf
+<p><code>sample</code> at 800.0 ms: PASS, captured <code>low</code></p><pre>sample net:LED_RED = low (uv 0)</pre>
+<p><code>lldb</code> at 800.0 ms: PASS, captured <code>0x00</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
+(lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World/Hello_World.elf
 no target │ Parsing symbol table: Hello_World.elf                               no target                                                                       no target │ Locating external symbol fil ...
-(lldb) gdb-remote 127.0.0.1:45919
+(lldb) gdb-remote 127.0.0.1:59359
 (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B
 Process 1 stopped
 * thread #1, stop reason = signal SIGTRAP
-       frame #0: 0x01002bac Hello_World.elf`main at HelloWorld.c:85:13
+       frame #0: 0x01002bb0 Hello_World.elf`main at HelloWorld.c:85:13
    82  		clock_out_FIRC();           /* Pad PB6 = CLOCKOUT = FIRC / 10 */
    83  	
    84  		for(;;) {	   
@@ -166,25 +168,25 @@ Process 1 stopped
 Hello_World.elf │ HelloWorld.c:85:13 │ signal SIGTRAP                           0xfffc132b: 0x00</pre>
 </details>
 <details><summary>model transcript</summary>
-<p><code>sample</code> at 997.6 ms: PASS, captured <code>low</code></p><pre>sample net:LED_RED = low (uv 0)</pre>
-<p><code>lldb</code> at 997.6 ms: PASS, captured <code>0x00</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
-no target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_coder/Hello_World_coder.elf
+<p><code>sample</code> at 800.0 ms: PASS, captured <code>low</code></p><pre>sample net:LED_RED = low (uv 0)</pre>
+<p><code>lldb</code> at 800.0 ms: PASS, captured <code>0x00</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
+(lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_coder/Hello_World_coder.elf
 no target │ Parsing symbol table: Hello_World_coder.elf                         no target                                                                       no target │ Locating external symbol fil ...
-(lldb) gdb-remote 127.0.0.1:49133
-(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B
+(lldb) gdb-remote 127.0.0.1:51227
+no target                                                                       (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B
 Process 1 stopped
 * thread #1, stop reason = signal SIGTRAP
-       frame #0: 0x01003a42 Hello_World_coder.elf`prvTaskCheckFreeStackSpace(pucStackByte=&lt;unavailable&gt;) at tasks.c:6368:16 [opt] [inlined]
-   6365	    {
-   6366	        configSTACK_DEPTH_TYPE uxCount = 0U;
-   6367	
--&gt; 6368	        while( *pucStackByte == ( uint8_t ) tskSTACK_FILL_BYTE )
-    	               ^
-   6369	        {
-   6370	            pucStackByte -= portSTACK_GROWTH;
-   6371	            uxCount++;
-Hello_World_coder.elf │ tasks.c:6368:16 │ signal SIGTRAP                        warning: Hello_World_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available
-Hello_World_coder.elf │ tasks.c:6368:16 │ signal SIGTRAP                        0xfffc132b: 0x00</pre>
+       frame #0: 0x01003a70 Hello_World_coder.elf`prvIdleTask(pvParameters=&lt;unavailable&gt;) at tasks.c:5850:87 [opt]
+   5847	             * the ready list at the idle priority contains one more task than the
+   5848	             * number of idle tasks, which is equal to the configured numbers of cores
+   5849	             * then a task other than the idle task is ready to execute. */
+-&gt; 5850	            if( listCURRENT_LIST_LENGTH( &amp;( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) &gt; ( UBaseType_t ) configNUMBER_OF_CORES )
+    	                                                                                      ^
+   5851	            {
+   5852	                taskYIELD();
+   5853	            }
+Hello_World_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                        warning: Hello_World_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available
+Hello_World_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                        0xfffc132b: 0x00</pre>
 </details>
 <h2>Not verifiable in SIL</h2><table><tr><th>Item</th><th>Reason</th></tr><tr><td>XCP measurement and calibration</td><td>Neither the vendor C ELF nor the model ELF contains an XCP slave, and the model A2L has no CHARACTERISTIC (plan decision 13).</td></tr><tr><td>CLKOUT0 frequency on PB6</td><td>QEMU switches PB6 to CLKOUT0 but does not model the clock output frequency (B2); the divider and source registers are compared instead.</td></tr></table>
 <h2>Artifacts</h2><p><a href='results.json'>results.json</a> (every check with its evidence).</p>
