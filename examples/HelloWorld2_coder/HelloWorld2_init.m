@@ -8,7 +8,7 @@ function HelloWorld2_init()
 
 % Base rate of the signal-processing task (s). A plain number, not a
 % Simulink.Parameter, because a sample time is not an XCP calibration.
-assignin('base', 'Ts', 0.05);
+assignin('base', 'Ts', 0.1);
 
 % name, value, data type, description (all are XCP calibrations)
 params = {

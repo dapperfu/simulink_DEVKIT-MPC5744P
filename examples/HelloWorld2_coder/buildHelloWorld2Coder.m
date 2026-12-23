@@ -143,9 +143,10 @@ function lowPass(a, tag, tau, sig, outPort)
 % y(k) = y(k-1) + c*(x - y(k-1)), c = 1 - exp(-Ts/tau); tau is tunable over XCP.
 blk(a, 'simulink/Sources/Constant', ['Tau' tag], 'Value', tau, 'OutDataTypeStr', 'single', ...
     'SampleTime', 'Ts');
+ts = evalin('base', 'Ts');
 mlFcn(a, ['Coef' tag], sprintf(['function c = coef%s(tau)\n' ...
-    '%% Discrete first-order low-pass coefficient for the 50 ms step.\n' ...
-    'c = single(1) - exp(-single(0.05) / max(tau, single(0.05)));\nend\n'], tag));
+    '%% Discrete first-order low-pass coefficient for the Ts = %g s step.\n' ...
+    'c = single(1) - exp(-single(%g) / max(tau, single(%g)));\nend\n'], tag, ts, ts, ts));
 blk(a, 'simulink/Math Operations/Sum', ['Err' tag], 'Inputs', '+-', 'OutDataTypeStr', 'single');
 blk(a, 'simulink/Math Operations/Product', ['Step' tag], 'OutDataTypeStr', 'single');
 blk(a, 'simulink/Math Operations/Sum', ['Acc' tag], 'Inputs', '++', 'OutDataTypeStr', 'single');
@@ -164,7 +165,7 @@ testPoint(a, ['Acc' tag], 1, sig);
 end
 
 function buildHeartbeat(m, lib, xy)
-% uint8 counter, +1 per 50 ms frame, wraps 255 to 0, on 0x0B1.
+% uint8 counter, +1 per Ts frame, wraps 255 to 0, on 0x0B1.
 s = newSub(m, 'Heartbeat', xy, 0, 0);
 blk(s, 'simulink/Sources/Counter Limited', 'Counter', 'uplimit', '255', 'tsamp', 'Ts');
 blk(s, 'simulink/Signal Attributes/Data Type Conversion', 'ToU8', 'OutDataTypeStr', 'uint8');
@@ -174,18 +175,19 @@ canTx(s, lib, 'ToU8/1', 'Hb', hex2dec('0B1'), 'uint8', 'Ts');
 end
 
 function buildSquareWave(m, lib, xy)
-% 10 ms task: bit 0 high for 50 steps, low for 50 (1 Hz), sent every 10 ms on 0x0B2.
+% Ts task: bit 0 high for 0.5 s, low for 0.5 s (1 Hz), sent every Ts on 0x0B2.
 s = newSub(m, 'SquareWave', xy, 0, 0);
 a = newSub(s, 'SquareAlgorithm', [40 40], 0, 1);
-blk(a, 'simulink/Sources/Counter Limited', 'Step', 'uplimit', '99', 'tsamp', '0.01');
+half = round(0.5 / evalin('base', 'Ts'));             % steps per half period
+blk(a, 'simulink/Sources/Counter Limited', 'Step', 'uplimit', num2str(2 * half - 1), 'tsamp', 'Ts');
 blk(a, 'simulink/Logic and Bit Operations/Compare To Constant', 'High', 'relop', '<', ...
-    'const', '50');
+    'const', num2str(half));
 blk(a, 'simulink/Signal Attributes/Data Type Conversion', 'ToU8', 'OutDataTypeStr', 'uint8');
 wire(a, 'Step/1', 'High/1');
 wire(a, 'High/1', 'ToU8/1');
 wire(a, 'ToU8/1', 'Out1/1');
 testPoint(a, 'ToU8', 1, 'squareWave');
-canTx(s, lib, 'SquareAlgorithm/1', 'Sq', hex2dec('0B2'), 'uint8', '0.01');
+canTx(s, lib, 'SquareAlgorithm/1', 'Sq', hex2dec('0B2'), 'uint8', 'Ts');
 end
 
 function buildRedLed(m, lib, xy)
@@ -202,18 +204,18 @@ testPoint(s, 'Pressed', 1, 'sw2Pressed');
 end
 
 function buildGreenLed(m, lib, xy)
-% Pot read at 10 ms sets the green blink frequency, linear from greenFreqLowHz
+% Pot read every Ts sets the green blink frequency, linear from greenFreqLowHz
 % to greenFreqHighHz; a 1 ms task toggles the LED (software, its own rate).
 s = newSub(m, 'GreenLed', xy, 0, 0);
-blk(s, [lib 'Board Potentiometer'], 'Pot', 'sample_time', '0.01');
+blk(s, [lib 'Board Potentiometer'], 'Pot', 'sample_time', 'Ts');
 term(s, 'Pot/2');
 testPoint(s, 'Pot', 1, 'potRaw');
 a = newSub(s, 'GreenAlgorithm', [300 40], 1, 2);
 wire(s, 'Pot/1', 'GreenAlgorithm/1');
 blk(a, 'simulink/Sources/Constant', 'Low', 'Value', 'greenFreqLowHz', 'OutDataTypeStr', 'single', ...
-    'SampleTime', '0.01');
+    'SampleTime', 'Ts');
 blk(a, 'simulink/Sources/Constant', 'High', 'Value', 'greenFreqHighHz', ...
-    'OutDataTypeStr', 'single', 'SampleTime', '0.01');
+    'OutDataTypeStr', 'single', 'SampleTime', 'Ts');
 mlFcn(a, 'PotToFreq', sprintf(['function f = potToFreq(pot, lo, hi)\n' ...
     '%% Linear map of the 12-bit pot to the blink frequency.\n' ...
     'f = lo + (hi - lo) * single(min(pot, uint16(4095))) / single(4095);\nend\n']));

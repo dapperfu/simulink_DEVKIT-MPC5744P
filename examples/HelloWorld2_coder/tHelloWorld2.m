@@ -8,7 +8,7 @@ classdef tHelloWorld2 < matlab.unittest.TestCase
     properties (Constant)
         MODEL = 'HelloWorld2_coder'
         HARNESS = 'tHelloWorld2Harness'
-        TS = 0.05
+        TS = 0.1     % HelloWorld2_init Ts
     end
 
     methods (TestClassSetup)
@@ -35,22 +35,22 @@ classdef tHelloWorld2 < matlab.unittest.TestCase
     methods (Test)
         function fastFilterStep(tc)
             % HW2-TC-01: the t = 0 sample is the first step, so y(t) = 1 - exp(-(t + Ts)/tau).
-            y = tc.runSw1(ones(1, 41), 2);
-            tc.verifyEqual(tc.at(y{2}, 1), 1 - exp(-1.05), 'AbsTol', 1e-4);
-            tc.verifyEqual(tc.at(y{2}, 0.95), 1 - exp(-1), 'AbsTol', 1e-4);
+            y = tc.runSw1(ones(1, round(2 / tc.TS) + 1), 2);
+            tc.verifyEqual(tc.at(y{2}, 1), 1 - exp(-(1 + tc.TS)), 'AbsTol', 1e-4);
+            tc.verifyEqual(tc.at(y{2}, 1 - tc.TS), 1 - exp(-1), 'AbsTol', 1e-4);
         end
 
         function slowFilterStep(tc)
             % HW2-TC-02
-            y = tc.runSw1(ones(1, 201), 10);
-            tc.verifyEqual(tc.at(y{3}, 9.95), 1 - exp(-1), 'AbsTol', 1e-4);
+            y = tc.runSw1(ones(1, round(10 / tc.TS) + 1), 10);
+            tc.verifyEqual(tc.at(y{3}, 10 - tc.TS), 1 - exp(-1), 'AbsTol', 1e-4);
         end
 
         function filterRelease(tc)
             % HW2-TC-03: after release the output decays by e^-1 in 1 s.
-            u = [ones(1, 100) zeros(1, 41)];
+            u = [ones(1, round(5 / tc.TS)) zeros(1, round(2 / tc.TS) + 1)];
             y = tc.runSw1(u, 7);
-            tc.verifyEqual(tc.at(y{2}, 5.95) / tc.at(y{2}, 4.95), exp(-1), 'AbsTol', 1e-4);
+            tc.verifyEqual(tc.at(y{2}, 6 - tc.TS) / tc.at(y{2}, 5 - tc.TS), exp(-1), 'AbsTol', 1e-4);
         end
 
         function tunableTau(tc)
@@ -58,8 +58,8 @@ classdef tHelloWorld2 < matlab.unittest.TestCase
             p = evalin('base', 'tauFast');
             p.Value = 2;
             assignin('base', 'tauFast', p);
-            y = tc.runSw1(ones(1, 81), 4);
-            tc.verifyEqual(tc.at(y{2}, 1.95), 1 - exp(-1), 'AbsTol', 1e-4);
+            y = tc.runSw1(ones(1, round(4 / tc.TS) + 1), 4);
+            tc.verifyEqual(tc.at(y{2}, 2 - tc.TS), 1 - exp(-1), 'AbsTol', 1e-4);
         end
 
         function squareWave(tc)
@@ -76,7 +76,7 @@ classdef tHelloWorld2 < matlab.unittest.TestCase
             % HW2-TC-06: whole model, logged test point.
             ph = get_param([tc.MODEL '/Heartbeat/ToU8'], 'PortHandles');
             set_param(ph.Outport(1), 'DataLogging', 'on');
-            out = sim(tc.MODEL, 'StopTime', '13', 'SignalLogging', 'on', ...
+            out = sim(tc.MODEL, 'StopTime', num2str(260 * tc.TS), 'SignalLogging', 'on', ...
                 'SignalLoggingName', 'logsout');
             hb = out.logsout.get('heartbeat').Values;
             v = double(hb.Data(:));
@@ -90,7 +90,7 @@ classdef tHelloWorld2 < matlab.unittest.TestCase
             pots = [0 2048 4095];
             want = [0.5 0.5 + 9.5 * 2048 / 4095 10];
             for k = 1:3
-                y = tc.runGreen(pots(k), 0.1);
+                y = tc.runGreen(pots(k), 2 * tc.TS);
                 tc.verifyEqual(double(y{1}.Data(end)), want(k), 'AbsTol', 0.01);
             end
         end
@@ -113,7 +113,7 @@ classdef tHelloWorld2 < matlab.unittest.TestCase
             p = evalin('base', 'greenFreqHighHz');
             p.Value = 4;
             assignin('base', 'greenFreqHighHz', p);
-            y = tc.runGreen(4095, 0.1);
+            y = tc.runGreen(4095, 2 * tc.TS);
             tc.verifyEqual(double(y{1}.Data(end)), 4, 'AbsTol', 1e-4);
         end
 
@@ -129,8 +129,8 @@ classdef tHelloWorld2 < matlab.unittest.TestCase
 
         function canSinglePacking(tc)
             % HW2-TC-12
-            ds = tc.inputs({single(0.632)}, {'single'}, {'1'}, 0.05);
-            y = tc.runAlgorithm('Sw1Filters/PackFast', ds, 0, {'single'}, {'1'}, 0.05);
+            ds = tc.inputs({single(0.632)}, {'single'}, {'1'}, tc.TS);
+            y = tc.runAlgorithm('Sw1Filters/PackFast', ds, 0, {'single'}, {'1'}, tc.TS);
             tc.verifyEqual(reshape(y{1}.Data(:, :, 1), 1, []), ...
                 uint8(hex2dec({'3F', '21', 'CA', 'C1', '00', '00', '00', '00'}))');
         end
@@ -159,9 +159,9 @@ classdef tHelloWorld2 < matlab.unittest.TestCase
         end
 
         function y = runGreen(tc, pot, stopTime)
-            n = round(stopTime / 0.01) + 1;
-            ds = tc.inputs({uint16(pot * ones(n, 1))}, {'uint16'}, {'1'}, 0.01);
-            y = tc.runAlgorithm('GreenLed/GreenAlgorithm', ds, stopTime, {'uint16'}, {'1'}, 0.01);
+            n = round(stopTime / tc.TS) + 1;
+            ds = tc.inputs({uint16(pot * ones(n, 1))}, {'uint16'}, {'1'}, tc.TS);
+            y = tc.runAlgorithm('GreenLed/GreenAlgorithm', ds, stopTime, {'uint16'}, {'1'}, tc.TS);
         end
 
         function y = runBlue(tc, byte0, fresh)
@@ -191,7 +191,7 @@ classdef tHelloWorld2 < matlab.unittest.TestCase
                 stopTime
                 types = {}
                 dims = {}
-                ts = 0.05
+                ts = tHelloWorld2.TS
             end
             h = tc.HARNESS;
             if bdIsLoaded(h)
