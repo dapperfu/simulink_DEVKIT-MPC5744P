@@ -203,6 +203,9 @@ def run_op(s: Session, op: dict[str, Any]) -> tuple[bool, Any, str]:
         for pat in op.get("expect", []):
             if not re.search(pat, text):
                 ok = False
+        if "capture_all" in op:
+            val = re.findall(op["capture_all"], text)
+            ok = ok and bool(val)
         if "capture" in op:
             m = re.search(op["capture"], text)
             val = m.group(1) if m else None
