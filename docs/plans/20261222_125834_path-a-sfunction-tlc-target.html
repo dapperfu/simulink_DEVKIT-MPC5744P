@@ -318,13 +318,18 @@ only as install, reinstall and uninstall in the same session.</td>
 </tr>
 <tr class="odd">
 <td>OI-15</td>
-<td>R2018b is the toolbox minimum (user decision, 2026-12-22). Path A
-tools, init and cleanup avoid newer syntax and the .slx files are
-exported for R2018B, but nothing has run on R2018b: PENDING. Packaging
-needs R2023a+ (ToolboxOptions), is a maintainer step, fails early with
-package:releaseTooOld, and sets MinimumMatlabRelease R2018b. PIL
-registration needs the target framework and fails with
-pil:noTargetFramework without it.</td>
+<td>R2018a (MATLAB 9.4) is the toolbox minimum (user decision,
+2026-12-22, replacing R2018b). Init accepts 9.4 and later; .slx files
+are exported with exportToVersion R2018A; MinimumMatlabRelease is
+R2018a. R2018a run on 2026-12-22 (/opt/MATLAB/R2018a, 9.4.0.813654):
+init, cleanup, opening the library and example, and the S-Function MEX
+build pass. Suite: 12 passed, 8 skipped (tPackage needs R2023a+, two
+tInit assumptions), 1 failed (tDiagnostics, uncatalogued runtime:make
+ID, fixed in 262a2cd and not rerun). Fixes the run needed: readtable
+without VariableNamingRule, sim with ReturnWorkspaceOutputs,
+dk_set_params committed. Packaging needs R2023a+, is a maintainer step
+and fails early with package:releaseTooOld. PIL registration needs the
+target framework and fails with pil:noTargetFramework without it.</td>
 <td>PKG-001</td>
 </tr>
 </tbody>
