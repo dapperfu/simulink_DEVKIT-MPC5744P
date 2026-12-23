@@ -2,3 +2,19 @@
 *.slxc
 slprj/
 *.slx.r2018b
+
+# Generated code folders (<model>_*_rtw) hold only source: C files, headers,
+# the generated makefile and the CMake files. Objects, build state and
+# reports stay out.
+**/*_rtw/**
+!**/*_rtw/**/
+!**/*_rtw/**/*.c
+!**/*_rtw/**/*.h
+!**/*_rtw/**/*.mk
+!**/*_rtw/**/*.cmake
+!**/*_rtw/**/CMakeLists.txt
+
+# Example build output.
+examples/**/*.elf
+examples/**/*.a2l
+examples/**/*_cgxe.mexa64
