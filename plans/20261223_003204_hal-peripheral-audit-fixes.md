@@ -123,7 +123,8 @@ are re-checked as the first step of their TODO before any edit.
 - [ ] **ADC:** set `MSCR.APC` on the selected pad (pad table per module/channel), run
       calibration, set ADCLKSEL and CTR timing; restrict channels to those that exist.
 - [ ] **Temperature sensor:** implement the RM formula, or mark planned (per answer).
-- [ ] **FlexPWM:** correct bases (0xFBC00000/0xFFC04000), OUTEN 0x140, MCTRL 0x148,
+- [ ] **FlexPWM (moved):** taken over by `plans/20261223_011024_xcptest-example-tunable-flexpwm.md`
+      (user chose "Do FlexPWM here" in that session); this plan no longer edits FlexPWM. Original scope: correct bases (0xFBC00000/0xFFC04000), OUTEN 0x140, MCTRL 0x148,
       CTRL2 INDEP, DTCNT0/1 = 0, DISMAP = 0, clock rate, prescaler, pin table; reject
       NaN duty; match mask ranges to the HAL.
 - [ ] **eTimer capture:** correct bases (0xFBC20000/0xFFC24000/0xFBC28000 — check
