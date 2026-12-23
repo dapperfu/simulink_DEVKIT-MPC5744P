@@ -108,6 +108,23 @@ duty, LDOK.</li>
 <code>pwm0FreqHz</code>, <code>pwm0Duty</code>, <code>pwm1FreqHz</code>,
 <code>pwm1Duty</code>, <code>pwm2FreqHz</code>,
 <code>pwm2Duty</code>.</p>
+<h2 id="results-2026-12-23">Results (2026-12-23)</h2>
+<ul>
+<li><code>slbuild('XCPTest')</code> (GRT, FreeRTOS, LLVM PowerPC VLE
+toolchain) generated code, linked <code>XCPTest.elf</code>, and
+<code>xcp-a2l</code> wrote <code>XCPTest.a2l</code> with all 11
+calibrations and 6 measurements.</li>
+<li><code>tXcpTest</code> 9/9 pass. Shared host tests
+<code>make test-regs test-hal ppc</code> pass.</li>
+<li>XCP on UART is on LINFlexD_1 (OpenSDA, PD9/PD12), not LINFlexD_0:
+requirement HW-07-1 from the parallel HAL plan makes LINFlexD_0 LIN
+only.</li>
+<li>The FlexPWM HAL went into 21f5539 (committed by the parallel HAL
+session from the shared tree).</li>
+<li>Open: no hardware run. The 160 MHz FlexPWM clock and buffered PRSC
+are taken from HW-04-2 and the RM without a scope check. HW-04-2’s 1 Hz
+floor is not reachable with PRSC &lt;= 7 (about 19 Hz).</li>
+</ul>
 <h2 id="todo">TODO</h2>
 <ul class="task-list">
 <li><label><input type="checkbox" checked="" />Save this plan to
@@ -115,32 +132,34 @@ duty, LDOK.</li>
 <li><label><input type="checkbox" checked="" />Amend HW-04-2 in
 <code>reqs/srs/SRS-002_hardware_capability.sdoc</code>: channel B, pad
 table, run-time frequency</label></li>
-<li><label><input
-type="checkbox" /><code>scripts/gen_pin_tables.py</code> + regenerated
+<li><label><input type="checkbox"
+checked="" /><code>scripts/gen_pin_tables.py</code> + regenerated
 <code>dk_pins_gen.h</code>: FlexPWM pad table</label></li>
-<li><label><input type="checkbox" />FlexPWM HAL (target, host model,
-<code>dk_hal.h</code>, host test): new init/set/set_freq</label></li>
-<li><label><input type="checkbox" />Block spec DK-0015
+<li><label><input type="checkbox" checked="" />FlexPWM HAL (target, host
+model, <code>dk_hal.h</code>, host test): new
+init/set/set_freq</label></li>
+<li><label><input type="checkbox" checked="" />Block spec DK-0015
 (<code>devkit_blocks.json</code>), <code>dk_blocks.c/h</code>,
 regenerated <code>_tlc</code> S-function and <code>_coder</code>
 class</label></li>
-<li><label><input type="checkbox" />Copy
+<li><label><input type="checkbox" checked="" />Copy
 <code>devkit_MPC5744P_tlc/shared</code> to
 <code>devkit_MPC5744P_coder/shared</code></label></li>
-<li><label><input
-type="checkbox" /><code>examples/XCPTest/XCPTest_init.m</code></label></li>
-<li><label><input
-type="checkbox" /><code>examples/XCPTest/XCPTest.dbc</code></label></li>
-<li><label><input
-type="checkbox" /><code>examples/XCPTest/buildXcpTest.m</code></label></li>
-<li><label><input type="checkbox" />XCP setup files in
+<li><label><input type="checkbox"
+checked="" /><code>examples/XCPTest/XCPTest_init.m</code></label></li>
+<li><label><input type="checkbox"
+checked="" /><code>examples/XCPTest/XCPTest.dbc</code></label></li>
+<li><label><input type="checkbox"
+checked="" /><code>examples/XCPTest/buildXcpTest.m</code></label></li>
+<li><label><input type="checkbox" checked="" />XCP setup files in
 <code>examples/XCPTest/xcp/</code></label></li>
-<li><label><input
-type="checkbox" /><code>examples/XCPTest/TEST_PLAN.md</code></label></li>
-<li><label><input
-type="checkbox" /><code>examples/XCPTest/tXcpTest.m</code></label></li>
-<li><label><input type="checkbox" />Generate the model, generate GRT
-code and compile, run the harness, record results</label></li>
+<li><label><input type="checkbox"
+checked="" /><code>examples/XCPTest/TEST_PLAN.md</code></label></li>
+<li><label><input type="checkbox"
+checked="" /><code>examples/XCPTest/tXcpTest.m</code></label></li>
+<li><label><input type="checkbox" checked="" />Generate the model,
+generate GRT code and compile, run the harness, record
+results</label></li>
 </ul>
 </body>
 </html>
