@@ -16,8 +16,10 @@ classdef PackagingTest < matlab.unittest.TestCase
         function setUp(tc)
             tc.Root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
             tc.applyFixture(matlab.unittest.fixtures.PathFixture(tc.Root));
-            tc.applyFixture(matlab.unittest.fixtures.EnvironmentVariableFixture( ...
-                'DEVKIT_MPC5744P_ALLOW_MISSING_PRODUCTS', '1'));
+            % EnvironmentVariableFixture is newer than R2018a, the minimum release.
+            oldAllow = getenv('DEVKIT_MPC5744P_ALLOW_MISSING_PRODUCTS');
+            setenv('DEVKIT_MPC5744P_ALLOW_MISSING_PRODUCTS', '1');
+            tc.addTeardown(@() setenv('DEVKIT_MPC5744P_ALLOW_MISSING_PRODUCTS', oldAllow));
             tc.applyFixture(matlab.unittest.fixtures.WorkingFolderFixture);
             tc.applyFixture(matlab.unittest.fixtures.SuppressedWarningsFixture( ...
                 {'Simulink:Engine:MdlFileShadowing', 'Simulink:LoadSave:FileShadowed'}));
@@ -57,6 +59,9 @@ classdef PackagingTest < matlab.unittest.TestCase
         end
 
         function developmentPackageShipsPathB(tc)
+            % Building the .mltbx needs R2023a (MATLAB 9.14); the toolbox itself runs on R2018a.
+            % isMATLABReleaseOlderThan is R2020b+, and this test must also run on R2018a.
+            tc.assumeFalse(verLessThan('matlab', '9.14'), 'Packaging needs R2023a or newer'); %#ok<VERLESSMATLAB>
             out = fullfile(pwd, 'pkg');
             r = devkit_MPC5744P_package('OutDir', out);
             tc.verifyTrue(isfile(r.file));
