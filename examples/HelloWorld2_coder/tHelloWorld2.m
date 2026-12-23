@@ -144,8 +144,8 @@ classdef tHelloWorld2 < matlab.unittest.TestCase
             tc.verifyTrue(any(strcmp({report.claims.resource}, 'xcp:uart')));
             can = [tc.MODEL '/XcpCan'];
             tc.verifyEqual(get_param(can, 'module'), 'FlexCAN_0');
-            tc.verifyEqual(str2double(get_param(can, 'cro_id')), hex2dec('7F0'));
-            tc.verifyEqual(str2double(get_param(can, 'dto_id')), hex2dec('7F1'));
+            tc.verifyEqual(str2double(get_param(can, 'cro_id')), hex2dec('7E0'));
+            tc.verifyEqual(str2double(get_param(can, 'dto_id')), hex2dec('7E1'));
             uart = [tc.MODEL '/XcpUart'];
             tc.verifyEqual(get_param(uart, 'instance'), 'LINFlexD_0');
             tc.verifyEqual(get_param(uart, 'baud'), '115200 bit/s');
