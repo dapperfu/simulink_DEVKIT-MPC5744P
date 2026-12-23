@@ -194,7 +194,10 @@ def run_op(s: Session, op: dict[str, Any]) -> tuple[bool, Any, str]:
     if kind == "sample":
         r = s.sample(op["id"])
         val = r.get("value")
+        prev = [e["value"] for e in s.log[:-1] if e["kind"] == "sample" and e["id"] == op["id"]]
         ok = "expect" not in op or val == op["expect"]
+        if op.get("expect_change"):
+            ok = ok and bool(prev) and val != prev[-1]
         return ok, val, f"sample {op['id']} = {val} (uv {r.get('uv')})"
     if kind == "lldb":
         s.can_cursor = len(s.frames)
