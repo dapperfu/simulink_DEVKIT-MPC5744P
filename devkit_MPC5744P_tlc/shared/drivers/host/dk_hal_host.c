@@ -840,7 +840,9 @@ dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, co
  */
 dk_status_t dk_spi_init(uint8_t module, uint8_t cs, uint32_t baud)
 {
-    if ((module >= DK_SPI_MODULES) || (cs >= DK_SPI_CS) || (baud < 1000U) || (baud > 10000000U)) { return DK_E_PARAM; }
+    /* Same chip-select rule as the target: DSPI_2/3 have CS0..CS3 only (k_spi_pins). */
+    if ((module >= DK_SPI_MODULES) || (baud < 1000U) || (baud > 10000000U)) { return DK_E_PARAM; }
+    if (cs >= k_spi_pins[module].ncs) { return DK_E_PARAM; }
     if ((g_spi_baud[module] != 0U) && (g_spi_baud[module] != baud)) { return DK_E_BUSY; }
     g_spi_baud[module] = baud;
     return DK_OK;

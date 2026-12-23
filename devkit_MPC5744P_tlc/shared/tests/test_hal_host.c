@@ -171,6 +171,8 @@ int main(int argc, char **argv)
         CHECK(dk_spi_xfer(2U, 1U, st, 3U, sr) == DK_E_DEVICE);
         CHECK(dk_spi_init(2U, 1U, 1000000U) == DK_OK);
         CHECK(dk_spi_init(2U, 2U, 2000000U) == DK_E_BUSY);
+        CHECK(dk_spi_init(2U, 4U, 1000000U) == DK_E_PARAM);     /* DSPI_2 has CS0..CS3 */
+        CHECK(dk_spi_init(0U, 7U, 1000000U) == DK_OK);
         CHECK(dk_spi_xfer(2U, 1U, st, 9U, sr) == DK_E_PARAM);
         CHECK(dk_spi_xfer(2U, 1U, st, 3U, sr) == DK_OK && sr[0] == 0xA5U && sr[1] == 0xFFU && sr[2] == 0xFFU && sr[3] == 0U);
     }

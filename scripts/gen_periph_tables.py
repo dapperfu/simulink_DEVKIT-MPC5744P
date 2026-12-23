@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Purpose: Generate the HAL's peripheral input-route tables (eTimer, and later LINFlexD, DSPI,
-#   SENT) from the JSON pin database.
+# Purpose: Generate the HAL's peripheral pin-route tables (eTimer inputs, DSPI master pins, and
+#   later SENT) from the JSON pin database.
 # Rationale: Each driver routes its own pins (HW-01-2) from data generated from the RM, the same
 #   data the masks and build-time pin checks use.
 # Assumptions: pins.json comes from scripts/rm_pin_table.py. Only pads bonded on the 144 LQFP
@@ -41,6 +41,54 @@ def etimer_inputs(pads):
     return t
 
 
+SPI_MODULES = 4
+SPI_CS = 8
+
+
+def spi_pins(pads):
+    """Default DSPI master pins per module: the lowest-MSCR 144 LQFP pad for SCK, SOUT, SIN and
+    each CSn. Returns [module] -> dict signal -> (mscr, sss[, imcr])."""
+    t = [{} for _ in range(SPI_MODULES)]
+    for p in sorted(pads, key=lambda q: q["mscr"]):
+        if p["lqfp144"] is None:
+            continue
+        for o in p["out"]:
+            mod = re.fullmatch(r"DSPI(\d)", o["module"])
+            if mod and o["signal"] in ("SCK", "SOUT") + tuple(f"CS{i}" for i in range(SPI_CS)):
+                t[int(mod.group(1))].setdefault(o["signal"], (p["mscr"], o["sss"], p["name"]))
+        for r in p["in"]:
+            mod = re.fullmatch(r"DSPI(\d)", r["module"])
+            if mod and r["signal"] == "SIN":
+                t[int(mod.group(1))].setdefault("SIN", (p["mscr"], r["sss"], p["name"], r["imcr"]))
+    for m in range(SPI_MODULES):
+        for sig in ("SCK", "SOUT", "SIN", "CS0"):
+            if sig not in t[m]:
+                sys.exit(f"DSPI{m}: no 144 LQFP pad for {sig}")
+    return t
+
+
+def spi_lines(spi):
+    out = [
+        "/* DSPI master pins (default: lowest-MSCR 144 LQFP pad of each signal). ncs = chip selects",
+        " * that have a pad; cs pads beyond ncs are DK_ROUTE_NONE. */",
+        "typedef struct { dk_in_route_t sck; dk_in_route_t sout; dk_in_route_t sin; uint16_t sin_imcr;",
+        f"                 uint8_t ncs; dk_in_route_t cs[{SPI_CS}]; }} dk_spi_pins_t;",
+        f"static const dk_spi_pins_t k_spi_pins[{SPI_MODULES}] = {{",
+    ]
+    for m in range(SPI_MODULES):
+        t = spi[m]
+        ncs = 0
+        while f"CS{ncs}" in t:
+            ncs += 1
+        cs = [f"{{ {t[f'CS{i}'][0]}U, {t[f'CS{i}'][1]}U }}" if i < ncs else f"{{ 0x{NONE:04X}U, 0U }}" for i in range(SPI_CS)]
+        names = " ".join(f"{k}={v[2]}" for k, v in sorted(t.items()))
+        out.append(f"    /* DSPI{m}: {names} */")
+        out.append(f"    {{ {{ {t['SCK'][0]}U, {t['SCK'][1]}U }}, {{ {t['SOUT'][0]}U, {t['SOUT'][1]}U }}, "
+                   f"{{ {t['SIN'][0]}U, {t['SIN'][1]}U }}, {t['SIN'][3]}U, {ncs}U, {{ {', '.join(cs)} }} }},")
+    out += ["};", ""]
+    return out
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
@@ -72,7 +120,9 @@ def main():
             names = " ".join(n for _, _, n in etm[m][c]) or "none on 144 LQFP"
             out.append(f"        {{ {', '.join(cells)} }},   /* eTimer_{m} ETC{c}: {names} */")
         out.append("    },")
-    out += ["};", "", "#endif /* DK_PERIPH_GEN_H */", ""]
+    out += ["};", ""]
+    out += spi_lines(spi_pins(pads))
+    out += ["#endif /* DK_PERIPH_GEN_H */", ""]
     with open(sys.argv[2], "w", encoding="utf-8") as f:
         f.write("\n".join(out))
 

@@ -99,7 +99,7 @@
 #define DK_ETM_CTRL1_CAPTURE 0x3800U /* CNTMODE 001, PRISRC 11000 (IP bus /1); add prescale<<8, SECSRC */
 #define DK_ETM_CCCTRL_CPT1 0x0021U   /* CPT1MODE = 10 (rising edges, bits 5:4), ARM (bit 0); RM 39.3.15 */
 #define DK_ETM_STS_ICF1    0x0040U
-/* DSPI_0..3 (bases, offsets and bits UNVERIFIED against the reference manual) */
+/* DSPI_0..3 (MPC5744PRM Rev 6.1 chapter 49; offsets checked by tests/test_regs_map.c) */
 #define DK_SPI_BASE0       0xFFE70000UL
 #define DK_SPI_BASE1       0xFFE74000UL
 #define DK_SPI_BASE2       0xFBE70000UL
@@ -112,10 +112,12 @@
 #define DK_SPI_MCR_MSTR    0x80000000UL
 #define DK_SPI_MCR_PCSIS   0x00FF0000UL   /* all chip selects idle high */
 #define DK_SPI_MCR_HALT    0x00000001UL
+#define DK_SPI_MCR_CLR_TXF 0x00000800UL
+#define DK_SPI_MCR_CLR_RXF 0x00000400UL
 #define DK_SPI_SR_TCF      0x80000000UL
 #define DK_SPI_SR_RFDF     0x00020000UL
 #define DK_SPI_CTAR_FMSZ8  0x38000000UL
-#define DK_CLK_SPI_HZ      80000000UL
+#define DK_CLK_SPI_HZ      40000000UL   /* PBRIDGEx_CLK = 160 MHz / 4 (mode_entry.c); DSPI has no own clock */
 /* SRX (SENT receiver): presence on this device, base, offsets and bits all UNVERIFIED */
 #define DK_SRX_BASE        0xFFE5C000UL
 #define DK_SRX_GBL_CTRL    DK_REG32(DK_SRX_BASE + 0x00UL)

@@ -39,4 +39,19 @@ static const dk_in_route_t k_etm_in[3][6][4] = {
     },
 };
 
+/* DSPI master pins (default: lowest-MSCR 144 LQFP pad of each signal). ncs = chip selects
+ * that have a pad; cs pads beyond ncs are DK_ROUTE_NONE. */
+typedef struct { dk_in_route_t sck; dk_in_route_t sout; dk_in_route_t sin; uint16_t sin_imcr;
+                 uint8_t ncs; dk_in_route_t cs[8]; } dk_spi_pins_t;
+static const dk_spi_pins_t k_spi_pins[4] = {
+    /* DSPI0: CS0=PC4 CS1=PE15 CS2=PD6 CS3=PD5 CS4=PB2 CS5=PB3 CS6=PF3 CS7=PA5 SCK=PC5 SIN=PC7 SOUT=PC6 */
+    { { 37U, 1U }, { 38U, 1U }, { 39U, 1U }, 41U, 8U, { { 36U, 1U }, { 79U, 1U }, { 54U, 1U }, { 53U, 1U }, { 18U, 2U }, { 19U, 2U }, { 83U, 1U }, { 5U, 3U } } },
+    /* DSPI1: CS0=PA5 CS1=PG2 CS2=PD8 CS3=PD7 CS4=PE13 CS5=PE14 CS6=PD12 CS7=PC14 SCK=PA6 SIN=PA8 SOUT=PA7 */
+    { { 6U, 1U }, { 7U, 1U }, { 8U, 1U }, 44U, 8U, { { 5U, 1U }, { 98U, 2U }, { 56U, 1U }, { 55U, 1U }, { 77U, 3U }, { 78U, 3U }, { 60U, 2U }, { 46U, 3U } } },
+    /* DSPI2: CS0=PA3 CS1=PA4 CS2=PB6 CS3=PC12 SCK=PA0 SIN=PA2 SOUT=PA1 */
+    { { 0U, 2U }, { 1U, 2U }, { 2U, 2U }, 47U, 4U, { { 3U, 2U }, { 4U, 2U }, { 22U, 2U }, { 44U, 2U }, { 0xFFFFU, 0U }, { 0xFFFFU, 0U }, { 0xFFFFU, 0U }, { 0xFFFFU, 0U } } },
+    /* DSPI3: CS0=PC11 CS1=PC12 CS2=PD12 CS3=PD14 SCK=PD6 SIN=PD7 SOUT=PD5 */
+    { { 54U, 4U }, { 53U, 4U }, { 55U, 2U }, 50U, 4U, { { 43U, 4U }, { 44U, 4U }, { 60U, 3U }, { 62U, 3U }, { 0xFFFFU, 0U }, { 0xFFFFU, 0U }, { 0xFFFFU, 0U }, { 0xFFFFU, 0U } } },
+};
+
 #endif /* DK_PERIPH_GEN_H */

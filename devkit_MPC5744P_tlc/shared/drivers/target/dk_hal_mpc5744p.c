@@ -984,23 +984,51 @@ dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, co
 /*
  * Purpose: DSPI master transfer of up to 8 bytes, one PUSHR/POPR pair per byte, chip select held
  *          between bytes (CONT) and released after the last.
- * Assumptions: Baud prescaler from DK_CLK_SPI_HZ / (2 * BR scaler); offsets UNVERIFIED.
+ * Rationale: SCK = PBRIDGEx_CLK (40 MHz) / (PBR 2 * BR scaler), rounded down to the next rate at or
+ *            below the request, so the block's 10 MHz upper limit is reachable. The driver routes
+ *            SCK, SOUT, SIN and each chip select it is asked for (default pads from the RM pin table,
+ *            k_spi_pins); DSPI_2/3 have only CS0..CS3. The FIFOs are cleared while halted.
+ * Assumptions: CTAR0: FMSZ = 7 (8-bit), CPOL = CPHA = 0, minimum delays (MPC5744P.h SPI_CTAR).
  * Reference: Req: HW-08, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-01-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: MPC5744PRM Rev 6.1, chapter 49 (DSPI) and Table 2-27 (clocks)
  */
 static const uint32_t k_spi[DK_SPI_MODULES] = { DK_SPI_BASE0, DK_SPI_BASE1, DK_SPI_BASE2, DK_SPI_BASE3 };
 static uint32_t g_spi_baud[DK_SPI_MODULES];
+static uint8_t g_spi_cs_routed[DK_SPI_MODULES];
+
+static void spi_route_out(dk_in_route_t r)
+{
+    DK_SIUL2_MSCR(r.pad) = DK_MSCR_SRC_FULL | DK_MSCR_OBE | r.sss;
+}
 static const uint16_t k_spi_br[16] = { 2U, 4U, 6U, 8U, 16U, 32U, 64U, 128U, 256U, 512U, 1024U, 2048U, 4096U, 8192U, 16384U, 32768U };
 
 dk_status_t dk_spi_init(uint8_t module, uint8_t cs, uint32_t baud)
 {
     uint32_t br = 0UL;
-    if ((module >= DK_SPI_MODULES) || (cs >= DK_SPI_CS) || (baud < 1000UL) || (baud > 10000000UL)) { return DK_E_PARAM; }
-    if (g_spi_baud[module] != 0UL) { return (g_spi_baud[module] == baud) ? DK_OK : DK_E_BUSY; }
-    while ((br < 15UL) && ((DK_CLK_SPI_HZ / (2UL * (uint32_t)k_spi_br[br])) > baud)) { br++; }
-    DK_REG32(k_spi[module] + DK_SPI_MCR_OFF) = DK_SPI_MCR_MSTR | DK_SPI_MCR_PCSIS | DK_SPI_MCR_HALT;
-    DK_REG32(k_spi[module] + DK_SPI_CTAR0_OFF) = DK_SPI_CTAR_FMSZ8 | br;
-    DK_REG32(k_spi[module] + DK_SPI_MCR_OFF) = DK_SPI_MCR_MSTR | DK_SPI_MCR_PCSIS;
-    g_spi_baud[module] = baud;
+    const dk_spi_pins_t *p;
+    if ((module >= DK_SPI_MODULES) || (baud < 1000UL) || (baud > 10000000UL)) { return DK_E_PARAM; }
+    p = &k_spi_pins[module];
+    if (cs >= p->ncs) { return DK_E_PARAM; }                           /* DSPI_2/3: CS0..CS3 only */
+    if (g_spi_baud[module] != 0UL) {
+        if (g_spi_baud[module] != baud) { return DK_E_BUSY; }
+    } else {
+        while ((br < 15UL) && ((DK_CLK_SPI_HZ / (2UL * (uint32_t)k_spi_br[br])) > baud)) { br++; }
+        spi_route_out(p->sck);
+        spi_route_out(p->sout);
+        DK_SIUL2_MSCR(p->sin.pad) = DK_MSCR_IBE;
+        DK_SIUL2_IMCR(p->sin_imcr) = p->sin.sss;
+        DK_REG32(k_spi[module] + DK_SPI_MCR_OFF) = DK_SPI_MCR_MSTR | DK_SPI_MCR_PCSIS | DK_SPI_MCR_HALT;
+        DK_REG32(k_spi[module] + DK_SPI_CTAR0_OFF) = DK_SPI_CTAR_FMSZ8 | br;
+        DK_REG32(k_spi[module] + DK_SPI_MCR_OFF) = DK_SPI_MCR_MSTR | DK_SPI_MCR_PCSIS | DK_SPI_MCR_HALT |
+                                                   DK_SPI_MCR_CLR_TXF | DK_SPI_MCR_CLR_RXF;
+        DK_REG32(k_spi[module] + DK_SPI_MCR_OFF) = DK_SPI_MCR_MSTR | DK_SPI_MCR_PCSIS;
+        g_spi_baud[module] = baud;
+    }
+    if ((g_spi_cs_routed[module] & (1U << cs)) == 0U) {
+        spi_route_out(p->cs[cs]);
+        g_spi_cs_routed[module] |= (uint8_t)(1U << cs);
+    }
     return DK_OK;
 }
 
@@ -1009,8 +1037,8 @@ dk_status_t dk_spi_xfer(uint8_t module, uint8_t cs, const uint8_t tx[8], uint8_t
     uint32_t b;
     uint32_t spin;
     uint8_t i;
-    if ((module >= DK_SPI_MODULES) || (cs >= DK_SPI_CS) || (tx == 0) || (rx == 0) || (len > 8U)) { return DK_E_PARAM; }
-    if (g_spi_baud[module] == 0UL) { return DK_E_DEVICE; }
+    if ((module >= DK_SPI_MODULES) || (cs >= k_spi_pins[module].ncs) || (tx == 0) || (rx == 0) || (len > 8U)) { return DK_E_PARAM; }
+    if ((g_spi_baud[module] == 0UL) || ((g_spi_cs_routed[module] & (1U << cs)) == 0U)) { return DK_E_DEVICE; }
     b = k_spi[module];
     for (i = 0U; i < 8U; i++) { rx[i] = 0U; }
     for (i = 0U; i < len; i++) {

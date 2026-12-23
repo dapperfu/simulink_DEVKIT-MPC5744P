@@ -142,7 +142,7 @@ are re-checked as the first step of their TODO before any edit.
       PIL default instance (per answer); one baud per instance enforced.
 - [x] **LIN master:** wait for INIT state; 13-bit break (MBL=3); release RMB after each
       frame; abort (ABRQ) on timeout.
-- [ ] **DSPI:** correct DSPI_2/3 bases (0xFBE70000/0xFBE74000); `DK_CLK_SPI_HZ` = 40 MHz;
+- [x] **DSPI:** correct DSPI_2/3 bases (0xFBE70000/0xFBE74000); `DK_CLK_SPI_HZ` = 40 MHz;
       route SIN/SOUT/SCK/CS pins; CLR_TXF/CLR_RXF on init; limit CS to 4 on DSPI_2/3.
 - [ ] **SENT:** fix the SRX map, prescaler, F_RDY clear and pin, or mark planned.
 - [ ] **Configuration blocks:** add one config block per module to `devkit_blocks.json`
