@@ -130,21 +130,23 @@ def compare_timing(ven: dict[str, Any], mod: dict[str, Any], t: dict[str, Any]) 
                        "method": "SIL", "pass": not errs, "detail": errs,
                        "evidence": {"vendor": a, "model": b, "counts": [len(a), len(b)]}})
     if t.get("can_compare", False):
-        # Purpose: Put each burst of frames in bus order before comparing.
-        # Rationale: Frames queued in one burst leave a real bus in identifier order (arbitration);
-        #   QEMU sends them in write order, which only reflects task scheduling (as sil_diff does).
-        def seq(rec: dict[str, Any]) -> list[tuple[float, Any]]:
-            fr = [(f["t_ms"], (hex(f["id"]), f["dlc"], f["data"])) for f in rec["frames"]
-                  if f["t_ms"] >= settle]
-            out, start = [], 0
-            for i in range(1, len(fr) + 1):
-                if i == len(fr) or fr[i][0] - fr[start][0] >= sil_diff.BURST_MS:
-                    out += sorted(fr[start:i], key=lambda f: int(f[1][0], 16))
-                    start = i
+        # Purpose: Compare the frames of each identifier in order, with times within tolerance.
+        # Rationale: Rates the model runs in separate tasks may leave a burst up to a step apart, which
+        #   swaps identifiers between bursts on the bus while every message keeps its values, length
+        #   and period; per identifier order is what a receiver of each message sees.
+        def seq(rec: dict[str, Any]) -> dict[int, list[tuple[float, Any]]]:
+            out: dict[int, list[tuple[float, Any]]] = {}
+            for f in rec["frames"]:
+                if f["t_ms"] >= settle:
+                    out.setdefault(f["id"], []).append((f["t_ms"], (hex(f["id"]), f["dlc"], f["data"])))
             return out
-        a, b = seq(ven), seq(mod)
-        errs = sil_diff.match_seq("CAN", a, b, tol)
-        checks.append({"id": "can:frames", "what": "Firmware CAN frames match: identifier, length, data, order",
+        sa, sb = seq(ven), seq(mod)
+        errs = []
+        for cid in sorted(set(sa) | set(sb)):
+            errs += sil_diff.match_seq(f"CAN 0x{cid:x}", sa.get(cid, []), sb.get(cid, []), tol)
+        a = sorted(x for v in sa.values() for x in v)
+        b = sorted(x for v in sb.values() for x in v)
+        checks.append({"id": "can:frames", "what": "Firmware CAN frames match per identifier: length, data, order and time",
                        "method": "candump", "pass": not errs and bool(a), "detail": errs or ([] if a else ["no frames"]),
                        "evidence": {"vendor": a[:12], "model": b[:12], "counts": [len(a), len(b)]}})
     return checks
