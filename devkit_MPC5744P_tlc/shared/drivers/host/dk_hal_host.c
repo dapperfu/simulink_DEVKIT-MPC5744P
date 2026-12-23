@@ -804,8 +804,8 @@ dk_status_t dk_can_status(uint8_t module, uint8_t *tec, uint8_t *rec, uint8_t *b
  */
 dk_status_t dk_lin_init(uint8_t instance, uint32_t baud)
 {
-    if ((instance >= DK_UART_INSTANCES) || (baud < 1000U) || (baud > 20000U)) { return DK_E_PARAM; }
-    if (g_uart_on[instance] != 0U) { return DK_E_BUSY; }
+    /* LINFlexD_0 only, as on the target (HW-07-1). */
+    if ((instance != DK_LIN_INSTANCE) || (baud < 1000U) || (baud > 20000U)) { return DK_E_PARAM; }
     g_lin_on[instance] = 1U;
     return DK_OK;
 }

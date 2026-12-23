@@ -140,7 +140,7 @@ are re-checked as the first step of their TODO before any edit.
 - [x] **XCP on CAN:** treat DK_E_OVERFLOW as data in `dk_xcp.c` CRO poll.
 - [x] **LINFlexD:** correct bases (0xFBE84000/0xFFE90000); route TX/RX pins; UART and
       PIL default instance (per answer); one baud per instance enforced.
-- [ ] **LIN master:** wait for INIT state; 13-bit break (MBL=3); release RMB after each
+- [x] **LIN master:** wait for INIT state; 13-bit break (MBL=3); release RMB after each
       frame; abort (ABRQ) on timeout.
 - [ ] **DSPI:** correct DSPI_2/3 bases (0xFBE70000/0xFBE74000); `DK_CLK_SPI_HZ` = 40 MHz;
       route SIN/SOUT/SCK/CS pins; CLR_TXF/CLR_RXF on init; limit CS to 4 on DSPI_2/3.

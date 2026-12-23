@@ -156,7 +156,7 @@ int main(int argc, char **argv)
     {   /* DK-0018: UART conflict, subscribe timeout and response, publish trace */
         uint8_t ld[8] = { 0xA0U, 1U, 2U, 3U, 4U, 5U, 6U, 7U };
         uint8_t lr[8] = { 0U };
-        CHECK(dk_lin_init(1U, 19200U) == DK_E_BUSY);            /* instance 1 is a UART above */
+        CHECK(dk_lin_init(1U, 19200U) == DK_E_PARAM);           /* LINFlexD_1 is the UART */
         CHECK(dk_lin_init(0U, 50000U) == DK_E_PARAM);
         CHECK(dk_lin_init(0U, 19200U) == DK_OK);
         CHECK(dk_uart_init(0U, 115200U) == DK_E_PARAM);

@@ -903,22 +903,35 @@ dk_status_t dk_can_status(uint8_t module, uint8_t *tec, uint8_t *rec, uint8_t *b
 /*
  * Purpose: LINFlexD in LIN master mode: one header plus 8-byte response per call, enhanced checksum,
  *          polled with bounded waits.
- * Assumptions: Offsets and bits of the LIN-mode registers UNVERIFIED; LIN clock DK_CLK_LIN_HZ.
+ * Rationale: LINFlexD_0 is the LIN transceiver's instance and LIN only. The break is 13 bits
+ *            (LINCR1.MBL = 3; the LIN 2.x minimum, the reset value gives 10). The divider is written
+ *            only once LINSR reports INIT state. After a subscribe the receive buffer is released
+ *            (LINSR.RMB), else every later frame reports an error; a frame that times out is
+ *            aborted (LINCR2.ABRQ) so the next header can start.
+ * Assumptions: Baud clock HALFSYS_CLK = 80 MHz; bit layout from MPC5744P.h (checked offsets in
+ *              tests/test_regs_map.c).
  * Reference: Req: HW-07, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-07-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: MPC5744PRM Rev 6.1, chapter 48 (LINFlexD), LIN master mode
  */
 dk_status_t dk_lin_init(uint8_t instance, uint32_t baud)
 {
     uint32_t b;
     uint32_t div;
-    if ((instance >= DK_UART_INSTANCES) || (baud < 1000UL) || (baud > 20000UL)) { return DK_E_PARAM; }
-    if (g_uart_on[instance] != 0U) { return DK_E_BUSY; }
+    uint32_t spin = 0UL;
+    if ((instance != DK_LIN_INSTANCE) || (baud < 1000UL) || (baud > 20000UL)) { return DK_E_PARAM; }
+    if (g_lin_on[instance] != 0U) { return (g_lin_baud[instance] == baud) ? DK_OK : DK_E_PARAM; }
+    lin_route(instance);
     b = k_lin[instance];
     div = (DK_CLK_LIN_HZ * 4UL) / baud;                     /* 16x oversampling, 4-bit fraction */
-    DK_REG32(b + DK_LIN_LINCR1_OFF) = DK_LIN_LINCR1_INIT | DK_LIN_LINCR1_MME;
+    DK_REG32(b + DK_LIN_LINCR1_OFF) = DK_LIN_LINCR1_INIT | DK_LIN_LINCR1_MME | DK_LIN_LINCR1_MBL13;
+    while (((DK_REG32(b + DK_LIN_LINSR_OFF) & DK_LIN_LINSR_LINS) != DK_LIN_LINS_INIT) && (spin < DK_SPIN_MAX)) { spin++; }
+    if (spin >= DK_SPIN_MAX) { return DK_E_TIMEOUT; }
     DK_REG32(b + DK_LIN_LINIBRR_OFF) = div >> 6;
     DK_REG32(b + DK_LIN_LINFBRR_OFF) = (div >> 2) & 0xFUL;
-    DK_REG32(b + DK_LIN_LINCR1_OFF) = DK_LIN_LINCR1_MME;    /* leave init mode */
+    DK_REG32(b + DK_LIN_LINCR1_OFF) = DK_LIN_LINCR1_MME | DK_LIN_LINCR1_MBL13;   /* leave INIT */
     g_lin_on[instance] = 1U;
+    g_lin_baud[instance] = baud;
     return DK_OK;
 }
 
@@ -930,10 +943,10 @@ dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, co
     uint32_t done;
     uint32_t spin = 0UL;
     uint8_t i;
-    if ((instance >= DK_UART_INSTANCES) || (frame_id > 63U) || (data == 0) || (resp == 0)) { return DK_E_PARAM; }
+    if ((instance != DK_LIN_INSTANCE) || (frame_id > 63U) || (data == 0) || (resp == 0)) { return DK_E_PARAM; }
     if (g_lin_on[instance] == 0U) { return DK_E_DEVICE; }
     b = k_lin[instance];
-    DK_REG32(b + DK_LIN_LINSR_OFF) = DK_LIN_LINSR_DTF | DK_LIN_LINSR_DRF;
+    DK_REG32(b + DK_LIN_LINSR_OFF) = DK_LIN_LINSR_DTF | DK_LIN_LINSR_DRF | DK_LIN_LINSR_RMB;
     DK_REG32(b + DK_LIN_BIDR_OFF) = DK_LIN_BIDR_DFL8 | ((publish != 0U) ? DK_LIN_BIDR_DIR : 0UL) | (uint32_t)frame_id;
     if (publish != 0U) {
         lo = 0UL; hi = 0UL;
@@ -947,8 +960,12 @@ dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, co
     DK_REG32(b + DK_LIN_LINCR2_OFF) |= DK_LIN_LINCR2_HTRQ;
     done = (publish != 0U) ? DK_LIN_LINSR_DTF : DK_LIN_LINSR_DRF;
     while (((DK_REG32(b + DK_LIN_LINSR_OFF) & done) == 0UL) && (spin < DK_SPIN_MAX)) { spin++; }
-    if (spin >= DK_SPIN_MAX) { return DK_E_TIMEOUT; }
+    if (spin >= DK_SPIN_MAX) {
+        DK_REG32(b + DK_LIN_LINCR2_OFF) |= DK_LIN_LINCR2_ABRQ;      /* no slave answered: abort */
+        return DK_E_TIMEOUT;
+    }
     if (DK_REG32(b + DK_LIN_LINESR_OFF) != 0UL) {
+        DK_REG32(b + DK_LIN_LINSR_OFF) = DK_LIN_LINSR_DRF | DK_LIN_LINSR_RMB;
         DK_REG32(b + DK_LIN_LINESR_OFF) = 0xFFFFFFFFUL;
         return DK_E_DEVICE;                                 /* checksum, framing or bit error */
     }
@@ -959,6 +976,7 @@ dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, co
             resp[i] = (uint8_t)(lo >> (8U * i));
             resp[i + 4U] = (uint8_t)(hi >> (8U * i));
         }
+        DK_REG32(b + DK_LIN_LINSR_OFF) = DK_LIN_LINSR_DRF | DK_LIN_LINSR_RMB;   /* release buffer */
     }
     return DK_OK;
 }
