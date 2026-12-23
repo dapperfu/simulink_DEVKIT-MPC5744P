@@ -117,7 +117,15 @@ def compare_timing(ven: dict[str, Any], mod: dict[str, Any], t: dict[str, Any]) 
         a, b = fw(ven), fw(mod)
         errs = sil_diff.match_seq(f"net {net}", a, b, tol)
         if not a and not b:
-            errs.append(f"net {net}: no firmware edge in either run")
+            # a net set once during start-up: its settled level must match and must have been set
+            lv = [x[1] for x in ven["edges"].get(net, [])]
+            lm = [x[1] for x in mod["edges"].get(net, [])]
+            if not lv or not lm:
+                errs.append(f"net {net}: never driven ({len(lv)} vendor, {len(lm)} model edges)")
+            elif lv[-1] != lm[-1]:
+                errs.append(f"net {net}: settles {lv[-1]!r} vendor, {lm[-1]!r} model")
+            a = [(x[0], x[1]) for x in ven["edges"].get(net, [])]
+            b = [(x[0], x[1]) for x in mod["edges"].get(net, [])]
         checks.append({"id": f"edges:{net}", "what": f"Firmware edges on {net} match within {tol} ms",
                        "method": "SIL", "pass": not errs, "detail": errs,
                        "evidence": {"vendor": a, "model": b, "counts": [len(a), len(b)]}})
