@@ -1,0 +1,14 @@
+# Build output of slbuild('xcpUart'). The generated .c/.h, makefile
+# and CMake files in xcpUart_grt_rtw/ are tracked; the rest is not.
+*.elf
+*.a2l
+xcpUart_grt_rtw/*.o
+xcpUart_grt_rtw/*.mat
+xcpUart_grt_rtw/*.dmr
+xcpUart_grt_rtw/*.tmw
+xcpUart_grt_rtw/html/
+xcpUart_grt_rtw/tmwinternal/
+# Simulation build of the MATLAB Function blocks (harness and sim runs).
+*_cgxe.mexa64
+# Python bytecode of run_qemu.py and test_xcp_uart.py.
+__pycache__/
