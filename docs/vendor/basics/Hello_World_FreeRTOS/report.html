@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>basics/Hello_World_FreeRTOS verification · simulink_DEVKIT-MPC5744P</title>
+  <link rel="stylesheet" href="../../../style.css">
+  <style>.pass{color:#1a7f37} .fail{color:#d1242f} .plot{width:100%;max-width:900px;background:#fff}
+  pre{max-height:22em;overflow:auto}</style>
+</head>
+<body class="wide">
+<nav class="topbar">
+  <a class="brand" href="../../../index.html">simulink_DEVKIT-MPC5744P</a>
+  <a href="../../../reqs/index.html">Requirements</a>
+  <a href="../../../plans/index.html">Plans</a>
+  <a class="active" href="../../index.html">Vendor examples</a>
+</nav>
+<main>
+<h1>basics/Hello_World_FreeRTOS: vendor C against Path B model</h1>
+<p class="verdict fail"><strong>FAIL</strong>: 8 of 9 checks pass. Generated 2026-12-23 by <code>tools/sil_verify</code>.</p>
+<p>Three FreeRTOS tasks blink the RGB LED colours and the PA0..PA2 header LEDs, each at its task rate.</p>
+<table><tr><th>Side</th><th>ELF</th></tr><tr><td>vendor</td><td><code>DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_FreeRTOS/Hello_World_FreeRTOS.elf</code></td></tr><tr><td>model</td><td><code>examples/vendor/basics/Hello_World_FreeRTOS_coder/Hello_World_FreeRTOS_coder.elf</code></td></tr></table>
+<h2>How it was verified</h2><p>Each ELF runs twice on the QEMU devkit-mpc5744p machine in lockstep. The <em>timing run</em> applies the stimulus with no debugger attached and compares firmware edges and CAN frames event for event. The <em>probe run</em> edits values one way and verifies them another way: SIL harness (<code>e200_sil.py</code>), the debugger (<code>powerpc-unknown-eabi-lldb</code> on the QEMU gdbstub) and the CAN bus (<code>cansend</code>, <code>candump</code>). Every check must pass.</p>
+<h2>Checks</h2><table><tr><th>Check</th><th>What</th><th>Method</th><th>Result</th></tr>
+<tr><td><a href="#edges:net:LED_RED">edges:net:LED_RED</a></td><td>Firmware edges on net:LED_RED match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#edges:net:LED_GREEN">edges:net:LED_GREEN</a></td><td>Firmware edges on net:LED_GREEN match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#edges:net:LED_BLUE">edges:net:LED_BLUE</a></td><td>Firmware edges on net:LED_BLUE match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#edges:net:PA0">edges:net:PA0</a></td><td>Firmware edges on net:PA0 match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#edges:net:PA1">edges:net:PA1</a></td><td>Firmware edges on net:PA1 match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#edges:net:PA2">edges:net:PA2</a></td><td>Firmware edges on net:PA2 match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#probe:gdb-gpio-pa1-to-sil">probe:gdb-gpio-pa1-to-sil</a></td><td>Writing the SIUL2 GPDO byte of PA1 with the debugger moves net:PA1 at the pad as the SIL harness samples it, both levels</td><td>GDB write, SIL verify</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#probe:sil-and-gdb-agree-green">probe:sil-and-gdb-agree-green</a></td><td>The net:LED_GREEN level the SIL harness samples and the PC12 GPDO byte the debugger reads are the same on both ELFs</td><td>SIL read, GDB read</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#probe:pin-setup">probe:pin-setup</a></td><td>Pin mux of the six LED pads is the same: SIUL2.MSCR[PA0], SIUL2.MSCR[PA1], SIUL2.MSCR[PA2], SIUL2.MSCR[PC11], SIUL2.MSCR[PC12], SIUL2.MSCR[PC13]</td><td>GDB read, both ELFs</td><td class="fail">FAIL</td></tr>
+</table>
+<h2>DFMEA</h2><table><tr><th>Item</th><th>Failure mode</th><th>Effect</th><th>Cause</th><th>Detection</th><th>Action</th></tr>
+<tr><td>probe:pin-setup</td><td>Pin mux of the six LED pads is the same: SIUL2.MSCR[PA0], SIUL2.MSCR[PA1], SIUL2.MSCR[PA2], SIUL2.MSCR[PC11], SIUL2.MSCR[PC12], SIUL2.MSCR[PC13] does not hold</td><td>Same LED behaviour in SIL, but different pad electrical setup on the board: weaker slew rate, safe-mode control and input hysteresis off, input buffer on.</td><td>The vendor code sets single MSCR fields (OBE, SRC=3 for the header LEDs) and keeps the reset SMC and HYS bits (vendor 0x32840000 or 0x02840000). The Path B HAL writes the whole register as OBE|IBE (0x02080000), clearing SMC and HYS and leaving SRC at 0.</td><td>GDB read, both ELFs</td><td>Make the HAL GPIO init read-modify-write MSCR so reset SMC/HYS survive, and give the Digital Output and RGB LED blocks a slew-rate parameter (SRC); regenerate the remakes and re-run.</td></tr>
+</table>
+<h2>Stimulus (timing run, 4500 ms, tolerance 2.0 ms, settle 5.0 ms)</h2><p>No input is read; the stimulus is empty and the checks are the task rates and pins.</p><table><tr><th>t (ms)</th><th>Action</th></tr>
+</table>
+<h2>Timing run</h2>
+<h3 id="edges:net:LED_RED">edges:net:LED_RED: PASS</h3><p>2 vendor and 2 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:LED_RED edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 434.7,25 434.7,5 799.1,5 799.1,25 890,25"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 434.8,60 434.8,40 799.2,40 799.2,60 890,60"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">900 ms</text><text x="398" y="88" font-size="10">1800 ms</text><text x="562" y="88" font-size="10">2700 ms</text><text x="726" y="88" font-size="10">3600 ms</text><text x="890" y="88" font-size="10">4500 ms</text></svg>
+<h3 id="edges:net:LED_GREEN">edges:net:LED_GREEN: PASS</h3><p>4 vendor and 4 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:LED_GREEN edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 252.5,25 252.5,5 434.7,5 434.7,25 616.9,25 616.9,5 799.1,5 799.1,25 890,25"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 252.5,60 252.5,40 434.7,40 434.7,60 617.0,60 617.0,40 799.2,40 799.2,60 890,60"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">900 ms</text><text x="398" y="88" font-size="10">1800 ms</text><text x="562" y="88" font-size="10">2700 ms</text><text x="726" y="88" font-size="10">3600 ms</text><text x="890" y="88" font-size="10">4500 ms</text></svg>
+<h3 id="edges:net:LED_BLUE">edges:net:LED_BLUE: PASS</h3><p>1 vendor and 1 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:LED_BLUE edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 799.1,25 799.1,5 890,5"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 799.2,60 799.2,40 890,40"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">900 ms</text><text x="398" y="88" font-size="10">1800 ms</text><text x="562" y="88" font-size="10">2700 ms</text><text x="726" y="88" font-size="10">3600 ms</text><text x="890" y="88" font-size="10">4500 ms</text></svg>
+<h3 id="edges:net:PA0">edges:net:PA0: PASS</h3><p>2 vendor and 2 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:PA0 edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 434.7,25 434.7,5 799.1,5 799.1,25 890,25"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 434.8,60 434.8,40 799.2,40 799.2,60 890,60"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">900 ms</text><text x="398" y="88" font-size="10">1800 ms</text><text x="562" y="88" font-size="10">2700 ms</text><text x="726" y="88" font-size="10">3600 ms</text><text x="890" y="88" font-size="10">4500 ms</text></svg>
+<h3 id="edges:net:PA1">edges:net:PA1: PASS</h3><p>4 vendor and 4 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:PA1 edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 252.5,25 252.5,5 434.7,5 434.7,25 616.9,25 616.9,5 799.1,5 799.1,25 890,25"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 252.5,60 252.5,40 434.7,40 434.7,60 617.0,60 617.0,40 799.2,40 799.2,60 890,60"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">900 ms</text><text x="398" y="88" font-size="10">1800 ms</text><text x="562" y="88" font-size="10">2700 ms</text><text x="726" y="88" font-size="10">3600 ms</text><text x="890" y="88" font-size="10">4500 ms</text></svg>
+<h3 id="edges:net:PA2">edges:net:PA2: PASS</h3><p>1 vendor and 1 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:PA2 edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 799.1,25 799.1,5 890,5"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 799.2,60 799.2,40 890,40"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">900 ms</text><text x="398" y="88" font-size="10">1800 ms</text><text x="562" y="88" font-size="10">2700 ms</text><text x="726" y="88" font-size="10">3600 ms</text><text x="890" y="88" font-size="10">4500 ms</text></svg>
+<h2>Probe run</h2>
+<h3 id="probe:gdb-gpio-pa1-to-sil">probe:gdb-gpio-pa1-to-sil: PASS</h3><p>Writing the SIUL2 GPDO byte of PA1 with the debugger moves net:PA1 at the pad as the SIL harness samples it, both levels <em>(GDB write, SIL verify)</em></p>
+<details><summary>vendor transcript</summary>
+<p><code>lldb</code> at 1100.0 ms: PASS</p><pre>(lldb) settings set target.process.disable-memory-cache true
+(lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_FreeRTOS/Hello_World_FreeRTOS.elf
+no target │ Parsing symbol table: Hello_World_FreeRTOS.elf                      no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:32915
+(lldb) memory write -s 1 0xFFFC1301 1
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x010037f2 Hello_World_FreeRTOS.elf`prvIdleTask(pvParameters=0x00000000) at tasks.c:5826:9
+   5823	    {
+   5824	        /* See if any tasks have deleted themselves - if so then the idle task
+   5825	         * is responsible for freeing the deleted task&#x27;s TCB and stack. */
+-&gt; 5826	        prvCheckTasksWaitingTermination();
+    	        ^
+   5827	
+   5828	        #if ( configUSE_PREEMPTION == 0 )
+   5829	        {
+Hello_World_FreeRTOS.elf │ tasks.c:5826:9 │ signal SIGTRAP                      (lldb) memory read -s 1 -c 1 -f x 0xFFFC1301
+0xfffc1301: 0x01</pre>
+<p><code>sample</code> at 1100.0 ms: PASS, captured <code>high</code></p><pre>sample net:PA1 = high (uv 3300000)</pre>
+<p><code>lldb</code> at 1100.0 ms: PASS</p><pre>(lldb) memory write -s 1 0xFFFC1301 0
+(lldb) memory read -s 1 -c 1 -f x 0xFFFC1301
+0xfffc1301: 0x00</pre>
+<p><code>sample</code> at 1100.0 ms: PASS, captured <code>low</code></p><pre>sample net:PA1 = low (uv 0)</pre>
+</details>
+<details><summary>model transcript</summary>
+<p><code>lldb</code> at 1100.0 ms: PASS</p><pre>(lldb) settings set target.process.disable-memory-cache true
+
+no target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_FreeRTOS_coder/Hello_World_FreeRTOS_coder.elf
+no target │ Parsing symbol table: Hello_World_FreeRTOS_coder.elf                no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:38621
+(lldb) memory write -s 1 0xFFFC1301 1
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x01003c8c Hello_World_FreeRTOS_coder.elf`prvIdleTask(pvParameters=&lt;unavailable&gt;) at tasks.c:5850:87 [opt]
+   5847	             * the ready list at the idle priority contains one more task than the
+   5848	             * number of idle tasks, which is equal to the configured numbers of cores
+   5849	             * then a task other than the idle task is ready to execute. */
+-&gt; 5850	            if( listCURRENT_LIST_LENGTH( &amp;( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) &gt; ( UBaseType_t ) configNUMBER_OF_CORES )
+    	                                                                                      ^
+   5851	            {
+   5852	                taskYIELD();
+   5853	            }
+Hello_World_FreeRTOS_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP               warning: Hello_World_FreeRTOS_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available
+Hello_World_FreeRTOS_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP               (lldb) memory read -s 1 -c 1 -f x 0xFFFC1301
+0xfffc1301: 0x01</pre>
+<p><code>sample</code> at 1100.0 ms: PASS, captured <code>high</code></p><pre>sample net:PA1 = high (uv 3300000)</pre>
+<p><code>lldb</code> at 1100.0 ms: PASS</p><pre>(lldb) memory write -s 1 0xFFFC1301 0
+(lldb) memory read -s 1 -c 1 -f x 0xFFFC1301
+0xfffc1301: 0x00</pre>
+<p><code>sample</code> at 1100.0 ms: PASS, captured <code>low</code></p><pre>sample net:PA1 = low (uv 0)</pre>
+</details>
+<h3 id="probe:sil-and-gdb-agree-green">probe:sil-and-gdb-agree-green: PASS</h3><p>The net:LED_GREEN level the SIL harness samples and the PC12 GPDO byte the debugger reads are the same on both ELFs <em>(SIL read, GDB read)</em></p>
+<details><summary>vendor transcript</summary>
+<p><code>sample</code> at 2100.3 ms: PASS, captured <code>low</code></p><pre>sample net:LED_GREEN = low (uv 0)</pre>
+<p><code>lldb</code> at 2100.3 ms: PASS, captured <code>0x00</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
+no target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_FreeRTOS/Hello_World_FreeRTOS.elf
+no target │ Parsing symbol table: Hello_World_FreeRTOS.elf                      no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:32915
+(lldb) memory read -s 1 -c 1 -f x 0xFFFC132C
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x010037f2 Hello_World_FreeRTOS.elf`prvIdleTask(pvParameters=0x00000000) at tasks.c:5826:9
+   5823	    {
+   5824	        /* See if any tasks have deleted themselves - if so then the idle task
+   5825	         * is responsible for freeing the deleted task&#x27;s TCB and stack. */
+-&gt; 5826	        prvCheckTasksWaitingTermination();
+    	        ^
+   5827	
+   5828	        #if ( configUSE_PREEMPTION == 0 )
+   5829	        {
+Hello_World_FreeRTOS.elf │ tasks.c:5826:9 │ signal SIGTRAP                      0xfffc132c: 0x00</pre>
+</details>
+<details><summary>model transcript</summary>
+<p><code>sample</code> at 2100.6 ms: PASS, captured <code>low</code></p><pre>sample net:LED_GREEN = low (uv 0)</pre>
+<p><code>lldb</code> at 2100.6 ms: PASS, captured <code>0x00</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
+no target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_FreeRTOS_coder/Hello_World_FreeRTOS_coder.elf
+no target │ Parsing symbol table: Hello_World_FreeRTOS_coder.elf                no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:38621
+(lldb) memory read -s 1 -c 1 -f x 0xFFFC132C
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x01003444 Hello_World_FreeRTOS_coder.elf`dk_rt_prof_step(idx=&lt;unavailable&gt;, start=83970229) at dk_rt_board.c:116:33 [opt]
+   113 	
+   114 	void dk_rt_prof_step(uint32_t idx, uint32_t start)
+   115 	{
+-&gt; 116 	    volatile dk_rt_prof_t *p = &amp;dk_rt_prof[idx];
+    	                                ^
+   117 	    uint32_t t = dk_rt_time() - start;  /* unsigned: correct across a wrap */
+   118 	    p-&gt;time_last = t;
+   119 	    if (t &gt; p-&gt;time_max) { p-&gt;time_max = t; }
+Hello_World_FreeRTOS_coder.elf │ dk_rt_board.c:116:33 │ signal SIGTRAP          warning: Hello_World_FreeRTOS_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available
+Hello_World_FreeRTOS_coder.elf │ dk_rt_board.c:116:33 │ signal SIGTRAP          0xfffc132c: 0x00</pre>
+</details>
+<h3 id="probe:pin-setup">probe:pin-setup: FAIL</h3><p>Pin mux of the six LED pads is the same: SIUL2.MSCR[PA0], SIUL2.MSCR[PA1], SIUL2.MSCR[PA2], SIUL2.MSCR[PC11], SIUL2.MSCR[PC12], SIUL2.MSCR[PC13] <em>(GDB read, both ELFs)</em></p><p class='fail'>captured values differ: vendor [[&#x27;0x02840000&#x27;, &#x27;0x02840000&#x27;, &#x27;0x02840000&#x27;, &#x27;0x02840000&#x27;, &#x27;0x02840000&#x27;, &#x27;0x02840000&#x27;]], model [[&#x27;0x02080000&#x27;, &#x27;0x02080000&#x27;, &#x27;0x02080000&#x27;, &#x27;0x02080000&#x27;, &#x27;0x02080000&#x27;, &#x27;0x02080000&#x27;]]</p>
+<details><summary>vendor transcript</summary>
+<p><code>lldb</code> at 3000.3 ms: PASS, captured <code>[&#x27;0x02840000&#x27;, &#x27;0x02840000&#x27;, &#x27;0x02840000&#x27;, &#x27;0x02840000&#x27;, &#x27;0x02840000&#x27;, &#x27;0x02840000&#x27;]</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
+
+no target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_FreeRTOS/Hello_World_FreeRTOS.elf
+no target │ Parsing symbol table: Hello_World_FreeRTOS.elf                      no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:32915
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC0240
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x010037f2 Hello_World_FreeRTOS.elf`prvIdleTask(pvParameters=0x00000000) at tasks.c:5826:9
+   5823	    {
+   5824	        /* See if any tasks have deleted themselves - if so then the idle task
+   5825	         * is responsible for freeing the deleted task&#x27;s TCB and stack. */
+-&gt; 5826	        prvCheckTasksWaitingTermination();
+    	        ^
+   5827	
+   5828	        #if ( configUSE_PREEMPTION == 0 )
+   5829	        {
+Hello_World_FreeRTOS.elf │ tasks.c:5826:9 │ signal SIGTRAP                      0xfffc0240: 0x02840000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC0244
+0xfffc0244: 0x02840000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC0248
+0xfffc0248: 0x02840000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC02EC
+0xfffc02ec: 0x02840000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC02F0
+0xfffc02f0: 0x02840000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC02F4
+0xfffc02f4: 0x02840000</pre>
+</details>
+<details><summary>model transcript</summary>
+<p><code>lldb</code> at 3000.6 ms: PASS, captured <code>[&#x27;0x02080000&#x27;, &#x27;0x02080000&#x27;, &#x27;0x02080000&#x27;, &#x27;0x02080000&#x27;, &#x27;0x02080000&#x27;, &#x27;0x02080000&#x27;]</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
+no target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_FreeRTOS_coder/Hello_World_FreeRTOS_coder.elf
+no target │ Parsing symbol table: Hello_World_FreeRTOS_coder.elf                no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:38621
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC0240
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x01003438 Hello_World_FreeRTOS_coder.elf`dk_rt_time at dk_rt_board.c:106:22 [opt] [inlined]
+   103 	
+   104 	uint32_t dk_rt_time(void)
+   105 	{
+-&gt; 106 	    return STM_0.CNT.R;
+    	                     ^
+   107 	}
+   108 	
+   109 	uint32_t dk_rt_time_hz(void)
+Hello_World_FreeRTOS_coder.elf │ dk_rt_board.c:106:22 │ signal SIGTRAP          warning: Hello_World_FreeRTOS_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available
+Hello_World_FreeRTOS_coder.elf │ dk_rt_board.c:106:22 │ signal SIGTRAP          0xfffc0240: 0x02080000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC0244
+0xfffc0244: 0x02080000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC0248
+0xfffc0248: 0x02080000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC02EC
+0xfffc02ec: 0x02080000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC02F0
+0xfffc02f0: 0x02080000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFC02F4
+0xfffc02f4: 0x02080000</pre>
+</details>
+<h2>Not verifiable in SIL</h2><table><tr><th>Item</th><th>Reason</th></tr><tr><td>XCP measurement and calibration</td><td>Neither the vendor C ELF nor the model ELF contains an XCP slave, and the model A2L has no CHARACTERISTIC (plan decision 13).</td></tr></table>
+<h2>Artifacts</h2><p><a href='results.json'>results.json</a> (every check with its evidence).</p>
+</main>
+</body>
+</html>
