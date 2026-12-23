@@ -11,7 +11,7 @@
 #include "dk_hal_host.h"
 
 #define NPARAMS 3
-static const double k_min[NPARAMS] = { 0, 1, -1 };
+static const double k_min[NPARAMS] = { 1, 1, -1 };
 static const double k_max[NPARAMS] = { 3, 4294967295, 1000000 };
 static const int k_int[NPARAMS] = { 1, 1, 0 };
 static const char *k_name[NPARAMS] = { "channel", "period_ticks", "sample_time" };

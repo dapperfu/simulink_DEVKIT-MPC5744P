@@ -132,10 +132,16 @@ classdef tSil < matlab.unittest.TestCase
                 tc.verifySubstring(err.message, 'Clash');
             end
             delete_block(h);
-            dk_set_params(add_block('devkit_MPC5744P_tlc/FlexCAN Receive', [m '/SameBus']), 'module', '0', 'id', '300', 'bitrate', '500000');
-            tc.verifyWarningFree(@() dk_resource_report(m), 'compatible shared bit rate accepted');
-            dk_set_params(add_block('devkit_MPC5744P_tlc/FlexCAN Receive', [m '/OtherRate']), 'module', '0', 'id', '301', 'bitrate', '250000');
+            dk_set_params(add_block('devkit_MPC5744P_tlc/FlexCAN Receive', [m '/SameBus']), 'module', '0', 'id', '300');
+            tc.verifyWarningFree(@() dk_resource_report(m), 'CAN blocks share a module');
+            dk_set_params(add_block('devkit_MPC5744P_tlc/FlexCAN Receive', [m '/SameId']), 'module', '0', 'id', '300');
             tc.verifyError(@() dk_resource_report(m), 'devkit_MPC5744P:resource:conflict');
+            delete_block([m '/SameId']);
+            % The bit rate lives in one FlexCAN Config block per module (HW-01-6).
+            add_block('devkit_MPC5744P_tlc/FlexCAN Config', [m '/CanCfg']);
+            add_block('devkit_MPC5744P_tlc/FlexCAN Config', [m '/CanCfg2']);
+            tc.verifyError(@() dkConfigEmit(m), 'devkit_MPC5744P:config:duplicate');
+            delete_block([m '/CanCfg2']);
         end
 
         function outOfRangeParameterRaisesDiagnosticId(tc)
