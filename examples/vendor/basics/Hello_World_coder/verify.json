@@ -106,5 +106,13 @@
    "item": "CLKOUT0 frequency on PB6",
    "reason": "QEMU switches PB6 to CLKOUT0 but does not model the clock output frequency (B2); the divider and source registers are compared instead."
   }
+ ],
+ "dfmea": [
+  {
+   "check": "probe:clock-setup",
+   "effect": "Same 16 MHz IRC system clock and same LED behaviour, but the model also runs the 40 MHz crystal oscillator (more current, XOSC fault monitoring active) and has made a system-clock switch request the vendor never makes.",
+   "cause": "dk_rt_irc16mhz in dk_rt_board.c writes DRUN_MC = 0x00130030 (XOSCON plus IRCON, SYSCLK = IRC) and re-enters DRUN, so MC_ME.GS shows XOSC on (0x34130030 vs vendor 0x34130010) and MC_CGM.SC_SS shows SWTRG = 1 (0x00020000 vs 0). The vendor Hello_World leaves the reset DRUN configuration. The old qemu-system-ppc did not model GS or SC_SS and read 0 for both, so the earlier PASS never compared them.",
+   "action": "Turn XOSC on in the Clock Config block only when a block needs it (FlexCAN with CLKSRC 0, CLKOUT0 from XOSC) and skip the DRUN re-entry when the configuration equals the reset one; regenerate the remake and re-run."
+  }
  ]
 }
