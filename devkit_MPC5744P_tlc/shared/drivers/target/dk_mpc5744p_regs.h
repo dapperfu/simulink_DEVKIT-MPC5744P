@@ -124,9 +124,10 @@
 #define DK_SRX_DATA(n)     DK_REG32(DK_SRX_BASE + 0x160UL + (0x18UL * (uint32_t)(n)))
 #define DK_SRX_CS(n)       DK_REG32(DK_SRX_BASE + 0x164UL + (0x18UL * (uint32_t)(n)))
 #define DK_SRX_CS_CRC_ERR  0x00008000UL
-/* eDMA (base, TCD layout and bits UNVERIFIED against the reference manual) */
+/* eDMA (MPC5744PRM Rev 6.1, chapter 22; layout checked by tests/test_regs_map.c) */
 #define DK_EDMA_BASE       0xFC0A0000UL
 #define DK_EDMA_ERR        DK_REG32(DK_EDMA_BASE + 0x2CUL)
+#define DK_EDMA_CERR       DK_REG8(DK_EDMA_BASE + 0x1DUL)   /* write channel: clear its ERR bit */
 #define DK_EDMA_SSRT       DK_REG8(DK_EDMA_BASE + 0x1EUL)
 #define DK_EDMA_CDNE       DK_REG8(DK_EDMA_BASE + 0x1FUL)
 #define DK_EDMA_TCD(ch)    (DK_EDMA_BASE + 0x1000UL + (32UL * (uint32_t)(ch)))

@@ -131,7 +131,7 @@ are re-checked as the first step of their TODO before any edit.
       ETIMER_1 in the RM memory map), CAPT1 0x04, CCCTRL 0x1C, ENBL 0x10C, CTRL1
       PRISRC = IP bus with SECSRC = channel input, CCCTRL CPT1 rising + ARM, input pin
       routing, disable channel before reconfiguring.
-- [ ] **eDMA:** SSRT 0x1E, CDNE 0x1F; clear errors through CERR; clear CSR before
+- [x] **eDMA:** SSRT 0x1E, CDNE 0x1F; clear errors through CERR; clear CSR before
       writing the TCD; check D-cache state.
 - [ ] **PIT:** forbid channel 0 (per answer); read-modify-write PIT MCR so FRZ stays set.
 - [ ] **FlexCAN:** RXIMR inside Freeze (per answer); wait for FRZACK/NOTRDY to clear on

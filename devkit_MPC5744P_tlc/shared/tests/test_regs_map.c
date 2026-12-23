@@ -103,6 +103,7 @@ int main(void)
     /* eDMA */
     BASE(DK_EDMA_BASE, DMA_0);
     REG(DK_EDMA_ERR, DMA_0.ERR);
+    REG(DK_EDMA_CERR, DMA_0.CERR);
     REG(DK_EDMA_SSRT, DMA_0.SSRT);
     REG(DK_EDMA_CDNE, DMA_0.CDNE);
     check("DK_EDMA_TCD(0)", DK_EDMA_TCD(0), ADDR(DMA_0.TCD[0]));
