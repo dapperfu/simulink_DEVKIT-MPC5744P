@@ -1,6 +1,6 @@
 # Purpose: Build every example headless with matlab -batch: regenerate the
 #   models from their scripts, generate code into <model>_*_rtw, and compile
-#   the e200 ELF and A2L.
+#   the e200 ELF and A2L, and write the XCP setup files (dkXcpSetup).
 # Rationale: One entry point for CI and the command line; no MATLAB desktop.
 # Assumptions: MATLAB R2026b with Simulink Coder, the LLVM VLE toolchain at
 #   DK_LLVM (/opt/e200-toolchain) and the XCP tools at DK_XCP_TOOLS
@@ -32,9 +32,10 @@ matlab = $(MATLAB) $(MATLAB_FLAGS) "cd('$(ROOT)'); devkit_MPC5744P_init; $(1)"
 
 all: $(EXAMPLES)
 
-# Generate code and build; ForceTopModelBuild so template changes are picked up.
+# Generate code and build (ForceTopModelBuild so template changes are picked up),
+# then write the XCP setup files from the new A2L into <example>/xcp.
 $(EXAMPLES):
-	$(call matlab,cd('$(DIR_$@)'); load_system('$@.slx'); slbuild('$@', 'ForceTopModelBuild', true))
+	$(call matlab,cd('$(DIR_$@)'); load_system('$@.slx'); slbuild('$@', 'ForceTopModelBuild', true); dkXcpSetup('$@'))
 
 models: $(EXAMPLES:%=model-%)
 
