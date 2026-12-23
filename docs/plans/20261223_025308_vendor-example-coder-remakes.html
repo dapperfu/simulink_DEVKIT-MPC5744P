@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>vendor-example-coder-remakes</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<div class="site-nav"><a href="../index.html">&larr; simulink_DEVKIT-MPC5744P docs</a></div>
+<header id="title-block-header">
+<h1 class="title">vendor-example-coder-remakes</h1>
+</header>
+<h1 id="vendor-example-remakes-on-path-b-coder-with-paired-sil">Vendor
+example remakes on Path B (coder), with paired SIL</h1>
+<p>Remake every peripheral C example in
+<code>/projects/DEVKIT-MPC5744P-Examples/examples/</code> 1:1 as a Path
+B model (<code>devkit_MPC5744P_coder</code>, System object blocks). The
+vendor C ELF and the model ELF run the same e200 QEMU SIL stimulus and
+SHALL produce the same trace.</p>
+<p>Spec:
+<code>plans/20261222_125823_path-b-system-object-target.md</code>.
+Requirements: <code>reqs/srs</code>, <code>reqs/tp</code>.</p>
+<h2 id="decisions-user-answers-2026-12-23">Decisions (user answers,
+2026-12-23)</h2>
+<ol type="1">
+<li>Scope: peripheral examples only. Out: Benchmark_MPC5744P,
+Benchmark_EWL_MPC5744P, TickBench, 20Square, Heartbeats-cursor, rust/,
+llvm-ir/.</li>
+<li>Pass: same trace within a tolerance. Both ELFs run under
+<code>tests/sil_survey.py</code> of the vendor repo with the same
+stimulus; pin edges, CAN frames and UART bytes match event for event,
+timing within one model step (default 1 ms, set per example).</li>
+<li>Missing peripherals: add requirement, HAL interface, host model,
+target driver and System object block, then build the example from
+blocks. No C Caller wrappers of vendor code.</li>
+<li>Unmodelled QEMU peripherals: extend the QEMU model in the fork
+<code>/projects/qemu/qemu-powerpc-e200-eabi</code> (user, 2026-12-23;
+<code>DEVKIT-MPC5744P-SIL</code> is only the launcher) (edited from this
+session, under that repo’s rules) so every pair is compared.</li>
+<li>Layout:
+<code>examples/vendor/&lt;category&gt;/&lt;Name&gt;_coder/</code> with
+<code>build&lt;Name&gt;.m</code>, <code>t&lt;Name&gt;.m</code>,
+<code>TEST_PLAN.md</code>, the model and its generated output as for
+XCPTest.</li>
+<li>Runtime: as the vendor example (bare metal, or FreeRTOS where the
+vendor uses FreeRTOS).</li>
+<li>Harness: reuse <code>sil_survey.py</code>; add a trace-diff script
+and a MATLAB test per pair that calls it.</li>
+<li>Vendor bugs found by SIL: fix the vendor C in its repo and make the
+model match the fix.</li>
+<li>Requirements first: HW-xx rows per new peripheral in
+<code>reqs/srs</code>, TP cases per pair in <code>reqs/tp</code>, each
+committed before the code (Exception 2).</li>
+<li>Delivery in category waves; merge to <code>dev/mcp</code> after each
+wave.</li>
+</ol>
+<h2 id="in-scope-by-wave">In scope (by wave)</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Wave</th>
+<th>Category</th>
+<th>Examples</th>
+<th>New blocks / QEMU work (to confirm per example in TODO 2)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>basics</td>
+<td>Blink5, Heartbeat, HeartBeatCAN, Hello_World, Hello_World_FreeRTOS,
+Hello_World_PLL, Hello_World_PLL_Interrupt</td>
+<td>PLL/clock config, CLKOUT; QEMU MC_CGM clock out</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>timers</td>
+<td>eTimer_MPC5744P, eTimer_Freq_Measurement_MPC5744P</td>
+<td>eTimer capture/compare</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>analog</td>
+<td>ADC_MPC5744P, SGEN_FlexPWM_MPC5744P, TSENS_MPC5744P</td>
+<td>SGEN, TSENS</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>communication</td>
+<td>FlexCAN_MPC5744P, LINFlexD_UART_MPC5744P,
+LINFlexD_LIN_Master_MPC5744P, LINFlexD_LIN_Slave_MPC5744P, SPI_MPC5744P,
+SPI_DMA_MPC5744P</td>
+<td>LIN master/slave, SPI with eDMA</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>applications</td>
+<td>Buttons_Pot_CAN_MPC5744P, Turn_Signal_MPC5744P,
+Fault_Manager_MPC5744P, LED_Blink_XCP_MPC5744P,
+FreeRTOS_XCP_MPC5744P</td>
+<td>XCP (exists), fault manager pieces</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>system</td>
+<td>eDMA_MPC5744P, LP_STOP_MPC5744P</td>
+<td>eDMA, low-power STOP mode; QEMU MC_ME modes</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>safety</td>
+<td>FCCU_MPC5744P, FLASH_ECC_Error_Injection_MPC5744P,
+SIUL_RegisterProtection_MPC5744P, XBIC_DMA_MPC5744P</td>
+<td>FCCU, ECC injection, REG_PROT, XBIC; QEMU models for each</td>
+</tr>
+</tbody>
+</table>
+<h2 id="constraints">Constraints</h2>
+<ul>
+<li>Embedded Coder is unlicensed here: model ELFs come from the
+registered GRT + LLVM PowerPC VLE path used by XCPTest. ERT evidence
+stays PENDING.</li>
+<li>MATLAB: main checkout uses matlab1; parallel workers use matlab2..4,
+one each, no shared state.</li>
+<li>The working tree has uncommitted Path A edits not made by this plan;
+they are not touched.</li>
+<li>Every edit is its own commit and push
+(<code>.claude/rules/git/</code>).</li>
+</ul>
+<h2 id="todo">TODO</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />1. Save this plan to
+<code>plans/</code> and commit it alone.</label></li>
+<li><label><input type="checkbox" checked="" />2. Survey each in-scope
+vendor example: peripherals, registers touched, SIL.md verdict, QEMU
+gaps, Path B block coverage. Write
+<code>examples/vendor/COVERAGE.md</code>.</label></li>
+<li><label><input type="checkbox" checked="" />3. Pair harness:
+trace-diff script (vendor ELF vs model ELF, tolerance per example) and a
+MATLAB wrapper test; prove it on the existing HelloWorld pair. Done:
+tools/sil_pair (sil_pair.py runner, sil_diff.py, silPair.m, tSilPair.m
+2/2). Proven on vendor Heartbeat (self PASS, vs HelloWorld_coder FAIL
+naming LED and CAN differences); vendor Hello_World stalls at 0x00000060
+under the installed QEMU and is rejected as not comparable.</label></li>
+<li><label><input type="checkbox" />4. Wave 1 requirements (TP cases,
+any new HW rows), then basics + timers blocks, models, SIL pairs; merge
+to <code>dev/mcp</code>.</label></li>
+<li><label><input type="checkbox" />5. Wave 2 requirements, then analog,
+communication, applications blocks, models, SIL pairs; merge to
+<code>dev/mcp</code>.</label></li>
+<li><label><input type="checkbox" />6. QEMU models for wave 3
+peripherals in the fork <code>qemu-powerpc-e200-eabi</code>; pin the
+QEMU version here.</label></li>
+<li><label><input type="checkbox" />7. Wave 3 requirements, then system
++ safety blocks, models, SIL pairs; merge to
+<code>dev/mcp</code>.</label></li>
+<li><label><input type="checkbox" />8. Vendor C fixes for any SIL-found
+bugs, in the vendor repo, with matching model changes.</label></li>
+<li><label><input type="checkbox" />9. Summary table of all pairs (PASS
+/ FAIL / reason) in <code>examples/vendor/README.md</code>.</label></li>
+</ul>
+</body>
+</html>
