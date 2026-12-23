@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>helloworld2-coder-freertos-can-xcp</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<div class="site-nav"><a href="../index.html">&larr; simulink_DEVKIT-MPC5744P docs</a></div>
+<header id="title-block-header">
+<h1 class="title">helloworld2-coder-freertos-can-xcp</h1>
+</header>
+<h1
+id="helloworld2-_coder-freertos-filtered-button-can-xcp-on-can-and-uart">HelloWorld2
+(_coder, FreeRTOS): filtered button, CAN, XCP on CAN and UART</h1>
+<h2 id="goal">Goal</h2>
+<p>A second, more complex demo
+<code>examples/HelloWorld2_coder/HelloWorld2_coder.slx</code>, built
+from scratch by a script with only the
+<code>devkit_MPC5744P_coder</code> (Path B) library, on the FreeRTOS
+runtime. It shows simple signal processing, CAN in and out, and XCP
+measurement and calibration over CAN and UART.</p>
+<h2 id="decisions-from-the-users-answers-2026-12-22">Decisions (from the
+user’s answers, 2026-12-22)</h2>
+<ol type="1">
+<li>Deliverables: the model generator, <code>HelloWorld2_init.m</code>,
+the CAN message layout and DBC, the XCP setup files, a test plan, signal
+names, and a test harness.</li>
+<li>Button 1 (SW1) sampled at 50 ms feeds two first-order low-pass
+filters, tau = 1 s and tau = 10 s, single precision. Held button: the 1
+s filter reaches 1 - e^-1 = 0.632 after 1 s (the user’s “about 0.65”).
+Discrete form <code>y += a*(x - y)</code>,
+<code>a = 1 - exp(-Ts/tau)</code>, Ts = 0.05 s. Both tau values are XCP
+calibration parameters. Every named signal is a test point
+(Simulink.Signal objects from the init file).</li>
+<li>CAN: FlexCAN0, 500 kbit/s, 11-bit standard IDs (0x8A0 range lowered
+to 0x0A0).</li>
+<li>Heartbeat: uint8, +1 each send, wraps at 255.</li>
+<li>Square wave: bit 0 toggles every 500 ms (1 Hz), frame sent every 10
+ms.</li>
+<li>Red LED follows button 2 (SW2).</li>
+<li>Green LED: software toggle in its own 1 ms FreeRTOS task. The
+FlexPWM driver can’t reach 0.5-10 Hz (no prescaler, min ~1.2 kHz) and
+the LED pad is GPIO. Pot maps linearly to 0.5-10 Hz; the low and high
+limits are XCP calibration parameters.</li>
+<li>Blue LED: set from a received CAN frame (layout below). It holds its
+last state when frames stop.</li>
+<li>XCP over both CAN and UART. The _coder library has no XCP server
+blocks, so DK-0027 (XCP Server on CAN) and DK-0028 (XCP Server on UART)
+are first ported to _coder by refreshing its vendored
+<code>shared/</code> from <code>devkit_MPC5744P_tlc/shared</code> and
+regenerating the System object classes.</li>
+<li>Each rate runs as its own FreeRTOS task (EnableMultiTasking on): 1
+ms, 10 ms, 50 ms.</li>
+</ol>
+<h2
+id="can-message-layout-flexcan0-500-kbits-standard-ids-big-endian-motorola">CAN
+message layout (FlexCAN0, 500 kbit/s, standard IDs, big-endian /
+Motorola)</h2>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Name</th>
+<th>Dir</th>
+<th>DLC</th>
+<th>Period</th>
+<th>Signals</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0x0A0</td>
+<td>HW2_Sw1Raw</td>
+<td>TX</td>
+<td>1</td>
+<td>50 ms</td>
+<td><code>sw1Raw</code> uint8, byte 0, 0 or 1</td>
+</tr>
+<tr class="even">
+<td>0x0A1</td>
+<td>HW2_Sw1Filt1s</td>
+<td>TX</td>
+<td>4</td>
+<td>50 ms</td>
+<td><code>sw1Filt1s</code> single (IEEE 754), bytes 0-3</td>
+</tr>
+<tr class="odd">
+<td>0x0A2</td>
+<td>HW2_Sw1Filt10s</td>
+<td>TX</td>
+<td>4</td>
+<td>50 ms</td>
+<td><code>sw1Filt10s</code> single (IEEE 754), bytes 0-3</td>
+</tr>
+<tr class="even">
+<td>0x0B1</td>
+<td>HW2_Heartbeat</td>
+<td>TX</td>
+<td>1</td>
+<td>50 ms</td>
+<td><code>heartbeat</code> uint8, byte 0, wraps 255 to 0</td>
+</tr>
+<tr class="odd">
+<td>0x0B2</td>
+<td>HW2_SquareWave</td>
+<td>TX</td>
+<td>1</td>
+<td>10 ms</td>
+<td><code>squareWave</code> bit 0 of byte 0, 1 Hz</td>
+</tr>
+<tr class="even">
+<td>0x0C0</td>
+<td>HW2_BlueCmd</td>
+<td>RX</td>
+<td>1</td>
+<td>event</td>
+<td><code>blueCmd</code> bit 0 of byte 0: 1 = LED on</td>
+</tr>
+<tr class="odd">
+<td>0x7F0</td>
+<td>XCP_CRO</td>
+<td>RX</td>
+<td>8</td>
+<td>event</td>
+<td>XCP master to slave</td>
+</tr>
+<tr class="even">
+<td>0x7F1</td>
+<td>XCP_DTO</td>
+<td>TX</td>
+<td>8</td>
+<td>event</td>
+<td>XCP slave to master</td>
+</tr>
+</tbody>
+</table>
+<p>XCP on UART: LINFlexD 0 (the OpenSDA USB serial port), 115200 baud,
+XCP on SxI.</p>
+<h2 id="signal-and-parameter-names">Signal and parameter names</h2>
+<p>Test points (measurements): <code>sw1Raw</code>,
+<code>sw1Float</code>, <code>sw1Filt1s</code>, <code>sw1Filt10s</code>,
+<code>sw2Pressed</code>, <code>heartbeat</code>,
+<code>squareWave</code>, <code>potRaw</code>, <code>greenFreqHz</code>,
+<code>greenLed</code>, <code>blueCmd</code>, <code>blueLed</code>.
+Calibration parameters: <code>tauFast</code> (1 s), <code>tauSlow</code>
+(10 s), <code>greenFreqLowHz</code> (0.5), <code>greenFreqHighHz</code>
+(10).</p>
+<h2 id="open-issues">Open issues</h2>
+<ul>
+<li>OI-1: The on-target PowerPC build depends on the registered LLVM VLE
+toolchain. If it is missing, code generation is verified and the
+ELF-based A2L addresses stay PENDING.</li>
+</ul>
+<h2 id="todo">TODO</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />Save this plan to
+<code>plans/</code> (own commit)</label></li>
+<li><label><input type="checkbox" />Refresh
+<code>devkit_MPC5744P_coder/shared</code> from
+<code>devkit_MPC5744P_tlc/shared</code> and record the pin</label></li>
+<li><label><input type="checkbox" />Generate <code>XcpCan</code> and
+<code>XcpUart</code> System object classes and add them to the _coder
+library</label></li>
+<li><label><input
+type="checkbox" /><code>examples/HelloWorld2_coder/HelloWorld2_init.m</code>:
+parameters and Simulink.Signal test points</label></li>
+<li><label><input
+type="checkbox" /><code>examples/HelloWorld2_coder/HelloWorld2.dbc</code>:
+the CAN layout above</label></li>
+<li><label><input
+type="checkbox" /><code>examples/HelloWorld2_coder/build_HelloWorld2_coder.m</code>:
+model generator</label></li>
+<li><label><input type="checkbox" />XCP setup files: manifest plus CAN
+and UART connection settings</label></li>
+<li><label><input
+type="checkbox" /><code>examples/HelloWorld2_coder/TEST_PLAN.md</code></label></li>
+<li><label><input
+type="checkbox" /><code>examples/HelloWorld2_coder/tHelloWorld2.m</code>:
+simulation test harness</label></li>
+<li><label><input type="checkbox" />Generate the model, generate code,
+run the harness and record results</label></li>
+</ul>
+</body>
+</html>
