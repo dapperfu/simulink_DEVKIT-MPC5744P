@@ -25,10 +25,10 @@ BO_ 178 HW2_SquareWave: 1 DEVKIT_MPC5744P
 BO_ 192 HW2_BlueCmd: 1 Tester
  SG_ blueCmd : 0|1@0+ (1,0) [0|1] "" DEVKIT_MPC5744P
 
-BO_ 2032 XCP_CRO: 8 Tester
+BO_ 2016 XCP_CRO: 8 Tester
  SG_ croData : 7|64@0+ (1,0) [0|0] "" DEVKIT_MPC5744P
 
-BO_ 2033 XCP_DTO: 8 DEVKIT_MPC5744P
+BO_ 2017 XCP_DTO: 8 DEVKIT_MPC5744P
  SG_ dtoData : 7|64@0+ (1,0) [0|0] "" Tester
 
 CM_ BO_ 160 "SW1 state, 0 or 1, sent every 50 ms.";
@@ -37,8 +37,8 @@ CM_ BO_ 162 "SW1 through a first-order low-pass, tau = tauSlow (10 s), IEEE 754 
 CM_ BO_ 177 "uint8 heartbeat counter, +1 per frame, wraps 255 to 0, sent every 50 ms.";
 CM_ BO_ 178 "Bit 0 toggles every 500 ms (1 Hz square wave) to measure timing; sent every 10 ms.";
 CM_ BO_ 192 "Blue LED command from the tester: bit 0 = 1 turns the LED on. The last value is held.";
-CM_ BO_ 2032 "XCP on CAN, master to slave (CRO).";
-CM_ BO_ 2033 "XCP on CAN, slave to master (DTO).";
+CM_ BO_ 2016 "XCP on CAN, master to slave (CRO).";
+CM_ BO_ 2017 "XCP on CAN, slave to master (DTO).";
 BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
 BA_DEF_DEF_ "GenMsgCycleTime" 0;
 BA_ "GenMsgCycleTime" BO_ 160 50;
