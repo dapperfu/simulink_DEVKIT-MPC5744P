@@ -45,17 +45,17 @@ user’s answers, 2026-12-22)</h2>
 <li>Deliverables: the model generator, <code>HelloWorld2_init.m</code>,
 the CAN message layout and DBC, the XCP setup files, a test plan, signal
 names, and a test harness.</li>
-<li>Button 1 (SW1) sampled at 50 ms feeds two first-order low-pass
+<li>Button 1 (SW1) sampled at 100 ms feeds two first-order low-pass
 filters, tau = 1 s and tau = 10 s, single precision. Held button: the 1
 s filter reaches 1 - e^-1 = 0.632 after 1 s (the user’s “about 0.65”).
 Discrete form <code>y += a*(x - y)</code>,
-<code>a = 1 - exp(-Ts/tau)</code>, Ts = 0.05 s. Both tau values are XCP
+<code>a = 1 - exp(-Ts/tau)</code>, Ts = 0.1 s. Both tau values are XCP
 calibration parameters. Every named signal is a test point
 (Simulink.Signal objects from the init file).</li>
 <li>CAN: FlexCAN0, 500 kbit/s, 11-bit standard IDs (0x8A0 range lowered
 to 0x0A0).</li>
 <li>Heartbeat: uint8, +1 each send, wraps at 255.</li>
-<li>Square wave: bit 0 toggles every 500 ms (1 Hz), frame sent every 10
+<li>Square wave: bit 0 toggles every 500 ms (1 Hz), frame sent every 100
 ms.</li>
 <li>Red LED follows button 2 (SW2).</li>
 <li>Green LED: software toggle in its own 1 ms FreeRTOS task. The
@@ -75,7 +75,7 @@ and CRO/DTO IDs stay exclusive. The FlexCAN driver got a pool of eight
 TX mailboxes (MB 8-15), claimed with interrupts masked, so app frames
 and XCP DTOs sent in the same step are not dropped.</li>
 <li>Each rate runs as its own FreeRTOS task (EnableMultiTasking on): 1
-ms, 10 ms, 50 ms.</li>
+ms and 100 ms.</li>
 </ol>
 <h2
 id="can-message-layout-flexcan0-500-kbits-standard-ids-big-endian-motorola">CAN
@@ -106,7 +106,7 @@ Motorola)</h2>
 <td>HW2_Sw1Raw</td>
 <td>TX</td>
 <td>1</td>
-<td>50 ms</td>
+<td>100 ms</td>
 <td><code>sw1Raw</code> uint8, byte 0, 0 or 1</td>
 </tr>
 <tr class="even">
@@ -114,7 +114,7 @@ Motorola)</h2>
 <td>HW2_Sw1Filt1s</td>
 <td>TX</td>
 <td>4</td>
-<td>50 ms</td>
+<td>100 ms</td>
 <td><code>sw1Filt1s</code> single (IEEE 754), bytes 0-3</td>
 </tr>
 <tr class="odd">
@@ -122,7 +122,7 @@ Motorola)</h2>
 <td>HW2_Sw1Filt10s</td>
 <td>TX</td>
 <td>4</td>
-<td>50 ms</td>
+<td>100 ms</td>
 <td><code>sw1Filt10s</code> single (IEEE 754), bytes 0-3</td>
 </tr>
 <tr class="even">
@@ -130,7 +130,7 @@ Motorola)</h2>
 <td>HW2_Heartbeat</td>
 <td>TX</td>
 <td>1</td>
-<td>50 ms</td>
+<td>100 ms</td>
 <td><code>heartbeat</code> uint8, byte 0, wraps 255 to 0</td>
 </tr>
 <tr class="odd">
@@ -138,7 +138,7 @@ Motorola)</h2>
 <td>HW2_SquareWave</td>
 <td>TX</td>
 <td>1</td>
-<td>10 ms</td>
+<td>100 ms</td>
 <td><code>squareWave</code> bit 0 of byte 0, 1 Hz</td>
 </tr>
 <tr class="even">
@@ -150,7 +150,7 @@ Motorola)</h2>
 <td><code>blueCmd</code> bit 0 of byte 0: 1 = LED on</td>
 </tr>
 <tr class="odd">
-<td>0x7F0</td>
+<td>0x7E0</td>
 <td>XCP_CRO</td>
 <td>RX</td>
 <td>8</td>
@@ -158,7 +158,7 @@ Motorola)</h2>
 <td>XCP master to slave</td>
 </tr>
 <tr class="even">
-<td>0x7F1</td>
+<td>0x7E1</td>
 <td>XCP_DTO</td>
 <td>TX</td>
 <td>8</td>
@@ -209,9 +209,8 @@ checked="" /><code>examples/HelloWorld2_coder/buildHelloWorld2Coder.m</code>:
 model generator (lowerCamelCase name per the MATLAB naming
 rule)</label></li>
 <li><label><input type="checkbox" checked="" />XCP setup files: manifest
-plus CAN and UART connection settings
-(<code>writeHelloWorld2XcpSetup.m</code>,
-<code>xcp/</code>)</label></li>
+plus CAN and UART connection settings (library <code>dkXcpSetup</code>,
+output in <code>xcp/</code>)</label></li>
 <li><label><input type="checkbox"
 checked="" /><code>examples/HelloWorld2_coder/TEST_PLAN.md</code></label></li>
 <li><label><input type="checkbox"
@@ -222,5 +221,11 @@ run the harness and record results. Done except code generation (OI-2):
 tHelloWorld2 12/12 pass; Path B suites 106 passed, 1 failed (known
 spiBaudMustAgreePerModule), 7 incomplete (Embedded Coder)</label></li>
 </ul>
+<h2 id="change-2026-12-23-slower-rates">Change (2026-12-23): slower
+rates</h2>
+<p>The user asked to slow the model to 100 ms. The 50 ms rate (Ts) and
+the 10 ms rate (potentiometer, square wave) both became 100 ms; the 1 ms
+green blink and XCP polling stay at 1 ms. The square wave counter is
+rescaled so bit 0 still toggles every 500 ms (1 Hz).</p>
 </body>
 </html>
