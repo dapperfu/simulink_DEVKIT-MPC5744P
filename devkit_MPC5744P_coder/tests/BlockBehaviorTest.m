@@ -87,11 +87,24 @@ classdef BlockBehaviorTest < matlab.unittest.TestCase
         end
 
         function uartReceiveCountsAndOverflows(tc)
-            r = run_block_harness('devkit_MPC5744P_coder.UartReceive', struct('instance', '1'), {}, 'Steps', 3, ...
+            % HW-07-2: bytes beyond the 8 a step reads wait in the receive ring for the next step.
+            r = run_block_harness('devkit_MPC5744P_coder.UartReceive', struct('instance', '1'), {}, 'Steps', 4, ...
                 'Vectors', ["1,uart.1.rx,48656C6C6F"; "2,uart.1.rx,000102030405060708"]);
             tc.verifyEqual(r.outputs{1}(1:5, 2)', uint8('Hello'));
-            tc.verifyEqual(r.outputs{2}, uint8([0 5 8]));
-            tc.verifyEqual(r.outputs{3}, uint8([0 0 5]));
+            tc.verifyEqual(r.outputs{2}, uint8([0 5 8 1]));
+            tc.verifyEqual(r.outputs{3}, uint8([0 0 0 0]));
+            tc.verifyEqual(r.outputs{1}(1, 4), uint8(8));
+        end
+
+        function uartReceiveRingOverflows(tc)
+            % HW-07-2: 5 x 64 bytes against 8 read per step fill the 256-byte ring at step 6 (records arrive one step late),
+            % which reports DK_E_OVERFLOW (5) once and still returns 8 bytes.
+            blk = string(sprintf('%02X', 0:63));
+            v = compose("%d,uart.1.rx,", (1:5)') + blk;
+            r = run_block_harness('devkit_MPC5744P_coder.UartReceive', struct('instance', '1'), {}, 'Steps', 7, ...
+                'Vectors', v);
+            tc.verifyEqual(r.outputs{3}, uint8([0 0 0 0 0 5 0]));
+            tc.verifyEqual(r.outputs{2}, uint8([0 8 8 8 8 8 8]));
         end
 
         function rerunIsIdentical(tc)
