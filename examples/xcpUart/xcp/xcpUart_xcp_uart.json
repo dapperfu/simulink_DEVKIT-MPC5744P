@@ -1,0 +1,115 @@
+{
+  "schema": "devkit-xcp-manifest",
+  "version": 1,
+  "model": "xcpUart",
+  "build": "sha256:827571c3bd84fce81061a775f9e6afac1067bde540f0d5f2953ce0718a726ba3",
+  "transport": {
+    "block": "xcpUart/XcpUart",
+    "transport": "uart",
+    "instance": "LINFlexD_1",
+    "max_cto": "64",
+    "max_dto": "64",
+    "max_daq": "8",
+    "max_odt_entries": "256",
+    "station_id": "xcpUart",
+    "sample_time": "TsBase"
+  },
+  "objects": [
+    {
+      "kind": "calibration",
+      "name": "blueLedOn",
+      "access": "read-write",
+      "users": [
+        "xcpUart/Leds/BlueOn"
+      ],
+      "address": "0x40003899",
+      "byteLength": 1,
+      "type": "UBYTE",
+      "event": ""
+    },
+    {
+      "kind": "measurement",
+      "name": "counter",
+      "access": "read",
+      "users": [
+        "xcpUart/Counter/CounterAlgorithm/ToU8"
+      ],
+      "address": "0x40003898",
+      "byteLength": 1,
+      "type": "UBYTE",
+      "event": "xcp"
+    },
+    {
+      "kind": "calibration",
+      "name": "greenLedOn",
+      "access": "read-write",
+      "users": [
+        "xcpUart/Leds/GreenOn"
+      ],
+      "address": "0x4000389A",
+      "byteLength": 1,
+      "type": "UBYTE",
+      "event": ""
+    },
+    {
+      "kind": "calibration",
+      "name": "redLedOn",
+      "access": "read-write",
+      "users": [
+        "xcpUart/Leds/RedOn"
+      ],
+      "address": "0x4000389B",
+      "byteLength": 1,
+      "type": "UBYTE",
+      "event": ""
+    },
+    {
+      "kind": "calibration",
+      "name": "sineAmp",
+      "access": "read-write",
+      "users": [
+        "xcpUart/Sine/SineAlgorithm/Amp"
+      ],
+      "address": "0x40000004",
+      "byteLength": 4,
+      "type": "FLOAT32_IEEE",
+      "event": ""
+    },
+    {
+      "kind": "calibration",
+      "name": "sineFreqHz",
+      "access": "read-write",
+      "users": [
+        "xcpUart/Sine/SineAlgorithm/Freq"
+      ],
+      "address": "0x40000008",
+      "byteLength": 4,
+      "type": "FLOAT32_IEEE",
+      "event": ""
+    },
+    {
+      "kind": "measurement",
+      "name": "sineOut",
+      "access": "read",
+      "users": [
+        "xcpUart/Sine/SineAlgorithm/Scale"
+      ],
+      "address": "0x40003890",
+      "byteLength": 4,
+      "type": "FLOAT32_IEEE",
+      "event": "xcp"
+    },
+    {
+      "kind": "measurement",
+      "name": "sinePhase",
+      "access": "read",
+      "users": [
+        "xcpUart/Sine/SineAlgorithm/PhaseStep"
+      ],
+      "address": "0x40003894",
+      "byteLength": 4,
+      "type": "FLOAT32_IEEE",
+      "event": "xcp"
+    }
+  ]
+}
