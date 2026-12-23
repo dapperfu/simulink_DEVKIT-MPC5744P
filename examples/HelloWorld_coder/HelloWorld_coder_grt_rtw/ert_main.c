@@ -8,9 +8,9 @@
 static const dk_rt_rate_t dk_rates[5] = {
   { HelloWorld_coder_step0, 1U },
 
-  { HelloWorld_coder_step1, 10U },
+  { HelloWorld_coder_step1, 50U },
 
-  { HelloWorld_coder_step2, 50U },
+  { HelloWorld_coder_step2, 100U },
 
   { HelloWorld_coder_step3, 250U },
 

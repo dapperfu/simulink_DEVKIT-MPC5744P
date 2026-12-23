@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Wed Dec 23 00:29:42 2026
+ * C source code generated on : Wed Dec 23 00:34:36 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -57,8 +57,8 @@ typedef struct {
   uint16_T counter50;                  /* '<S7>/Output' */
   uint16_T potRaw;                     /* '<S5>/Pot' */
   uint8_T greenDuty;                   /* '<S5>/Duty' */
-  uint8_T greenDuty_p;                 /* '<S5>/Duty' */
   uint8_T buttonsPacked;               /* '<S2>/Pack' */
+  uint8_T greenDuty_p;                 /* '<S5>/Duty' */
   uint8_T counter500;                  /* '<S10>/Output' */
   boolean_T sw2Pressed;                /* '<S2>/SW2Bool' */
   boolean_T sw1Pressed;                /* '<S2>/SW1Bool' */
@@ -141,17 +141,17 @@ struct P_HelloWorld_coder_T_ {
   uint8_T FixPtConstant_Value_i;    /* Computed Parameter: FixPtConstant_Value_i
                                      * Referenced by: '<S14>/FixPt Constant'
                                      */
-  uint8_T Pad_Value[6];                /* Expression: zeros(6,1,'uint8')
-                                        * Referenced by: '<S5>/Pad'
-                                        */
   uint8_T Bit1_Gain;                   /* Computed Parameter: Bit1_Gain
                                         * Referenced by: '<S2>/Bit1'
                                         */
-  uint8_T Pad_Value_m[7];              /* Expression: zeros(7,1,'uint8')
+  uint8_T Pad_Value[7];                /* Expression: zeros(7,1,'uint8')
                                         * Referenced by: '<S2>/Pad'
                                         */
-  uint8_T Pad_Value_mj[6];             /* Expression: zeros(6,1,'uint8')
+  uint8_T Pad_Value_m[6];              /* Expression: zeros(6,1,'uint8')
                                         * Referenced by: '<S3>/Pad'
+                                        */
+  uint8_T Pad_Value_mf[6];             /* Expression: zeros(6,1,'uint8')
+                                        * Referenced by: '<S5>/Pad'
                                         */
   uint8_T Output_InitialCondition_o;
                                 /* Computed Parameter: Output_InitialCondition_o
@@ -181,7 +181,7 @@ struct tag_RTM_HelloWorld_coder_T {
     } TaskCounters;
 
     struct {
-      uint16_T TID0_1;
+      uint16_T TID0_2;
     } RateInteraction;
   } Timing;
 };
@@ -213,8 +213,8 @@ extern boolean_T RedEnable;            /* Variable: RedEnable
 /* Model entry point functions */
 extern void HelloWorld_coder_initialize(void);
 extern void HelloWorld_coder_step0(void);/* Sample time: [0.001s, 0.0s] */
-extern void HelloWorld_coder_step1(void);/* Sample time: [0.01s, 0.0s] */
-extern void HelloWorld_coder_step2(void);/* Sample time: [0.05s, 0.0s] */
+extern void HelloWorld_coder_step1(void);/* Sample time: [0.05s, 0.0s] */
+extern void HelloWorld_coder_step2(void);/* Sample time: [0.1s, 0.0s] */
 extern void HelloWorld_coder_step3(void);/* Sample time: [0.25s, 0.0s] */
 extern void HelloWorld_coder_step4(void);/* Sample time: [0.5s, 0.0s] */
 extern void HelloWorld_coder_terminate(void);

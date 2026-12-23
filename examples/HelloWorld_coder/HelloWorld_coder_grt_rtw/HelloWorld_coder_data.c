@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Wed Dec 23 00:29:42 2026
+ * C source code generated on : Wed Dec 23 00:34:36 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -91,11 +91,6 @@ P_HelloWorld_coder_T HelloWorld_coder_P = {
    */
   1U,
 
-  /* Expression: zeros(6,1,'uint8')
-   * Referenced by: '<S5>/Pad'
-   */
-  { 0U, 0U, 0U, 0U, 0U, 0U },
-
   /* Computed Parameter: Bit1_Gain
    * Referenced by: '<S2>/Bit1'
    */
@@ -108,6 +103,11 @@ P_HelloWorld_coder_T HelloWorld_coder_P = {
 
   /* Expression: zeros(6,1,'uint8')
    * Referenced by: '<S3>/Pad'
+   */
+  { 0U, 0U, 0U, 0U, 0U, 0U },
+
+  /* Expression: zeros(6,1,'uint8')
+   * Referenced by: '<S5>/Pad'
    */
   { 0U, 0U, 0U, 0U, 0U, 0U },
 

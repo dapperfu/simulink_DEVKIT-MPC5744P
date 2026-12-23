@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Wed Dec 23 00:29:42 2026
+ * C source code generated on : Wed Dec 23 00:34:36 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -50,14 +50,14 @@ void HelloWorld_coder_step0(void)      /* Sample time: [0.001s, 0.0s] */
   uint8_T c_status;
 
   /* Update the flag to indicate when data transfers from
-   *  Sample time: [0.001s, 0.0s] to Sample time: [0.01s, 0.0s]  */
-  (HelloWorld_coder_M->Timing.RateInteraction.TID0_1)++;
-  if ((HelloWorld_coder_M->Timing.RateInteraction.TID0_1) > 9) {
-    HelloWorld_coder_M->Timing.RateInteraction.TID0_1 = 0;
+   *  Sample time: [0.001s, 0.0s] to Sample time: [0.1s, 0.0s]  */
+  (HelloWorld_coder_M->Timing.RateInteraction.TID0_2)++;
+  if ((HelloWorld_coder_M->Timing.RateInteraction.TID0_2) > 99) {
+    HelloWorld_coder_M->Timing.RateInteraction.TID0_2 = 0;
   }
 
   /* RateTransition generated from: '<S5>/Compare' */
-  if (HelloWorld_coder_M->Timing.RateInteraction.TID0_1 == 1) {
+  if (HelloWorld_coder_M->Timing.RateInteraction.TID0_2 == 1) {
     /* RateTransition generated from: '<S5>/Compare' */
     HelloWorld_coder_B.greenDuty = HelloWorld_coder_DW.greenDuty_Buffer0;
   }
@@ -93,62 +93,7 @@ void HelloWorld_coder_step0(void)      /* Sample time: [0.001s, 0.0s] */
 }
 
 /* Model step function for TID1 */
-void HelloWorld_coder_step1(void)      /* Sample time: [0.01s, 0.0s] */
-{
-  real_T tmp;
-  int32_T i;
-  uint8_T rtb_Payload[8];
-  uint8_T c_status;
-
-  /* MATLABSystem: '<S5>/Pot' */
-  dk_blk_potentiometer_step(&HelloWorld_coder_B.potRaw, &c_status);
-
-  /* DataTypeConversion: '<S5>/HiByte' incorporates:
-   *  ArithShift: '<S5>/Hi'
-   *  MATLABSystem: '<S5>/Pot'
-   */
-  rtb_Payload[0] = (uint8_T)(HelloWorld_coder_B.potRaw >> 8);
-
-  /* DataTypeConversion: '<S5>/LoByte' */
-  rtb_Payload[1] = (uint8_T)HelloWorld_coder_B.potRaw;
-
-  /* Constant: '<S5>/Pad' */
-  for (i = 0; i < 6; i++) {
-    /* Constant: '<S5>/Pad' */
-    rtb_Payload[i + 2] = HelloWorld_coder_P.Pad_Value[i];
-  }
-
-  /* End of Constant: '<S5>/Pad' */
-
-  /* MATLABSystem: '<S5>/CanTx' */
-  dk_blk_can_transmit_step(0, 500000U, 464U, 0, 2, &rtb_Payload[0], &c_status);
-
-  /* DataTypeConversion: '<S5>/Duty' incorporates:
-   *  DataTypeConversion: '<S5>/ToDouble'
-   *  Gain: '<S5>/Scale'
-   */
-  tmp = HelloWorld_coder_P.Scale_Gain * (real_T)HelloWorld_coder_B.potRaw;
-  if (tmp < 256.0) {
-    if (tmp >= 0.0) {
-      /* DataTypeConversion: '<S5>/Duty' */
-      HelloWorld_coder_B.greenDuty_p = (uint8_T)tmp;
-    } else {
-      /* DataTypeConversion: '<S5>/Duty' */
-      HelloWorld_coder_B.greenDuty_p = 0U;
-    }
-  } else {
-    /* DataTypeConversion: '<S5>/Duty' */
-    HelloWorld_coder_B.greenDuty_p = MAX_uint8_T;
-  }
-
-  /* End of DataTypeConversion: '<S5>/Duty' */
-
-  /* RateTransition generated from: '<S5>/Compare' */
-  HelloWorld_coder_DW.greenDuty_Buffer0 = HelloWorld_coder_B.greenDuty_p;
-}
-
-/* Model step function for TID2 */
-void HelloWorld_coder_step2(void)      /* Sample time: [0.05s, 0.0s] */
+void HelloWorld_coder_step1(void)      /* Sample time: [0.05s, 0.0s] */
 {
   int32_T i;
   uint16_T rtb_FixPtSum1;
@@ -187,7 +132,7 @@ void HelloWorld_coder_step2(void)      /* Sample time: [0.05s, 0.0s] */
   /* Constant: '<S2>/Pad' */
   for (i = 0; i < 7; i++) {
     /* Constant: '<S2>/Pad' */
-    rtb_Payload[i + 1] = HelloWorld_coder_P.Pad_Value_m[i];
+    rtb_Payload[i + 1] = HelloWorld_coder_P.Pad_Value[i];
   }
 
   /* End of Constant: '<S2>/Pad' */
@@ -210,7 +155,7 @@ void HelloWorld_coder_step2(void)      /* Sample time: [0.05s, 0.0s] */
   /* Constant: '<S3>/Pad' */
   for (i = 0; i < 6; i++) {
     /* Constant: '<S3>/Pad' */
-    rtb_Payload[i + 2] = HelloWorld_coder_P.Pad_Value_mj[i];
+    rtb_Payload[i + 2] = HelloWorld_coder_P.Pad_Value_m[i];
   }
 
   /* End of Constant: '<S3>/Pad' */
@@ -236,6 +181,61 @@ void HelloWorld_coder_step2(void)      /* Sample time: [0.05s, 0.0s] */
   }
 
   /* End of Switch: '<S9>/FixPt Switch' */
+}
+
+/* Model step function for TID2 */
+void HelloWorld_coder_step2(void)      /* Sample time: [0.1s, 0.0s] */
+{
+  real_T tmp;
+  int32_T i;
+  uint8_T rtb_Payload[8];
+  uint8_T c_status;
+
+  /* MATLABSystem: '<S5>/Pot' */
+  dk_blk_potentiometer_step(&HelloWorld_coder_B.potRaw, &c_status);
+
+  /* DataTypeConversion: '<S5>/HiByte' incorporates:
+   *  ArithShift: '<S5>/Hi'
+   *  MATLABSystem: '<S5>/Pot'
+   */
+  rtb_Payload[0] = (uint8_T)(HelloWorld_coder_B.potRaw >> 8);
+
+  /* DataTypeConversion: '<S5>/LoByte' */
+  rtb_Payload[1] = (uint8_T)HelloWorld_coder_B.potRaw;
+
+  /* Constant: '<S5>/Pad' */
+  for (i = 0; i < 6; i++) {
+    /* Constant: '<S5>/Pad' */
+    rtb_Payload[i + 2] = HelloWorld_coder_P.Pad_Value_mf[i];
+  }
+
+  /* End of Constant: '<S5>/Pad' */
+
+  /* MATLABSystem: '<S5>/CanTx' */
+  dk_blk_can_transmit_step(0, 500000U, 464U, 0, 2, &rtb_Payload[0], &c_status);
+
+  /* DataTypeConversion: '<S5>/Duty' incorporates:
+   *  DataTypeConversion: '<S5>/ToDouble'
+   *  Gain: '<S5>/Scale'
+   */
+  tmp = HelloWorld_coder_P.Scale_Gain * (real_T)HelloWorld_coder_B.potRaw;
+  if (tmp < 256.0) {
+    if (tmp >= 0.0) {
+      /* DataTypeConversion: '<S5>/Duty' */
+      HelloWorld_coder_B.greenDuty_p = (uint8_T)tmp;
+    } else {
+      /* DataTypeConversion: '<S5>/Duty' */
+      HelloWorld_coder_B.greenDuty_p = 0U;
+    }
+  } else {
+    /* DataTypeConversion: '<S5>/Duty' */
+    HelloWorld_coder_B.greenDuty_p = MAX_uint8_T;
+  }
+
+  /* End of DataTypeConversion: '<S5>/Duty' */
+
+  /* RateTransition generated from: '<S5>/Compare' */
+  HelloWorld_coder_DW.greenDuty_Buffer0 = HelloWorld_coder_B.greenDuty_p;
 }
 
 /* Model step function for TID3 */
@@ -330,8 +330,8 @@ void HelloWorld_coder_initialize(void)
 
   /* Set task counter limit used by the static main program */
   (HelloWorld_coder_M)->Timing.TaskCounters.cLimit[0] = 1;
-  (HelloWorld_coder_M)->Timing.TaskCounters.cLimit[1] = 10;
-  (HelloWorld_coder_M)->Timing.TaskCounters.cLimit[2] = 50;
+  (HelloWorld_coder_M)->Timing.TaskCounters.cLimit[1] = 50;
+  (HelloWorld_coder_M)->Timing.TaskCounters.cLimit[2] = 100;
   (HelloWorld_coder_M)->Timing.TaskCounters.cLimit[3] = 250;
   (HelloWorld_coder_M)->Timing.TaskCounters.cLimit[4] = 500;
 
@@ -377,25 +377,6 @@ void HelloWorld_coder_initialize(void)
   HelloWorld_coder_DW.obj_c.InitStatus = dk_blk_rgb_led_init(1);
   HelloWorld_coder_DW.obj_c.isSetupComplete = true;
 
-  /* Start for MATLABSystem: '<S5>/Pot' */
-  HelloWorld_coder_DW.obj_h.matlabCodegenIsDeleted = false;
-  HelloWorld_coder_DW.objisempty_d = true;
-  HelloWorld_coder_DW.obj_h.isInitialized = 1;
-
-  /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-  HelloWorld_coder_DW.obj_h.InitStatus = dk_blk_potentiometer_init();
-  HelloWorld_coder_DW.obj_h.isSetupComplete = true;
-
-  /* Start for MATLABSystem: '<S5>/CanTx' */
-  HelloWorld_coder_DW.obj_b.matlabCodegenIsDeleted = false;
-  HelloWorld_coder_DW.objisempty_l = true;
-  HelloWorld_coder_DW.obj_b.isInitialized = 1;
-
-  /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-  HelloWorld_coder_DW.obj_b.InitStatus = dk_blk_can_transmit_init(0, 500000U,
-    464U, 0, 2);
-  HelloWorld_coder_DW.obj_b.isSetupComplete = true;
-
   /* Start for MATLABSystem: '<S2>/SW2' */
   HelloWorld_coder_DW.obj_n.matlabCodegenIsDeleted = false;
   HelloWorld_coder_DW.objisempty_a = true;
@@ -433,6 +414,25 @@ void HelloWorld_coder_initialize(void)
   HelloWorld_coder_DW.obj_f.InitStatus = dk_blk_can_transmit_init(0, 500000U,
     466U, 0, 2);
   HelloWorld_coder_DW.obj_f.isSetupComplete = true;
+
+  /* Start for MATLABSystem: '<S5>/Pot' */
+  HelloWorld_coder_DW.obj_h.matlabCodegenIsDeleted = false;
+  HelloWorld_coder_DW.objisempty_d = true;
+  HelloWorld_coder_DW.obj_h.isInitialized = 1;
+
+  /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
+  HelloWorld_coder_DW.obj_h.InitStatus = dk_blk_potentiometer_init();
+  HelloWorld_coder_DW.obj_h.isSetupComplete = true;
+
+  /* Start for MATLABSystem: '<S5>/CanTx' */
+  HelloWorld_coder_DW.obj_b.matlabCodegenIsDeleted = false;
+  HelloWorld_coder_DW.objisempty_l = true;
+  HelloWorld_coder_DW.obj_b.isInitialized = 1;
+
+  /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
+  HelloWorld_coder_DW.obj_b.InitStatus = dk_blk_can_transmit_init(0, 500000U,
+    464U, 0, 2);
+  HelloWorld_coder_DW.obj_b.isSetupComplete = true;
 
   /* Start for MATLABSystem: '<S1>/LED' */
   HelloWorld_coder_DW.obj_l.matlabCodegenIsDeleted = false;
@@ -477,28 +477,6 @@ void HelloWorld_coder_terminate(void)
 
   /* End of Terminate for MATLABSystem: '<S5>/Green' */
 
-  /* Terminate for MATLABSystem: '<S5>/Pot' */
-  if (!HelloWorld_coder_DW.obj_h.matlabCodegenIsDeleted) {
-    HelloWorld_coder_DW.obj_h.matlabCodegenIsDeleted = true;
-    if ((HelloWorld_coder_DW.obj_h.isInitialized == 1) &&
-        HelloWorld_coder_DW.obj_h.isSetupComplete) {
-      dk_coder_release();
-    }
-  }
-
-  /* End of Terminate for MATLABSystem: '<S5>/Pot' */
-
-  /* Terminate for MATLABSystem: '<S5>/CanTx' */
-  if (!HelloWorld_coder_DW.obj_b.matlabCodegenIsDeleted) {
-    HelloWorld_coder_DW.obj_b.matlabCodegenIsDeleted = true;
-    if ((HelloWorld_coder_DW.obj_b.isInitialized == 1) &&
-        HelloWorld_coder_DW.obj_b.isSetupComplete) {
-      dk_coder_release();
-    }
-  }
-
-  /* End of Terminate for MATLABSystem: '<S5>/CanTx' */
-
   /* Terminate for MATLABSystem: '<S2>/SW2' */
   if (!HelloWorld_coder_DW.obj_n.matlabCodegenIsDeleted) {
     HelloWorld_coder_DW.obj_n.matlabCodegenIsDeleted = true;
@@ -542,6 +520,28 @@ void HelloWorld_coder_terminate(void)
   }
 
   /* End of Terminate for MATLABSystem: '<S3>/CanTx' */
+
+  /* Terminate for MATLABSystem: '<S5>/Pot' */
+  if (!HelloWorld_coder_DW.obj_h.matlabCodegenIsDeleted) {
+    HelloWorld_coder_DW.obj_h.matlabCodegenIsDeleted = true;
+    if ((HelloWorld_coder_DW.obj_h.isInitialized == 1) &&
+        HelloWorld_coder_DW.obj_h.isSetupComplete) {
+      dk_coder_release();
+    }
+  }
+
+  /* End of Terminate for MATLABSystem: '<S5>/Pot' */
+
+  /* Terminate for MATLABSystem: '<S5>/CanTx' */
+  if (!HelloWorld_coder_DW.obj_b.matlabCodegenIsDeleted) {
+    HelloWorld_coder_DW.obj_b.matlabCodegenIsDeleted = true;
+    if ((HelloWorld_coder_DW.obj_b.isInitialized == 1) &&
+        HelloWorld_coder_DW.obj_b.isSetupComplete) {
+      dk_coder_release();
+    }
+  }
+
+  /* End of Terminate for MATLABSystem: '<S5>/CanTx' */
 
   /* Terminate for MATLABSystem: '<S1>/LED' */
   if (!HelloWorld_coder_DW.obj_l.matlabCodegenIsDeleted) {
