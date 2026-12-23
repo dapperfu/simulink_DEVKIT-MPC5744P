@@ -159,6 +159,38 @@ def pick(op: dict[str, Any], side: str) -> dict[str, Any]:
     return merged
 
 
+# Purpose: Do one XCP op through the session's pyxcp master (xcp_link.XcpLink).
+# Rationale: XCP enabled examples need measurement data captured and compared (plan decision 6)
+#   and calibration with traceability (decision 7); names are the A2L's.
+# Assumptions: xcp_connect comes first in the probe run; a2l paths use the same forms as ELFs.
+# Reference: plans/20261223_141016_vendor-example-full-verification-reports.md
+def xcp_op(s: Session, op: dict[str, Any]) -> tuple[bool, Any, str]:
+    """Do one xcp_connect, xcp_upload, xcp_download or xcp_daq op."""
+    from xcp_link import XcpLink  # pylint: disable=import-outside-toplevel
+    kind = op["op"]
+    if kind == "xcp_connect":
+        s.xcp = XcpLink(s, elf_path(op["a2l"]), int(op["cro"], 16), int(op["dto"], 16))
+        info = s.xcp.connect(op.get("daq", []))
+        return True, None, f"CONNECT {info}, DAQ list {op.get('daq', [])}"
+    if kind == "xcp_upload":
+        val = s.xcp.upload(op["name"])
+        ok = "expect" not in op or val == op["expect"]
+        return ok, val, f"SHORT_UPLOAD {op['name']} = {val}"
+    if kind == "xcp_download":
+        s.xcp.download(op["name"], op["value"])
+        return True, None, f"DOWNLOAD {op['name']} = {op['value']}"
+    if kind == "xcp_daq":
+        samples = s.xcp.daq(op["ms"])
+        changes = [[k, smp[k]] for prev, smp in zip(samples, samples[1:])
+                   for k in smp if k != "t_ms" and smp[k] != prev[k]]
+        ok = bool(samples)
+        for name, want in op.get("expect_changes", {}).items():
+            n = sum(1 for c in changes if c[0] == name)
+            ok = ok and n == want
+        return ok, changes, json.dumps({"samples": samples})
+    raise ValueError(f"unknown op {kind!r}")
+
+
 # Purpose: Do one probe op: a SIL drive or sample, debugger commands, a cansend or a CAN expectation.
 # Rationale: Each probe edits a value one way and verifies it another way, so every op records its
 #   evidence for the report.
@@ -177,6 +209,8 @@ def run_op(s: Session, op: dict[str, Any]) -> tuple[bool, Any, str]:
     if kind == "cansend":
         s.cansend(int(op["can_id"], 16), op["data"], op.get("ext", False))
         return True, None, f"cansend {op['can_id']}#{op['data']}"
+    if kind.startswith("xcp_"):
+        return xcp_op(s, op)
     if kind == "can_expect":
         start, want = getattr(s, "can_cursor", len(s.frames)), int(op["can_id"], 16)
         if s.dbg is not None:
@@ -231,6 +265,7 @@ def probe_run(elf: Path, out: Path, spec: dict[str, Any], side: str) -> list[dic
     """Run every probe on one ELF; return per op results."""
     res = []
     with Session(elf, out, can_if="" if not spec.get("can") else os.environ.get("DK_CAN_IF", "vcan7")) as s:
+        s.xcp = None
         for p in spec.get("probes", []):
             s.step_to(p.get("t_ms", s.now_ms))
             ops = []
@@ -239,6 +274,8 @@ def probe_run(elf: Path, out: Path, spec: dict[str, Any], side: str) -> list[dic
                 ok, val, ev = run_op(s, o)
                 ops.append({"op": o, "pass": ok, "value": val, "evidence": ev, "t_ms": s.now_ms})
             res.append({"id": p["id"], "ops": ops})
+        if s.xcp is not None:
+            s.xcp.close()
     (out / "probes.json").write_text(json.dumps(res, indent=1))
     return res
 
