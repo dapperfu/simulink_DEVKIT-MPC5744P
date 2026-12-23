@@ -1,0 +1,186 @@
+function file = buildXcpUart(outDir)
+% Purpose: Generate xcpUart.slx, a minimal model that tests XCP over UART
+%   (LINFlexD_1, 115200 8N1) with the devkit_MPC5744P_coder library on FreeRTOS.
+% Rationale: The model is data written by code, so it can be regenerated and
+%   reviewed as text. Only the UART transport is present, so a failure points
+%   at the UART path alone.
+% Assumptions: devkit_MPC5744P_coder is on the path; xcpUart_init.m is here.
+% Constraints: Saved for R2026a and later.
+% Reference: plans/20261223_181220_xcpuart-example-virtual-serial.md
+arguments
+    outDir (1,:) char = fileparts(mfilename('fullpath'))
+end
+m = 'xcpUart';
+lib = 'devkit_MPC5744P_coder/';
+if bdIsLoaded(m)
+    close_system(m, 0);
+end
+load_system('devkit_MPC5744P_coder');
+addpath(fileparts(mfilename('fullpath')));
+xcpUart_init();
+new_system(m);
+closer = onCleanup(@() close_system(m, 0));
+set_param(m, 'PreLoadFcn', 'xcpUart_init;', ...
+    'SolverType', 'Fixed-step', 'Solver', 'FixedStepDiscrete', 'FixedStep', 'TsBase', ...
+    'StopTime', '20', 'EnableMultiTasking', 'on', 'AutoInsertRateTranBlk', 'on', ...
+    'SignalResolutionControl', 'UseLocalSettings');
+setTarget(m);
+
+buildSine(m, [40 40]);
+buildLeds(m, lib, [40 160]);
+buildCounter(m, [40 280]);
+buildXcp(m, lib, [340 40]);
+
+fitAll(m);
+file = fullfile(outDir, [m '.slx']);
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'devkit_MPC5744P_coder', 'tools'));
+save_for_release(m, file, 'R2026A');
+end
+
+function setTarget(m)
+% Purpose: Select the Path B target with the FreeRTOS runtime and flash map.
+try
+    cs = devkit_MPC5744P_coder.targetConfig('Runtime', 'freertos', 'Memory', 'flash');
+    attachConfigSet(m, cs, true);
+    setActiveConfigSet(m, cs.Name);
+    set_param(m, 'FixedStep', 'TsBase', 'StopTime', '20', 'EnableMultiTasking', 'on');
+catch err
+    warning('devkit_MPC5744P:target:setting', ...
+        'Example %s keeps the default target: %s', m, err.message);
+end
+end
+
+function p = at(col, row, w, h)
+% Grid position: columns 220 px apart, rows 90 px apart, flow left to right.
+arguments
+    col
+    row
+    w = 120
+    h = 50
+end
+x = 40 + 220 * col;
+y = 40 + 90 * row;
+p = [x y x + w y + h];
+end
+function s = newSub(parent, name, pos, nIn, nOut)
+% Subsystem with nIn inports and nOut outports; atomic when it has ports.
+s = [parent '/' name];
+add_block('simulink/Ports & Subsystems/Subsystem', s, 'Position', pos);
+delete_line(s, 'In1/1', 'Out1/1');
+delete_block([s '/In1']);
+delete_block([s '/Out1']);
+for k = 1:nIn
+    add_block('simulink/Sources/In1', sprintf('%s/In%d', s, k), 'Position', at(0, k - 1, 30, 14));
+end
+for k = 1:nOut
+    add_block('simulink/Sinks/Out1', sprintf('%s/Out%d', s, k), 'Position', at(5, k - 1, 30, 14));
+end
+if nIn + nOut > 0
+    set_param(s, 'TreatAsAtomicUnit', 'on');
+end
+end
+function blk(s, src, name, pos, varargin)
+add_block(src, [s '/' name], 'Position', pos, varargin{:});
+end
+function constant(s, name, value, type, ts, col, row)
+% Constant sized so its full value shows in the icon.
+w = max(60, 9 * numel(value) + 20);
+blk(s, 'simulink/Sources/Constant', name, at(col, row, w, 30), 'Value', value, ...
+    'OutDataTypeStr', type, 'SampleTime', ts);
+end
+function wire(s, a, b)
+add_line(s, a, b, 'autorouting', 'smart');
+end
+function term(s, port, col, row)
+name = ['T_' strrep(port, '/', '_')];
+blk(s, 'simulink/Sinks/Terminator', name, at(col, row, 30, 30));
+wire(s, port, [name '/1']);
+end
+function testPoint(s, block, port, name)
+% Name the signal after its Simulink.Signal object and make it a test point,
+% so it is a fixed exported global for XCP measurement.
+ph = get_param([s '/' block], 'PortHandles');
+set_param(ph.Outport(port), 'Name', name, 'MustResolveToSignalObject', 'on', 'TestPoint', 'on');
+end
+function mlFcn(s, name, pos, script)
+add_block('simulink/User-Defined Functions/MATLAB Function', [s '/' name], 'Position', pos);
+chart = find(sfroot, '-isa', 'Stateflow.EMChart', 'Path', [s '/' name]);
+chart.Script = script;
+end
+function buildSine(m, xy)
+% sineOut = sineAmp * sin(phase); phase += 2*pi*sineFreqHz*TsApp, wrapped to
+% 0..2*pi, so a retuned frequency keeps the phase continuous.
+s = newSub(m, 'Sine', [xy xy + [180 70]], 0, 0);
+a = newSub(s, 'SineAlgorithm', at(0, 0, 160, 60), 0, 1);
+term(s, 'SineAlgorithm/1', 1, 0);
+ts = evalin('base', 'TsApp');
+constant(a, 'Freq', 'sineFreqHz', 'single', 'TsApp', 0, 0);
+mlFcn(a, 'PhaseStep', at(1, 0, 120, 60), sprintf(['function ph = phaseStep(f, prev)\n' ...
+    '%% Advance the phase by one TsApp = %g s step and wrap it to 0..2*pi.\n' ...
+    'ph = mod(prev + single(2 * pi) * f * single(%g), single(2 * pi));\nend\n'], ts, ts));
+blk(a, 'simulink/Discrete/Unit Delay', 'PhaseDelay', at(1, 2, 60, 40), ...
+    'InitialCondition', 'single(0)', 'SampleTime', 'TsApp', 'Orientation', 'left');
+blk(a, 'simulink/Math Operations/Trigonometric Function', 'Sin', at(2, 0, 60, 40), 'Operator', 'sin');
+constant(a, 'Amp', 'sineAmp', 'single', 'TsApp', 2, 1);
+blk(a, 'simulink/Math Operations/Product', 'Scale', at(3, 0, 50, 60), 'OutDataTypeStr', 'single');
+wire(a, 'Freq/1', 'PhaseStep/1');
+wire(a, 'PhaseDelay/1', 'PhaseStep/2');
+wire(a, 'PhaseStep/1', 'PhaseDelay/1');
+wire(a, 'PhaseStep/1', 'Sin/1');
+wire(a, 'Sin/1', 'Scale/1');
+wire(a, 'Amp/1', 'Scale/2');
+wire(a, 'Scale/1', 'Out1/1');
+testPoint(a, 'Scale', 1, 'sineOut');
+end
+function fitAll(m)
+% Show every block name and fit each system to its window before saving.
+systems = [{m}; find_system(m, 'LookUnderMasks', 'all', 'FollowLinks', 'off', ...
+    'BlockType', 'SubSystem')];
+blocks = find_system(m, 'LookUnderMasks', 'all', 'FollowLinks', 'off', 'Type', 'Block');
+for k = 1:numel(blocks)
+    set_param(blocks{k}, 'ShowName', 'on');
+end
+for k = 1:numel(systems)
+    if k == 1 || isempty(get_param(systems{k}, 'ReferenceBlock'))
+        open_system(systems{k});
+        set_param(systems{k}, 'ZoomFactor', 'FitSystem');
+    end
+end
+end
+
+function buildLeds(m, lib, xy)
+% Each LED follows its boolean XCP calibration.
+s = newSub(m, 'Leds', [xy xy + [180 70]], 0, 0);
+colors = {'Red', 'Green', 'Blue'};
+for k = 1:3
+    c = colors{k};
+    constant(s, [c 'On'], [lower(c) 'LedOn'], 'boolean', 'TsApp', 0, k - 1);
+    blk(s, [lib 'Board RGB LED Channel'], [c 'Led'], at(1, k - 1, 120, 50), ...
+        'color', c, 'sample_time', 'TsApp');
+    wire(s, [c 'On/1'], [c 'Led/1']);
+    term(s, [c 'Led/1'], 2, k - 1);
+end
+end
+
+function buildCounter(m, xy)
+% uint8 counter, +1 per second, wraps 255 to 0.
+s = newSub(m, 'Counter', [xy xy + [180 70]], 0, 0);
+a = newSub(s, 'CounterAlgorithm', at(0, 0, 160, 60), 0, 1);
+blk(a, 'simulink/Sources/Counter Limited', 'Count', at(0, 0, 60, 40), ...
+    'uplimit', '255', 'tsamp', 'TsCnt');
+blk(a, 'simulink/Signal Attributes/Data Type Conversion', 'ToU8', at(1, 0, 80, 40), ...
+    'OutDataTypeStr', 'uint8');
+wire(a, 'Count/1', 'ToU8/1');
+wire(a, 'ToU8/1', 'Out1/1');
+testPoint(a, 'ToU8', 1, 'counter');
+term(s, 'CounterAlgorithm/1', 1, 0);
+end
+
+function buildXcp(m, lib, xy)
+% XCP server on LINFlexD_1 (the PC serial link, HW-07-1) at the 1 ms base
+% rate, with 115200 8N1 from the UART Config block.
+add_block([lib 'XCP Server on UART'], [m '/XcpUart'], 'Position', [xy xy + [160 60]], ...
+    'instance', 'LINFlexD_1', 'station_id', 'xcpUart', 'sample_time', 'TsBase');
+add_block([lib 'UART Config'], [m '/UartConfig'], 'Position', [xy + [0 120] xy + [160 180]], ...
+    'baud', '115200 bit/s', 'parity', 'None', 'stop_bits', '1 stop bit');
+end
