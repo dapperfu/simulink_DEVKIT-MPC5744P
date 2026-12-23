@@ -42,8 +42,8 @@ void dk_blk_uart_transmit_step(uint8_t instance, const uint8_t data[8], uint8_t 
                                uint8_t *sent, uint8_t *status);
 uint8_t dk_blk_uart_receive_init(uint8_t instance);
 void dk_blk_uart_receive_step(uint8_t instance, uint8_t data[8], uint8_t *count, uint8_t *status);
-uint8_t dk_blk_external_interrupt_init(uint16_t pad, uint8_t eirq, uint8_t edge);
-void dk_blk_external_interrupt_step(uint16_t pad, uint8_t eirq, uint8_t edge, uint32_t *count, uint8_t *status);
+uint8_t dk_blk_external_interrupt_init(uint8_t eirq, uint8_t edge, uint8_t pull);
+void dk_blk_external_interrupt_step(uint8_t eirq, uint8_t edge, uint8_t pull, uint32_t *count, uint8_t *status);
 uint8_t dk_blk_temperature_sensor_init(void);
 void dk_blk_temperature_sensor_step(float *temp, uint8_t *status);
 uint8_t dk_blk_watchdog_init(uint32_t timeout_ms);
@@ -62,8 +62,8 @@ void dk_blk_lin_master_step(uint8_t instance, uint8_t frame_id, uint8_t publish,
 uint8_t dk_blk_spi_transfer_init(uint8_t module, uint8_t cs);
 void dk_blk_spi_transfer_step(uint8_t module, uint8_t cs, const uint8_t tx[8], uint8_t len,
                               uint8_t rx[8], uint8_t *status);
-uint8_t dk_blk_sent_receive_init(uint8_t channel);
-void dk_blk_sent_receive_step(uint8_t channel, uint8_t nibbles[6], uint8_t *fresh, uint8_t *status);
+uint8_t dk_blk_sent_receive_init(uint8_t module, uint8_t channel);
+void dk_blk_sent_receive_step(uint8_t module, uint8_t channel, uint8_t nibbles[6], uint8_t *fresh, uint8_t *status);
 uint8_t dk_blk_edma_transfer_init(uint8_t channel);
 void dk_blk_edma_transfer_step(uint8_t channel, uint8_t start, const uint8_t data[8], uint8_t out[8],
                                uint8_t *done, uint8_t *status);

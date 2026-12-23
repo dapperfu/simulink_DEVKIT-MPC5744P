@@ -221,18 +221,21 @@ void dk_blk_uart_receive_step(uint8_t instance, uint8_t data[8], uint8_t *count,
 
 /*
  * Purpose: DK-0013 SIUL2 External Interrupt block: edge count since start.
+ * Rationale: The block names the REQ line (its pin dropdown) and the pull; the HAL routes the
+ *            line's one pad (HW-01-3).
  * Reference: Req: HW-01, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-01-3, plans/20261223_003204_hal-peripheral-audit-fixes.md
  */
-uint8_t dk_blk_external_interrupt_init(uint16_t pad, uint8_t eirq, uint8_t edge)
+uint8_t dk_blk_external_interrupt_init(uint8_t eirq, uint8_t edge, uint8_t pull)
 {
-    return (uint8_t)dk_eirq_init(pad, eirq, edge);
+    return (uint8_t)dk_eirq_init(eirq, edge, pull);
 }
 
-void dk_blk_external_interrupt_step(uint16_t pad, uint8_t eirq, uint8_t edge, uint32_t *count, uint8_t *status)
+void dk_blk_external_interrupt_step(uint8_t eirq, uint8_t edge, uint8_t pull, uint32_t *count, uint8_t *status)
 {
     uint32_t c = 0U;
     dk_status_t s = dk_eirq_read(eirq, &c);
-    (void)pad; (void)edge;
+    (void)edge; (void)pull;
     *count = (s == DK_OK) ? c : 0U;
     *status = (uint8_t)s;
 }
@@ -417,17 +420,35 @@ void dk_blk_spi_transfer_step(uint8_t module, uint8_t cs, const uint8_t tx[8], u
 }
 
 /*
- * Purpose: DK-0020 SENT Receive block.
+ * Purpose: DK-0020 SENT Receive block on SRX module m, channel c.
+ * Rationale: Pin, tick, nibble count, CRC, pause pulse and calibration tolerance come from the
+ *            module's SENT Config block (dk_cfg_snt_*, HW-01-6, HW-09-1). In a model build the
+ *            build check has already required that block and a pin for the channel; in simulation
+ *            without a config block the channel's first routable pad stands in.
  * Reference: Req: HW-09, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-09-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
  */
-uint8_t dk_blk_sent_receive_init(uint8_t channel)
+uint8_t dk_blk_sent_receive_init(uint8_t module, uint8_t channel)
 {
-    return (uint8_t)dk_sent_init(channel);
+    dk_sent_cfg_t cfg;
+    if ((module >= DK_SENT_MODULES) || (channel >= DK_SENT_CHANNELS)) { return (uint8_t)DK_E_PARAM; }
+    cfg.pad = (channel == 0U) ? dk_cfg_snt_pad_ch0[module] : dk_cfg_snt_pad_ch1[module];
+    cfg.tick_us = (channel == 0U) ? dk_cfg_snt_tick_ch0[module] : dk_cfg_snt_tick_ch1[module];
+    cfg.nibbles = (channel == 0U) ? dk_cfg_snt_nibbles_ch0[module] : dk_cfg_snt_nibbles_ch1[module];
+    cfg.crc = (channel == 0U) ? dk_cfg_snt_crc_ch0[module] : dk_cfg_snt_crc_ch1[module];
+    cfg.pause = (channel == 0U) ? dk_cfg_snt_pause_ch0[module] : dk_cfg_snt_pause_ch1[module];
+    cfg.cal25 = (channel == 0U) ? dk_cfg_snt_calrng_ch0[module] : dk_cfg_snt_calrng_ch1[module];
+#ifdef DK_CFG_MODEL
+    if (dk_cfg_snt_used[module] == 0U) { return (uint8_t)DK_E_PARAM; }   /* build check missed a config block */
+#else
+    if (cfg.pad == DK_ROUTE_NONE) { cfg.pad = k_sent_in[module][channel][0].pad; }
+#endif
+    return (uint8_t)dk_sent_init(module, channel, &cfg);
 }
 
-void dk_blk_sent_receive_step(uint8_t channel, uint8_t nibbles[6], uint8_t *fresh, uint8_t *status)
+void dk_blk_sent_receive_step(uint8_t module, uint8_t channel, uint8_t nibbles[6], uint8_t *fresh, uint8_t *status)
 {
-    *status = (uint8_t)dk_sent_read(channel, nibbles, fresh);
+    *status = (uint8_t)dk_sent_read(module, channel, nibbles, fresh);
 }
 
 /*

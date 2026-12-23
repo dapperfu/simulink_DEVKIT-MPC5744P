@@ -9,11 +9,14 @@ classdef SentReceive < devkit_MPC5744P_coder.DriverBlock
     end
 
     properties (Nontunable)
+        % module SENT module
+        module = 'SENT_0'
         % channel SENT channel
         channel = 'Channel 0'
     end
 
     properties (Constant, Hidden)
+        moduleSet = matlab.system.StringSet({'SENT_0', 'SENT_1'})
         channelSet = matlab.system.StringSet({'Channel 0', 'Channel 1'})
     end
 
@@ -24,6 +27,17 @@ classdef SentReceive < devkit_MPC5744P_coder.DriverBlock
     end
 
     methods (Hidden)
+        function v = moduleValue(obj)
+            switch obj.module
+                case 'SENT_0'
+                    v = uint8(0);
+                case 'SENT_1'
+                    v = uint8(1);
+                otherwise
+                    v = uint8(0);
+            end
+        end
+
         function v = channelValue(obj)
             switch obj.channel
                 case 'Channel 0'
@@ -47,7 +61,7 @@ classdef SentReceive < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_sent_receive_init', channelValue(obj));
+            st = coder.ceval('dk_blk_sent_receive_init', moduleValue(obj), channelValue(obj));
             obj.InitStatus = st;
         end
 
@@ -55,7 +69,7 @@ classdef SentReceive < devkit_MPC5744P_coder.DriverBlock
             c_nibbles = zeros(6, 1, 'uint8');
             c_fresh = zeros(1, 1, 'uint8');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_sent_receive_step', channelValue(obj), coder.wref(c_nibbles), coder.wref(c_fresh(1)), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_sent_receive_step', moduleValue(obj), channelValue(obj), coder.wref(c_nibbles), coder.wref(c_fresh(1)), coder.wref(c_status(1)));
             nibbles = c_nibbles;
             fresh = c_fresh ~= 0;
             status = c_status;

@@ -122,7 +122,7 @@ classdef BlockBehaviorTest < matlab.unittest.TestCase
         end
 
         function externalInterruptCountsRisingEdges(tc)
-            r = run_block_harness('devkit_MPC5744P_coder.ExternalInterrupt', struct('pad', '2', 'eirq', '2', 'edge', '1'), {}, ...   % REQ2 is on PA2
+            r = run_block_harness('devkit_MPC5744P_coder.ExternalInterrupt', struct('eirq', '2', 'edge', '1', 'pull', '0'), {}, ...   % REQ2, pad PA2
                 'Steps', 5, 'Vectors', ["1,eirq.2,1"; "2,eirq.2,0"; "3,eirq.2,1"]);
             tc.verifyEqual(r.outputs{1}, uint32([0 1 1 2 2]));
             tc.verifyEqual(r.outputs{2}, uint8([0 0 0 0 0]));
@@ -209,8 +209,8 @@ classdef BlockBehaviorTest < matlab.unittest.TestCase
 
         function sentReadsOneShotFrameAndFault(tc)
             % Mirrors test_hal_host.c: no frame, then 1A2B3C fresh, held, then an injected CRC fault.
-            r = run_block_harness('devkit_MPC5744P_coder.SentReceive', struct('channel', '1'), {}, 'Steps', 4, ...
-                'Vectors', ["1,sent.1,1A2B3C"; "3,fault.sent.1,3"]);
+            r = run_block_harness('devkit_MPC5744P_coder.SentReceive', struct('module', '0', 'channel', '1'), {}, 'Steps', 4, ...
+                'Vectors', ["1,sent.0.1,1A2B3C"; "3,fault.sent.0.1,3"]);
             tc.verifyEqual(r.outputs{1}(:, 2)', uint8([1 10 2 11 3 12]));
             tc.verifyEqual(r.outputs{2}, logical([0 1 0 0]));
             tc.verifyEqual(r.outputs{3}, uint8([0 0 0 3]));

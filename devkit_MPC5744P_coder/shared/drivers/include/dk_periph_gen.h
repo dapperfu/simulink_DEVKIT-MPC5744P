@@ -55,6 +55,20 @@ static const dk_spi_pins_t k_spi_pins[4] = {
     { { 54U, 4U }, { 53U, 4U }, { 55U, 2U }, 50U, 4U, { { 43U, 4U }, { 44U, 4U }, { 60U, 3U }, { 62U, 3U }, { 0xFFFFU, 0U }, { 0xFFFFU, 0U }, { 0xFFFFU, 0U }, { 0xFFFFU, 0U } } },
 };
 
+/* SENT_m channel c input: the 144 LQFP pads that can drive it and the IMCR source select. */
+#define DK_SENT_PADS   3U
+static const uint16_t k_sent_imcr[2] = { 205U, 213U };
+static const dk_in_route_t k_sent_in[2][2][3] = {
+    {
+        { { 53U, 1U }, { 104U, 3U }, { 0xFFFFU, 0U } },   /* SENT_0 RX0: PD5 PG8 */
+        { { 9U, 3U }, { 106U, 4U }, { 0xFFFFU, 0U } },   /* SENT_0 RX1: PA9 PG10 */
+    },
+    {
+        { { 44U, 4U }, { 55U, 1U }, { 105U, 3U } },   /* SENT_1 RX0: PC12 PD7 PG9 */
+        { { 10U, 3U }, { 107U, 4U }, { 0xFFFFU, 0U } },   /* SENT_1 RX1: PA10 PG11 */
+    },
+};
+
 /* FlexCAN TX/RX pads (board choice in scripts/gen_periph_tables.py); 0xFFFF = unrouted. */
 static const dk_txrx_pins_t k_can_pins[3] = {
     { 16U, 1U, 17U, 32U, 2U },   /* TX PB0, RX PB1 */

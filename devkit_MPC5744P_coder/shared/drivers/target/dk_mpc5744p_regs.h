@@ -123,17 +123,27 @@
 #define DK_SPI_CTAR_LSBFE  0x01000000UL
 #define DK_SPI_CTAR_PBR_SHIFT 16U
 #define DK_CLK_SPI_HZ      40000000UL   /* PBRIDGEx_CLK = 160 MHz / 4 (mode_entry.c); DSPI has no own clock */
-/* SRX_0 SENT receiver (MPC5744PRM Rev 6.1 chapter 51; offsets checked by tests/test_regs_map.c) */
-#define DK_SRX_BASE        0xFFE5C000UL
-#define DK_SRX_GBL_CTRL    DK_REG32(DK_SRX_BASE + 0x00UL)
-#define DK_SRX_CHNL_EN     DK_REG32(DK_SRX_BASE + 0x04UL)
-#define DK_SRX_FMSG_RDY    DK_REG32(DK_SRX_BASE + 0x0CUL)   /* F_RDY bit n = channel n */
-#define DK_SRX_DATA_CTRL1  DK_REG32(DK_SRX_BASE + 0x18UL)
-#define DK_SRX_CLK_CTRL(n) DK_REG32(DK_SRX_BASE + 0x60UL + (0x10UL * (uint32_t)(n)))
-#define DK_SRX_STATUS(n)   DK_REG32(DK_SRX_BASE + 0x64UL + (0x10UL * (uint32_t)(n)))
-#define DK_SRX_DATA(n)     DK_REG32(DK_SRX_BASE + 0x160UL + (0x18UL * (uint32_t)(n)))
-#define DK_SRX_CRC(n)      DK_REG32(DK_SRX_BASE + 0x164UL + (0x18UL * (uint32_t)(n)))
-#define DK_SRX_TS(n)       DK_REG32(DK_SRX_BASE + 0x168UL + (0x18UL * (uint32_t)(n)))
+/* SRX_0 and SRX_1 SENT receivers (MPC5744PRM Rev 6.1 chapter 51 and memory map; offsets checked by
+ * tests/test_regs_map.c). m = module, n = channel. */
+#define DK_SRX_BASE(m)        (((m) == 0U) ? 0xFFE5C000UL : 0xFBE5C000UL)
+#define DK_SRX_GBL_CTRL(m)    DK_REG32(DK_SRX_BASE(m) + 0x00UL)
+#define DK_SRX_CHNL_EN(m)     DK_REG32(DK_SRX_BASE(m) + 0x04UL)
+#define DK_SRX_FMSG_RDY(m)    DK_REG32(DK_SRX_BASE(m) + 0x0CUL)   /* F_RDY bit n = channel n */
+#define DK_SRX_DATA_CTRL1(m)  DK_REG32(DK_SRX_BASE(m) + 0x18UL)
+#define DK_SRX_CLK_CTRL(m, n) DK_REG32(DK_SRX_BASE(m) + 0x60UL + (0x10UL * (uint32_t)(n)))
+#define DK_SRX_STATUS(m, n)   DK_REG32(DK_SRX_BASE(m) + 0x64UL + (0x10UL * (uint32_t)(n)))
+#define DK_SRX_CONFIG(m, n)   DK_REG32(DK_SRX_BASE(m) + 0x68UL + (0x10UL * (uint32_t)(n)))
+#define DK_SRX_DATA(m, n)     DK_REG32(DK_SRX_BASE(m) + 0x160UL + (0x18UL * (uint32_t)(n)))
+#define DK_SRX_CRC(m, n)      DK_REG32(DK_SRX_BASE(m) + 0x164UL + (0x18UL * (uint32_t)(n)))
+#define DK_SRX_TS(m, n)       DK_REG32(DK_SRX_BASE(m) + 0x168UL + (0x18UL * (uint32_t)(n)))
+/* CHn_CONFIG fields (RM bit k = 2^(31-k)): FCRC_CHK_OFF 8, CAL_RNG 17, FCRC_TYPE 19, FCRC_SC_EN 20,
+ * PAUSE_EN 22, SUCC_CAL_CHK 23 (reset 1), FIL_CNT 24-31 (reset 4). */
+#define DK_SRX_CFG_FCRC_OFF   0x00800000UL
+#define DK_SRX_CFG_CAL_RNG25  0x00004000UL
+#define DK_SRX_CFG_FCRC_LEG   0x00001000UL
+#define DK_SRX_CFG_FCRC_SC    0x00000800UL
+#define DK_SRX_CFG_PAUSE_EN   0x00000200UL
+#define DK_SRX_CFG_RESET      0x00000104UL   /* SUCC_CAL_CHK = 1 (option 1), FIL_CNT = 4 */
 #define DK_SRX_GBL_SENT_EN 0x00000001UL
 #define DK_SRX_GBL_DBG_FRZ 0x00000004UL
 #define DK_SRX_GBL_FAST_CLR 0x00000010UL
