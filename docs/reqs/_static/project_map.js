@@ -7,7 +7,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"None-SRS-001-DEVKIT-MPC5744P-Dual-path-Embedded-Coder-System-Requirements" },
 
-  {"_LINK":"311911f8c2134da1b2a7e410a5e88be4" },
+  {"_LINK":"d7d754b73d854a30bcfb102613890f09" },
 
   {"_LINK":"1-Required-outcome" },
 
@@ -65,6 +65,8 @@ window.StrictDoc.project.map = {
 
   {"UID":"DP-012-6","_LINK":"DP-012-6" },
 
+  {"UID":"DP-012-7","_LINK":"DP-012-7" },
+
   {"UID":"DP-013","_LINK":"DP-013" },
 
   {"_LINK":"4-Verification-and-release" },
@@ -93,7 +95,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"None-SRS-002-MPC5744P-Minimum-Hardware-Capability-Matrix" },
 
-  {"_LINK":"63cc36d36f034043bdd37a6dd33b1b0f" },
+  {"_LINK":"2114b5c579e5424986fee68694901167" },
 
   {"_LINK":"1-Capability-rows" },
 
@@ -137,13 +139,39 @@ window.StrictDoc.project.map = {
 
   {"UID":"HW-15","_LINK":"HW-15" },
 
-  {"UID":"HW-15-1","_LINK":"HW-15-1" }, ],
+  {"UID":"HW-15-1","_LINK":"HW-15-1" },
+
+  {"UID":"HW-01-1","_LINK":"HW-01-1" },
+
+  {"UID":"HW-01-2","_LINK":"HW-01-2" },
+
+  {"UID":"HW-01-3","_LINK":"HW-01-3" },
+
+  {"UID":"HW-01-4","_LINK":"HW-01-4" },
+
+  {"UID":"HW-01-5","_LINK":"HW-01-5" },
+
+  {"UID":"HW-03-1","_LINK":"HW-03-1" },
+
+  {"UID":"HW-04-2","_LINK":"HW-04-2" },
+
+  {"UID":"HW-05-1","_LINK":"HW-05-1" },
+
+  {"UID":"HW-06-1","_LINK":"HW-06-1" },
+
+  {"UID":"HW-07-1","_LINK":"HW-07-1" },
+
+  {"UID":"HW-09-1","_LINK":"HW-09-1" },
+
+  {"UID":"HW-10-1","_LINK":"HW-10-1" },
+
+  {"UID":"HW-13-2","_LINK":"HW-13-2" }, ],
  "reqs/sss/SSS-001_libraries_packaging_sil.sdoc.html": [
 
 
   {"_LINK":"None-SSS-001-Libraries-Installation-and-Software-in-the-loop" },
 
-  {"_LINK":"a9b4092170bd4cb2bf718604a673efc3" },
+  {"_LINK":"9e62ff3d766742d5be530218a79a232e" },
 
   {"_LINK":"1-Libraries-and-layout" },
 
@@ -181,7 +209,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"None-SSS-002-Processor-in-the-loop-Support" },
 
-  {"_LINK":"d81a14f587214c23a4d5c127452e6941" },
+  {"_LINK":"e830c89cc81a4679bd5e112028e3cfbb" },
 
   {"_LINK":"1-PIL-requirements" },
 
@@ -207,7 +235,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"None-SSS-003-Automatic-XCP-Calibration-and-Measurement-Annex-A" },
 
-  {"_LINK":"1d184dea739c4a05a7d179ef34d438c5" },
+  {"_LINK":"603186366f8f4ec7807fb986974fdd74" },
 
   {"_LINK":"1-Scope" },
 
@@ -267,7 +295,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"None-TP-001-Dual-path-Verification-and-Acceptance-Tests" },
 
-  {"_LINK":"6c075fac6b2e4954875607963d8e17f0" },
+  {"_LINK":"b86f2991bf59461ab573f11a90ece79a" },
 
   {"_LINK":"1-SIL-tests" },
 
@@ -291,7 +319,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"3-PIL-tests" },
 
-  {"_LINK":"a9f04f8b2df04c18987b96b2cec31c73" },
+  {"_LINK":"88adba1671254f41b05b61320376b797" },
 
   {"UID":"PT-01","_LINK":"PT-01" },
 
@@ -321,7 +349,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"5-Annex-A-XCP-acceptance-tests" },
 
-  {"_LINK":"f811fb776fdf41bd8815907d7d0f8f9c" },
+  {"_LINK":"f5c4a7bdc9e148e6b4c338a9497b12f3" },
 
   {"UID":"AT-01","_LINK":"AT-01" },
 

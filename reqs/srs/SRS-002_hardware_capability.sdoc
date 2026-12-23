@@ -1,6 +1,6 @@
 [DOCUMENT]
 TITLE: SRS-002 MPC5744P Minimum Hardware Capability Matrix
-VERSION: 1.2
+VERSION: 1.3
 
 [TEXT]
 STATEMENT: >>>
@@ -255,5 +255,163 @@ After programming, the deployment tool shall verify the written image against th
 RELATIONS:
 - TYPE: Parent
   VALUE: HW-15
+
+[REQUIREMENT]
+UID: HW-01-1
+STATUS: Draft
+TAGS: derived
+TITLE: Register map checked against the device header
+STATEMENT: >>>
+Every peripheral base address and register offset used by the target HAL shall equal the module instance address and struct member offset in the NXP MPC5744P.h device header. A host test shall check each one and fail on any difference.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-01
+
+[REQUIREMENT]
+UID: HW-01-2
+STATUS: Draft
+TAGS: derived
+TITLE: Each driver routes its own pins
+STATEMENT: >>>
+Each peripheral initialization shall program the SIUL2 MSCR source, output and input buffer, analog switch and IMCR input select for the pads it uses, using values from the reference manual pin table. No driver shall rely on another module or on start-up code to route its pins.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-01
+
+[REQUIREMENT]
+UID: HW-01-3
+STATUS: Draft
+TAGS: derived
+TITLE: External interrupt pad and line pairs
+STATEMENT: >>>
+The External Interrupt block shall offer only the pad and REQ line pairs that the reference manual pin table lists. The HAL shall program IMCR[173+n] with the table's source select and reject any pair not in its table.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-01
+
+[REQUIREMENT]
+UID: HW-01-4
+STATUS: Draft
+TAGS: derived
+TITLE: Pin interlock
+STATEMENT: >>>
+Every block shall declare each pad it routes and the function it routes there. The build shall fail, in both paths, when two blocks route the same pad, unless both declare the identical function on the same peripheral instance. The error shall name the pad and both blocks.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-01
+
+[REQUIREMENT]
+UID: HW-01-5
+STATUS: Draft
+TAGS: derived
+TITLE: Pin and peripheral validation before code generation
+STATEMENT: >>>
+Before code generation, both paths shall validate every block's pad, peripheral instance, channel and setting against the device tables: the pad must offer the requested function, the channel must exist on the instance, the setting must be reachable from the configured clocks, and reserved resources (such as PIT_0 channel 0 and LINFlexD_0 for LIN) must not be used for anything else. Any failure shall stop the build with an error naming the block and the check.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-01
+- TYPE: Parent
+  VALUE: HW-12-1
+
+[REQUIREMENT]
+UID: HW-03-1
+STATUS: Draft
+TAGS: derived
+TITLE: ADC clock, calibration and analog pads
+STATEMENT: >>>
+The ADC clock shall be 80 MHz (auxiliary clock 0 divider 2 from PLL0). ADC initialization shall run the reference-manual calibration and set the analog switch of the selected pad. Only channels that exist on the selected ADC module shall be accepted.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-03
+
+[REQUIREMENT]
+UID: HW-04-2
+STATUS: Draft
+TAGS: derived
+TITLE: FlexPWM clock and frequency range
+STATEMENT: >>>
+FlexPWM shall count on the 160 MHz motor-control clock (auxiliary clock 0 divider 0 from PLL0). The FlexPWM Output block shall cover 1 Hz to 1 MHz using the prescaler, run channel A independently with zero deadtime, and route its output pad.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-04
+
+[REQUIREMENT]
+UID: HW-05-1
+STATUS: Draft
+TAGS: derived
+TITLE: Base-rate PIT channel reserved
+STATEMENT: >>>
+PIT_0 channel 0 drives the base-rate tick and shall not be offered by the PIT Counter block. Initializing another PIT channel shall not change the PIT debug-freeze setting.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-05
+
+[REQUIREMENT]
+UID: HW-06-1
+STATUS: Draft
+TAGS: derived
+TITLE: CAN bit rate and ID type selection
+STATEMENT: >>>
+CAN blocks shall select the bit rate from a list that includes 1 Mbit/s and the ID type (standard or extended) from a list. Every listed bit rate shall produce valid bit timing from the CAN protocol clock. Receive filters shall be written while the module is in Freeze mode, before it joins the bus.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-06
+
+[REQUIREMENT]
+UID: HW-07-1
+STATUS: Draft
+TAGS: derived
+TITLE: LINFlexD instance roles
+STATEMENT: >>>
+LINFlexD_0 (PB2/PB3) shall be used only for LIN. LINFlexD_1 (PD9/PD12) shall be the PC serial link used by UART blocks, XCP on UART and PIL by default. A LIN master frame shall use a break of at least 13 bits.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-07
+
+[REQUIREMENT]
+UID: HW-09-1
+STATUS: Draft
+TAGS: derived
+TITLE: SENT receive
+STATEMENT: >>>
+The SENT Receive block shall configure the SRX channel tick prescaler and input pin, read the fast-message data and CRC registers, and clear the ready flag after each read.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-09
+
+[REQUIREMENT]
+UID: HW-10-1
+STATUS: Draft
+TAGS: derived
+TITLE: Temperature sensor conversion
+STATEMENT: >>>
+The Temperature Sensor block shall compute temperature with the reference-manual method from the TSENS and bandgap conversions and the factory calibration constants.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-10
+
+[REQUIREMENT]
+UID: HW-13-2
+STATUS: Draft
+TAGS: derived
+TITLE: Watchdog timeout resets the device
+STATEMENT: >>>
+When the Watchdog block is used, its initialization shall configure the FCCU reaction to NCF[14] as a functional reset, so a watchdog timeout resets the device.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-13
 
 [[/SECTION]]
