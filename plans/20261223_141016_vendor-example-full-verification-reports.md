@@ -54,13 +54,26 @@ time-tagged checks after a GDB probe use their own time base.
 - [x] Save this plan to `plans/` and commit it.
 - [x] Add `session.py`: lockstep QEMU with SIL drive/sample, lldb gdb-remote probes, cansend and
       candump capture on a quiet vcanN (replaces the planned qemu_run, can_io and gdb_probe).
-- [ ] Add `xcp_probe.py` (deferred to the first XCP-enabled vendor example; no basics example has an XCP slave) (pyxcp connect, DAQ, upload, download from the A2L).
+- [x] Add `xcp_link.py` (pyxcp master stepped in machine time) and the xcp_* probe ops in verify.py (pyxcp connect, DAQ, upload, download from the A2L).
 - [x] Add `verify.py` (run verify.json on both ELFs, write results.json).
 - [x] Add `report.py` (HTML report with plots, snippets and DFMEA).
 - [x] Write verify.json for each of the 7 basics examples.
 - [x] Run the 7 basics, commit reports under `docs/vendor/basics/`, link them from the index.
 - [x] Record the DFMEA items that need model changes (for example no CHARACTERISTIC in any
       basics A2L, so XCP calibration has nothing to tune yet).
+
+## XCP examples (user: "Start XCP examples", 2026-12-23)
+
+No Path B remake exists yet for the XCP vendor examples, so each one is remade first. MATLAB only
+generates code; the ELF and its A2L (xcp-a2l post-build) are built with CMake outside MATLAB.
+The remake keeps the vendor's A2L names as exported globals, its CAN identifiers (CRO 0x7E0,
+DTO 0x7E1, 500 kbit/s) and its 10 ms DAQ event, so one probe spec addresses both ELFs.
+
+- [ ] Remake applications/LED_Blink_XCP_MPC5744P as LED_Blink_XCP_MPC5744P_coder.
+- [ ] Verify and report LED_Blink_XCP_MPC5744P (XCP DAQ, XCP calibration with SIL and GDB checks).
+- [ ] Remake, verify and report FreeRTOS_XCP_MPC5744P.
+- [ ] Remake, verify and report Turn_Signal_MPC5744P.
+- [ ] Remake, verify and report Fault_Manager_MPC5744P.
 
 ## Basics results (2026-12-23)
 
