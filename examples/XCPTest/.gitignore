@@ -1,0 +1,12 @@
+# Build output of slbuild('XCPTest'). The generated .c/.h, makefile
+# and CMake files in XCPTest_grt_rtw/ are tracked; the rest is not.
+*.elf
+*.a2l
+XCPTest_grt_rtw/*.o
+XCPTest_grt_rtw/*.mat
+XCPTest_grt_rtw/*.dmr
+XCPTest_grt_rtw/*.tmw
+XCPTest_grt_rtw/html/
+XCPTest_grt_rtw/tmwinternal/
+# Simulation build of the MATLAB Function blocks (harness and sim runs).
+*_cgxe.mexa64

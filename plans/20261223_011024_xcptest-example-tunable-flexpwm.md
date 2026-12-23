@@ -58,6 +58,17 @@ Measurements: `sineOut`, `sinePhase`, `heartbeat`, `pwm0Status`, `pwm1Status`, `
 Calibrations: `sineFreqHz`, `sineAmp`, `redLedOn`, `greenLedOn`, `blueLedOn`, `pwm0FreqHz`, `pwm0Duty`,
 `pwm1FreqHz`, `pwm1Duty`, `pwm2FreqHz`, `pwm2Duty`.
 
+## Results (2026-12-23)
+
+- `slbuild('XCPTest')` (GRT, FreeRTOS, LLVM PowerPC VLE toolchain) generated code, linked
+  `XCPTest.elf`, and `xcp-a2l` wrote `XCPTest.a2l` with all 11 calibrations and 6 measurements.
+- `tXcpTest` 9/9 pass. Shared host tests `make test-regs test-hal ppc` pass.
+- XCP on UART is on LINFlexD_1 (OpenSDA, PD9/PD12), not LINFlexD_0: requirement HW-07-1 from the
+  parallel HAL plan makes LINFlexD_0 LIN only.
+- The FlexPWM HAL went into 21f5539 (committed by the parallel HAL session from the shared tree).
+- Open: no hardware run. The 160 MHz FlexPWM clock and buffered PRSC are taken from HW-04-2 and the
+  RM without a scope check. HW-04-2's 1 Hz floor is not reachable with PRSC <= 7 (about 19 Hz).
+
 ## TODO
 
 - [x] Save this plan to `plans/` (own commit)
@@ -72,4 +83,4 @@ Calibrations: `sineFreqHz`, `sineAmp`, `redLedOn`, `greenLedOn`, `blueLedOn`, `p
 - [x] XCP setup files in `examples/XCPTest/xcp/`
 - [x] `examples/XCPTest/TEST_PLAN.md`
 - [x] `examples/XCPTest/tXcpTest.m`
-- [ ] Generate the model, generate GRT code and compile, run the harness, record results
+- [x] Generate the model, generate GRT code and compile, run the harness, record results
