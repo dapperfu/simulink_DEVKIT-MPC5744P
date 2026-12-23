@@ -182,7 +182,7 @@ def xcp_op(s: Session, op: dict[str, Any]) -> tuple[bool, Any, str]:
     if kind == "xcp_daq":
         samples = s.xcp.daq(op["ms"])
         changes = [[k, smp[k]] for prev, smp in zip(samples, samples[1:])
-                   for k in smp if k != "t_ms" and smp[k] != prev[k]]
+                   for k in sorted(smp) if k != "t_ms" and smp[k] != prev[k]]
         ok = bool(samples)
         for name, want in op.get("expect_changes", {}).items():
             n = sum(1 for c in changes if c[0] == name)
@@ -211,6 +211,13 @@ def run_op(s: Session, op: dict[str, Any]) -> tuple[bool, Any, str]:
         return True, None, f"cansend {op['can_id']}#{op['data']}"
     if kind.startswith("xcp_"):
         return xcp_op(s, op)
+    if kind == "sil_count":
+        s.step_to(s.now_ms + 1)  # let a debugger go first: the window starts where the machine runs
+        t0 = s.now_ms
+        s.step_to(t0 + op["ms"])
+        n = sum(1 for e in s.edges.get(op["id"], []) if t0 <= e[0] < s.now_ms and e[2] == "mcu")
+        lo, hi = op.get("expect", [0, 10**9])
+        return lo <= n <= hi, n, f"{n} firmware edges on {op['id']} from {t0:.1f} to {s.now_ms:.1f} ms"
     if kind == "can_expect":
         start, want = getattr(s, "can_cursor", len(s.frames)), int(op["can_id"], 16)
         if s.dbg is not None:
