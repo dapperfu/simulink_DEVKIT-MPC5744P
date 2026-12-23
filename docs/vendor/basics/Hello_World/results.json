@@ -1,0 +1,417 @@
+{
+ "example": "basics/Hello_World",
+ "spec": {
+  "example": "basics/Hello_World",
+  "vendor_elf": "$VENDOR/examples/basics/Hello_World/Hello_World.elf",
+  "model_elf": "examples/vendor/basics/Hello_World_coder/Hello_World_coder.elf",
+  "can": false,
+  "summary": "The red LED on and PB6 switched to CLKOUT0 = IRC / 10 at 16 MHz IRC.",
+  "timing": {
+   "ms": 1000,
+   "tol_ms": 2.0,
+   "settle_ms": 5.0,
+   "can_compare": false,
+   "nets": [
+    "net:LED_RED",
+    "net:PB6"
+   ],
+   "about": "No input is read; the stimulus is empty and the checks are the clock and pin setup.",
+   "steps": []
+  },
+  "probes": [
+   {
+    "id": "clock-setup",
+    "t_ms": 500,
+    "same": true,
+    "method": "GDB read, both ELFs",
+    "what": "System clock, CLKOUT0 source and divider and PB6 mux are the same: MC_CGM.SC_SS, MC_CGM.AC6_SC, MC_CGM.AC6_DC0, MC_ME.GS, SIUL2.MSCR[PB6]",
+    "ops": [
+     {
+      "op": "lldb",
+      "commands": [
+       "memory read -s 4 -c 1 -f x 0xFFFB07E4",
+       "memory read -s 4 -c 1 -f x 0xFFFB08C0",
+       "memory read -s 4 -c 1 -f x 0xFFFB08C8",
+       "memory read -s 4 -c 1 -f x 0xFFFB8000",
+       "memory read -s 4 -c 1 -f x 0xFFFC0298"
+      ],
+      "capture_all": "0x[0-9a-f]{8}: (0x[0-9a-f]{8})"
+     }
+    ]
+   },
+   {
+    "id": "gdb-gpio-red-to-sil",
+    "t_ms": 600,
+    "same": true,
+    "method": "GDB write, SIL verify",
+    "what": "Writing the SIUL2 GPDO byte of PC11 with the debugger moves net:LED_RED at the pad as the SIL harness samples it, both levels",
+    "ops": [
+     {
+      "op": "lldb",
+      "commands": [
+       "memory write -s 1 0xFFFC132B 1",
+       "memory read -s 1 -c 1 -f x 0xFFFC132B"
+      ],
+      "expect": [
+       "0xfffc132b: 0x01"
+      ]
+     },
+     {
+      "op": "sample",
+      "id": "net:LED_RED",
+      "expect": "high"
+     },
+     {
+      "op": "lldb",
+      "commands": [
+       "memory write -s 1 0xFFFC132B 0",
+       "memory read -s 1 -c 1 -f x 0xFFFC132B"
+      ],
+      "expect": [
+       "0xfffc132b: 0x00"
+      ]
+     },
+     {
+      "op": "sample",
+      "id": "net:LED_RED",
+      "expect": "low"
+     }
+    ]
+   },
+   {
+    "id": "sil-and-gdb-agree-red",
+    "t_ms": 800,
+    "same": true,
+    "method": "SIL read, GDB read",
+    "what": "The net:LED_RED level the SIL harness samples and the PC11 GPDO byte the debugger reads are the same on both ELFs",
+    "ops": [
+     {
+      "op": "sample",
+      "id": "net:LED_RED"
+     },
+     {
+      "op": "lldb",
+      "commands": [
+       "memory read -s 1 -c 1 -f x 0xFFFC132B"
+      ],
+      "capture": "0xfffc132b: (0x0[01])"
+     }
+    ]
+   }
+  ],
+  "not_verifiable": [
+   {
+    "item": "XCP measurement and calibration",
+    "reason": "Neither the vendor C ELF nor the model ELF contains an XCP slave, and the model A2L has no CHARACTERISTIC (plan decision 13)."
+   },
+   {
+    "item": "CLKOUT0 frequency on PB6",
+    "reason": "QEMU switches PB6 to CLKOUT0 but does not model the clock output frequency (B2); the divider and source registers are compared instead."
+   }
+  ]
+ },
+ "elfs": {
+  "vendor": "/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World/Hello_World.elf",
+  "model": "/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_coder/Hello_World_coder.elf"
+ },
+ "checks": [
+  {
+   "id": "edges:net:LED_RED",
+   "what": "Firmware edges on net:LED_RED match within 2.0 ms",
+   "method": "SIL",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      0.17536,
+      "low"
+     ]
+    ],
+    "model": [
+     [
+      1.311008,
+      "high"
+     ],
+     [
+      1.520672,
+      "low"
+     ]
+    ],
+    "counts": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "id": "edges:net:PB6",
+   "what": "Firmware edges on net:PB6 match within 2.0 ms",
+   "method": "SIL",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      0.175664,
+      "periph"
+     ]
+    ],
+    "model": [
+     [
+      1.309936,
+      "periph"
+     ]
+    ],
+    "counts": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "probe:clock-setup",
+   "what": "System clock, CLKOUT0 source and divider and PB6 mux are the same: MC_CGM.SC_SS, MC_CGM.AC6_SC, MC_CGM.AC6_DC0, MC_ME.GS, SIUL2.MSCR[PB6]",
+   "method": "GDB read, both ELFs",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory read -s 4 -c 1 -f x 0xFFFB07E4",
+        "memory read -s 4 -c 1 -f x 0xFFFB08C0",
+        "memory read -s 4 -c 1 -f x 0xFFFB08C8",
+        "memory read -s 4 -c 1 -f x 0xFFFB8000",
+        "memory read -s 4 -c 1 -f x 0xFFFC0298"
+       ],
+       "capture_all": "0x[0-9a-f]{8}: (0x[0-9a-f]{8})"
+      },
+      "pass": true,
+      "value": [
+       "0x00000000",
+       "0x00000000",
+       "0x80090000",
+       "0x00000000",
+       "0x02000001"
+      ],
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World/Hello_World.elf\nno target \u2502 Parsing symbol table: Hello_World.elf                               no target                                                                       no target \u2502 Locating external symbol file: Hello_World.elf                      no target                                                                       no target \u2502 Locating external symbol file: Hello_World.elf                      no target                                                                       no target \u2502 Locating external symbol file: Hello_World.elf                      no target                                                                       no target \u2502 [0/26] Manually indexing DWARF: Hello_World.elf                     no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World/Hello_World.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:45919\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB07E4\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01002bb0 Hello_World.elf`main at HelloWorld.c:85:13\n   82  \t\tclock_out_FIRC();           /* Pad PB6 = CLOCKOUT = FIRC / 10 */\n   83  \t\n   84  \t\tfor(;;) {\t   \n-> 85  \t\t   \tcounter++;\n    \t\t   \t       ^\n   86  \t\t}\n   87  \t\t\n   88  \t\treturn 0;\nHello_World.elf \u2502 HelloWorld.c:85:13 \u2502 signal SIGTRAP                           0xfffb07e4: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB08C0\n0xfffb08c0: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB08C8\n0xfffb08c8: 0x80090000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB8000\n0xfffb8000: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC0298\n0xfffc0298: 0x02000001\n",
+      "t_ms": 500.0
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory read -s 4 -c 1 -f x 0xFFFB07E4",
+        "memory read -s 4 -c 1 -f x 0xFFFB08C0",
+        "memory read -s 4 -c 1 -f x 0xFFFB08C8",
+        "memory read -s 4 -c 1 -f x 0xFFFB8000",
+        "memory read -s 4 -c 1 -f x 0xFFFC0298"
+       ],
+       "capture_all": "0x[0-9a-f]{8}: (0x[0-9a-f]{8})"
+      },
+      "pass": true,
+      "value": [
+       "0x00000000",
+       "0x00000000",
+       "0x80090000",
+       "0x00000000",
+       "0x02000001"
+      ],
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\n\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_coder/Hello_World_coder.elf\nno target \u2502 Parsing symbol table: Hello_World_coder.elf                         no target                                                                       no target \u2502 Locating external symbol file: Hello_World_coder.elf                no target                                                                       no target \u2502 Locating external symbol file: Hello_World_coder.elf                no target                                                                       no target \u2502 Locating external symbol file: Hello_World_coder.elf                no target                                                                       no target \u2502 [0/70] Manually indexing DWARF: Hello_World_coder.elf               no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_coder/Hello_World_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:49133\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB07E4\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003a42 Hello_World_coder.elf`prvTaskCheckFreeStackSpace(pucStackByte=<unavailable>) at tasks.c:6368:16 [opt] [inlined]\n   6365\t    {\n   6366\t        configSTACK_DEPTH_TYPE uxCount = 0U;\n   6367\t\n-> 6368\t        while( *pucStackByte == ( uint8_t ) tskSTACK_FILL_BYTE )\n    \t               ^\n   6369\t        {\n   6370\t            pucStackByte -= portSTACK_GROWTH;\n   6371\t            uxCount++;\nHello_World_coder.elf \u2502 tasks.c:6368:16 \u2502 signal SIGTRAP                        warning: Hello_World_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHello_World_coder.elf \u2502 tasks.c:6368:16 \u2502 signal SIGTRAP                        0xfffb07e4: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB08C0\n0xfffb08c0: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB08C8\n0xfffb08c8: 0x80090000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB8000\n0xfffb8000: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC0298\n0xfffc0298: 0x02000001\n",
+      "t_ms": 500.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "probe:gdb-gpio-red-to-sil",
+   "what": "Writing the SIUL2 GPDO byte of PC11 with the debugger moves net:LED_RED at the pad as the SIL harness samples it, both levels",
+   "method": "GDB write, SIL verify",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory write -s 1 0xFFFC132B 1",
+        "memory read -s 1 -c 1 -f x 0xFFFC132B"
+       ],
+       "expect": [
+        "0xfffc132b: 0x01"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\n\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World/Hello_World.elf\nno target \u2502 Parsing symbol table: Hello_World.elf                               no target                                                                       no target \u2502 Locating external symbol file: Hello_World.elf                      no target                                                                       no target \u2502 Locating external symbol file: Hello_World.elf                      no target                                                                       no target \u2502 Locating external symbol file: Hello_World.elf                      no target                                                                       no target \u2502 [0/26] Manually indexing DWARF: Hello_World.elf                     no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World/Hello_World.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:45919\n(lldb) memory write -s 1 0xFFFC132B 1\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01002bac Hello_World.elf`main at HelloWorld.c:85:13\n   82  \t\tclock_out_FIRC();           /* Pad PB6 = CLOCKOUT = FIRC / 10 */\n   83  \t\n   84  \t\tfor(;;) {\t   \n-> 85  \t\t   \tcounter++;\n    \t\t   \t       ^\n   86  \t\t}\n   87  \t\t\n   88  \t\treturn 0;\nHello_World.elf \u2502 HelloWorld.c:85:13 \u2502 signal SIGTRAP                           (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x01\n",
+      "t_ms": 600.92176
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_RED",
+       "expect": "high"
+      },
+      "pass": true,
+      "value": "high",
+      "evidence": "sample net:LED_RED = high (uv 3300000)",
+      "t_ms": 600.92176
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory write -s 1 0xFFFC132B 0",
+        "memory read -s 1 -c 1 -f x 0xFFFC132B"
+       ],
+       "expect": [
+        "0xfffc132b: 0x00"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) memory write -s 1 0xFFFC132B 0\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x00\n",
+      "t_ms": 600.92176
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_RED",
+       "expect": "low"
+      },
+      "pass": true,
+      "value": "low",
+      "evidence": "sample net:LED_RED = low (uv 0)",
+      "t_ms": 600.92176
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory write -s 1 0xFFFC132B 1",
+        "memory read -s 1 -c 1 -f x 0xFFFC132B"
+       ],
+       "expect": [
+        "0xfffc132b: 0x01"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_coder/Hello_World_coder.elf\nno target \u2502 Parsing symbol table: Hello_World_coder.elf                         no target                                                                       no target \u2502 Locating external symbol file: Hello_World_coder.elf                no target                                                                       no target \u2502 Locating external symbol file: Hello_World_coder.elf                no target                                                                       no target \u2502 Locating external symbol file: Hello_World_coder.elf                no target                                                                       no target \u2502 [0/70] Manually indexing DWARF: Hello_World_coder.elf               no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_coder/Hello_World_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:49133\n(lldb) memory write -s 1 0xFFFC132B 1\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003a42 Hello_World_coder.elf`prvTaskCheckFreeStackSpace(pucStackByte=<unavailable>) at tasks.c:6368:16 [opt] [inlined]\n   6365\t    {\n   6366\t        configSTACK_DEPTH_TYPE uxCount = 0U;\n   6367\t\n-> 6368\t        while( *pucStackByte == ( uint8_t ) tskSTACK_FILL_BYTE )\n    \t               ^\n   6369\t        {\n   6370\t            pucStackByte -= portSTACK_GROWTH;\n   6371\t            uxCount++;\nHello_World_coder.elf \u2502 tasks.c:6368:16 \u2502 signal SIGTRAP                        warning: Hello_World_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHello_World_coder.elf \u2502 tasks.c:6368:16 \u2502 signal SIGTRAP                        (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x01\n",
+      "t_ms": 725.993712
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_RED",
+       "expect": "high"
+      },
+      "pass": true,
+      "value": "high",
+      "evidence": "sample net:LED_RED = high (uv 3300000)",
+      "t_ms": 725.993712
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory write -s 1 0xFFFC132B 0",
+        "memory read -s 1 -c 1 -f x 0xFFFC132B"
+       ],
+       "expect": [
+        "0xfffc132b: 0x00"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) memory write -s 1 0xFFFC132B 0\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x00\n",
+      "t_ms": 725.993712
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_RED",
+       "expect": "low"
+      },
+      "pass": true,
+      "value": "low",
+      "evidence": "sample net:LED_RED = low (uv 0)",
+      "t_ms": 725.993712
+     }
+    ]
+   }
+  },
+  {
+   "id": "probe:sil-and-gdb-agree-red",
+   "what": "The net:LED_RED level the SIL harness samples and the PC11 GPDO byte the debugger reads are the same on both ELFs",
+   "method": "SIL read, GDB read",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_RED"
+      },
+      "pass": true,
+      "value": "low",
+      "evidence": "sample net:LED_RED = low (uv 0)",
+      "t_ms": 800.940512
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory read -s 1 -c 1 -f x 0xFFFC132B"
+       ],
+       "capture": "0xfffc132b: (0x0[01])"
+      },
+      "pass": true,
+      "value": "0x00",
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World/Hello_World.elf\nno target \u2502 Parsing symbol table: Hello_World.elf                               no target                                                                       no target \u2502 Locating external symbol file: Hello_World.elf                      no target                                                                       no target \u2502 Locating external symbol file: Hello_World.elf                      no target                                                                       no target \u2502 Locating external symbol file: Hello_World.elf                      no target                                                                       no target \u2502 [0/26] Manually indexing DWARF: Hello_World.elf                     no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World/Hello_World.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:45919\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01002bac Hello_World.elf`main at HelloWorld.c:85:13\n   82  \t\tclock_out_FIRC();           /* Pad PB6 = CLOCKOUT = FIRC / 10 */\n   83  \t\n   84  \t\tfor(;;) {\t   \n-> 85  \t\t   \tcounter++;\n    \t\t   \t       ^\n   86  \t\t}\n   87  \t\t\n   88  \t\treturn 0;\nHello_World.elf \u2502 HelloWorld.c:85:13 \u2502 signal SIGTRAP                           0xfffc132b: 0x00\n",
+      "t_ms": 800.940512
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_RED"
+      },
+      "pass": true,
+      "value": "low",
+      "evidence": "sample net:LED_RED = low (uv 0)",
+      "t_ms": 997.593712
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory read -s 1 -c 1 -f x 0xFFFC132B"
+       ],
+       "capture": "0xfffc132b: (0x0[01])"
+      },
+      "pass": true,
+      "value": "0x00",
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_coder/Hello_World_coder.elf\nno target \u2502 Parsing symbol table: Hello_World_coder.elf                         no target                                                                       no target \u2502 Locating external symbol file: Hello_World_coder.elf                no target                                                                       no target \u2502 Locating external symbol file: Hello_World_coder.elf                no target                                                                       no target \u2502 Locating external symbol file: Hello_World_coder.elf                no target                                                                       no target \u2502 [0/70] Manually indexing DWARF: Hello_World_coder.elf               no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_coder/Hello_World_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:49133\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003a42 Hello_World_coder.elf`prvTaskCheckFreeStackSpace(pucStackByte=<unavailable>) at tasks.c:6368:16 [opt] [inlined]\n   6365\t    {\n   6366\t        configSTACK_DEPTH_TYPE uxCount = 0U;\n   6367\t\n-> 6368\t        while( *pucStackByte == ( uint8_t ) tskSTACK_FILL_BYTE )\n    \t               ^\n   6369\t        {\n   6370\t            pucStackByte -= portSTACK_GROWTH;\n   6371\t            uxCount++;\nHello_World_coder.elf \u2502 tasks.c:6368:16 \u2502 signal SIGTRAP                        warning: Hello_World_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHello_World_coder.elf \u2502 tasks.c:6368:16 \u2502 signal SIGTRAP                        0xfffc132b: 0x00\n",
+      "t_ms": 997.593712
+     }
+    ]
+   }
+  }
+ ],
+ "can_stats": {
+  "vendor": null,
+  "model": null
+ },
+ "pass": true
+}
