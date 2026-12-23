@@ -1,0 +1,284 @@
+{
+ "example": "applications/LED_Blink_XCP_MPC5744P",
+ "vendor_elf": "$VENDOR/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf",
+ "model_elf": "examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf",
+ "can": true,
+ "summary": "The RGB LED colours blink at red 250, green 500 and blue 1000 ms from six RAM calibrations an XCP master can change (rates and enables); SW1, SW2 (debounced over three 10 ms samples) and the potentiometer are XCP measurements; XCP on FlexCAN_0, CRO 0x7E0, DTO 0x7E1, 500 kbit/s, DAQ event every 10 ms.",
+ "timing": {
+  "ms": 3000,
+  "tol_ms": 2.0,
+  "settle_ms": 5.0,
+  "can_compare": false,
+  "nets": [
+   "net:LED_RED",
+   "net:LED_GREEN",
+   "net:LED_BLUE"
+  ],
+  "about": "No XCP master during the timing run: the default rates must give the same LED edges. SW1/SW2 presses and an RV1 sweep must not disturb them.",
+  "steps": [
+   {
+    "t_ms": 0,
+    "drive": "part:RV1",
+    "value": 0
+   },
+   {
+    "t_ms": 700,
+    "drive": "part:SW1",
+    "value": 1
+   },
+   {
+    "t_ms": 900,
+    "drive": "part:SW1",
+    "value": 0
+   },
+   {
+    "t_ms": 1300,
+    "drive": "part:SW2",
+    "value": 1
+   },
+   {
+    "t_ms": 1320,
+    "drive": "part:SW2",
+    "value": 0
+   },
+   {
+    "t_ms": 1800,
+    "drive": "part:RV1",
+    "value": 4095
+   },
+   {
+    "t_ms": 2300,
+    "drive": "part:RV1",
+    "value": 1500
+   }
+  ]
+ },
+ "probes": [
+  {
+   "id": "xcp-defaults",
+   "t_ms": 200,
+   "same": true,
+   "method": "XCP upload",
+   "what": "XCP CONNECT on 0x7E0/0x7E1 and SHORT_UPLOAD of the six calibrations give the vendor defaults: rates 250, 500, 1000 and all enabled",
+   "ops": [
+    {
+     "op": "xcp_connect",
+     "cro": "7E0",
+     "dto": "7E1",
+     "daq": [
+      "red_led",
+      "green_led",
+      "blue_led",
+      "button1",
+      "button2",
+      "potentiometer"
+     ],
+     "vendor": {
+      "a2l": "$VENDOR/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.a2l"
+     },
+     "model": {
+      "a2l": "examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.a2l"
+     }
+    },
+    {
+     "op": "xcp_upload",
+     "name": "red_rate",
+     "expect": 250
+    },
+    {
+     "op": "xcp_upload",
+     "name": "green_rate",
+     "expect": 500
+    },
+    {
+     "op": "xcp_upload",
+     "name": "blue_rate",
+     "expect": 1000
+    },
+    {
+     "op": "xcp_upload",
+     "name": "red_enabled",
+     "expect": 1
+    },
+    {
+     "op": "xcp_upload",
+     "name": "green_enabled",
+     "expect": 1
+    },
+    {
+     "op": "xcp_upload",
+     "name": "blue_enabled",
+     "expect": 1
+    }
+   ]
+  },
+  {
+   "id": "xcp-daq-inputs",
+   "t_ms": 300,
+   "same": true,
+   "method": "SIL drive, XCP DAQ",
+   "what": "A DAQ list on the 10 ms event records the LEDs, SW1 and SW2 (a 20 ms SW2 glitch must be filtered, a held SW1 press must pass the three-sample debounce) and RV1 at 2000: the same sequence of changes on both ELFs",
+   "ops": [
+    {
+     "op": "drive",
+     "id": "part:RV1",
+     "value": 2000
+    },
+    {
+     "op": "drive",
+     "id": "part:SW1",
+     "value": 1
+    },
+    {
+     "op": "xcp_daq",
+     "ms": 200
+    },
+    {
+     "op": "drive",
+     "id": "part:SW1",
+     "value": 0
+    },
+    {
+     "op": "drive",
+     "id": "part:SW2",
+     "value": 1
+    },
+    {
+     "op": "wait",
+     "ms": 20
+    },
+    {
+     "op": "drive",
+     "id": "part:SW2",
+     "value": 0
+    },
+    {
+     "op": "xcp_daq",
+     "ms": 1100,
+     "expect_changes": {
+      "button2": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "xcp-cal-red-rate",
+   "t_ms": 1800,
+   "same": true,
+   "method": "XCP write, GDB and SIL verify",
+   "what": "red_rate written as 100 over XCP reads back 100 through XCP and the debugger, and the SIL harness counts a red LED edge every 100 ms (5 to 7 in 600 ms)",
+   "ops": [
+    {
+     "op": "xcp_download",
+     "name": "red_rate",
+     "value": 100
+    },
+    {
+     "op": "xcp_upload",
+     "name": "red_rate",
+     "expect": 100
+    },
+    {
+     "op": "lldb",
+     "commands": [
+      "target variable red_rate"
+     ],
+     "expect": [
+      "red_rate = 100\\b"
+     ]
+    },
+    {
+     "op": "sil_count",
+     "id": "net:LED_RED",
+     "ms": 600,
+     "expect": [
+      5,
+      7
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gdb-cal-green-enable",
+   "t_ms": 2600,
+   "same": true,
+   "method": "GDB write, XCP and SIL verify",
+   "what": "green_enabled cleared with the debugger reads 0 over XCP, the green LED stays off (pad high, no edge in 300 ms), and set again over XCP it reads 1 with the debugger",
+   "ops": [
+    {
+     "op": "lldb",
+     "commands": [
+      "expression green_enabled = 0",
+      "target variable green_enabled"
+     ]
+    },
+    {
+     "op": "xcp_upload",
+     "name": "green_enabled",
+     "expect": 0
+    },
+    {
+     "op": "sil_count",
+     "id": "net:LED_GREEN",
+     "ms": 300,
+     "expect": [
+      0,
+      0
+     ]
+    },
+    {
+     "op": "sample",
+     "id": "net:LED_GREEN",
+     "expect": "high"
+    },
+    {
+     "op": "xcp_download",
+     "name": "green_enabled",
+     "value": 1
+    },
+    {
+     "op": "wait",
+     "ms": 5
+    },
+    {
+     "op": "lldb",
+     "commands": [
+      "target variable green_enabled"
+     ],
+     "expect": [
+      "green_enabled = (true|1|'\\\\x01')"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "xcp-rate-zero",
+   "t_ms": 3200,
+   "same": true,
+   "method": "XCP write, SIL verify",
+   "what": "blue_rate written as 0 is taken as 1: the SIL harness counts a blue LED edge every millisecond (45 to 51 in 50 ms)",
+   "ops": [
+    {
+     "op": "xcp_download",
+     "name": "blue_rate",
+     "value": 0
+    },
+    {
+     "op": "sil_count",
+     "id": "net:LED_BLUE",
+     "ms": 50,
+     "expect": [
+      45,
+      51
+     ]
+    }
+   ]
+  }
+ ],
+ "not_verifiable": [
+  {
+   "item": "CAN bit timing at 500 kbit/s",
+   "reason": "QEMU's FlexCAN passes frames to SocketCAN without bit timing."
+  }
+ ]
+}
