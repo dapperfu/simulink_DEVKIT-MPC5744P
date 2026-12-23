@@ -89,7 +89,7 @@ the vendor's. Stimulus edges are dropped; board reactions (switches, LEDs behind
 <h3>Limits</h3>
 <p>Needs the Clock Config block at 16 MHz IRC with CLKOUT0 = IRC / 10. The CLKOUT0 frequency itself is not modelled by QEMU (B2), and the vendor ELF stalls at 0x00000060 under the installed QEMU, so the vendor side cannot be recorded until that is fixed.</p>
 <h3>Full verification report</h3>
-<p><a href="Hello_World/report.html">PASS: 5 of 5 checks</a> (SIL, debugger and CAN round trips on both ELFs).</p>
+<p><a href="Hello_World/report.html">FAIL: 4 of 5 checks</a> (SIL, debugger and CAN round trips on both ELFs).</p>
 <h3>Result</h3>
 <p>Model only, 2026-12-23: on QEMU the red LED comes on and PB6 switches to CLKOUT0. No pair yet (vendor ELF stalls at 0x00000060).</p>
 <h3>Shared stimulus</h3>
