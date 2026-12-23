@@ -35,7 +35,7 @@ RT      := $(DK_SHARED)/runtime
 DK_RT_SRCS := $(addprefix $(BSP)/src/,flashrchw.c intc_SW_mode_isr_vectors_MPC5744P.c \
                 MPC57xx__Interrupt_Init.c mode_entry.c Vector.c) $(RT)/dk_rt_board.c
 DK_RT_ASM  := $(BSP)/src/startup.S
-DK_RT_INCS := $(BSP)/include $(RT) $(DK_SHARED)/xcp/c/xcp-c \
+DK_RT_INCS := $(BSP)/include $(RT) $(DK_SHARED)/drivers/include $(DK_SHARED)/xcp/c/xcp-c \
               $(DK_EWL_SRC)/EWL_C/include $(DK_EWL_SRC)/EWL_C/include/pa
 DK_RT_DEFS := MPC574xP __PPC_EABI__
 

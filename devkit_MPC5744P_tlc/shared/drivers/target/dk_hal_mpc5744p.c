@@ -15,6 +15,7 @@
  * Verification: PENDING
  */
 #include "dk_hal.h"
+#include "dk_clock.h"
 #include "dk_mpc5744p_regs.h"
 #include "dk_pins_gen.h"
 #include "dk_adc_gen.h"
