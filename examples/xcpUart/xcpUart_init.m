@@ -30,6 +30,7 @@ end
 
 % name, data type, description (XCP measurements)
 signals = {
+    'sinePhase', 'single', 'Sine phase, 0..2*pi (rad)'
     'sineOut', 'single', 'sineAmp * sin(2*pi*sineFreqHz*t)'
     'counter', 'uint8',  'Counter, +1 per second, wraps 255 to 0'
     };

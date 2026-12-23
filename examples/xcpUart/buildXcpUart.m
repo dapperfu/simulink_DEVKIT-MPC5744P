@@ -130,6 +130,7 @@ wire(a, 'PhaseStep/1', 'Sin/1');
 wire(a, 'Sin/1', 'Scale/1');
 wire(a, 'Amp/1', 'Scale/2');
 wire(a, 'Scale/1', 'Out1/1');
+testPoint(a, 'PhaseStep', 1, 'sinePhase');
 testPoint(a, 'Scale', 1, 'sineOut');
 end
 function fitAll(m)
