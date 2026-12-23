@@ -3,7 +3,7 @@
  * Rationale: SCK = f_DSPI / PBR / BR (CTAR.DBR = 0). Only an exact rate is accepted, so the rate a
  *            model asks for is the rate on the wire; the DSPI Config block lists only rates this
  *            search finds (HW-01-7). The smallest PBR that divides exactly is kept.
- * Assumptions: f_DSPI = PBRIDGE clock, 40 MHz (DK_CLK_SPI_HZ, RM Table 2-27).
+ * Assumptions: f_DSPI = PBRIDGE clock (DK_CLK_SPI_HZ, RM Table 2-27): 40 MHz, 8 MHz at 16 MHz IRC.
  * Reference: Req: HW-01-7, plans/20261223_003204_hal-peripheral-audit-fixes.md
  * Reference: MPC5744PRM Rev 6.1, chapter 49 (DSPI), CTAR PBR and BR fields
  */
@@ -13,7 +13,8 @@
 #include <stdint.h>
 
 #ifndef DK_CLK_SPI_HZ
-#define DK_CLK_SPI_HZ 40000000UL
+#include "dk_clock.h"
+#define DK_CLK_SPI_HZ DK_CLK_PBRIDGE_HZ   /* 40 MHz, or 8 MHz at 16 MHz IRC (HW-12-2) */
 #endif
 
 /* Returns 1 and the CTAR PBR code (0..3) and BR code (0..15) when baud is exact, else 0. */

@@ -100,7 +100,7 @@ static const uint8_t dk_cfg_spi_used[4] = { DK_CFG_SPI0_USED, DK_CFG_SPI1_USED, 
 #ifndef DK_CFG_SPI3_BAUD
 #define DK_CFG_SPI3_BAUD 1000000U
 #endif
-static const uint32_t dk_cfg_spi_baud[4] = { DK_CFG_SPI0_BAUD, DK_CFG_SPI1_BAUD, DK_CFG_SPI2_BAUD, DK_CFG_SPI3_BAUD };   /* SCK rate (exact, 40 MHz clock) */
+static const uint32_t dk_cfg_spi_baud[4] = { DK_CFG_SPI0_BAUD, DK_CFG_SPI1_BAUD, DK_CFG_SPI2_BAUD, DK_CFG_SPI3_BAUD };   /* SCK rate (exact from the bridge clock: 40 MHz, or 8 MHz at 16 MHz IRC) */
 #ifndef DK_CFG_SPI0_MODE
 #define DK_CFG_SPI0_MODE 0U
 #endif
@@ -379,5 +379,19 @@ static const uint8_t dk_cfg_adc_sample[4] = { DK_CFG_ADC0_SAMPLE, DK_CFG_ADC1_SA
 #define DK_CFG_ADC3_ALIGN 0U
 #endif
 static const uint8_t dk_cfg_adc_align[4] = { DK_CFG_ADC0_ALIGN, DK_CFG_ADC1_ALIGN, DK_CFG_ADC2_ALIGN, DK_CFG_ADC3_ALIGN };   /* Result alignment */
+
+/* DK-0111 Clock Config: CLK, 1 instance(s) */
+#ifndef DK_CFG_CLK0_USED
+#define DK_CFG_CLK0_USED 0U   /* 1 when the model has this config block */
+#endif
+static const uint8_t dk_cfg_clk_used[1] = { DK_CFG_CLK0_USED };
+#ifndef DK_CFG_CLK0_SYSCLK
+#define DK_CFG_CLK0_SYSCLK 0U
+#endif
+static const uint8_t dk_cfg_clk_sysclk[1] = { DK_CFG_CLK0_SYSCLK };   /* System clock */
+#ifndef DK_CFG_CLK0_CLKOUT
+#define DK_CFG_CLK0_CLKOUT 0U
+#endif
+static const uint16_t dk_cfg_clk_clkout[1] = { DK_CFG_CLK0_CLKOUT };   /* CLKOUT0 on PB6 */
 
 #endif /* DK_CFG_GEN_H */

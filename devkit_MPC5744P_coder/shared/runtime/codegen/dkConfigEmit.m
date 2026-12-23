@@ -14,6 +14,7 @@ function cfg = dkConfigEmit(model, buildInfo)
 % Reference: Req: HW-01-5, plans/20261223_003204_hal-peripheral-audit-fixes.md
 % Reference: Req: HW-01-4, plans/20261223_003204_hal-peripheral-audit-fixes.md
 % Reference: Req: HW-03-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
+% Reference: Req: HW-12-2, plans/20261223_025308_vendor-example-coder-remakes.md
 % Pins and resources first (HW-01-4): two blocks on one pad stop the build before any config check.
 dkResourceCheck(model);
 spec = dkConfigSpec();
@@ -43,7 +44,8 @@ end
 kinds = unique(cellfun(@(b) b.uses, cblocks, 'UniformOutput', false));
 % Resolved claims (templates expanded, board aliases such as the potentiometer's ADC module
 % resolved), so a block that names its module literally is checked like one with a module dropdown.
-for c = dkResourceClaims(model)
+claims = dkResourceClaims(model);
+for c = claims
     if ~isKey(ioById, c.blockId)
         continue
     end
@@ -63,6 +65,8 @@ for c = dkResourceClaims(model)
         checkNeeded(c.blockPath, ioById(c.blockId), b, hit(1));
     end
 end
+% Settings that rule out other blocks or settings (16 MHz IRC and PLL clocks, HW-12-2).
+dkOptionRules(cfg, claims, spec);
 if nargin < 2
     return
 end

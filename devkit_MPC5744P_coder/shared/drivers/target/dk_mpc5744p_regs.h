@@ -122,7 +122,7 @@
 #define DK_SPI_CTAR_CPHA   0x02000000UL
 #define DK_SPI_CTAR_LSBFE  0x01000000UL
 #define DK_SPI_CTAR_PBR_SHIFT 16U
-#define DK_CLK_SPI_HZ      40000000UL   /* PBRIDGEx_CLK = 160 MHz / 4 (mode_entry.c); DSPI has no own clock */
+#define DK_CLK_SPI_HZ      (DK_CLK_PBRIDGE_HZ)   /* PBRIDGEx_CLK (dk_clock.h, HW-12-2); DSPI has no own clock */
 /* SRX_0 and SRX_1 SENT receivers (MPC5744PRM Rev 6.1 chapter 51 and memory map; offsets checked by
  * tests/test_regs_map.c). m = module, n = channel. */
 #define DK_SRX_BASE(m)        (((m) == 0U) ? 0xFFE5C000UL : 0xFBE5C000UL)
@@ -287,8 +287,7 @@
 #define DK_LIN_RXI_VEC0    376U          /* LINFlex_n RXI = 376 + 4n (RM Table 7-20) */
 #define DK_UART_RX_PRIO    3U            /* above the FreeRTOS yield (1) and tick (2) */
 
-/* Clock assumed by the reference configuration: peripheral clocks below (OI-04). */
-#define DK_CLK_PERIPH_HZ   50000000UL
-#define DK_CLK_LIN_HZ      80000000UL
+/* LINFlexD baud clock: HALFSYS_CLK = system clock / 2 (dk_clock.h, HW-12-2; RM Figure 13-3). */
+#define DK_CLK_LIN_HZ      (DK_CLK_HALFSYS_HZ)
 
 #endif /* DK_MPC5744P_REGS_H */

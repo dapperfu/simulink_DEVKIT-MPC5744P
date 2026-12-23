@@ -4,7 +4,8 @@
  * Rationale: Same rate table and profile record as the FreeRTOS runtime, so
  *   the generated main is the same for both (plan decision 9). External
  *   interrupts stay disabled: nothing preempts a step.
- * Assumptions: PIT_0 runs from the 40 MHz peripheral bridge clock.
+ * Assumptions: PIT_0 runs from the peripheral bridge clock (dk_clock.h: 40 MHz, or 8 MHz at
+ *   16 MHz IRC, HW-12-2).
  *   UNVERIFIED on hardware.
  * Constraints: A tick that ends while steps are still running is counted as
  *   an overrun of rate 0; stack_free_words stays 0 (one stack, no tasks).
@@ -12,8 +13,9 @@
  */
 #include "dk_rt.h"
 #include "derivative.h"
+#include "dk_clock.h"
 
-#define DK_RT_PIT_HZ   40000000UL
+#define DK_RT_PIT_HZ   DK_CLK_PBRIDGE_HZ
 
 void dk_rt_run(const dk_rt_rate_t *rates, uint32_t n)
 {

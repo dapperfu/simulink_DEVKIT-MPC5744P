@@ -7,6 +7,8 @@ function dkAddConfigBlocks(lib, spec, row0)
 %   Entries sharing a cname (eTimer_0..2 Config) each become their own library block.
 % Reference: Req: HW-01-6, plans/20261223_003204_hal-peripheral-audit-fixes.md
 % Reference: Req: HW-01-7, plans/20261223_003204_hal-peripheral-audit-fixes.md
+% Reference: Req: HW-12-2, plans/20261223_025308_vendor-example-coder-remakes.md
+%   A setting with a single option (Clock Config's MC_CGM instance) is no choice, so it is hidden.
 blocks = dkConfigSpec(spec).cfg;   % options_ref resolved
 for k = 1:numel(blocks)
     b = blocks{k};
@@ -18,9 +20,13 @@ for k = 1:numel(blocks)
     set_param(h, 'Tag', b.id, 'Description', sprintf('%s %s (%s)', b.id, b.title, b.hw_row));
     m = Simulink.Mask.create(h);
     m.Type = sprintf('%s %s', b.id, b.title);
-    m.Description = sprintf(['%s: module-wide settings for one %s instance. Place one per instance ' ...
-        'that the model uses; the build stops if an instance has none or two. Generates no code.'], ...
-        b.title, b.title);
+    if isfield(b, 'doc')
+        m.Description = b.doc;   % an entry whose rules differ (Clock Config is optional)
+    else
+        m.Description = sprintf(['%s: module-wide settings for one %s instance. Place one per ' ...
+            'instance that the model uses; the build stops if an instance has none or two. ' ...
+            'Generates no code.'], b.title, b.title);
+    end
     params = b.params;
     if ~iscell(params)
         params = num2cell(params);
@@ -29,16 +35,24 @@ for k = 1:numel(blocks)
     for i = 1:numel(params)
         q = params{i};
         o = q.options;
-        if iscell(o)
-            o = [o{:}];
+        if iscell(o)   % options with rules (claims, requires) carry extra fields
+            o = cellfun(@(x) struct('value', x.value, 'label', x.label), o);
         end
         m.addParameter('Name', q.name, 'Prompt', q.label, 'Type', 'popup', ...
             'TypeOptions', {o.label}, 'Value', o([o.value] == q.default).label, ...
-            'Evaluate', 'on', 'Tunable', 'off');
+            'Evaluate', 'on', 'Tunable', 'off', 'Visible', onOff(numel(o) > 1));
         init{end + 1} = sprintf('%s_v = %s; %s_v = %s_v(%s);', q.name, mat2str([o.value]), ...
             q.name, q.name, q.name); %#ok<AGROW> one line per parameter
     end
     m.Initialization = strjoin(init, newline);
     m.Display = sprintf('disp(''%s\\n%s'');', b.title, b.id);
+end
+end
+
+function s = onOff(tf)
+% Mask property value for a logical.
+s = 'off';
+if tf
+    s = 'on';
 end
 end
