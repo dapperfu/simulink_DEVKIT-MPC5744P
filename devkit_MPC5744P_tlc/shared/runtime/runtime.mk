@@ -56,7 +56,7 @@ DK_LDSCRIPTS   := $(BSP)/ld/libs.ld $(BSP)/ld/57xx_ram.ld $(RT)/region_ram.ld $(
 endif
 
 DK_CFLAGS  := $(DK_CPU) -std=c99 -fsigned-char -ffunction-sections -fdata-sections \
-              -nostdinc -include lib_c99.prefix
+              -nostdinc -include $(RT)/dk_ewl_fp.h -include lib_c99.prefix
 DK_EWL_LIB := $(DK_EWL_OUT)/lib
 DK_LDFLAGS := $(DK_CPU) -nostartfiles -nostdlib -Wl,--gc-sections $(addprefix -T,$(DK_LDSCRIPTS))
 DK_LIBS    := -Wl,--start-group $(DK_EWL_LIB)/libc99.a $(DK_EWL_LIB)/libm.a $(DK_EWL_LIB)/librt.a \
