@@ -114,7 +114,8 @@ are re-checked as the first step of their TODO before any edit.
       that checks `dk_mpc5744p_regs.h` against `MPC5744P.h`; expected to fail.
 - [x] **Clocks:** enable MC_CGM AC0_SC = PLL0, AC0_DC0 (MOTC_CLK) and AC0_DC2 (ADC_CLK)
       in board init; fix the `mode_entry.c` SC_DC0 comment.
-- [ ] **GPIO:** swap `DK_MSCR_PUE`/`DK_MSCR_PUS`; add a host test for pull-down.
+- [x] **GPIO:** swap `DK_MSCR_PUE`/`DK_MSCR_PUS` (checked against the header bitfield order;
+      a host test cannot check big-endian bitfields, and the host HAL has its own pull model).
 - [ ] **External interrupt:** write IMCR[173+n] with the pad's SSS; validate pad/line
       pairs in the HAL and both block masks; keep the pad's pull setting.
 - [ ] **Reset cause:** keep the F_VOR and F_TSR bits in the reported cause.

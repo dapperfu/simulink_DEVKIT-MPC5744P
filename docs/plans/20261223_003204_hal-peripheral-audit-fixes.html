@@ -188,9 +188,10 @@ expected to fail.</label></li>
 enable MC_CGM AC0_SC = PLL0, AC0_DC0 (MOTC_CLK) and AC0_DC2 (ADC_CLK) in
 board init; fix the <code>mode_entry.c</code> SC_DC0
 comment.</label></li>
-<li><label><input type="checkbox" /><strong>GPIO:</strong> swap
-<code>DK_MSCR_PUE</code>/<code>DK_MSCR_PUS</code>; add a host test for
-pull-down.</label></li>
+<li><label><input type="checkbox" checked="" /><strong>GPIO:</strong>
+swap <code>DK_MSCR_PUE</code>/<code>DK_MSCR_PUS</code> (checked against
+the header bitfield order; a host test cannot check big-endian
+bitfields, and the host HAL has its own pull model).</label></li>
 <li><label><input type="checkbox" /><strong>External interrupt:</strong>
 write IMCR[173+n] with the pad’s SSS; validate pad/line pairs in the HAL
 and both block masks; keep the pad’s pull setting.</label></li>

@@ -29,8 +29,8 @@
 #define DK_MSCR_OBE        0x02000000UL
 #define DK_MSCR_IBE        0x00080000UL
 #define DK_MSCR_SRC_FULL   0x30000000UL   /* SRC = 3: full drive, no slew control */
-#define DK_MSCR_PUE        0x00020000UL
-#define DK_MSCR_PUS        0x00010000UL
+#define DK_MSCR_PUE        0x00010000UL   /* bit 15 (RM SIUL2_MSCRn), Pull Enable */
+#define DK_MSCR_PUS        0x00020000UL   /* bit 14, Pull Select: 1 = up, 0 = down */
 /* Temperature sensor on ADC0 (channel and linear calibration UNVERIFIED; replace from the TSENS
  * section of the reference manual and the device calibration words before board use) */
 #define DK_TSENS_ADC_MODULE 0U
