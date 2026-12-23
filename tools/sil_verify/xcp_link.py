@@ -13,6 +13,7 @@ from __future__ import annotations
 import logging
 import re
 import struct
+import sys
 import threading
 from pathlib import Path
 from typing import Any, Callable
@@ -63,9 +64,14 @@ class XcpLink:
         self.cro, self.dto = cro, dto
         self.master: Master | None = None
         self.collector: _Collector | None = None
-        self.app = create_application_from_config({"Transport": {"CAN": {
-            "interface": "socketcan", "channel": session.can_if,
-            "can_id_master": cro, "can_id_slave": dto}}}, log_level=logging.WARNING)
+        # pyxcp's configuration parses sys.argv; the caller's own arguments are not for it
+        argv, sys.argv = sys.argv, sys.argv[:1]
+        try:
+            self.app = create_application_from_config({"Transport": {"CAN": {
+                "interface": "socketcan", "channel": session.can_if,
+                "can_id_master": cro, "can_id_slave": dto}}}, log_level=logging.WARNING)
+        finally:
+            sys.argv = argv
 
     def run(self, fn: Callable[[], Any], budget_ms: float | None = None) -> Any:
         """Call fn on a worker thread while the machine steps; return its result or raise."""
