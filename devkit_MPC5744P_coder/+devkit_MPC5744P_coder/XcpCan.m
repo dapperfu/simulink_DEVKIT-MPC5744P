@@ -11,8 +11,6 @@ classdef XcpCan < devkit_MPC5744P_coder.DriverBlock
     properties (Nontunable)
         % module FlexCAN module
         module = 'FlexCAN_0'
-        % bitrate CAN bit rate
-        bitrate = '500 kbit/s'
         % cro_id CRO identifier, master to ECU (default 0x7E0)
         cro_id = 2016
         % dto_id DTO identifier, ECU to master (default 0x7E1)
@@ -29,7 +27,6 @@ classdef XcpCan < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         moduleSet = matlab.system.StringSet({'FlexCAN_0', 'FlexCAN_1', 'FlexCAN_2'})
-        bitrateSet = matlab.system.StringSet({'125 kbit/s', '250 kbit/s', '500 kbit/s', '1 Mbit/s'})
         extendedSet = matlab.system.StringSet({'Standard (11-bit)', 'Extended (29-bit)'})
     end
 
@@ -50,21 +47,6 @@ classdef XcpCan < devkit_MPC5744P_coder.DriverBlock
                     v = uint8(2);
                 otherwise
                     v = uint8(0);
-            end
-        end
-
-        function v = bitrateValue(obj)
-            switch obj.bitrate
-                case '125 kbit/s'
-                    v = uint32(125000);
-                case '250 kbit/s'
-                    v = uint32(250000);
-                case '500 kbit/s'
-                    v = uint32(500000);
-                case '1 Mbit/s'
-                    v = uint32(1000000);
-                otherwise
-                    v = uint32(500000);
             end
         end
 
@@ -96,12 +78,12 @@ classdef XcpCan < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_xcp_can_init', moduleValue(obj), bitrateValue(obj), uint32(obj.cro_id), uint32(obj.dto_id), extendedValue(obj), uint16(obj.max_daq), uint16(obj.max_odt_entries), [obj.station_id char(0)]);
+            st = coder.ceval('dk_blk_xcp_can_init', moduleValue(obj), uint32(obj.cro_id), uint32(obj.dto_id), extendedValue(obj), uint16(obj.max_daq), uint16(obj.max_odt_entries), [obj.station_id char(0)]);
             obj.InitStatus = st;
         end
 
         function stepImpl(obj)
-            coder.ceval('dk_blk_xcp_can_step', moduleValue(obj), bitrateValue(obj), uint32(obj.cro_id), uint32(obj.dto_id), extendedValue(obj), uint16(obj.max_daq), uint16(obj.max_odt_entries), [obj.station_id char(0)]);
+            coder.ceval('dk_blk_xcp_can_step', moduleValue(obj), uint32(obj.cro_id), uint32(obj.dto_id), extendedValue(obj), uint16(obj.max_daq), uint16(obj.max_odt_entries), [obj.station_id char(0)]);
         end
 
         function releaseImpl(obj)

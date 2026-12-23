@@ -59,6 +59,9 @@ for k = 1:numel(blocks)
     set_param(path, 'Description', sprintf('BlockId=%s; implementation=coder; HW=%s', b.id, b.hw_row));
     set_param(path, 'Tag', b.id);
 end
+% Module config blocks (HW-01-6): the same masked subsystems as Path A.
+addpath(fullfile(shared, 'runtime', 'codegen'));
+dkAddConfigBlocks(lib, ifc, ceil(numel(blocks) / 4));
 libFile = fullfile(outDir, [lib '.slx']);
 save_for_release(lib, libFile);
 end

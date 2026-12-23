@@ -501,33 +501,6 @@
           ]
         },
         {
-          "name": "bitrate",
-          "type": "uint32",
-          "default": 500000,
-          "min": 10000,
-          "max": 1000000,
-          "unit": "bit/s",
-          "label": "CAN bit rate",
-          "options": [
-            {
-              "value": 125000,
-              "label": "125 kbit/s"
-            },
-            {
-              "value": 250000,
-              "label": "250 kbit/s"
-            },
-            {
-              "value": 500000,
-              "label": "500 kbit/s"
-            },
-            {
-              "value": 1000000,
-              "label": "1 Mbit/s"
-            }
-          ]
-        },
-        {
           "name": "id",
           "type": "uint32",
           "default": 256,
@@ -621,7 +594,7 @@
       ],
       "resources": [
         "canid:{module}.{id}.{extended}",
-        "canbitrate:{module}={bitrate}"
+        "canmod:{module}=used"
       ]
     },
     {
@@ -654,33 +627,6 @@
           ]
         },
         {
-          "name": "bitrate",
-          "type": "uint32",
-          "default": 500000,
-          "min": 10000,
-          "max": 1000000,
-          "unit": "bit/s",
-          "label": "CAN bit rate",
-          "options": [
-            {
-              "value": 125000,
-              "label": "125 kbit/s"
-            },
-            {
-              "value": 250000,
-              "label": "250 kbit/s"
-            },
-            {
-              "value": 500000,
-              "label": "500 kbit/s"
-            },
-            {
-              "value": 1000000,
-              "label": "1 Mbit/s"
-            }
-          ]
-        },
-        {
           "name": "id",
           "type": "uint32",
           "default": 256,
@@ -688,6 +634,25 @@
           "max": 536870911,
           "unit": "",
           "label": "CAN identifier (0..0x1FFFFFFF)"
+        },
+        {
+          "name": "extended",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Identifier format",
+          "options": [
+            {
+              "value": 0,
+              "label": "Standard (11-bit)"
+            },
+            {
+              "value": 1,
+              "label": "Extended (29-bit)"
+            }
+          ]
         },
         {
           "name": "id_mask",
@@ -727,8 +692,8 @@
         }
       ],
       "resources": [
-        "canrx:{module}.{id}",
-        "canbitrate:{module}={bitrate}"
+        "canrx:{module}.{id}.{extended}",
+        "canmod:{module}=used"
       ]
     },
     {
@@ -1615,7 +1580,9 @@
           "unit": ""
         }
       ],
-      "resources": []
+      "resources": [
+        "canmod:{module}=used"
+      ]
     },
     {
       "id": "DK-0018",
@@ -2218,33 +2185,6 @@
           ]
         },
         {
-          "name": "bitrate",
-          "type": "uint32",
-          "default": 500000,
-          "min": 10000,
-          "max": 1000000,
-          "unit": "bit/s",
-          "label": "CAN bit rate",
-          "options": [
-            {
-              "value": 125000,
-              "label": "125 kbit/s"
-            },
-            {
-              "value": 250000,
-              "label": "250 kbit/s"
-            },
-            {
-              "value": 500000,
-              "label": "500 kbit/s"
-            },
-            {
-              "value": 1000000,
-              "label": "1 Mbit/s"
-            }
-          ]
-        },
-        {
           "name": "cro_id",
           "type": "uint32",
           "default": 2016,
@@ -2313,7 +2253,7 @@
       "outputs": [],
       "resources": [
         "xcp:can",
-        "canbitrate:{module}={bitrate}",
+        "canmod:{module}=used",
         "canid:{module}.{cro_id}.{extended}",
         "canid:{module}.{dto_id}.{extended}"
       ]
@@ -3198,5 +3138,89 @@
         "label": "PI[15] (143)"
       }
     ]
-  }
+  },
+  "config_blocks_doc": "One block per module instance that holds the module-wide settings (HW-01-6). It generates no code: the build hook dkConfigEmit reads every config block, writes dk_cfg_model.h (DK_CFG_<CNAME><inst>_<PARAM>) and rejects a module used by an I/O block without its config block (resource kind in uses) or configured twice. scripts/gen_cfg_tables.py turns this list into blocks/c/dk_cfg_gen.h, the defaults used by simulation.",
+  "config_blocks": [
+    {
+      "id": "DK-0101",
+      "name": "flexcan_config",
+      "title": "FlexCAN Config",
+      "hw_row": "HW-06-1",
+      "cname": "CAN",
+      "uses": "canmod",
+      "instance": "module",
+      "params": [
+        {
+          "name": "module",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 2,
+          "unit": "",
+          "label": "FlexCAN module",
+          "options": [
+            {
+              "value": 0,
+              "label": "FlexCAN_0 (PB0 TX, PB1 RX)"
+            },
+            {
+              "value": 1,
+              "label": "FlexCAN_1 (PA14 TX, PA15 RX)"
+            },
+            {
+              "value": 2,
+              "label": "FlexCAN_2 (no pins routed)"
+            }
+          ]
+        },
+        {
+          "name": "bitrate",
+          "type": "uint32",
+          "default": 500000,
+          "min": 10000,
+          "max": 1000000,
+          "unit": "bit/s",
+          "label": "Bit rate (sample point 80 %)",
+          "options": [
+            {
+              "value": 10000,
+              "label": "10 kbit/s"
+            },
+            {
+              "value": 20000,
+              "label": "20 kbit/s"
+            },
+            {
+              "value": 50000,
+              "label": "50 kbit/s"
+            },
+            {
+              "value": 100000,
+              "label": "100 kbit/s"
+            },
+            {
+              "value": 125000,
+              "label": "125 kbit/s"
+            },
+            {
+              "value": 250000,
+              "label": "250 kbit/s"
+            },
+            {
+              "value": 500000,
+              "label": "500 kbit/s"
+            },
+            {
+              "value": 800000,
+              "label": "800 kbit/s"
+            },
+            {
+              "value": 1000000,
+              "label": "1 Mbit/s"
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

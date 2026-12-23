@@ -11,8 +11,6 @@ classdef CanTransmit < devkit_MPC5744P_coder.DriverBlock
     properties (Nontunable)
         % module FlexCAN module
         module = 'FlexCAN_0'
-        % bitrate CAN bit rate
-        bitrate = '500 kbit/s'
         % id CAN identifier (0..0x1FFFFFFF)
         id = 256
         % extended Identifier format
@@ -23,7 +21,6 @@ classdef CanTransmit < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         moduleSet = matlab.system.StringSet({'FlexCAN_0', 'FlexCAN_1', 'FlexCAN_2'})
-        bitrateSet = matlab.system.StringSet({'125 kbit/s', '250 kbit/s', '500 kbit/s', '1 Mbit/s'})
         extendedSet = matlab.system.StringSet({'Standard (11-bit)', 'Extended (29-bit)'})
         dlcSet = matlab.system.StringSet({'0 bytes', '1 bytes', '2 bytes', '3 bytes', '4 bytes', '5 bytes', '6 bytes', '7 bytes', '8 bytes'})
     end
@@ -45,21 +42,6 @@ classdef CanTransmit < devkit_MPC5744P_coder.DriverBlock
                     v = uint8(2);
                 otherwise
                     v = uint8(0);
-            end
-        end
-
-        function v = bitrateValue(obj)
-            switch obj.bitrate
-                case '125 kbit/s'
-                    v = uint32(125000);
-                case '250 kbit/s'
-                    v = uint32(250000);
-                case '500 kbit/s'
-                    v = uint32(500000);
-                case '1 Mbit/s'
-                    v = uint32(1000000);
-                otherwise
-                    v = uint32(500000);
             end
         end
 
@@ -112,13 +94,13 @@ classdef CanTransmit < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_can_transmit_init', moduleValue(obj), bitrateValue(obj), uint32(obj.id), extendedValue(obj), dlcValue(obj));
+            st = coder.ceval('dk_blk_can_transmit_init', moduleValue(obj), uint32(obj.id), extendedValue(obj), dlcValue(obj));
             obj.InitStatus = st;
         end
 
         function status = stepImpl(obj, data)
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_can_transmit_step', moduleValue(obj), bitrateValue(obj), uint32(obj.id), extendedValue(obj), dlcValue(obj), coder.rref(data), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_can_transmit_step', moduleValue(obj), uint32(obj.id), extendedValue(obj), dlcValue(obj), coder.rref(data), coder.wref(c_status(1)));
             status = c_status;
             if obj.InitStatus ~= 0
                 status = obj.InitStatus;

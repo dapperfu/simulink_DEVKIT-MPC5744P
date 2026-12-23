@@ -17,6 +17,7 @@
 #include "dk_blocks.h"
 #include "dk_board.h"
 #include "dk_periph_gen.h"
+#include "dk_cfg_gen.h"
 #include "dk_xcp.h"
 
 static const uint16_t k_led_pad[3] = { DK_BOARD_LED_RED_PAD, DK_BOARD_LED_GREEN_PAD, DK_BOARD_LED_BLUE_PAD };
@@ -131,34 +132,45 @@ void dk_blk_stm_counter_step(uint32_t *count, uint8_t *status)
     *status = (uint8_t)s;
 }
 
-uint8_t dk_blk_can_transmit_init(uint8_t module, uint32_t bitrate, uint32_t id, uint8_t extended, uint8_t dlc)
+/*
+ * Purpose: DK-0009 FlexCAN Transmit and DK-0010 FlexCAN Receive glue.
+ * Rationale: The bit rate is module-wide, so it comes from the module's FlexCAN Config block
+ *            (dk_cfg_can_bitrate) instead of each I/O block; the receive filter is registered at
+ *            init while the module is still in Freeze (HW-06-1).
+ * Reference: Req: HW-01-6, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ */
+static dk_status_t can_module_init(uint8_t module)
 {
-    if ((dlc > 8U) || (id > ((extended != 0U) ? 0x1FFFFFFFU : 0x7FFU))) { return (uint8_t)DK_E_PARAM; }
-    return (uint8_t)dk_can_init(module, bitrate);
+    if (module >= DK_CAN_MODULES) { return DK_E_PARAM; }
+#ifdef DK_CFG_MODEL
+    if (dk_cfg_can_used[module] == 0U) { return DK_E_PARAM; }   /* build check missed a config block */
+#endif
+    return dk_can_init(module, dk_cfg_can_bitrate[module]);
 }
 
-void dk_blk_can_transmit_step(uint8_t module, uint32_t bitrate, uint32_t id, uint8_t extended, uint8_t dlc,
+uint8_t dk_blk_can_transmit_init(uint8_t module, uint32_t id, uint8_t extended, uint8_t dlc)
+{
+    if ((dlc > 8U) || (id > ((extended != 0U) ? 0x1FFFFFFFU : 0x7FFU))) { return (uint8_t)DK_E_PARAM; }
+    return (uint8_t)can_module_init(module);
+}
+
+void dk_blk_can_transmit_step(uint8_t module, uint32_t id, uint8_t extended, uint8_t dlc,
                               const uint8_t data[8], uint8_t *status)
 {
-    (void)bitrate;
     *status = (uint8_t)dk_can_tx(module, id, extended, dlc, data);
 }
 
-uint8_t dk_blk_can_receive_init(uint8_t module, uint32_t bitrate, uint32_t id, uint32_t mask)
+uint8_t dk_blk_can_receive_init(uint8_t module, uint32_t id, uint8_t extended, uint32_t mask)
 {
-    /* Register the filter now, while the module is still in Freeze (HW-06-1). Standard IDs until
-     * the CAN Receive mask gains its ID-type dropdown (HW-01-6). */
-    dk_status_t s = dk_can_init(module, bitrate);
+    dk_status_t s = can_module_init(module);
     if (s != DK_OK) { return (uint8_t)s; }
-    return (uint8_t)dk_can_rx_filter(module, id, mask, 0U);
+    return (uint8_t)dk_can_rx_filter(module, id, mask, extended);
 }
 
-void dk_blk_can_receive_step(uint8_t module, uint32_t bitrate, uint32_t id, uint32_t mask,
+void dk_blk_can_receive_step(uint8_t module, uint32_t id, uint8_t extended, uint32_t mask,
                              uint8_t data[8], uint8_t *dlc, uint8_t *fresh, uint8_t *status)
 {
-    dk_status_t s;
-    (void)bitrate;
-    s = dk_can_rx(module, id, mask, 0U, data, dlc, fresh);
+    dk_status_t s = dk_can_rx(module, id, mask, extended, data, dlc, fresh);
     /* OVERRUN still delivers the newest frame: only a frame lost, not this one. */
     if ((s != DK_OK) && (s != DK_E_OVERFLOW)) { *fresh = 0U; }
     *status = (uint8_t)s;
@@ -403,16 +415,18 @@ void dk_blk_edma_transfer_step(uint8_t channel, uint8_t start, const uint8_t dat
  * Reference: Req: XCP-012, plans/20261222_154813_xcp-server-config-blocks.md
  * Reference: Req: XCP-012-3, plans/20261222_154813_xcp-server-config-blocks.md
  */
-uint8_t dk_blk_xcp_can_init(uint8_t module, uint32_t bitrate, uint32_t cro_id, uint32_t dto_id, uint8_t extended,
+uint8_t dk_blk_xcp_can_init(uint8_t module, uint32_t cro_id, uint32_t dto_id, uint8_t extended,
                             uint16_t max_daq, uint16_t max_odt_entries, const char *station_id)
 {
-    return (uint8_t)dk_xcp_can_init(module, bitrate, cro_id, dto_id, extended, max_daq, max_odt_entries, station_id);
+    if (module >= DK_CAN_MODULES) { return (uint8_t)DK_E_PARAM; }
+    return (uint8_t)dk_xcp_can_init(module, dk_cfg_can_bitrate[module], cro_id, dto_id, extended, max_daq,
+                                    max_odt_entries, station_id);
 }
 
-void dk_blk_xcp_can_step(uint8_t module, uint32_t bitrate, uint32_t cro_id, uint32_t dto_id, uint8_t extended,
+void dk_blk_xcp_can_step(uint8_t module, uint32_t cro_id, uint32_t dto_id, uint8_t extended,
                          uint16_t max_daq, uint16_t max_odt_entries, const char *station_id)
 {
-    (void)module; (void)bitrate; (void)cro_id; (void)dto_id; (void)extended;
+    (void)module; (void)cro_id; (void)dto_id; (void)extended;
     (void)max_daq; (void)max_odt_entries; (void)station_id;
     (void)dk_xcp_service(DK_XCP_CAN);
     dk_xcp_event(DK_XCP_CAN, 0U);

@@ -11,17 +11,17 @@ classdef CanReceive < devkit_MPC5744P_coder.DriverBlock
     properties (Nontunable)
         % module FlexCAN module
         module = 'FlexCAN_0'
-        % bitrate CAN bit rate
-        bitrate = '500 kbit/s'
         % id CAN identifier (0..0x1FFFFFFF)
         id = 256
+        % extended Identifier format
+        extended = 'Standard (11-bit)'
         % id_mask CAN acceptance mask (0..0x1FFFFFFF)
         id_mask = 2047
     end
 
     properties (Constant, Hidden)
         moduleSet = matlab.system.StringSet({'FlexCAN_0', 'FlexCAN_1', 'FlexCAN_2'})
-        bitrateSet = matlab.system.StringSet({'125 kbit/s', '250 kbit/s', '500 kbit/s', '1 Mbit/s'})
+        extendedSet = matlab.system.StringSet({'Standard (11-bit)', 'Extended (29-bit)'})
     end
 
     methods
@@ -44,18 +44,14 @@ classdef CanReceive < devkit_MPC5744P_coder.DriverBlock
             end
         end
 
-        function v = bitrateValue(obj)
-            switch obj.bitrate
-                case '125 kbit/s'
-                    v = uint32(125000);
-                case '250 kbit/s'
-                    v = uint32(250000);
-                case '500 kbit/s'
-                    v = uint32(500000);
-                case '1 Mbit/s'
-                    v = uint32(1000000);
+        function v = extendedValue(obj)
+            switch obj.extended
+                case 'Standard (11-bit)'
+                    v = uint8(0);
+                case 'Extended (29-bit)'
+                    v = uint8(1);
                 otherwise
-                    v = uint32(500000);
+                    v = uint8(0);
             end
         end
     end
@@ -73,7 +69,7 @@ classdef CanReceive < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_can_receive_init', moduleValue(obj), bitrateValue(obj), uint32(obj.id), uint32(obj.id_mask));
+            st = coder.ceval('dk_blk_can_receive_init', moduleValue(obj), uint32(obj.id), extendedValue(obj), uint32(obj.id_mask));
             obj.InitStatus = st;
         end
 
@@ -82,7 +78,7 @@ classdef CanReceive < devkit_MPC5744P_coder.DriverBlock
             c_dlc = zeros(1, 1, 'uint8');
             c_fresh = zeros(1, 1, 'uint8');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_can_receive_step', moduleValue(obj), bitrateValue(obj), uint32(obj.id), uint32(obj.id_mask), coder.wref(c_data), coder.wref(c_dlc(1)), coder.wref(c_fresh(1)), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_can_receive_step', moduleValue(obj), uint32(obj.id), extendedValue(obj), uint32(obj.id_mask), coder.wref(c_data), coder.wref(c_dlc(1)), coder.wref(c_fresh(1)), coder.wref(c_status(1)));
             data = c_data;
             dlc = c_dlc;
             fresh = c_fresh ~= 0;

@@ -10,6 +10,8 @@ function dk_add_runtime(buildInfo)
 % Constraints: Builds the EWL C library once into build/e200_ewl2.
 % Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
 [runtime, memory] = selection(buildInfo.ModelName);
+% Module config blocks: check them and write dk_cfg_model.h (HW-01-6).
+dkConfigEmit(buildInfo.ModelName, buildInfo);
 % GRT adds its classic rt_main.c; ert_main.c from dk_file_process.tlc is the
 % only main on this target.
 mainNames = arrayfun(@(s) s.FileName, buildInfo.Src.Files, 'UniformOutput', false);
