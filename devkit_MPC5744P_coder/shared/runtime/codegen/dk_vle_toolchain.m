@@ -18,11 +18,8 @@ tc.Platform = 'glnxa64';
 tc.SupportedVersion = '24';
 tc.addAttribute('TransformPathsWithSpaces');
 tc.addMacro('DK_LLVM', llvm);
-xcpTools = getenv('DK_XCP_TOOLS');
-if isempty(xcpTools)
-    xcpTools = '/opt/e200-tooling';
-end
-tc.addMacro('DK_XCP_TOOLS', xcpTools);
+% XCP tools: DK_XCP_TOOLS, else xcp-a2l on the PATH (the xcp-tools package), else /opt/xcp-tools.
+tc.addMacro('DK_XCP_TOOLS', dkXcpToolsDir());
 clang = '$(DK_LLVM)/bin/powerpc-unknown-eabi-clang';
 
 cc = tc.getBuildTool('C Compiler');

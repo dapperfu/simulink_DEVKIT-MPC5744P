@@ -45,11 +45,8 @@ t = strjoin({
     'else()'
     '  set(DK_LLVM "/opt/e200-toolchain" CACHE PATH "LLVM PowerPC VLE toolchain")'
     'endif()'
-    'if(DEFINED ENV{DK_XCP_TOOLS})'
-    '  set(DK_XCP_TOOLS "$ENV{DK_XCP_TOOLS}" CACHE PATH "xcp-a2l install")'
-    'else()'
-    '  set(DK_XCP_TOOLS "/opt/e200-tooling" CACHE PATH "xcp-a2l install")'
-    'endif()'
+    '# xcp-a2l: DK_XCP_TOOLS/bin first, then the PATH (xcp-tools package), then /opt/xcp-tools/bin.'
+    'find_program(DK_XCP_A2L xcp-a2l HINTS "$ENV{DK_XCP_TOOLS}/bin" PATHS /opt/xcp-tools/bin REQUIRED)'
     'set(CMAKE_C_COMPILER "${DK_LLVM}/bin/powerpc-unknown-eabi-clang")'
     'set(CMAKE_ASM_COMPILER "${DK_LLVM}/bin/powerpc-unknown-eabi-clang")'
     'set(CMAKE_AR "${DK_LLVM}/bin/powerpc-unknown-eabi-llvm-ar")'
@@ -88,7 +85,7 @@ t = strjoin({
     block(lflags)
     ')'
     sprintf('add_custom_command(TARGET %s POST_BUILD', model)
-    sprintf('  COMMAND "${DK_XCP_TOOLS}/bin/xcp-a2l" -q --elf $<TARGET_FILE:%s> -o "${CMAKE_CURRENT_BINARY_DIR}/%s.a2l"', model, model)
+    sprintf('  COMMAND "${DK_XCP_A2L}" -q --elf $<TARGET_FILE:%s> -o "${CMAKE_CURRENT_BINARY_DIR}/%s.a2l"', model, model)
     sprintf('  COMMENT "xcp-a2l: %s.a2l")', model)
     ''}, newline);
 end
