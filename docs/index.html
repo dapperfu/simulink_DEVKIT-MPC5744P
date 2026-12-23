@@ -8,14 +8,57 @@
 </head>
 <body>
   <h1>simulink_DEVKIT-MPC5744P</h1>
-  <p class="muted">An open MATLAB/Simulink Embedded Coder target for the NXP DEVKIT-MPC5744P, with two implementation paths (S-Function/TLC and MATLAB System object) and a toolchain that needs no MATLAB licence after code generation.</p>
+  <p><strong>An Embedded Coder target for the NXP DEVKIT-MPC5744P, built by one Simulink developer working with Claude Code and the MATLAB MCP Server.</strong></p>
+  <p class="muted">Prepared for the <a href="https://www.mathworks.com/company/events/conferences/automotive-conference-michigan/2027.html">MathWorks Automotive Conference, Michigan 2027</a>.</p>
 
   <ul class="cards">
     <li><a href="reqs/index.html">Requirements</a><br><span class="muted">StrictDoc SRS, SSS and test plan, with trace views.</span></li>
-    <li><a href="plans/index.html">Plans</a><br><span class="muted">Design and execution plans, oldest first.</span></li>
+    <li><a href="plans/index.html">Plans</a><br><span class="muted">Every design and execution plan, oldest first.</span></li>
     <li><a href="https://github.com/dapperfu/simulink_DEVKIT-MPC5744P#readme">README</a><br><span class="muted">Architecture, toolchain, roadmap and status.</span></li>
-    <li><a href="https://github.com/dapperfu/simulink_DEVKIT-MPC5744P/blob/main/docs/elevator-pitch-mathworks-automotive-conference-2027.md">Conference pitch</a><br><span class="muted">MathWorks Automotive Conference, Michigan 2027.</span></li>
+    <li><a href="elevator-pitch-mathworks-automotive-conference-2027.html">Conference pitch</a><br><span class="muted">MathWorks Automotive Conference, Michigan 2027.</span></li>
   </ul>
+
+  <h2>The story</h2>
+  <p>A production-style Embedded Coder target used to take a team a quarter: target registration, a block library, TLC, startup code, linker scripts, a scheduler, an RTOS port, a calibration stack and a compiler. This project shows how fast one Simulink developer gets there when an AI agent drives MATLAB directly.</p>
+
+  <table>
+    <tr><th>What</th><th>Result</th></tr>
+    <tr><td>Target paths</td><td><strong>Two</strong>, functionally identical: S-Function + TLC, and MATLAB System objects</td></tr>
+    <tr><td>Driver blocks</td><td><strong>25 per path</strong> (GPIO, ADC, FlexPWM, eTimer, FlexCAN, LINFlexD, DSPI, SENT, eDMA, watchdog, ...)</td></tr>
+    <tr><td>Runtimes</td><td><strong>Bare-metal</strong> and <strong>FreeRTOS</strong>, selectable per model</td></tr>
+    <tr><td>Calibration</td><td>XCP over CAN with generated A2L</td></tr>
+    <tr><td>Requirements</td><td>StrictDoc SRS/SSS, traced in every commit (<a href="reqs/index.html">browse</a>)</td></tr>
+    <tr><td>Toolchain</td><td>LLVM e200/VLE compiler, QEMU e200 SIL, OpenSDA GDB server, XCP client/server and A2L tooling, all built agentically</td></tr>
+    <tr><td>Timeline</td><td><strong>~2 months</strong> for the target and the entire toolchain; 346 atomic, traceable commits on the first day</td></tr>
+  </table>
+
+  <h2>How it was built</h2>
+  <ul>
+    <li><strong>The MATLAB MCP Server</strong> lets the agent build models, set block parameters, run <code>codeIssues</code>, generate code and run tests in real MATLAB sessions instead of guessing at APIs.</li>
+    <li><strong>Five MATLAB sessions run in parallel</strong>, each owned by one subagent, so both target paths were developed side by side.</li>
+    <li><strong>Models are generated, not hand-drawn.</strong> Example models come from scripts; the <code>.slx</code> is an output.</li>
+    <li><strong>Process is enforced as rules</strong>: a <a href="plans/index.html">plan file</a> before building, one commit per edit, requirement IDs in each commit, <code>codeIssues</code> clean before commit.</li>
+    <li><strong>The developer stays the engineer.</strong> Claude proposes and executes; the developer sets requirements, answers design questions and reviews every change.</li>
+  </ul>
+
+  <h2>One target, two implementations</h2>
+  <table>
+    <tr><th></th><th>Path A: S-Function + TLC</th><th>Path B: MATLAB System objects</th></tr>
+    <tr><td>Library</td><td><code>devkit_MPC5744P_tlc</code></td><td><code>devkit_MPC5744P_coder</code></td></tr>
+    <tr><td>Block code</td><td>C S-Function + inlined TLC</td><td><code>matlab.System</code> + <code>coder.ceval</code></td></tr>
+    <tr><td>Build integration</td><td><code>rtwmakecfg.m</code></td><td><code>coder.ExternalDependency</code></td></tr>
+  </table>
+  <p>Both share one clean ERT-based system target, HAL, startup code, linker script and makefiles, on bare-metal or FreeRTOS.</p>
+
+  <h2>The toolchain was built the same way</h2>
+  <table>
+    <tr><th>Tool</th><th>What the agent built</th></tr>
+    <tr><td><strong>LLVM e200</strong></td><td>PowerPC e200 instruction sets, including VLE, added to LLVM: <a href="https://github.com/dapperfu/llvm-powerpc-e200-eabi">llvm-powerpc-e200-eabi</a></td></tr>
+    <tr><td><strong>QEMU e200</strong></td><td>A QEMU fork that boots the same flash image for SIL testing: <a href="https://github.com/dapperfu/qemu-eabivle-sil">qemu-eabivle-sil</a></td></tr>
+    <tr><td><strong>opensda</strong></td><td>A reverse-engineered GDB server for the DEVKIT's on-board OpenSDA (P&amp;E) debug interface</td></tr>
+    <tr><td><strong>xcp-tooling</strong></td><td>An XCP client (CANape-style), XCP server(s) for the target, and A2L generation</td></tr>
+  </table>
+  <p>Once Embedded Coder has generated C, the firmware rebuilds without a MATLAB installation or license.</p>
 
   <p class="muted">Not affiliated with or endorsed by MathWorks or NXP Semiconductors. Pages under <code>reqs/</code> and <code>plans/</code> are generated by <code>scripts/build_docs.py</code>; do not edit them by hand.</p>
 </body>

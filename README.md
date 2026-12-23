@@ -1,14 +1,83 @@
-# MPC57xx Embedded Coder Target
+# simulink_DEVKIT-MPC5744P
 
-An open-source MATLAB/Simulink Embedded Coder target for the NXP DEVKIT-MPC5744P, providing an accessible platform for automotive embedded software development, model-based design, and real-time control systems engineering.
+**An Embedded Coder target for the NXP DEVKIT-MPC5744P, built by one Simulink developer working with Claude Code and the MATLAB MCP Server.**
+
+Prepared for the [MathWorks Automotive Conference, Michigan 2027](https://www.mathworks.com/company/events/conferences/automotive-conference-michigan/2027.html).
+
+**Project site:** [Requirements](https://dapperfu.github.io/simulink_DEVKIT-MPC5744P/reqs/index.html) · [Plans](https://dapperfu.github.io/simulink_DEVKIT-MPC5744P/plans/index.html) · [Home](https://dapperfu.github.io/simulink_DEVKIT-MPC5744P/)
+
+## The Story
+
+A production-style Embedded Coder target used to be a team-quarter of work: target registration, a block library, TLC, startup code, linker scripts, a scheduler, an RTOS port, a calibration stack and a compiler. This repository shows how fast one Simulink developer can get there when an AI agent drives MATLAB directly.
+
+| What | Result |
+|---|---|
+| Target paths | **Two**, functionally identical: S-Function + TLC, and MATLAB System objects |
+| Driver blocks | **25 per path** (GPIO, ADC, FlexPWM, eTimer, FlexCAN, LINFlexD, DSPI, SENT, eDMA, watchdog, ...) |
+| Runtimes | **Bare-metal** and **FreeRTOS**, selectable per model |
+| Calibration | XCP over CAN with generated A2L |
+| Requirements | StrictDoc SRS/SSS under `reqs/`, traced in every commit |
+| Toolchain | LLVM e200/VLE compiler, QEMU e200 SIL, OpenSDA GDB server, XCP client/server and A2L tooling, all built with the same agentic workflow |
+| Timeline | **~2 months** for the target and the entire toolchain; 346 atomic, traceable commits on the first day |
+
+### How it was built
+
+```mermaid
+flowchart LR
+    D[Simulink developer] -->|intent, review| C[Claude Code]
+    C -->|parallel workers| M1[MATLAB MCP 1]
+    C --> M2[MATLAB MCP 2..5]
+    M1 --> S[Simulink / Embedded Coder]
+    M2 --> S
+    C --> G[git: one commit per edit]
+    C --> R[StrictDoc requirements]
+    S --> F[Firmware via LLVM e200]
+```
+
+- **The MATLAB MCP Server** lets the agent build models, set block parameters, run `codeIssues`, generate code and run tests in real MATLAB sessions instead of guessing at APIs.
+- **Five MATLAB sessions run in parallel**, each owned by one subagent, so the TLC path and the System object path were developed side by side.
+- **Models are generated, not hand-drawn.** Example models are produced by scripts (`examples/helloworld_build.m`); the `.slx` is an output.
+- **Process is enforced as rules** (`.claude/rules/`): plan files before building, one commit per edit, requirement IDs in each commit message, `codeIssues` clean before commit, a debugger before print statements.
+- **The developer stays the engineer.** Claude proposes and executes; the developer sets requirements, answers design questions and reviews every change.
+
+### One target, two implementations
+
+| | Path A: S-Function + TLC | Path B: MATLAB System objects |
+|---|---|---|
+| Library | `devkit_MPC5744P_tlc` | `devkit_MPC5744P_coder` |
+| Block code | C S-Function + inlined TLC | `matlab.System` + `coder.ceval` |
+| Build integration | `rtwmakecfg.m` | `coder.ExternalDependency` |
+| Example | `examples/HelloWorld_tlc` | `examples/HelloWorld_coder` |
+
+Both share the same clean ERT-based system target, HAL, startup code, linker script and makefiles, so generated code from the same model can be compared path against path on the same board.
+
+### The toolchain was built the same way
+
+Downstream of code generation, every tool is open source and was built with agentic tooling over the same ~2 months:
+
+| Tool | What the agent built |
+|---|---|
+| **LLVM e200** | PowerPC e200 instruction sets, including Variable Length Encoding (VLE), added to LLVM: [llvm-powerpc-e200-eabi](https://github.com/dapperfu/llvm-powerpc-e200-eabi) |
+| **QEMU e200** | A QEMU fork that boots the same flash image for target-compiled software-in-the-loop: [qemu-eabivle-sil](https://github.com/dapperfu/qemu-eabivle-sil) |
+| **opensda** | A GDB server for the DEVKIT's on-board OpenSDA (P&E) debug interface, reverse engineered to replace the proprietary one |
+| **xcp-tooling** | An XCP client (CANape-style measurement and calibration), XCP server(s) for the target, and A2L generation |
+| **FreeRTOS** | Port integrated into the target's makefiles and startup code |
+
+Once Embedded Coder has generated C, the firmware rebuilds without a MATLAB installation or license.
+
+### Try it
+
+```matlab
+devkit_MPC5744P_init          % add both target paths
+build_HelloWorld_tlc          % Path A example
+build_HelloWorld_coder        % Path B example
+```
+
+See [examples/README.md](examples/README.md) for what HelloWorld does: LED blinking at several rates, potentiometer to PWM, CAN heartbeats, and XCP-tunable parameters.
 
 ## Overview
 
-The MPC57xx Embedded Coder Target bridges MathWorks model-based development tools with an independent, open-source embedded software toolchain. The project enables engineers to generate, compile, deploy, and verify embedded control software without relying on proprietary compilers, vendor-specific integrated development environments, or proprietary peripheral driver libraries.
-
-The initial hardware platform is the NXP DEVKIT-MPC5744P, featuring a dual-core Power Architecture e200 microcontroller designed for automotive and industrial control applications. Its relatively low cost, automotive-oriented peripheral architecture, and integrated OpenSDA interface make it an attractive platform for professional development, research, and engineering education.
-
-The project is architected to support additional MPC57xx and Power Architecture e200-based microcontrollers in the future.
+The MPC57xx Embedded Coder Target bridges MathWorks model-based development tools with an independent, open-source embedded software toolchain. The initial hardware is the NXP DEVKIT-MPC5744P, a dual-core Power Architecture e200 automotive MCU board with an integrated OpenSDA interface. The architecture is intended to extend to other MPC57xx and e200-based microcontrollers.
 
 ## Project Objectives
 
@@ -67,7 +136,7 @@ The project builds upon two complementary open-source initiatives:
 - [LLVM PowerPC e200 EABI](https://github.com/dapperfu/llvm-powerpc-e200-eabi): Compiler infrastructure supporting embedded Power Architecture processors and Variable Length Encoding (VLE).
 - [QEMU EABI VLE SIL](https://github.com/dapperfu/qemu-eabivle-sil): Embedded processor emulation and deterministic software-in-the-loop integration.
 
-MATLAB and its associated code generation products remain proprietary dependencies. A fully open-source OpenSDA programming and debugging workflow is a project objective requiring independent implementation and verification.
+MATLAB and its associated code generation products remain proprietary dependencies. Flashing and debugging use the open-source opensda GDB server; its verification is tracked with the rest of the project.
 
 ## Hardware and Peripheral Support
 
@@ -173,9 +242,7 @@ The target is intended for professional engineering, academic research, and embe
 
 ## Project Status
 
-**Architecture and initial development.**
-
-The project is currently establishing its software architecture, hardware abstraction interfaces, toolchain integration, and verification infrastructure. Peripheral support and deployment capabilities will be introduced incrementally, with implementation and verification status documented for each component.
+**Both target paths, block libraries, bare-metal and FreeRTOS runtimes, XCP, and HelloWorld examples are in the repository.** Hardware-in-the-loop verification on the board and full peripheral coverage are in progress; implementation and verification status is tracked per requirement in `reqs/` and per plan in `plans/`.
 
 ## Contributing
 
@@ -183,7 +250,7 @@ Contributions are welcome from embedded software engineers, controls engineers, 
 
 Contributions should include applicable requirements, hardware documentation references, implementation details, and verification evidence. Particular areas of interest include peripheral drivers, Embedded Coder integration, LLVM target support, OpenSDA programming, QEMU peripheral emulation, and automated verification.
 
-## Licenseg
+## License
 
 The project is intended to be distributed under the Purdue License. Third-party components retain their respective licenses.
 
