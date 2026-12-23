@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Wed Dec 23 00:24:12 2026
+ * C source code generated on : Wed Dec 23 01:55:30 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -111,7 +111,7 @@ void HelloWorld2_coder_step0(void)     /* Sample time: [0.001s, 0.0s] */
     b[i] = b_0[i];
   }
 
-  dk_blk_xcp_can_step(0, 500000U, 2016U, 2017U, 0, 8, 256, &b[0]);
+  dk_blk_xcp_can_step(0, 2016U, 2017U, 0, 8, 256, &b[0]);
 
   /* End of MATLABSystem: '<Root>/XcpCan' */
 
@@ -120,7 +120,7 @@ void HelloWorld2_coder_step0(void)     /* Sample time: [0.001s, 0.0s] */
     b[i] = b_0[i];
   }
 
-  dk_blk_xcp_uart_step(0, 115200U, 64, 64, 8, 256, &b[0]);
+  dk_blk_xcp_uart_step(1, 115200U, 64, 64, 8, 256, &b[0]);
 
   /* End of MATLABSystem: '<Root>/XcpUart' */
 }
@@ -138,7 +138,7 @@ void HelloWorld2_coder_step1(void)     /* Sample time: [0.1s, 0.0s] */
   uint8_T c_status;
 
   /* MATLABSystem: '<S1>/CanRx' */
-  dk_blk_can_receive_step(0, 500000U, 192U, 2047U, &rtb_d_d[0], &c_dlc, &c_fresh,
+  dk_blk_can_receive_step(0, 192U, 0, 2047U, &rtb_d_d[0], &c_dlc, &c_fresh,
     &c_status);
 
   /* Outputs for Atomic SubSystem: '<S1>/BlueAlgorithm' */
@@ -215,7 +215,7 @@ void HelloWorld2_coder_step1(void)     /* Sample time: [0.1s, 0.0s] */
   rtb_d_d[7] = 0U;
 
   /* MATLABSystem: '<S3>/TxHb' */
-  dk_blk_can_transmit_step(0, 500000U, 177U, 0, 1, &rtb_d_d[0], &c_status);
+  dk_blk_can_transmit_step(0, 177U, 0, 1, &rtb_d_d[0], &c_status);
 
   /* MATLABSystem: '<S4>/SW2' */
   dk_blk_user_switch_step(1, &c_fresh, &c_status);
@@ -269,7 +269,7 @@ void HelloWorld2_coder_step1(void)     /* Sample time: [0.1s, 0.0s] */
   rtb_d_d[7] = 0U;
 
   /* MATLABSystem: '<S5>/TxSq' */
-  dk_blk_can_transmit_step(0, 500000U, 178U, 0, 1, &rtb_d_d[0], &c_status);
+  dk_blk_can_transmit_step(0, 178U, 0, 1, &rtb_d_d[0], &c_status);
 
   /* MATLABSystem: '<S6>/SW1' */
   dk_blk_user_switch_step(0, &c_fresh, &c_status);
@@ -346,13 +346,13 @@ void HelloWorld2_coder_step1(void)     /* Sample time: [0.1s, 0.0s] */
   rtb_d[7] = 0U;
 
   /* MATLABSystem: '<S6>/TxFast' */
-  dk_blk_can_transmit_step(0, 500000U, 161U, 0, 4, &rtb_d_d[0], &c_status);
+  dk_blk_can_transmit_step(0, 161U, 0, 4, &rtb_d_d[0], &c_status);
 
   /* MATLABSystem: '<S6>/TxRaw' */
-  dk_blk_can_transmit_step(0, 500000U, 160U, 0, 1, &rtb_d_m[0], &c_status);
+  dk_blk_can_transmit_step(0, 160U, 0, 1, &rtb_d_m[0], &c_status);
 
   /* MATLABSystem: '<S6>/TxSlow' */
-  dk_blk_can_transmit_step(0, 500000U, 162U, 0, 4, &rtb_d[0], &c_status);
+  dk_blk_can_transmit_step(0, 162U, 0, 4, &rtb_d[0], &c_status);
 
   /* Update for UnitDelay: '<S12>/Output' */
   HelloWorld2_coder_DW.Output_DSTATE = c_dlc;
@@ -449,23 +449,8 @@ void HelloWorld2_coder_initialize(void)
     HelloWorld2_coder_DW.obj_d.isSetupComplete = true;
 
     /* Start for MATLABSystem: '<Root>/XcpCan' */
-    HelloWorld2_coder_DW.obj_m.matlabCodegenIsDeleted = false;
-    HelloWorld2_coder_DW.objisempty_f = true;
-    HelloWorld2_coder_DW.obj_m.isInitialized = 1;
-
-    /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-    for (i = 0; i < 12; i++) {
-      b[i] = b_0[i];
-    }
-
-    dk_blk_xcp_can_init(0, 500000U, 2016U, 2017U, 0, 8, 256, &b[0]);
-    HelloWorld2_coder_DW.obj_m.isSetupComplete = true;
-
-    /* End of Start for MATLABSystem: '<Root>/XcpCan' */
-
-    /* Start for MATLABSystem: '<Root>/XcpUart' */
     HelloWorld2_coder_DW.obj_km.matlabCodegenIsDeleted = false;
-    HelloWorld2_coder_DW.objisempty = true;
+    HelloWorld2_coder_DW.objisempty_j = true;
     HelloWorld2_coder_DW.obj_km.isInitialized = 1;
 
     /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
@@ -473,8 +458,23 @@ void HelloWorld2_coder_initialize(void)
       b[i] = b_0[i];
     }
 
-    dk_blk_xcp_uart_init(0, 115200U, 64, 64, 8, 256, &b[0]);
+    dk_blk_xcp_can_init(0, 2016U, 2017U, 0, 8, 256, &b[0]);
     HelloWorld2_coder_DW.obj_km.isSetupComplete = true;
+
+    /* End of Start for MATLABSystem: '<Root>/XcpCan' */
+
+    /* Start for MATLABSystem: '<Root>/XcpUart' */
+    HelloWorld2_coder_DW.obj_p.matlabCodegenIsDeleted = false;
+    HelloWorld2_coder_DW.objisempty = true;
+    HelloWorld2_coder_DW.obj_p.isInitialized = 1;
+
+    /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
+    for (i = 0; i < 12; i++) {
+      b[i] = b_0[i];
+    }
+
+    dk_blk_xcp_uart_init(1, 115200U, 64, 64, 8, 256, &b[0]);
+    HelloWorld2_coder_DW.obj_p.isSetupComplete = true;
 
     /* End of Start for MATLABSystem: '<Root>/XcpUart' */
 
@@ -484,8 +484,8 @@ void HelloWorld2_coder_initialize(void)
     HelloWorld2_coder_DW.obj_n.isInitialized = 1;
 
     /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-    HelloWorld2_coder_DW.obj_n.InitStatus = dk_blk_can_receive_init(0, 500000U,
-      192U, 2047U);
+    HelloWorld2_coder_DW.obj_n.InitStatus = dk_blk_can_receive_init(0, 192U, 0,
+      2047U);
     HelloWorld2_coder_DW.obj_n.isSetupComplete = true;
 
     /* Start for MATLABSystem: '<S1>/Blue' */
@@ -508,12 +508,12 @@ void HelloWorld2_coder_initialize(void)
 
     /* Start for MATLABSystem: '<S3>/TxHb' */
     HelloWorld2_coder_DW.obj_ds.matlabCodegenIsDeleted = false;
-    HelloWorld2_coder_DW.objisempty_fr = true;
+    HelloWorld2_coder_DW.objisempty_f = true;
     HelloWorld2_coder_DW.obj_ds.isInitialized = 1;
 
     /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-    HelloWorld2_coder_DW.obj_ds.InitStatus = dk_blk_can_transmit_init(0, 500000U,
-      177U, 0, 1);
+    HelloWorld2_coder_DW.obj_ds.InitStatus = dk_blk_can_transmit_init(0, 177U, 0,
+      1);
     HelloWorld2_coder_DW.obj_ds.isSetupComplete = true;
 
     /* Start for MATLABSystem: '<S4>/SW2' */
@@ -536,12 +536,12 @@ void HelloWorld2_coder_initialize(void)
 
     /* Start for MATLABSystem: '<S5>/TxSq' */
     HelloWorld2_coder_DW.obj_dl.matlabCodegenIsDeleted = false;
-    HelloWorld2_coder_DW.objisempty_j = true;
+    HelloWorld2_coder_DW.objisempty_jr = true;
     HelloWorld2_coder_DW.obj_dl.isInitialized = 1;
 
     /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-    HelloWorld2_coder_DW.obj_dl.InitStatus = dk_blk_can_transmit_init(0, 500000U,
-      178U, 0, 1);
+    HelloWorld2_coder_DW.obj_dl.InitStatus = dk_blk_can_transmit_init(0, 178U, 0,
+      1);
     HelloWorld2_coder_DW.obj_dl.isSetupComplete = true;
 
     /* Start for MATLABSystem: '<S6>/SW1' */
@@ -559,8 +559,8 @@ void HelloWorld2_coder_initialize(void)
     HelloWorld2_coder_DW.obj_k.isInitialized = 1;
 
     /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-    HelloWorld2_coder_DW.obj_k.InitStatus = dk_blk_can_transmit_init(0, 500000U,
-      161U, 0, 4);
+    HelloWorld2_coder_DW.obj_k.InitStatus = dk_blk_can_transmit_init(0, 161U, 0,
+      4);
     HelloWorld2_coder_DW.obj_k.isSetupComplete = true;
 
     /* Start for MATLABSystem: '<S6>/TxRaw' */
@@ -569,8 +569,8 @@ void HelloWorld2_coder_initialize(void)
     HelloWorld2_coder_DW.obj_o.isInitialized = 1;
 
     /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-    HelloWorld2_coder_DW.obj_o.InitStatus = dk_blk_can_transmit_init(0, 500000U,
-      160U, 0, 1);
+    HelloWorld2_coder_DW.obj_o.InitStatus = dk_blk_can_transmit_init(0, 160U, 0,
+      1);
     HelloWorld2_coder_DW.obj_o.isSetupComplete = true;
 
     /* Start for MATLABSystem: '<S6>/TxSlow' */
@@ -579,8 +579,8 @@ void HelloWorld2_coder_initialize(void)
     HelloWorld2_coder_DW.obj_b.isInitialized = 1;
 
     /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-    HelloWorld2_coder_DW.obj_b.InitStatus = dk_blk_can_transmit_init(0, 500000U,
-      162U, 0, 4);
+    HelloWorld2_coder_DW.obj_b.InitStatus = dk_blk_can_transmit_init(0, 162U, 0,
+      4);
     HelloWorld2_coder_DW.obj_b.isSetupComplete = true;
   }
 }
@@ -600,10 +600,10 @@ void HelloWorld2_coder_terminate(void)
   /* End of Terminate for MATLABSystem: '<S2>/Green' */
 
   /* Terminate for MATLABSystem: '<Root>/XcpCan' */
-  if (!HelloWorld2_coder_DW.obj_m.matlabCodegenIsDeleted) {
-    HelloWorld2_coder_DW.obj_m.matlabCodegenIsDeleted = true;
-    if ((HelloWorld2_coder_DW.obj_m.isInitialized == 1) &&
-        HelloWorld2_coder_DW.obj_m.isSetupComplete) {
+  if (!HelloWorld2_coder_DW.obj_km.matlabCodegenIsDeleted) {
+    HelloWorld2_coder_DW.obj_km.matlabCodegenIsDeleted = true;
+    if ((HelloWorld2_coder_DW.obj_km.isInitialized == 1) &&
+        HelloWorld2_coder_DW.obj_km.isSetupComplete) {
       dk_coder_release();
     }
   }
@@ -611,10 +611,10 @@ void HelloWorld2_coder_terminate(void)
   /* End of Terminate for MATLABSystem: '<Root>/XcpCan' */
 
   /* Terminate for MATLABSystem: '<Root>/XcpUart' */
-  if (!HelloWorld2_coder_DW.obj_km.matlabCodegenIsDeleted) {
-    HelloWorld2_coder_DW.obj_km.matlabCodegenIsDeleted = true;
-    if ((HelloWorld2_coder_DW.obj_km.isInitialized == 1) &&
-        HelloWorld2_coder_DW.obj_km.isSetupComplete) {
+  if (!HelloWorld2_coder_DW.obj_p.matlabCodegenIsDeleted) {
+    HelloWorld2_coder_DW.obj_p.matlabCodegenIsDeleted = true;
+    if ((HelloWorld2_coder_DW.obj_p.isInitialized == 1) &&
+        HelloWorld2_coder_DW.obj_p.isSetupComplete) {
       dk_coder_release();
     }
   }

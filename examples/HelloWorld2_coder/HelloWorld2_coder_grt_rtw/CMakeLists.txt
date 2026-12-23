@@ -69,6 +69,7 @@ target_compile_definitions(HelloWorld2_coder PRIVATE
   "MULTI_INSTANCE_CODE=0"
   "INTEGER_CODE=0"
   "MT=1"
+  "DK_CFG_MODEL"
   "MPC574xP"
   "__PPC_EABI__"
   "START_FROM_FLASH"

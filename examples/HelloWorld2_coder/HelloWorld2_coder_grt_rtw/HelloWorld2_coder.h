@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Wed Dec 23 00:24:12 2026
+ * C source code generated on : Wed Dec 23 01:55:30 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -70,8 +70,8 @@ typedef struct {
   devkit_MPC5744P_coder_CanTran_T obj_ds;/* '<S3>/TxHb' */
   devkit_MPC5744P_coder_UserSwi_T obj_h;/* '<S6>/SW1' */
   devkit_MPC5744P_coder_UserSwi_T obj_e;/* '<S4>/SW2' */
-  devkit_MPC5744P_coder_XcpCan__T obj_m;/* '<Root>/XcpCan' */
-  devkit_MPC5744P_coder_XcpUart_T obj_km;/* '<Root>/XcpUart' */
+  devkit_MPC5744P_coder_XcpCan__T obj_km;/* '<Root>/XcpCan' */
+  devkit_MPC5744P_coder_XcpUart_T obj_p;/* '<Root>/XcpUart' */
   real32_T StateFast_DSTATE;           /* '<S25>/StateFast' */
   real32_T StateSlow_DSTATE;           /* '<S25>/StateSlow' */
   real32_T ToFast_Buffer0;             /* '<S9>/ToFast' */
@@ -79,15 +79,15 @@ typedef struct {
   uint8_T Output_DSTATE;               /* '<S12>/Output' */
   uint8_T Output_DSTATE_g;             /* '<S19>/Output' */
   boolean_T objisempty;                /* '<Root>/XcpUart' */
-  boolean_T objisempty_f;              /* '<Root>/XcpCan' */
+  boolean_T objisempty_j;              /* '<Root>/XcpCan' */
   boolean_T objisempty_o;              /* '<S6>/TxSlow' */
   boolean_T objisempty_h;              /* '<S6>/TxRaw' */
   boolean_T objisempty_d;              /* '<S6>/TxFast' */
   boolean_T objisempty_g;              /* '<S6>/SW1' */
-  boolean_T objisempty_j;              /* '<S5>/TxSq' */
+  boolean_T objisempty_jr;             /* '<S5>/TxSq' */
   boolean_T objisempty_c;              /* '<S4>/SW2' */
   boolean_T objisempty_b;              /* '<S4>/Red' */
-  boolean_T objisempty_fr;             /* '<S3>/TxHb' */
+  boolean_T objisempty_f;              /* '<S3>/TxHb' */
   boolean_T objisempty_gu;             /* '<S2>/Pot' */
   boolean_T state;                     /* '<S9>/Blink' */
   boolean_T objisempty_p;              /* '<S2>/Green' */
