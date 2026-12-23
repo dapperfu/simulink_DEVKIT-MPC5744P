@@ -1,17 +1,21 @@
 function dkConfigFeedback(blk, event)
-% Purpose: Show below an I/O block which module configuration it resolves to, and refresh every
-%   dependent I/O block when a config block changes.
+% Purpose: Show below each devkit block which module configuration it resolves to and any pin or
+%   resource it shares with another block, and refresh the whole model when any of them changes.
 % Rationale: A linked block's dropdown options cannot be changed, so the module list cannot be
 %   filtered (HW-01-8). The block annotation and foreground colour can be set without breaking the
-%   library link, so the feedback goes there: "FlexCAN_0 · 500 kbit/s (FlexCanConfig)", or a
-%   warning in orange when the module has no config block. Called from library block callbacks
+%   library link, so the feedback goes there: "FlexCAN_0 · 500 kbit/s (FlexCanConfig)", and in
+%   orange "FlexCAN_0: no FlexCAN Config block" or "PB0 also FlexCAN_0 TX in can". A clash involves
+%   two blocks, so every call relabels every devkit block from one dkResourceClaims pass, the same
+%   claims the build's pin interlock rejects (HW-01-4). Called from library block callbacks
 %   (LoadFcn, InitFcn, CopyFcn, parameter callbacks, DeleteFcn, NameChangeFcn).
 % Assumptions: Blocks carry their ID in Tag; devkit_blocks.json lists config_blocks with "uses"
 %   naming the resource kind ("canmod") that I/O blocks claim as "<uses>:{<param>}".
-% Constraints: event is "init" (InitFcn: also warns), "copy" (CopyFcn: may set the default
-%   module), "delete" (DeleteFcn of a config block) or omitted. Nothing runs in a library, and a
-%   setting is only written when it changes, so opening a model does not dirty it.
+% Constraints: event is "init" (InitFcn: also warns for this block), "copy" (CopyFcn: may set the
+%   default module), "delete" (DeleteFcn: the block no longer counts) or omitted. Nothing runs in a
+%   library, and a setting is only written when it changes, so opening a model does not dirty it.
+%   While a parameter cannot be evaluated (an undefined variable), pin lines are left out.
 % Reference: Req: HW-01-8, plans/20261223_003204_hal-peripheral-audit-fixes.md
+% Reference: Req: HW-01-4, plans/20261223_003204_hal-peripheral-audit-fixes.md
 if nargin < 2
     event = "";
 end
@@ -21,38 +25,104 @@ if strcmp(get_param(model, 'BlockDiagramType'), 'library')
     return
 end
 spec = loadSpec();
-id = get_param(blk, 'Tag');
-cfgIdx = find(cellfun(@(b) strcmp(b.id, id), spec.cfg), 1);
-if ~isempty(cfgIdx)
-    % A config block changed, was added, renamed or is being deleted: refresh its dependents.
-    gone = '';
-    if event == "delete"
-        gone = blk;
-    end
-    for d = dependents(model, spec, spec.cfg{cfgIdx})
-        annotate(d{1}, spec, "", gone);
-    end
-    return
+gone = '';
+if event == "delete"
+    gone = blk;
 end
-annotate(blk, spec, event, '');
+if event == "copy" && isKey(spec.io, get_param(blk, 'Tag'))
+    setDefaultModule(blk, spec);
+end
+claims = modelClaims(model, gone);
+for b = reshape(find_system(model, 'LookUnderMasks', 'all', 'FollowLinks', 'on', ...
+        'Regexp', 'on', 'Tag', '^DK-\d{4}$'), 1, [])
+    if strcmp(b{1}, gone)
+        continue
+    end
+    warn = event == "init" && strcmp(b{1}, blk);
+    [lines, bad] = configLines(b{1}, spec, gone, warn);
+    clash = clashLines(b{1}, claims);
+    if warn && ~isempty(clash)
+        warning('devkit_MPC5744P:resource:conflictEdit', '%s shares a pin or resource: %s.', ...
+            b{1}, strjoin(clash, '; '));
+    end
+    colour = 'black';
+    if bad || ~isempty(clash)
+        colour = 'orange';
+    end
+    setIfChanged(b{1}, 'AttributesFormatString', strjoin(strrep([lines, clash], newline, ' '), '\\n'));
+    setIfChanged(b{1}, 'ForegroundColor', colour);
+end
 end
 
-function annotate(blk, spec, event, gone)
-% Annotate one I/O block for every resource kind it takes from config blocks.
+function claims = modelClaims(model, gone)
+% All claims of the model without the block being deleted; none while a value cannot be resolved.
+try
+    claims = dkResourceClaims(model);
+catch
+    claims = struct('resource', {}, 'shared', {}, 'value', {}, 'blockPath', {}, 'blockId', {}, 'pad', {});
+end
+claims = claims(~strcmp({claims.blockPath}, gone));
+end
+
+function lines = clashLines(blk, claims)
+% One line per pad or resource this block shares incompatibly with another block, naming what the
+% other block puts there: "PB0 also FlexCAN_0 TX in can", "pit:1 also claimed by Pit2".
+lines = {};
+mine = claims(strcmp({claims.blockPath}, blk));
+for a = mine
+    for b = claims(strcmp({claims.resource}, a.resource) & ~strcmp({claims.blockPath}, blk))
+        if a.shared && b.shared && strcmp(a.value, b.value)
+            continue
+        end
+        if isempty(a.pad)
+            t = sprintf('%s also claimed by %s', a.resource, get_param(b.blockPath, 'Name'));
+        elseif b.shared
+            t = sprintf('%s also %s in %s', a.pad, b.value, get_param(b.blockPath, 'Name'));
+        else
+            t = sprintf('%s also used by %s', a.pad, get_param(b.blockPath, 'Name'));
+        end
+        lines = [lines, {t}]; %#ok<AGROW> one line per clash; few clashes.
+    end
+end
+lines = unique(lines, 'stable');
+end
+
+function setDefaultModule(blk, spec)
+% A copied I/O block takes the module of the model's only config block of its kind, if there is one.
 io = spec.io(get_param(blk, 'Tag'));
-kinds = unique(cellfun(@(b) b.uses, spec.cfg, 'UniformOutput', false));
-for u = kinds
+for u = unique(cellfun(@(b) b.uses, spec.cfg, 'UniformOutput', false))
+    q = claimParam(io, u{1});
+    if isempty(q)
+        continue
+    end
+    found = configBlocks(bdroot(blk), spec.cfg(cellfun(@(x) strcmp(x.uses, u{1}), spec.cfg)), '');
+    if isscalar(found)
+        setIfChanged(blk, q.name, ioLabel(q, found.instance));
+    end
+end
+end
+
+function [lines, bad] = configLines(blk, spec, gone, warn)
+% The config line of an I/O block for every resource kind it takes from config blocks, and whether
+% any of them is a warning (no config block, or a needed setting left at "Not used").
+lines = {};
+bad = false;
+tag = get_param(blk, 'Tag');
+if ~isKey(spec.io, tag)
+    return
+end
+io = spec.io(tag);
+for u = unique(cellfun(@(b) b.uses, spec.cfg, 'UniformOutput', false))
     q = claimParam(io, u{1});
     if isempty(q)
         continue
     end
     group = spec.cfg(cellfun(@(x) strcmp(x.uses, u{1}), spec.cfg));
-    model = bdroot(blk);
-    found = configBlocks(model, group, gone);
-    if event == "copy" && isscalar(found)
-        setIfChanged(blk, q.name, ioLabel(q, found.instance));
-    end
+    found = configBlocks(bdroot(blk), group, gone);
     inst = ioValue(blk, q);
+    if isnan(inst)
+        continue
+    end
     hit = found([found.instance] == inst);
     name = strtok(ioLabel(q, inst));
     b = ownerOf(group, inst);
@@ -61,25 +131,22 @@ for u = kinds
         unset = unsetSetting(blk, io, b, hit(1).path);
     end
     if isempty(hit)
-        text = sprintf('%s: no %s block', name, b.title);
-        colour = 'orange';
-        if event == "init"
+        lines{end + 1} = sprintf('%s: no %s block', name, b.title); %#ok<AGROW> one line per kind.
+        bad = true;
+        if warn
             warning('devkit_MPC5744P:config:missingEdit', ...
                 '%s uses %s, but the model has no %s block for it. Configured: %s.', ...
                 blk, name, b.title, listFound(found, q));
         end
     elseif ~isempty(unset)
-        text = sprintf('%s: %s not set (%s)', name, unset, get_param(hit(1).path, 'Name'));
-        colour = 'orange';
-        if event == "init"
+        lines{end + 1} = sprintf('%s: %s not set (%s)', name, unset, get_param(hit(1).path, 'Name')); %#ok<AGROW>
+        bad = true;
+        if warn
             warning('devkit_MPC5744P:config:unsetEdit', '%s needs "%s" set on %s.', blk, unset, hit(1).path);
         end
     else
-        text = sprintf('%s · %s (%s)', name, hit(1).summary, get_param(hit(1).path, 'Name'));
-        colour = 'black';
+        lines{end + 1} = sprintf('%s · %s (%s)', name, hit(1).summary, get_param(hit(1).path, 'Name')); %#ok<AGROW>
     end
-    setIfChanged(blk, 'AttributesFormatString', strrep(text, newline, ' '));
-    setIfChanged(blk, 'ForegroundColor', colour);
 end
 end
 
@@ -140,18 +207,6 @@ for q = asCell(b.params)
     if strcmp(get_param(cfgPath, p.name), o{1}.label)
         s = p.label;
         return
-    end
-end
-end
-
-function d = dependents(model, spec, b)
-% I/O blocks in the model that claim the resource kind config block b provides.
-d = {};
-for blk = reshape(find_system(model, 'LookUnderMasks', 'all', 'FollowLinks', 'on', ...
-        'Regexp', 'on', 'Tag', '^DK-00\d\d$'), 1, [])
-    tag = get_param(blk{1}, 'Tag');
-    if isKey(spec.io, tag) && ~isempty(claimParam(spec.io(tag), b.uses))
-        d{end + 1} = blk{1}; %#ok<AGROW> one entry per dependent block; few blocks.
     end
 end
 end
