@@ -23,6 +23,9 @@ buildInfo.addIncludePaths(vars.DK_RT_INCS, 'DK_RUNTIME');
 buildInfo.addDefines(vars.DK_RT_DEFS, 'DK_RUNTIME');
 buildInfo.addCompileFlags(strjoin(vars.DK_CFLAGS, ' '), 'DK_RUNTIME');
 buildInfo.addLinkFlags(strjoin([vars.DK_LDFLAGS, vars.DK_LIBS], ' '), 'DK_RUNTIME');
+% Last, so CMake sees the same complete file lists as the makefile.
+% Reference: Req: DP-012-7
+dkEmitCmake(buildInfo);
 end
 
 function [runtime, memory] = selection(model)
