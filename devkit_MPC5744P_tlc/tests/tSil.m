@@ -142,6 +142,12 @@ classdef tSil < matlab.unittest.TestCase
             add_block('devkit_MPC5744P_tlc/FlexCAN Config', [m '/CanCfg2']);
             tc.verifyError(@() dkConfigEmit(m), 'devkit_MPC5744P:config:duplicate');
             delete_block([m '/CanCfg2']);
+            % The potentiometer names ADC_1 through a board alias, not a dropdown; without the
+            % ADC_1 Config block the build check still stops and names it (HW-03-2).
+            delete_block([m '/CanCfg']);
+            delete_block([m '/Adc1Config']);
+            tc.verifyError(@() dkConfigEmit(m), 'devkit_MPC5744P:config:missing');
+            add_block('devkit_MPC5744P_tlc/ADC Config', [m '/Adc1Config'], 'module', 'ADC_1');
             % Pin interlock (HW-01-4): FlexCAN_0 routes PB0, so a GPIO there stops the build check.
             h = add_block('devkit_MPC5744P_tlc/SIUL2 Digital Output', [m '/OnCanPin']);
             dk_set_params(h, 'pad', '16');

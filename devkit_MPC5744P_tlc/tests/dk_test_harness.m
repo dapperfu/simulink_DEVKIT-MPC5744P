@@ -79,12 +79,16 @@ for k = 1:size(spec, 1)
         add_line(model, [get_param(sel, 'Name') '/1'], [get_param(op, 'Name') '/1']);
     end
 end
-% Module settings for the CAN modules and the UART used above (HW-01-6); config blocks have no ports.
+% Module settings for the CAN modules, the UART and the ADCs used above (HW-01-6); config blocks have no ports.
 add_block([lib '/FlexCAN Config'], [model '/Can0Config'], 'Position', [700 80 840 130], ...
     'module', 'FlexCAN_0 (PB0 TX, PB1 RX)');
 add_block([lib '/FlexCAN Config'], [model '/Can1Config'], 'Position', [700 160 840 210], ...
     'module', 'FlexCAN_1 (PA14 TX, PA15 RX)');
 add_block([lib '/UART Config'], [model '/UartConfig'], 'Position', [700 240 840 290]);
+% ADC_0 (ADC Single Conversion) and ADC_1 (potentiometer) take clock, sample phase and alignment
+% from their ADC Config blocks (HW-03-2).
+add_block([lib '/ADC Config'], [model '/Adc0Config'], 'Position', [700 320 840 370], 'module', 'ADC_0');
+add_block([lib '/ADC Config'], [model '/Adc1Config'], 'Position', [700 400 840 450], 'module', 'ADC_1');
 save_system(model, fullfile(folder, [model '.slx']));
 end
 

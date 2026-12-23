@@ -9,13 +9,15 @@ function dkConfigFeedback(blk, event)
 %   claims the build's pin interlock rejects (HW-01-4). Called from library block callbacks
 %   (LoadFcn, InitFcn, CopyFcn, parameter callbacks, DeleteFcn, NameChangeFcn).
 % Assumptions: Blocks carry their ID in Tag; devkit_blocks.json lists config_blocks with "uses"
-%   naming the resource kind ("canmod") that I/O blocks claim as "<uses>:{<param>}".
+%   naming the resource kind ("canmod") that I/O blocks claim as "<uses>:{<param>}", a fixed
+%   "<uses>:<n>" or a board alias that dkResourceClaims resolves.
 % Constraints: event is "init" (InitFcn: also warns for this block), "copy" (CopyFcn: may set the
 %   default module), "delete" (DeleteFcn: the block no longer counts) or omitted. Nothing runs in a
 %   library, and a setting is only written when it changes, so opening a model does not dirty it.
 %   While a parameter cannot be evaluated (an undefined variable), pin lines are left out.
 % Reference: Req: HW-01-8, plans/20261223_003204_hal-peripheral-audit-fixes.md
 % Reference: Req: HW-01-4, plans/20261223_003204_hal-peripheral-audit-fixes.md
+% Reference: Req: HW-03-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
 if nargin < 2
     event = "";
 end
@@ -39,7 +41,7 @@ for b = reshape(find_system(model, 'LookUnderMasks', 'all', 'FollowLinks', 'on',
         continue
     end
     warn = event == "init" && strcmp(b{1}, blk);
-    [lines, bad] = configLines(b{1}, spec, gone, warn);
+    [lines, bad] = configLines(b{1}, spec, gone, warn, claims);
     clash = clashLines(b{1}, claims);
     if warn && ~isempty(clash)
         warning('devkit_MPC5744P:resource:conflictEdit', '%s shares a pin or resource: %s.', ...
@@ -102,9 +104,11 @@ for u = unique(cellfun(@(b) b.uses, spec.cfg, 'UniformOutput', false))
 end
 end
 
-function [lines, bad] = configLines(blk, spec, gone, warn)
+function [lines, bad] = configLines(blk, spec, gone, warn, claims)
 % The config line of an I/O block for every resource kind it takes from config blocks, and whether
-% any of them is a warning (no config block, or a needed setting left at "Not used").
+% any of them is a warning (no config block, or a needed setting left at "Not used"). The module
+% comes from the block's resolved claims, so a block with a fixed module (the potentiometer on
+% ADC_1) is checked like one with a module dropdown.
 lines = {};
 bad = false;
 tag = get_param(blk, 'Tag');
@@ -112,20 +116,20 @@ if ~isKey(spec.io, tag)
     return
 end
 io = spec.io(tag);
+mine = {claims(strcmp({claims.blockPath}, blk)).resource};
 for u = unique(cellfun(@(b) b.uses, spec.cfg, 'UniformOutput', false))
-    q = claimParam(io, u{1});
-    if isempty(q)
+    tok = regexp(mine, ['^' u{1} ':(\d+)$'], 'tokens', 'once');
+    tok = tok(~cellfun(@isempty, tok));
+    if isempty(tok)
         continue
     end
     group = spec.cfg(cellfun(@(x) strcmp(x.uses, u{1}), spec.cfg));
     found = configBlocks(bdroot(blk), group, gone);
-    inst = ioValue(blk, q);
-    if isnan(inst)
-        continue
-    end
+    inst = str2double(tok{1}{1});
     hit = found([found.instance] == inst);
-    name = strtok(ioLabel(q, inst));
     b = ownerOf(group, inst);
+    q = instanceParam(b);
+    name = strtok(ioLabel(q, inst));
     unset = '';
     if ~isempty(hit)
         unset = unsetSetting(blk, io, b, hit(1).path);
@@ -176,6 +180,12 @@ for g = group
             strtrim(regexprep(get_param(blk{1}, main.name), '\(.*$', ''))); %#ok<AGROW> one entry per config block; few blocks.
     end
 end
+end
+
+function q = instanceParam(b)
+% The instance parameter of config entry b (its options name the instances: "ADC_1").
+ps = asCell(b.params);
+q = ps{cellfun(@(p) strcmp(p.name, b.instance), ps)};
 end
 
 function b = ownerOf(group, inst)

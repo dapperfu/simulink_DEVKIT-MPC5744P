@@ -13,6 +13,7 @@ function cfg = dkConfigEmit(model, buildInfo)
 % Reference: Req: HW-01-6, plans/20261223_003204_hal-peripheral-audit-fixes.md
 % Reference: Req: HW-01-5, plans/20261223_003204_hal-peripheral-audit-fixes.md
 % Reference: Req: HW-01-4, plans/20261223_003204_hal-peripheral-audit-fixes.md
+% Reference: Req: HW-03-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
 % Pins and resources first (HW-01-4): two blocks on one pad stop the build before any config check.
 dkResourceCheck(model);
 spec = dkConfigSpec();
@@ -40,29 +41,26 @@ end
 % Every module an I/O block uses (resource kind named by a config entry's "uses") needs its config
 % block, and a setting marked needed_by (an eTimer channel's input pin) must be set for the channel used.
 kinds = unique(cellfun(@(b) b.uses, cblocks, 'UniformOutput', false));
-for blk = reshape(find_system(model, 'LookUnderMasks', 'all', 'FollowLinks', 'on', ...
-        'Regexp', 'on', 'Tag', '^DK-00\d\d$'), 1, [])
-    id = get_param(blk{1}, 'Tag');
-    if ~isKey(ioById, id)
+% Resolved claims (templates expanded, board aliases such as the potentiometer's ADC module
+% resolved), so a block that names its module literally is checked like one with a module dropdown.
+for c = dkResourceClaims(model)
+    if ~isKey(ioById, c.blockId)
         continue
     end
-    io = ioById(id);
-    for r = resourceList(io)
-        for u = kinds
-            tok = regexp(r{1}, ['^' u{1} ':\{(\w+)\}'], 'tokens', 'once');
-            if isempty(tok)
-                continue
-            end
-            inst = dkParamValue(blk{1}, ioParam(io, tok{1}));
-            b = owner(cblocks, u{1}, inst);
-            hit = cfg(strcmp({cfg.cname}, b.cname) & [cfg.instance] == inst);
-            if isempty(hit)
-                error('devkit_MPC5744P:config:missing', ...
-                    '%s uses %s, but the model has no %s block for it. Add one from the library.', ...
-                    blk{1}, instanceName(b, inst), b.title);
-            end
-            checkNeeded(blk{1}, io, b, hit(1));
+    for u = kinds
+        tok = regexp(c.resource, ['^' u{1} ':(\d+)$'], 'tokens', 'once');
+        if isempty(tok)
+            continue
         end
+        inst = str2double(tok{1});
+        b = owner(cblocks, u{1}, inst);
+        hit = cfg(strcmp({cfg.cname}, b.cname) & [cfg.instance] == inst);
+        if isempty(hit)
+            error('devkit_MPC5744P:config:missing', ...
+                '%s uses %s, but the model has no %s block for it. Add one from the library.', ...
+                c.blockPath, instanceName(b, inst), b.title);
+        end
+        checkNeeded(c.blockPath, ioById(c.blockId), b, hit(1));
     end
 end
 if nargin < 2
@@ -125,15 +123,6 @@ for g = group
         b = g{1};
         return
     end
-end
-end
-
-function r = resourceList(b)
-% Resource claims of block spec b as a row cell; a block without claims decodes as [].
-if isempty(b.resources)
-    r = {};
-else
-    r = reshape(cellstr(b.resources), 1, []);
 end
 end
 

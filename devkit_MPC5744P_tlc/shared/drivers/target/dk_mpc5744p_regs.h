@@ -201,7 +201,9 @@
 #define DK_ADC_MCR_NSTART  0x01000000UL
 #define DK_ADC_ISR_ECH     0x00000001UL
 #define DK_ADC_CDR_VALID   0x00080000UL
-#define DK_ADC_CDR_DATA    0x00000FFFUL
+#define DK_ADC_CDR_DATA    0x00000FFFUL   /* CDATA right-aligned (MCR.WLSIDE = 0) */
+#define DK_ADC_CDR_DATA_L  0x0000FFF0UL   /* CDATA left-aligned (WLSIDE = 1, RM 36.4.x CDR) */
+#define DK_ADC_MCR_WLSIDE  0x40000000UL   /* RM ADC_MCR bit 1: 1 = left aligned */
 #define DK_ADC_JCMR0_OFF   0x0B4UL        /* injected chain mask */
 #define DK_ADC_MCR_JSTART  0x00100000UL
 #define DK_ADC_ISR_JECH    0x00000004UL
@@ -212,7 +214,7 @@
 #define DK_ADC_CAL_TEST_EN 0x00000001UL
 #define DK_ADC_CAL_TEST_FAIL 0x00000008UL
 #define DK_ADC_CAL_BUSY    0x00008000UL   /* C_T_BUSY */
-#define DK_ADC_INPSAMP     0xFFUL         /* longest sample phase: 255 AD_clk, for the
+#define DK_ADC_INPSAMP_MAX 0xFFUL         /* longest sample phase: 255 AD_clk, for the
                                              high-impedance bandgap and temperature sources */
 #define DK_MSCR_APC        0x00400000UL   /* analog pad switch (RM SIUL2_MSCRn bit 9) */
 

@@ -80,6 +80,26 @@ void dk_blk_user_switch_step(uint8_t sw, uint8_t *pressed, uint8_t *status)
     *status = (uint8_t)s;
 }
 
+/*
+ * Purpose: Start an ADC module with its ADC Config block's settings (dk_cfg_adc_*).
+ * Rationale: Clock, sample phase and alignment are module settings (HW-01-6, HW-03-2), so every
+ *            ADC user (ADC Read, ADC Injected, potentiometer, temperature sensor) takes them from
+ *            the same tables. In a model build the build check has required the Config block.
+ * Reference: Req: HW-03-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ */
+static dk_status_t adc_start(uint8_t module)
+{
+    dk_adc_cfg_t cfg;
+    if (module >= DK_ADC_MODULES) { return DK_E_PARAM; }
+#ifdef DK_CFG_MODEL
+    if (dk_cfg_adc_used[module] == 0U) { return DK_E_PARAM; }   /* build check missed a config block */
+#endif
+    cfg.clock = dk_cfg_adc_clock[module];
+    cfg.sample = dk_cfg_adc_sample[module];
+    cfg.align = dk_cfg_adc_align[module];
+    return dk_adc_init(module, &cfg);
+}
+
 uint8_t dk_blk_potentiometer_init(void)
 {
     return dk_blk_adc_read_init(DK_BOARD_POT_ADC_MODULE, DK_BOARD_POT_ADC_CH);
@@ -94,7 +114,7 @@ uint8_t dk_blk_adc_read_init(uint8_t module, uint8_t channel)
 {
     dk_status_t s = dk_adc_channel_init(module, channel);   /* HW-03-1: channel exists, pad analog */
     if (s != DK_OK) { return (uint8_t)s; }
-    return (uint8_t)dk_adc_init(module);
+    return (uint8_t)adc_start(module);
 }
 
 void dk_blk_adc_read_step(uint8_t module, uint8_t channel, uint16_t *raw, uint8_t *status)
@@ -243,10 +263,18 @@ void dk_blk_external_interrupt_step(uint8_t eirq, uint8_t edge, uint8_t pull, ui
 /*
  * Purpose: DK-0021 Temperature Sensor block.
  * Reference: Req: HW-10, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-03-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
  */
 uint8_t dk_blk_temperature_sensor_init(void)
 {
-    return (uint8_t)dk_tsens_init();
+    dk_adc_cfg_t cfg;   /* ADC_0's Config block settings (HW-03-2) */
+#ifdef DK_CFG_MODEL
+    if (dk_cfg_adc_used[0] == 0U) { return (uint8_t)DK_E_PARAM; }
+#endif
+    cfg.clock = dk_cfg_adc_clock[0];
+    cfg.sample = dk_cfg_adc_sample[0];
+    cfg.align = dk_cfg_adc_align[0];
+    return (uint8_t)dk_tsens_init(&cfg);
 }
 
 void dk_blk_temperature_sensor_step(float *temp, uint8_t *status)
@@ -297,7 +325,7 @@ uint8_t dk_blk_adc_injected_init(uint8_t module, uint8_t channel)
 {
     dk_status_t s = dk_adc_channel_init(module, channel);   /* HW-03-1: channel exists, pad analog */
     if (s != DK_OK) { return (uint8_t)s; }
-    return (uint8_t)dk_adc_init(module);
+    return (uint8_t)adc_start(module);
 }
 
 void dk_blk_adc_injected_step(uint8_t module, uint8_t channel, uint8_t trigger, uint16_t *value, uint8_t *fresh, uint8_t *status)

@@ -57,8 +57,20 @@ dk_status_t dk_gpio_init(uint16_t pad, dk_dir_t dir, dk_pull_t pull, uint8_t ini
 dk_status_t dk_gpio_write(uint16_t pad, uint8_t level);
 dk_status_t dk_gpio_read(uint16_t pad, uint8_t *level);
 
-/* ADC (HW-03): one-shot normal conversion, raw 12-bit result */
-dk_status_t dk_adc_init(uint8_t module);
+/* ADC (HW-03, HW-03-2): one-shot normal conversion with the ADC Config block's settings. raw is
+ * 0..4095 right-aligned or 0..65520 (12 bits in 15:4) left-aligned. A module is initialized once;
+ * calibration always runs at power-up. */
+#define DK_ADC_CLK_80MHZ  0U
+#define DK_ADC_CLK_40MHZ  1U
+#define DK_ADC_SAMPLE_MIN 8U     /* RM 36.4.14: fewer cycles still sample for 8 */
+#define DK_ADC_ALIGN_RIGHT 0U
+#define DK_ADC_ALIGN_LEFT  1U
+typedef struct {
+    uint8_t clock;       /* DK_ADC_CLK_80MHZ or DK_ADC_CLK_40MHZ (AD_clk) */
+    uint8_t sample;      /* sample phase, DK_ADC_SAMPLE_MIN..255 AD_clk cycles */
+    uint8_t align;       /* DK_ADC_ALIGN_RIGHT or DK_ADC_ALIGN_LEFT */
+} dk_adc_cfg_t;
+dk_status_t dk_adc_init(uint8_t module, const dk_adc_cfg_t *cfg);
 /* Validates (module, channel) against RM Table 35-1 and switches the channel's pad to analog. */
 dk_status_t dk_adc_channel_init(uint8_t module, uint8_t channel);
 dk_status_t dk_adc_read(uint8_t module, uint8_t channel, uint16_t *raw);
@@ -103,8 +115,9 @@ void dk_uart_rx_isr1(void);
 dk_status_t dk_eirq_init(uint8_t eirq, uint8_t edge, uint8_t pull);
 dk_status_t dk_eirq_read(uint8_t eirq, uint32_t *count);
 
-/* On-chip temperature sensor (HW-10, DK-0021): junction temperature in degrees Celsius. */
-dk_status_t dk_tsens_init(void);
+/* On-chip temperature sensor (HW-10, DK-0021): junction temperature in degrees Celsius. adc0 is
+ * ADC_0's configuration, which the sensor shares with other ADC_0 blocks. */
+dk_status_t dk_tsens_init(const dk_adc_cfg_t *adc0);
 dk_status_t dk_tsens_read(float *degc);
 
 /* Software watchdog SWT_0 (HW-13, DK-0024). Once started it cannot be stopped; a missed service

@@ -24,7 +24,7 @@ int main(int argc, char **argv)
     snprintf(stim, sizeof stim, "%s/stim.dkvec", dir);
     snprintf(tr, sizeof tr, "%s/trace.dkvec", dir);
     f = fopen(stim, "w");
-    fputs("# dkvec v1\n0,gpio.5,1\n2,gpio.5,0\n0,adc.0.3,5000\n1,adc.0.3,100\n1,fault.adc.0.3,3\n"
+    fputs("# dkvec v1\n0,gpio.5,1\n2,gpio.5,0\n0,adc.0.3,5000\n1,adc.0.3,100\n0,adc.2.4,100\n1,fault.adc.0.3,3\n"
           "1,can.0.rx,123:0102\n0,uart.1.rx,AABBCCDDEE\n"
           "3,uart.1.rx,000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F\n4,uart.1.rx,000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F\n5,uart.1.rx,000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F\n6,uart.1.rx,000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F\n7,uart.1.rx,FAFBFCFD\n"
           "1,fault.edma.3,3\n1,sent.0.1,1A2B3C\n3,fault.sent.0.1,3\n2,sent.1.0,123456\n0,spi.2.1,A5\n1,lin.0.17,0102030405060708\n1,can.0.err,96:12\n2,can.0.err,300:4\n0,etimer.2.5,0\n1,etimer.2.5,1000\n2,etimer.2.5,0\n3,fault.etimer.2.5,3\n1,fault.pwm.1.2,3\n0,adc.0.3.inj,700\n1,adc.0.3.inj,9000\n2,fault.adc.0.3.inj,3\n0,rgm.0,00010004\n1,fault.swt.0,3\n0,tsens.0,30.5\n2,tsens.0,200\n1,fault.tsens.0,3\n0,eirq.30,0\n1,eirq.30,1\n3,eirq.30,0\n4,eirq.30,1\n0,eirq.31,0\n1,eirq.31,1\n2,eirq.31,0\n", f);
@@ -41,7 +41,22 @@ int main(int argc, char **argv)
     CHECK(dk_gpio_read(5U, &lv) == DK_OK && lv == 0U);
     CHECK(dk_gpio_init(200U, DK_DIR_OUT, DK_PULL_NONE, 0U) == DK_E_PARAM);
     CHECK(dk_adc_read(0U, 3U, &raw) == DK_E_DEVICE);    /* not initialized */
-    CHECK(dk_adc_init(0U) == DK_OK);
+    {   /* HW-03-2: config checks, then ADC_2 left-aligned puts the 12-bit code in 15:4 */
+        dk_adc_cfg_t bad = { DK_ADC_CLK_80MHZ, 7U, DK_ADC_ALIGN_RIGHT };
+        dk_adc_cfg_t left = { DK_ADC_CLK_40MHZ, 20U, DK_ADC_ALIGN_LEFT };
+        uint16_t lr = 0U;
+        CHECK(dk_adc_init(0U, NULL) == DK_E_PARAM);
+        CHECK(dk_adc_init(0U, &bad) == DK_E_PARAM);                 /* below 8 cycles */
+        bad.sample = 8U; bad.clock = 2U;  CHECK(dk_adc_init(0U, &bad) == DK_E_PARAM);
+        bad.clock = 0U;  bad.align = 2U;  CHECK(dk_adc_init(0U, &bad) == DK_E_PARAM);
+        CHECK(dk_adc_init(4U, &left) == DK_E_PARAM);
+        CHECK(dk_adc_init(2U, &left) == DK_OK);
+        CHECK(dk_adc_read(2U, 4U, &lr) == DK_OK && lr == 1600U);
+    }
+    {
+        dk_adc_cfg_t right = { DK_ADC_CLK_80MHZ, 255U, DK_ADC_ALIGN_RIGHT };
+        CHECK(dk_adc_init(0U, &right) == DK_OK);
+    }
     CHECK(dk_adc_channel_init(1U, 6U) == DK_OK);        /* potentiometer PE12 */
     CHECK(dk_adc_channel_init(0U, 15U) == DK_OK);       /* TSENS0, internal */
     CHECK(dk_adc_channel_init(0U, 9U) == DK_E_PARAM);   /* reserved (RM Table 35-1) */
@@ -105,7 +120,8 @@ int main(int argc, char **argv)
     {   /* DK-0021: value, injected fault, clamp to 150 */
         float tc = 0.0f;
         CHECK(dk_tsens_read(&tc) == DK_E_DEVICE);
-        CHECK(dk_tsens_init() == DK_OK);
+        dk_adc_cfg_t a0 = { DK_ADC_CLK_80MHZ, 255U, DK_ADC_ALIGN_RIGHT };
+        CHECK(dk_tsens_init(&a0) == DK_OK);
         CHECK(dk_tsens_read(&tc) == DK_OK && tc > 30.4f && tc < 30.6f);
         CHECK(dk_tsens_read(&tc) == DK_E_TIMEOUT);
         CHECK(dk_tsens_read(&tc) == DK_OK && tc > 149.9f);

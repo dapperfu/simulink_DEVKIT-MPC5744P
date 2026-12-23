@@ -12,6 +12,7 @@ function claims = dkResourceClaims(model, raw)
 % Reference: Req: HW-01-4, plans/20261223_003204_hal-peripheral-audit-fixes.md
 % Reference: Req: DP-009-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
 % Reference: Req: HW-02-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+% Reference: Req: HW-03-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
 blocksDir = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'blocks');
 if nargin < 2
     raw = jsondecode(fileread(fullfile(blocksDir, 'devkit_blocks.json')));
@@ -102,6 +103,9 @@ if ~isempty(tok)
 end
 if strcmp(name, 'adcch:board.pot')
     name = sprintf('adcch:%d.%d', board('POT_ADC_MODULE'), board('POT_ADC_CH'));
+end
+if strcmp(name, 'adcmod:board.pot')
+    name = sprintf('adcmod:%d', board('POT_ADC_MODULE'));
 end
 end
 

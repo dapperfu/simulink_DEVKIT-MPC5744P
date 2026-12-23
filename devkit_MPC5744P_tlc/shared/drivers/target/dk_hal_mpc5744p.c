@@ -94,13 +94,20 @@ dk_status_t dk_gpio_read(uint16_t pad, uint8_t *level)
 }
 
 /*
- * Purpose: Power up one SAR ADC, calibrate it, then set it for 80 MHz one-shot conversions.
+ * Purpose: Power up one SAR ADC, calibrate it, then set it up as its ADC Config block says.
  * Rationale: RM 36.5.10.1: calibrate after every power-up at AD_clk = 40 MHz (ADCLKSEL = 0 halves
- *            the 80 MHz ADC_CLK), then convert at AD_clk = 80 MHz (ADCLKSEL = 1), the maximum.
+ *            the 80 MHz ADC_CLK). Then, powered down again as MCR requires for these fields, set
+ *            ADCLKSEL (AD_clk 80 or 40 MHz), WLSIDE (result alignment) and CTR0.INPSAMP (sample
+ *            phase) from the configuration (HW-03-2), and power up.
  * Assumptions: ADC_CLK is 80 MHz (dk_rt_board.c). CTR0 times channels 0..31 (RM 36.4.14).
- * Constraints: A failed calibration returns DK_E_DEVICE and leaves the module off.
+ * Constraints: A failed calibration returns DK_E_DEVICE and leaves the module off. The module is
+ *              set up once; its one Config block gives every user the same settings.
  * Reference: Req: HW-03-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: Req: HW-03-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: MPC5744PRM Rev 6.1, 36.4.1 ADC_MCR (WLSIDE, ADCLKSEL), 36.4.14 CTR0, 36.5.11
  */
+static uint8_t g_adc_left[DK_ADC_MODULES];
+
 static dk_status_t adc_wait(uint32_t addr, uint32_t mask)
 {
     uint32_t spin = 0UL;
@@ -108,10 +115,11 @@ static dk_status_t adc_wait(uint32_t addr, uint32_t mask)
     return (spin < DK_SPIN_MAX) ? DK_OK : DK_E_TIMEOUT;
 }
 
-dk_status_t dk_adc_init(uint8_t module)
+dk_status_t dk_adc_init(uint8_t module, const dk_adc_cfg_t *cfg)
 {
     uint32_t b;
-    if (module >= DK_ADC_MODULES) { return DK_E_PARAM; }
+    if ((module >= DK_ADC_MODULES) || (cfg == 0)) { return DK_E_PARAM; }
+    if ((cfg->clock > DK_ADC_CLK_40MHZ) || (cfg->sample < DK_ADC_SAMPLE_MIN) || (cfg->align > DK_ADC_ALIGN_LEFT)) { return DK_E_PARAM; }
     if (g_adc_on[module] != 0U) { return DK_OK; }          /* shared module initialized once (DP-009) */
     b = k_adc[module];
     DK_REG32(b + DK_ADC_MCR_OFF) |= DK_ADC_MCR_PWDN;          /* calibration at 40 MHz */
@@ -120,13 +128,22 @@ dk_status_t dk_adc_init(uint8_t module)
     DK_REG32(b + DK_ADC_CALBIST_OFF) |= DK_ADC_CAL_TEST_EN;
     if (adc_wait(b + DK_ADC_CALBIST_OFF, DK_ADC_CAL_BUSY) != DK_OK) { return DK_E_TIMEOUT; }
     if ((DK_REG32(b + DK_ADC_MSR_OFF) & DK_ADC_MSR_CALIBRTD) == 0UL) { return DK_E_DEVICE; }
-    DK_REG32(b + DK_ADC_MCR_OFF) |= DK_ADC_MCR_PWDN;          /* conversions at 80 MHz */
-    DK_REG32(b + DK_ADC_MCR_OFF) |= DK_ADC_MCR_ADCLKSEL;
-    DK_REG32(b + DK_ADC_CTR0_OFF) = DK_ADC_INPSAMP;
+    DK_REG32(b + DK_ADC_MCR_OFF) |= DK_ADC_MCR_PWDN;          /* configured settings */
+    if (cfg->clock == DK_ADC_CLK_80MHZ) { DK_REG32(b + DK_ADC_MCR_OFF) |= DK_ADC_MCR_ADCLKSEL; }
+    if (cfg->align == DK_ADC_ALIGN_LEFT) { DK_REG32(b + DK_ADC_MCR_OFF) |= DK_ADC_MCR_WLSIDE; }
+    else { DK_REG32(b + DK_ADC_MCR_OFF) &= ~DK_ADC_MCR_WLSIDE; }
+    DK_REG32(b + DK_ADC_CTR0_OFF) = cfg->sample;
     DK_REG32(b + DK_ADC_MCR_OFF) &= ~DK_ADC_MCR_PWDN;
     if (adc_wait(b + DK_ADC_MSR_OFF, 0x7UL) != DK_OK) { return DK_E_TIMEOUT; }   /* ADCSTATUS idle */
+    g_adc_left[module] = (uint8_t)(cfg->align == DK_ADC_ALIGN_LEFT);
     g_adc_on[module] = 1U;
     return DK_OK;
+}
+
+/* The result as configured: CDATA right-aligned in 11:0 or left-aligned in 15:4 (RM CDR). */
+static uint16_t adc_data(uint8_t module, uint32_t cdr)
+{
+    return (uint16_t)(cdr & ((g_adc_left[module] != 0U) ? DK_ADC_CDR_DATA_L : DK_ADC_CDR_DATA));
 }
 
 /*
@@ -145,23 +162,28 @@ dk_status_t dk_adc_channel_init(uint8_t module, uint8_t channel)
     return DK_OK;
 }
 
-dk_status_t dk_adc_read(uint8_t module, uint8_t channel, uint16_t *raw)
+static dk_status_t adc_convert(uint8_t module, uint8_t channel, uint32_t *cdr)
 {
-    uint32_t b;
-    uint32_t cdr;
+    uint32_t b = k_adc[module];
     uint32_t spin = 0UL;
-    if ((module >= DK_ADC_MODULES) || (channel >= DK_ADC_CHANNELS) || (raw == 0)) { return DK_E_PARAM; }
-    if (g_adc_on[module] == 0U) { return DK_E_DEVICE; }
-    b = k_adc[module];
     DK_REG32(b + DK_ADC_NCMR0_OFF) = (1UL << channel);
     DK_REG32(b + DK_ADC_ISR_OFF) = DK_ADC_ISR_ECH;
     DK_REG32(b + DK_ADC_MCR_OFF) |= DK_ADC_MCR_NSTART;
     while (((DK_REG32(b + DK_ADC_ISR_OFF) & DK_ADC_ISR_ECH) == 0UL) && (spin < DK_SPIN_MAX)) { spin++; }
     if (spin >= DK_SPIN_MAX) { return DK_E_TIMEOUT; }
-    cdr = DK_REG32(b + DK_ADC_CDR_OFF(channel));
-    if ((cdr & DK_ADC_CDR_VALID) == 0UL) { return DK_E_DEVICE; }
-    *raw = (uint16_t)(cdr & DK_ADC_CDR_DATA);
-    return DK_OK;
+    *cdr = DK_REG32(b + DK_ADC_CDR_OFF(channel));
+    return ((*cdr & DK_ADC_CDR_VALID) != 0UL) ? DK_OK : DK_E_DEVICE;
+}
+
+dk_status_t dk_adc_read(uint8_t module, uint8_t channel, uint16_t *raw)
+{
+    uint32_t cdr = 0UL;
+    dk_status_t s;
+    if ((module >= DK_ADC_MODULES) || (channel >= DK_ADC_CHANNELS) || (raw == 0)) { return DK_E_PARAM; }
+    if (g_adc_on[module] == 0U) { return DK_E_DEVICE; }
+    s = adc_convert(module, channel, &cdr);
+    if (s == DK_OK) { *raw = adc_data(module, cdr); }
+    return s;
 }
 
 /*
@@ -632,14 +654,30 @@ dk_status_t dk_eirq_read(uint8_t eirq, uint32_t *count)
  *            VBG = 1502 and VTS = 2002 give 34.6 degC, as the example states.
  * Assumptions: Numerator and denominator fit int32 for 12-bit codes and int16 constants (RM note).
  * Reference: Req: HW-10-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: Req: HW-03-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
  * Reference: MPC5744PRM Rev 6.1, sections 37.3 and 37.4; UTEST map at 0x004000C0
  */
-dk_status_t dk_tsens_init(void)
+dk_status_t dk_tsens_init(const dk_adc_cfg_t *adc0)
 {
     dk_status_t s = dk_adc_channel_init(DK_TSENS_ADC_MODULE, DK_TSENS_ADC_CH);
     if (s == DK_OK) { s = dk_adc_channel_init(DK_TSENS_ADC_MODULE, DK_TSENS_BG_CH); }
     if (s != DK_OK) { return s; }
-    return dk_adc_init(DK_TSENS_ADC_MODULE);
+    return dk_adc_init(DK_TSENS_ADC_MODULE, adc0);
+}
+
+/* A 12-bit right-aligned code taken with the longest sample phase, as the bandgap needs (RM
+ * 36.4.14 note); the configured CTR0 is restored for the other ADC_0 blocks (HW-03-2). */
+static dk_status_t tsens_code(uint8_t channel, uint16_t *code)
+{
+    uint32_t b = k_adc[DK_TSENS_ADC_MODULE];
+    uint32_t ctr0 = DK_REG32(b + DK_ADC_CTR0_OFF);
+    uint32_t cdr = 0UL;
+    dk_status_t s;
+    DK_REG32(b + DK_ADC_CTR0_OFF) = DK_ADC_INPSAMP_MAX;
+    s = adc_convert(DK_TSENS_ADC_MODULE, channel, &cdr);
+    DK_REG32(b + DK_ADC_CTR0_OFF) = ctr0;
+    *code = (g_adc_left[DK_TSENS_ADC_MODULE] != 0U) ? (uint16_t)((cdr & DK_ADC_CDR_DATA_L) >> 4) : (uint16_t)(cdr & DK_ADC_CDR_DATA);
+    return s;
 }
 
 dk_status_t dk_tsens_read(float *degc)
@@ -651,8 +689,9 @@ dk_status_t dk_tsens_read(float *degc)
     int32_t den;
     dk_status_t s;
     if (degc == 0) { return DK_E_PARAM; }
-    s = dk_adc_read(DK_TSENS_ADC_MODULE, DK_TSENS_BG_CH, &vbg);
-    if (s == DK_OK) { s = dk_adc_read(DK_TSENS_ADC_MODULE, DK_TSENS_ADC_CH, &vts); }
+    if (g_adc_on[DK_TSENS_ADC_MODULE] == 0U) { return DK_E_DEVICE; }
+    s = tsens_code(DK_TSENS_BG_CH, &vbg);
+    if (s == DK_OK) { s = tsens_code(DK_TSENS_ADC_CH, &vts); }
     if (s != DK_OK) { return s; }
     num = (((int32_t)k[0] * (int32_t)vbg) / 2) + ((int32_t)k[1] * (int32_t)vts * 8);
     den = ((int32_t)k[2] * (int32_t)vbg * 4) + ((int32_t)k[3] * (int32_t)vts);
@@ -785,7 +824,7 @@ dk_status_t dk_adc_inject(uint8_t module, uint8_t channel, uint8_t trigger, uint
         if (spin >= DK_SPIN_MAX) { *raw = g_adc_inj[module][channel]; return DK_E_TIMEOUT; }
         cdr = DK_REG32(b + DK_ADC_CDR_OFF(channel));
         if ((cdr & DK_ADC_CDR_VALID) == 0UL) { *raw = g_adc_inj[module][channel]; return DK_E_DEVICE; }
-        g_adc_inj[module][channel] = (uint16_t)(cdr & DK_ADC_CDR_DATA);
+        g_adc_inj[module][channel] = adc_data(module, cdr);
         *fresh = 1U;
     }
     *raw = g_adc_inj[module][channel];

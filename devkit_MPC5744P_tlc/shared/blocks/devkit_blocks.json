@@ -254,7 +254,8 @@
         }
       ],
       "resources": [
-        "adcch:board.pot"
+        "adcch:board.pot",
+        "adcmod:board.pot=used"
       ]
     },
     {
@@ -382,7 +383,8 @@
         }
       ],
       "resources": [
-        "adcch:{module}.{channel}"
+        "adcch:{module}.{channel}",
+        "adcmod:{module}=used"
       ]
     },
     {
@@ -900,7 +902,8 @@
         }
       ],
       "resources": [
-        "tsens:0"
+        "tsens:0",
+        "adcmod:0=used"
       ]
     },
     {
@@ -1100,7 +1103,8 @@
         }
       ],
       "resources": [
-        "adc:{module}.{channel}"
+        "adc:{module}.{channel}",
+        "adcmod:{module}=used"
       ]
     },
     {
@@ -5098,6 +5102,142 @@
             {
               "value": 1,
               "label": "25 % (SAE J2716 maximum)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DK-0110",
+      "name": "adc_config",
+      "title": "ADC Config",
+      "hw_row": "HW-03",
+      "cname": "ADC",
+      "uses": "adcmod",
+      "instance": "module",
+      "resources": [],
+      "params": [
+        {
+          "name": "module",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 3,
+          "unit": "",
+          "label": "ADC module",
+          "options": [
+            {
+              "value": 0,
+              "label": "ADC_0"
+            },
+            {
+              "value": 1,
+              "label": "ADC_1"
+            },
+            {
+              "value": 2,
+              "label": "ADC_2"
+            },
+            {
+              "value": 3,
+              "label": "ADC_3"
+            }
+          ]
+        },
+        {
+          "name": "clock",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Conversion clock (AD_clk)",
+          "options": [
+            {
+              "value": 0,
+              "label": "80 MHz (fastest)"
+            },
+            {
+              "value": 1,
+              "label": "40 MHz"
+            }
+          ]
+        },
+        {
+          "name": "sample",
+          "type": "uint8",
+          "default": 255,
+          "min": 8,
+          "max": 255,
+          "unit": "AD_clk cycles",
+          "label": "Sample phase",
+          "options": [
+            {
+              "value": 8,
+              "label": "8 cycles (100 ns at 80 MHz, 200 ns at 40 MHz)"
+            },
+            {
+              "value": 12,
+              "label": "12 cycles (150 ns at 80 MHz, 300 ns at 40 MHz)"
+            },
+            {
+              "value": 16,
+              "label": "16 cycles (200 ns at 80 MHz, 400 ns at 40 MHz)"
+            },
+            {
+              "value": 20,
+              "label": "20 cycles (250 ns at 80 MHz, 500 ns at 40 MHz)"
+            },
+            {
+              "value": 24,
+              "label": "24 cycles (300 ns at 80 MHz, 600 ns at 40 MHz)"
+            },
+            {
+              "value": 32,
+              "label": "32 cycles (400 ns at 80 MHz, 800 ns at 40 MHz)"
+            },
+            {
+              "value": 48,
+              "label": "48 cycles (600 ns at 80 MHz, 1.2 us at 40 MHz)"
+            },
+            {
+              "value": 64,
+              "label": "64 cycles (800 ns at 80 MHz, 1.6 us at 40 MHz)"
+            },
+            {
+              "value": 96,
+              "label": "96 cycles (1.2 us at 80 MHz, 2.4 us at 40 MHz)"
+            },
+            {
+              "value": 128,
+              "label": "128 cycles (1.6 us at 80 MHz, 3.2 us at 40 MHz)"
+            },
+            {
+              "value": 192,
+              "label": "192 cycles (2.4 us at 80 MHz, 4.8 us at 40 MHz)"
+            },
+            {
+              "value": 255,
+              "label": "255 cycles (3.19 us at 80 MHz, 6.38 us at 40 MHz), for high-impedance sources"
+            }
+          ]
+        },
+        {
+          "name": "align",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Result alignment",
+          "options": [
+            {
+              "value": 0,
+              "label": "Right, 12 bits (0 to 4095)"
+            },
+            {
+              "value": 1,
+              "label": "Left, 16 bits (0 to 65520)"
             }
           ]
         }
