@@ -19,13 +19,13 @@ BO_ 467 HW_Buttons: 1 DEVKIT_MPC5744P
  SG_ SW1 : 0|1@0+ (1,0) [0|1] "" Vector__XXX
  SG_ SW2 : 1|1@0+ (1,0) [0|1] "" Vector__XXX
 
-CM_ BO_ 464 "Board potentiometer raw 12-bit ADC counts, sent every 10 ms.";
+CM_ BO_ 464 "Board potentiometer raw 12-bit ADC counts, sent every 100 ms.";
 CM_ BO_ 465 "uint8 heartbeat counter, wraps at 255, sent every 500 ms.";
 CM_ BO_ 466 "uint16 heartbeat counter, wraps at 65535, sent every 50 ms.";
 CM_ BO_ 467 "User buttons packed in one byte (bit0 SW1, bit1 SW2), sent every 50 ms.";
 BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
 BA_DEF_DEF_ "GenMsgCycleTime" 0;
-BA_ "GenMsgCycleTime" BO_ 464 10;
+BA_ "GenMsgCycleTime" BO_ 464 100;
 BA_ "GenMsgCycleTime" BO_ 465 500;
 BA_ "GenMsgCycleTime" BO_ 466 50;
 BA_ "GenMsgCycleTime" BO_ 467 50;
