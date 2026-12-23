@@ -7,6 +7,7 @@
 #   (attachment "MPC5744P_IO_Signal_Description_and_Input_Multiplexing_Tables") starts at the
 #   first "A[0]  MSCR[0]" row and ends at the second occurrence of that row.
 # Constraints: Only rows with a 4-bit source code are kept; continuation text is dropped.
+# Reference: Req: HW-03-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
 # Reference: Req: HW-01-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
 # Reference: Req: HW-01-4, plans/20261223_003204_hal-peripheral-audit-fixes.md
 # Reference: Req: HW-01-5, plans/20261223_003204_hal-peripheral-audit-fixes.md
@@ -66,19 +67,57 @@ def parse(lines):
     return pads
 
 
+ADC_ROW = re.compile(r"^\s+ADC([0-3])\s+(\d+)\s*(EXT|INT)?\s*(.*)$")
+
+
+def parse_adc(lines):
+    """RM Table 35-1 (ADC pin muxing): every usable (ADC, channel) with its pad or internal source.
+
+    A row without EXT/INT is the second ADC of a shared pad and inherits the row above.
+    Reserved and factory-test channels are dropped. lqfp144 is False for BGA-only pads.
+    """
+    start = next(i for i, l in enumerate(lines) if "Table 35-1. ADC pin muxing" in l)
+    out = []
+    prev = None
+    for line in lines[start:]:
+        if re.match(r"^35\.3", line):
+            break
+        m = ADC_ROW.match(line)
+        if not m:
+            continue
+        adc, ch, kind, rest = int(m.group(1)), int(m.group(2)), m.group(3), m.group(4)
+        if kind is None:
+            if prev is not None and prev["pad"] is not None:
+                out.append(dict(prev, adc=adc, channel=ch))
+            continue
+        prev = None
+        if re.search(r"reserved", rest, re.I):
+            continue
+        pad = re.search(r"PAD\[(\d+)\]", rest)
+        entry = {"adc": adc, "channel": ch, "kind": kind.lower(),
+                 "pad": int(pad.group(1)) if pad else None,
+                 "source": re.split(r"\s{2,}", rest.strip())[0],
+                 "lqfp144": ("144LQFP" in rest) if pad else True}
+        out.append(entry)
+        prev = entry
+    return out
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     with open(sys.argv[1], encoding="utf-8", errors="replace") as f:
-        pads = parse(f.readlines())
+        lines = f.readlines()
+    pads = parse(lines)
+    adc = parse_adc(lines)
     if len(pads) < 129:
         sys.exit(f"only {len(pads)} pads parsed; check the RM text")
     doc = {"source": "MPC5744PRM Rev 6.1, IO signal description and input multiplexing table",
-           "generator": "scripts/rm_pin_table.py", "pads": pads}
+           "generator": "scripts/rm_pin_table.py", "pads": pads, "adc": adc}
     with open(sys.argv[2], "w", encoding="utf-8") as f:
         json.dump(doc, f, indent=1)
         f.write("\n")
-    print(f"{len(pads)} pads, {sum(len(p['in']) for p in pads)} input routes")
+    print(f"{len(pads)} pads, {sum(len(p['in']) for p in pads)} input routes, {len(adc)} ADC channels")
 
 
 if __name__ == "__main__":
