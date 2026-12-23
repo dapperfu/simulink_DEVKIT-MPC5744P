@@ -105,6 +105,18 @@ dk_status_t dk_uart_rx(uint8_t instance, uint8_t *buf, uint16_t max, uint16_t *c
 void dk_uart_rx_isr1(void);
 #define DK_UART_RING 256U   /* bytes held per instance between dk_uart_rx calls */
 
+/* INTC software-settable interrupts 1..15 (HW-11-2); channel 0 is the FreeRTOS yield. init routes
+ * channel ch to core 0 at INTC priority prio (1..15) and records fn (may be 0), which the
+ * channel's ISR runs after clearing SSCIRn and counting. raise sets SSCIRn. take returns and resets
+ * the count of ISR runs since the last take. The host HAL runs the ISR at once inside raise. */
+#define DK_SWI_FIRST 1U
+#define DK_SWI_LAST  15U
+typedef void (*dk_swi_fn_t)(void);
+dk_status_t dk_swi_init(uint8_t ch, uint8_t prio, dk_swi_fn_t fn);
+dk_status_t dk_swi_raise(uint8_t ch);
+dk_status_t dk_swi_take(uint8_t ch, uint32_t *count);
+void dk_swi_isr(uint8_t ch);   /* body of the per-channel handlers dk_swi_isr1..15 (target) */
+
 /* SIUL2 external interrupt edge counter (HW-01, HW-01-3, C-0004). eirq is the REQ line; its pad is
  * fixed by the RM pin table and routed by the HAL. edge: 1 rising, 2 falling, 3 both. pull:
  * DK_PULL_NONE, DK_PULL_UP, DK_PULL_DOWN. The edge flag is latched by hardware and counted at the

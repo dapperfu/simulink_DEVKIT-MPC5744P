@@ -22,6 +22,22 @@ extern void vPortTickISR(void);      /* FreeRTOS port: tick (PIT_0 channel 0) */
 /* dk_hal: LINFlexD_1 RX into the UART ring (HW-07-2). Weak alias of dummy, so an image linked
  * without the HAL (runtime stand-in tests) still links; the HAL's definition overrides it. */
 void dk_uart_rx_isr1(void) __attribute__((weak, alias("dummy")));
+/* dk_hal: software interrupts 1..15 for the Software Interrupt blocks (HW-11-2), weak like above. */
+void dk_swi_isr1(void) __attribute__((weak, alias("dummy")));
+void dk_swi_isr2(void) __attribute__((weak, alias("dummy")));
+void dk_swi_isr3(void) __attribute__((weak, alias("dummy")));
+void dk_swi_isr4(void) __attribute__((weak, alias("dummy")));
+void dk_swi_isr5(void) __attribute__((weak, alias("dummy")));
+void dk_swi_isr6(void) __attribute__((weak, alias("dummy")));
+void dk_swi_isr7(void) __attribute__((weak, alias("dummy")));
+void dk_swi_isr8(void) __attribute__((weak, alias("dummy")));
+void dk_swi_isr9(void) __attribute__((weak, alias("dummy")));
+void dk_swi_isr10(void) __attribute__((weak, alias("dummy")));
+void dk_swi_isr11(void) __attribute__((weak, alias("dummy")));
+void dk_swi_isr12(void) __attribute__((weak, alias("dummy")));
+void dk_swi_isr13(void) __attribute__((weak, alias("dummy")));
+void dk_swi_isr14(void) __attribute__((weak, alias("dummy")));
+void dk_swi_isr15(void) __attribute__((weak, alias("dummy")));
 
 /*========================================================================*/
 /*	GLOBAL VARIABLES						                              */
@@ -30,21 +46,21 @@ void dk_uart_rx_isr1(void) __attribute__((weak, alias("dummy")));
 const uint32_t __attribute__ ((section (".intc_vector_table"))) IntcIsrVectorTable[] = {
     
 (uint32_t) &vPortYieldISR, /* Vector #   0 Software settable flag 0 INTC (Software) */
-(uint32_t) &dummy, /* Vector #   1 Software settable flag 1 INTC (Software) */
-(uint32_t) &dummy, /* Vector #   2 Software settable flag 2 INTC (Software) */
-(uint32_t) &dummy, /* Vector #   3 Software settable flag 3 INTC (Software) */
-(uint32_t) &dummy, /* Vector #   4 Software settable flag 4 INTC (Software) */
-(uint32_t) &dummy, /* Vector #   5 Software settable flag 5 INTC (Software) */
-(uint32_t) &dummy, /* Vector #   6 Software settable flag 6 INTC (Software) */
-(uint32_t) &dummy, /* Vector #   7 Software settable flag 7 INTC (Software) */
-(uint32_t) &dummy, /* Vector #   8 Software settable flag 8 INTC (Software) */
-(uint32_t) &dummy, /* Vector #   9 Software settable flag 9 INTC (Software) */
-(uint32_t) &dummy, /* Vector #  10 Software settable flag 10 INTC (Software) */
-(uint32_t) &dummy, /* Vector #  11 Software settable flag 11 INTC (Software) */
-(uint32_t) &dummy, /* Vector #  12 Software settable flag 12 INTC (Software) */
-(uint32_t) &dummy, /* Vector #  13 Software settable flag 13 INTC (Software) */
-(uint32_t) &dummy, /* Vector #  14 Software settable flag 14 INTC (Software) */
-(uint32_t) &dummy, /* Vector #  15 Software settable flag 15 INTC (Software) */
+(uint32_t) &dk_swi_isr1, /* Vector #   1 Software settable flag 1 INTC (Software) */
+(uint32_t) &dk_swi_isr2, /* Vector #   2 Software settable flag 2 INTC (Software) */
+(uint32_t) &dk_swi_isr3, /* Vector #   3 Software settable flag 3 INTC (Software) */
+(uint32_t) &dk_swi_isr4, /* Vector #   4 Software settable flag 4 INTC (Software) */
+(uint32_t) &dk_swi_isr5, /* Vector #   5 Software settable flag 5 INTC (Software) */
+(uint32_t) &dk_swi_isr6, /* Vector #   6 Software settable flag 6 INTC (Software) */
+(uint32_t) &dk_swi_isr7, /* Vector #   7 Software settable flag 7 INTC (Software) */
+(uint32_t) &dk_swi_isr8, /* Vector #   8 Software settable flag 8 INTC (Software) */
+(uint32_t) &dk_swi_isr9, /* Vector #   9 Software settable flag 9 INTC (Software) */
+(uint32_t) &dk_swi_isr10, /* Vector #  10 Software settable flag 10 INTC (Software) */
+(uint32_t) &dk_swi_isr11, /* Vector #  11 Software settable flag 11 INTC (Software) */
+(uint32_t) &dk_swi_isr12, /* Vector #  12 Software settable flag 12 INTC (Software) */
+(uint32_t) &dk_swi_isr13, /* Vector #  13 Software settable flag 13 INTC (Software) */
+(uint32_t) &dk_swi_isr14, /* Vector #  14 Software settable flag 14 INTC (Software) */
+(uint32_t) &dk_swi_isr15, /* Vector #  15 Software settable flag 15 INTC (Software) */
 (uint32_t) &dummy, /* Vector #  16 Reserved */
 (uint32_t) &dummy, /* Vector #  17 Reserved */
 (uint32_t) &dummy, /* Vector #  18 Reserved */
