@@ -15,7 +15,7 @@ Spec: `plans/20261222_125823_path-b-system-object-target.md`. Requirements: `req
    timing within one model step (default 1 ms, set per example).
 3. Missing peripherals: add requirement, HAL interface, host model, target driver and System
    object block, then build the example from blocks. No C Caller wrappers of vendor code.
-4. Unmodelled QEMU peripherals: extend the QEMU model in `/projects/qemu/DEVKIT-MPC5744P-SIL`
+4. Unmodelled QEMU peripherals: extend the QEMU model in the fork `/projects/qemu/qemu-powerpc-e200-eabi` (user, 2026-12-23; `DEVKIT-MPC5744P-SIL` is only the launcher)
    (edited from this session, under that repo's rules) so every pair is compared.
 5. Layout: `examples/vendor/<category>/<Name>_coder/` with `build<Name>.m`, `t<Name>.m`,
    `TEST_PLAN.md`, the model and its generated output as for XCPTest.
@@ -54,7 +54,7 @@ Spec: `plans/20261222_125823_path-b-system-object-target.md`. Requirements: `req
 - [ ] 3. Pair harness: trace-diff script (vendor ELF vs model ELF, tolerance per example) and a MATLAB wrapper test; prove it on the existing HelloWorld pair.
 - [ ] 4. Wave 1 requirements (TP cases, any new HW rows), then basics + timers blocks, models, SIL pairs; merge to `dev/mcp`.
 - [ ] 5. Wave 2 requirements, then analog, communication, applications blocks, models, SIL pairs; merge to `dev/mcp`.
-- [ ] 6. QEMU models for wave 3 peripherals in `DEVKIT-MPC5744P-SIL`; pin the QEMU version here.
+- [ ] 6. QEMU models for wave 3 peripherals in the fork `qemu-powerpc-e200-eabi`; pin the QEMU version here.
 - [ ] 7. Wave 3 requirements, then system + safety blocks, models, SIL pairs; merge to `dev/mcp`.
 - [ ] 8. Vendor C fixes for any SIL-found bugs, in the vendor repo, with matching model changes.
 - [ ] 9. Summary table of all pairs (PASS / FAIL / reason) in `examples/vendor/README.md`.
