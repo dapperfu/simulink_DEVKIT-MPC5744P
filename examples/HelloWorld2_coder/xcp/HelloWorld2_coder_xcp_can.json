@@ -1,0 +1,201 @@
+{
+  "schema": "devkit-xcp-manifest",
+  "version": 1,
+  "model": "HelloWorld2_coder",
+  "build": "sha256:bd8b1988050b415b6b019577b07d3253604129ca0189f7b011bade3a6509579a",
+  "transport": {
+    "block": "HelloWorld2_coder/XcpCan",
+    "transport": "can",
+    "module": "FlexCAN_0",
+    "bitrate": "500 kbit/s",
+    "cro_id": "2016",
+    "dto_id": "2017",
+    "extended": "Standard (11-bit)",
+    "max_daq": "8",
+    "max_odt_entries": "256",
+    "station_id": "HelloWorld2",
+    "sample_time": "0.001"
+  },
+  "objects": [
+    {
+      "kind": "measurement",
+      "name": "blueCmd",
+      "access": "read",
+      "users": [
+        "HelloWorld2_coder/BlueLed/BlueAlgorithm/Hold"
+      ],
+      "address": "0x40002857",
+      "byteLength": 1,
+      "type": "UBYTE",
+      "event": "xcp"
+    },
+    {
+      "kind": "calibration",
+      "name": "greenFreqHighHz",
+      "access": "read-write",
+      "users": [
+        "HelloWorld2_coder/GreenLed/GreenAlgorithm/High"
+      ],
+      "address": "0x40000000",
+      "byteLength": 4,
+      "type": "FLOAT32_IEEE",
+      "event": ""
+    },
+    {
+      "kind": "measurement",
+      "name": "greenFreqHz",
+      "access": "read",
+      "users": [
+        "HelloWorld2_coder/GreenLed/GreenAlgorithm/PotToFreq"
+      ],
+      "address": "0x4000284C",
+      "byteLength": 4,
+      "type": "FLOAT32_IEEE",
+      "event": "xcp"
+    },
+    {
+      "kind": "calibration",
+      "name": "greenFreqLowHz",
+      "access": "read-write",
+      "users": [
+        "HelloWorld2_coder/GreenLed/GreenAlgorithm/Low"
+      ],
+      "address": "0x40000004",
+      "byteLength": 4,
+      "type": "FLOAT32_IEEE",
+      "event": ""
+    },
+    {
+      "kind": "measurement",
+      "name": "greenLed",
+      "access": "read",
+      "users": [
+        "HelloWorld2_coder/GreenLed/GreenAlgorithm/Blink"
+      ],
+      "address": "0x40002856",
+      "byteLength": 1,
+      "type": "UBYTE",
+      "event": "xcp"
+    },
+    {
+      "kind": "measurement",
+      "name": "heartbeat",
+      "access": "read",
+      "users": [
+        "HelloWorld2_coder/Heartbeat/ToU8"
+      ],
+      "address": "0x40002852",
+      "byteLength": 1,
+      "type": "UBYTE",
+      "event": "xcp"
+    },
+    {
+      "kind": "measurement",
+      "name": "potRaw",
+      "access": "read",
+      "users": [
+        "HelloWorld2_coder/GreenLed/Pot"
+      ],
+      "address": "0x40002850",
+      "byteLength": 2,
+      "type": "UWORD",
+      "event": "xcp"
+    },
+    {
+      "kind": "measurement",
+      "name": "squareWave",
+      "access": "read",
+      "users": [
+        "HelloWorld2_coder/SquareWave/SquareAlgorithm/ToU8"
+      ],
+      "address": "0x40002854",
+      "byteLength": 1,
+      "type": "UBYTE",
+      "event": "xcp"
+    },
+    {
+      "kind": "measurement",
+      "name": "sw1Filt10s",
+      "access": "read",
+      "users": [
+        "HelloWorld2_coder/Sw1Filters/Sw1Algorithm/AccSlow"
+      ],
+      "address": "0x40002848",
+      "byteLength": 4,
+      "type": "FLOAT32_IEEE",
+      "event": "xcp"
+    },
+    {
+      "kind": "measurement",
+      "name": "sw1Filt1s",
+      "access": "read",
+      "users": [
+        "HelloWorld2_coder/Sw1Filters/Sw1Algorithm/AccFast"
+      ],
+      "address": "0x40002844",
+      "byteLength": 4,
+      "type": "FLOAT32_IEEE",
+      "event": "xcp"
+    },
+    {
+      "kind": "measurement",
+      "name": "sw1Float",
+      "access": "read",
+      "users": [
+        "HelloWorld2_coder/Sw1Filters/Sw1Algorithm/ToSingle"
+      ],
+      "address": "0x40002840",
+      "byteLength": 4,
+      "type": "FLOAT32_IEEE",
+      "event": "xcp"
+    },
+    {
+      "kind": "measurement",
+      "name": "sw1Raw",
+      "access": "read",
+      "users": [
+        "HelloWorld2_coder/Sw1Filters/Sw1Raw"
+      ],
+      "address": "0x40002853",
+      "byteLength": 1,
+      "type": "UBYTE",
+      "event": "xcp"
+    },
+    {
+      "kind": "measurement",
+      "name": "sw2Pressed",
+      "access": "read",
+      "users": [
+        "HelloWorld2_coder/RedLed/Pressed"
+      ],
+      "address": "0x40002855",
+      "byteLength": 1,
+      "type": "UBYTE",
+      "event": "xcp"
+    },
+    {
+      "kind": "calibration",
+      "name": "tauFast",
+      "access": "read-write",
+      "users": [
+        "HelloWorld2_coder/Sw1Filters/Sw1Algorithm/TauFast"
+      ],
+      "address": "0x40000008",
+      "byteLength": 4,
+      "type": "FLOAT32_IEEE",
+      "event": ""
+    },
+    {
+      "kind": "calibration",
+      "name": "tauSlow",
+      "access": "read-write",
+      "users": [
+        "HelloWorld2_coder/Sw1Filters/Sw1Algorithm/TauSlow"
+      ],
+      "address": "0x4000000C",
+      "byteLength": 4,
+      "type": "FLOAT32_IEEE",
+      "event": ""
+    }
+  ]
+}
