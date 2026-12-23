@@ -20,7 +20,9 @@
 %assign _GRT_      = 1
 %assign PreCodeGenExecCompliant = 1
 %assign DkImplementation = "tlc"
-%assign CustomFileTemplate = "dk_file_process.tlc"
+%% FILE_EXISTS in ertfileprocesstemplate.tlc searches only the TLC include
+%% path, so the template is given by its full MATLAB path.
+%assign CustomFileTemplate = FEVAL("which", "dk_file_process.tlc")
 
 %include "codegenentry.tlc"
 
