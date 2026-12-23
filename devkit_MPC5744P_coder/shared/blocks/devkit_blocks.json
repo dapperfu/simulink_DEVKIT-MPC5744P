@@ -2460,6 +2460,115 @@
       "resources": [
         "swi:{channel}"
       ]
+    },
+    {
+      "id": "DK-0031",
+      "name": "etimer_pwm",
+      "title": "eTimer PWM Output",
+      "hw_row": "HW-05",
+      "params": [
+        {
+          "name": "output",
+          "type": "uint8",
+          "default": 6,
+          "min": 0,
+          "max": 255,
+          "unit": "",
+          "label": "eTimer channel and output pin",
+          "options_ref": "etimer_out"
+        },
+        {
+          "name": "frequency_hz",
+          "type": "uint32",
+          "default": 20000,
+          "min": 50,
+          "max": 100000,
+          "unit": "Hz",
+          "label": "PWM frequency",
+          "options": [
+            {
+              "value": 50,
+              "label": "50 Hz (50000 duty steps)"
+            },
+            {
+              "value": 100,
+              "label": "100 Hz (50000 duty steps)"
+            },
+            {
+              "value": 200,
+              "label": "200 Hz (50000 duty steps)"
+            },
+            {
+              "value": 500,
+              "label": "500 Hz (40000 duty steps)"
+            },
+            {
+              "value": 1000,
+              "label": "1 kHz (40000 duty steps)"
+            },
+            {
+              "value": 2000,
+              "label": "2 kHz (40000 duty steps)"
+            },
+            {
+              "value": 5000,
+              "label": "5 kHz (32000 duty steps)"
+            },
+            {
+              "value": 10000,
+              "label": "10 kHz (16000 duty steps)"
+            },
+            {
+              "value": 20000,
+              "label": "20 kHz (8000 duty steps)"
+            },
+            {
+              "value": 50000,
+              "label": "50 kHz (3200 duty steps)"
+            },
+            {
+              "value": 100000,
+              "label": "100 kHz (1600 duty steps)"
+            }
+          ]
+        },
+        {
+          "name": "active_low",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Polarity",
+          "options": [
+            {
+              "value": 0,
+              "label": "Active high (pin high for the duty)"
+            },
+            {
+              "value": 1,
+              "label": "Active low (pin low for the duty, e.g. board LEDs)"
+            }
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "name": "duty",
+          "type": "single",
+          "dims": 1,
+          "unit": "fraction"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "status",
+          "type": "uint8",
+          "dims": 1,
+          "unit": ""
+        }
+      ],
+      "resources": []
     }
   ],
   "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
@@ -3558,6 +3667,272 @@
       {
         "value": 31,
         "label": "PF13 (EIRQ[31])"
+      }
+    ],
+    "etimer_out": [
+      {
+        "value": 0,
+        "label": "eTimer_0 ETC0 on PA0",
+        "claims": [
+          "etimer:0.0",
+          "pad:0=eTimer_0 ETC0 output"
+        ]
+      },
+      {
+        "value": 1,
+        "label": "eTimer_0 ETC1 on PA1",
+        "claims": [
+          "etimer:0.1",
+          "pad:1=eTimer_0 ETC1 output"
+        ]
+      },
+      {
+        "value": 2,
+        "label": "eTimer_0 ETC2 on PA2",
+        "claims": [
+          "etimer:0.2",
+          "pad:2=eTimer_0 ETC2 output"
+        ]
+      },
+      {
+        "value": 3,
+        "label": "eTimer_0 ETC3 on PA3",
+        "claims": [
+          "etimer:0.3",
+          "pad:3=eTimer_0 ETC3 output"
+        ]
+      },
+      {
+        "value": 4,
+        "label": "eTimer_0 ETC4 on PA4",
+        "claims": [
+          "etimer:0.4",
+          "pad:4=eTimer_0 ETC4 output"
+        ]
+      },
+      {
+        "value": 5,
+        "label": "eTimer_0 ETC4 on PC11",
+        "claims": [
+          "etimer:0.4",
+          "pad:43=eTimer_0 ETC4 output"
+        ]
+      },
+      {
+        "value": 6,
+        "label": "eTimer_0 ETC5 on PC12",
+        "claims": [
+          "etimer:0.5",
+          "pad:44=eTimer_0 ETC5 output"
+        ]
+      },
+      {
+        "value": 7,
+        "label": "eTimer_0 ETC5 on PE13",
+        "claims": [
+          "etimer:0.5",
+          "pad:77=eTimer_0 ETC5 output"
+        ]
+      },
+      {
+        "value": 8,
+        "label": "eTimer_1 ETC0 on PA4",
+        "claims": [
+          "etimer:1.0",
+          "pad:4=eTimer_1 ETC0 output"
+        ]
+      },
+      {
+        "value": 9,
+        "label": "eTimer_1 ETC0 on PC15",
+        "claims": [
+          "etimer:1.0",
+          "pad:47=eTimer_1 ETC0 output"
+        ]
+      },
+      {
+        "value": 10,
+        "label": "eTimer_1 ETC1 on PC13",
+        "claims": [
+          "etimer:1.1",
+          "pad:45=eTimer_1 ETC1 output"
+        ]
+      },
+      {
+        "value": 11,
+        "label": "eTimer_1 ETC1 on PD0",
+        "claims": [
+          "etimer:1.1",
+          "pad:48=eTimer_1 ETC1 output"
+        ]
+      },
+      {
+        "value": 12,
+        "label": "eTimer_1 ETC2 on PB0",
+        "claims": [
+          "etimer:1.2",
+          "pad:16=eTimer_1 ETC2 output"
+        ]
+      },
+      {
+        "value": 13,
+        "label": "eTimer_1 ETC2 on PC14",
+        "claims": [
+          "etimer:1.2",
+          "pad:46=eTimer_1 ETC2 output"
+        ]
+      },
+      {
+        "value": 14,
+        "label": "eTimer_1 ETC2 on PD1",
+        "claims": [
+          "etimer:1.2",
+          "pad:49=eTimer_1 ETC2 output"
+        ]
+      },
+      {
+        "value": 15,
+        "label": "eTimer_1 ETC3 on PB1",
+        "claims": [
+          "etimer:1.3",
+          "pad:17=eTimer_1 ETC3 output"
+        ]
+      },
+      {
+        "value": 16,
+        "label": "eTimer_1 ETC3 on PD2",
+        "claims": [
+          "etimer:1.3",
+          "pad:50=eTimer_1 ETC3 output"
+        ]
+      },
+      {
+        "value": 17,
+        "label": "eTimer_1 ETC3 on PF12",
+        "claims": [
+          "etimer:1.3",
+          "pad:92=eTimer_1 ETC3 output"
+        ]
+      },
+      {
+        "value": 18,
+        "label": "eTimer_1 ETC4 on PA14",
+        "claims": [
+          "etimer:1.4",
+          "pad:14=eTimer_1 ETC4 output"
+        ]
+      },
+      {
+        "value": 19,
+        "label": "eTimer_1 ETC4 on PD3",
+        "claims": [
+          "etimer:1.4",
+          "pad:51=eTimer_1 ETC4 output"
+        ]
+      },
+      {
+        "value": 20,
+        "label": "eTimer_1 ETC4 on PD8",
+        "claims": [
+          "etimer:1.4",
+          "pad:56=eTimer_1 ETC4 output"
+        ]
+      },
+      {
+        "value": 21,
+        "label": "eTimer_1 ETC4 on PF13",
+        "claims": [
+          "etimer:1.4",
+          "pad:93=eTimer_1 ETC4 output"
+        ]
+      },
+      {
+        "value": 22,
+        "label": "eTimer_1 ETC5 on PA5",
+        "claims": [
+          "etimer:1.5",
+          "pad:5=eTimer_1 ETC5 output"
+        ]
+      },
+      {
+        "value": 23,
+        "label": "eTimer_1 ETC5 on PA15",
+        "claims": [
+          "etimer:1.5",
+          "pad:15=eTimer_1 ETC5 output"
+        ]
+      },
+      {
+        "value": 24,
+        "label": "eTimer_1 ETC5 on PD4",
+        "claims": [
+          "etimer:1.5",
+          "pad:52=eTimer_1 ETC5 output"
+        ]
+      },
+      {
+        "value": 25,
+        "label": "eTimer_1 ETC5 on PE14",
+        "claims": [
+          "etimer:1.5",
+          "pad:78=eTimer_1 ETC5 output"
+        ]
+      },
+      {
+        "value": 26,
+        "label": "eTimer_2 ETC2 on PA6",
+        "claims": [
+          "etimer:2.2",
+          "pad:6=eTimer_2 ETC2 output"
+        ]
+      },
+      {
+        "value": 27,
+        "label": "eTimer_2 ETC2 on PJ8",
+        "claims": [
+          "etimer:2.2",
+          "pad:152=eTimer_2 ETC2 output"
+        ]
+      },
+      {
+        "value": 28,
+        "label": "eTimer_2 ETC3 on PA7",
+        "claims": [
+          "etimer:2.3",
+          "pad:7=eTimer_2 ETC3 output"
+        ]
+      },
+      {
+        "value": 29,
+        "label": "eTimer_2 ETC4 on PA8",
+        "claims": [
+          "etimer:2.4",
+          "pad:8=eTimer_2 ETC4 output"
+        ]
+      },
+      {
+        "value": 30,
+        "label": "eTimer_2 ETC4 on PJ8",
+        "claims": [
+          "etimer:2.4",
+          "pad:152=eTimer_2 ETC4 output"
+        ]
+      },
+      {
+        "value": 31,
+        "label": "eTimer_2 ETC5 on PA9",
+        "claims": [
+          "etimer:2.5",
+          "pad:9=eTimer_2 ETC5 output"
+        ]
+      },
+      {
+        "value": 32,
+        "label": "eTimer_2 ETC5 on PJ9",
+        "claims": [
+          "etimer:2.5",
+          "pad:153=eTimer_2 ETC5 output"
+        ]
       }
     ]
   },

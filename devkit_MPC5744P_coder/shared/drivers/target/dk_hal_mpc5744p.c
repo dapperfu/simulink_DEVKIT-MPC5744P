@@ -1021,6 +1021,104 @@ dk_status_t dk_etimer_capture_read(uint8_t module, uint8_t channel, uint32_t *pe
 }
 
 /*
+ * Purpose: eTimer channel PWM output on one routed pad (HW-05-2).
+ * Rationale: Variable-frequency PWM mode (RM 39.4.2.12): CTRL1 CNTMODE 001 | LENGTH 1 and CTRL2
+ *            OUTMODE 0100. The counter counts to COMP1 while OFLAG is 0, toggles OFLAG and restarts,
+ *            then counts to COMP2 and toggles back, so OFLAG is low for COMP1 + 1 and high for
+ *            COMP2 + 1 counts. CCCTRL CLC1 010 and CLC2 101 reload each compare from its CMPLD at
+ *            its own match (RM 39.3.15), so a new duty takes effect without a glitch. Mode 0100 needs
+ *            at least one count in each phase, so duty 0 and 1 switch to OUTMODE 0000 and FORCE the
+ *            level. OPS inverts the pin for active-low loads. The prescaler (PRISRC 11000 + n, IP bus
+ *            / 2^n) is the smallest that fits the period in 16 bits, for the finest duty steps.
+ * Assumptions: The eTimer IP bus clock is MOTC_CLK, 160 MHz (dk_rt_board.c). The pad and its MSCR
+ *              source select come from the RM pin table (k_etm_out, generated).
+ * Constraints: The vendor HeartBeatCAN driver used OUTMODE 1000 with the period in COMP1 and the
+ *              duty in COMP2; with LENGTH 1 the counter restarts on either compare (RM 39.3.8), so
+ *              that period never reaches COMP1. This driver does not copy it.
+ * Reference: Req: HW-05-2, plans/20261223_025308_vendor-example-coder-remakes.md
+ * Reference: MPC5744PRM Rev. 6, 39.3.8, 39.3.9, 39.3.15, 39.4.2.12
+ */
+#define DK_ETM_MOTC_HZ 160000000UL
+static uint16_t g_etmpwm_period[DK_ETM_OUTS];   /* counts per period; 0 = not initialized */
+static uint16_t g_etmpwm_ctrl2[DK_ETM_OUTS];    /* OEN | OPS for this output */
+static uint8_t g_etmpwm_alt[DK_ETM_OUTS];       /* 1 while in OUTMODE 0100 */
+
+static uint32_t etmpwm_ch(uint8_t out)
+{
+    return k_etm[k_etm_out[out].module] + (DK_ETM_CH_STRIDE * (uint32_t)k_etm_out[out].channel);
+}
+
+static void etmpwm_force(uint8_t out, uint8_t active)
+{
+    uint32_t ch = etmpwm_ch(out);
+    uint16_t base = (uint16_t)(g_etmpwm_ctrl2[out] | DK_ETM_CTRL2_SOFT);
+    if (active != 0U) { base |= DK_ETM_CTRL2_VAL; }
+    DK_REG16(ch + DK_ETM_CTRL2_OFF) = base;
+    DK_REG16(ch + DK_ETM_CTRL2_OFF) = (uint16_t)(base | DK_ETM_CTRL2_FORCE);
+    g_etmpwm_alt[out] = 0U;
+}
+
+dk_status_t dk_etimer_pwm_init(uint8_t out, uint32_t frequency_hz, uint8_t active_low)
+{
+    uint32_t ch;
+    uint32_t counts = 0UL;
+    uint8_t n;
+    uint8_t m;
+    uint16_t bit;
+    if ((out >= DK_ETM_OUTS) || (frequency_hz < DK_ETM_PWM_MIN_HZ) || (frequency_hz > DK_ETM_PWM_MAX_HZ) ||
+        (active_low > 1U)) { return DK_E_PARAM; }
+    for (n = 0U; n < 8U; n++) {
+        counts = ((DK_ETM_MOTC_HZ >> n) + (frequency_hz / 2UL)) / frequency_hz;
+        if (counts <= 0xFFFFUL) { break; }
+    }
+    if ((n == 8U) || (counts < 2UL)) { return DK_E_PARAM; }
+    m = k_etm_out[out].module;
+    ch = etmpwm_ch(out);
+    bit = (uint16_t)(1U << k_etm_out[out].channel);
+    DK_REG16(k_etm[m] + DK_ETM_ENBL_OFF) &= (uint16_t)~bit;       /* stop before reconfiguring */
+    DK_REG16(ch + DK_ETM_CTRL1_OFF) = 0U;
+    g_etmpwm_period[out] = (uint16_t)counts;
+    g_etmpwm_ctrl2[out] = (uint16_t)(DK_ETM_CTRL2_OEN | ((active_low != 0U) ? DK_ETM_CTRL2_OPS : 0U));
+    etmpwm_force(out, 0U);                                          /* inactive until the first duty */
+    DK_REG16(ch + DK_ETM_LOAD_OFF) = 0U;
+    DK_REG16(ch + DK_ETM_CNTR_OFF) = 0U;
+    DK_REG16(ch + DK_ETM_CCCTRL_OFF) = DK_ETM_CCCTRL_PWM;
+    DK_REG16(ch + DK_ETM_CTRL1_OFF) = (uint16_t)(DK_ETM_CTRL1_PWM | ((uint32_t)n << 8));
+    DK_SIUL2_MSCR(k_etm_out[out].pad) = DK_MSCR_SRC_FULL | DK_MSCR_OBE | (uint32_t)k_etm_out[out].sss;
+    DK_REG16(k_etm[m] + DK_ETM_ENBL_OFF) |= bit;
+    return DK_OK;
+}
+
+dk_status_t dk_etimer_pwm_set(uint8_t out, float duty)
+{
+    uint32_t ch;
+    uint32_t p;
+    uint32_t high;
+    float d = duty;
+    if ((out >= DK_ETM_OUTS) || (d != d)) { return DK_E_PARAM; }
+    p = g_etmpwm_period[out];
+    if (p == 0UL) { return DK_E_DEVICE; }
+    d = (d < 0.0f) ? 0.0f : ((d > 1.0f) ? 1.0f : d);
+    high = (uint32_t)((d * (float)p) + 0.5f);
+    if ((high == 0UL) || (high >= p)) {
+        etmpwm_force(out, (uint8_t)(high != 0UL));
+        return DK_OK;
+    }
+    ch = etmpwm_ch(out);
+    DK_REG16(ch + DK_ETM_CMPLD1_OFF) = (uint16_t)(p - high - 1UL);   /* low phase */
+    DK_REG16(ch + DK_ETM_CMPLD2_OFF) = (uint16_t)(high - 1UL);       /* high phase */
+    if (g_etmpwm_alt[out] == 0U) {                                   /* start from a low phase at count 0 */
+        etmpwm_force(out, 0U);
+        DK_REG16(ch + DK_ETM_COMP1_OFF) = (uint16_t)(p - high - 1UL);
+        DK_REG16(ch + DK_ETM_COMP2_OFF) = (uint16_t)(high - 1UL);
+        DK_REG16(ch + DK_ETM_CNTR_OFF) = 0U;
+        DK_REG16(ch + DK_ETM_CTRL2_OFF) = (uint16_t)(g_etmpwm_ctrl2[out] | DK_ETM_CTRL2_ALT);
+        g_etmpwm_alt[out] = 1U;
+    }
+    return DK_OK;
+}
+
+/*
  * Purpose: Read the FlexCAN error counters and fault confinement state.
  * Assumptions: ECR TXERRCNT 7..0, RXERRCNT 15..8; ESR1 FLTCONF 5..4, bus off = 1x (MPC5744P.h).
  * Reference: Req: HW-06, plans/20261222_125834_path-a-sfunction-tlc-target.md

@@ -165,6 +165,14 @@ dk_status_t dk_pwm_set_freq(uint8_t module, uint8_t submodule, uint32_t frequenc
 #define DK_ETM_EDGE_FALLING 1U
 dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel, uint16_t pad, uint8_t prescale, uint8_t edge);
 dk_status_t dk_etimer_capture_read(uint8_t module, uint8_t channel, uint32_t *period, uint8_t *fresh);
+/* eTimer PWM output (HW-05-2). out indexes k_etm_out (dk_periph_gen.h): one channel and the pad it
+ * drives. frequency_hz: DK_ETM_PWM_MIN_HZ..DK_ETM_PWM_MAX_HZ; the driver picks the channel prescaler.
+ * active_low inverts the pin. duty is a fraction clamped to 0..1, NaN rejected; 0 and 1 hold the
+ * output steadily inactive and active. The output starts inactive. */
+#define DK_ETM_PWM_MIN_HZ 50UL
+#define DK_ETM_PWM_MAX_HZ 100000UL
+dk_status_t dk_etimer_pwm_init(uint8_t out, uint32_t frequency_hz, uint8_t active_low);
+dk_status_t dk_etimer_pwm_set(uint8_t out, float duty);
 
 /* FlexCAN error state (HW-06, DK-0017): transmit and receive error counters and bus-off flag.
  * The module must be initialized by dk_can_init. */

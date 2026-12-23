@@ -405,6 +405,24 @@ void dk_blk_flexpwm_output_step(uint8_t module, uint8_t submodule, uint8_t chann
 }
 
 /*
+ * Purpose: DK-0031 eTimer PWM Output block (HW-05-2).
+ * Rationale: The output dropdown value indexes k_etm_out, so channel and pin are one choice; the
+ *            driver starts the output inactive and each step applies the duty.
+ * Reference: Req: HW-05-2, plans/20261223_025308_vendor-example-coder-remakes.md
+ */
+uint8_t dk_blk_etimer_pwm_init(uint8_t output, uint32_t frequency_hz, uint8_t active_low)
+{
+    return (uint8_t)dk_etimer_pwm_init(output, frequency_hz, active_low);
+}
+
+void dk_blk_etimer_pwm_step(uint8_t output, uint32_t frequency_hz, uint8_t active_low, float duty, uint8_t *status)
+{
+    (void)frequency_hz;
+    (void)active_low;
+    *status = (uint8_t)dk_etimer_pwm_set(output, duty);
+}
+
+/*
  * Purpose: DK-0016 eTimer Capture block.
  * Rationale: Input pin, counter clock and edge come from the module's eTimer_m Config block
  *            (dk_cfg_etm_*, HW-01-6). A simulation build has no config header, so a channel left

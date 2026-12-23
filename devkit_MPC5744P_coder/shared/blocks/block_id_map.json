@@ -169,6 +169,12 @@
       "name": "software_interrupt",
       "tlc": "devkit_MPC5744P_tlc/Software Interrupt",
       "coder": "devkit_MPC5744P_coder/Software Interrupt"
+    },
+    {
+      "id": "DK-0031",
+      "name": "etimer_pwm",
+      "tlc": "devkit_MPC5744P_tlc/eTimer PWM Output",
+      "coder": "devkit_MPC5744P_coder/eTimer PWM Output"
     }
   ]
 }

@@ -40,6 +40,46 @@ static const dk_in_route_t k_etm_in[3][6][4] = {
     },
 };
 
+/* eTimer channel outputs: the 144 LQFP pads each ETCc can drive and the MSCR source select;
+   the eTimer PWM Output block's dropdown value indexes this table. */
+typedef struct { uint8_t module; uint8_t channel; uint16_t pad; uint8_t sss; } dk_etm_out_t;
+#define DK_ETM_OUTS    33U
+static const dk_etm_out_t k_etm_out[33] = {
+    { 0U, 0U, 0U, 1U },   /* eTimer_0 ETC0 on PA0 */
+    { 0U, 1U, 1U, 1U },   /* eTimer_0 ETC1 on PA1 */
+    { 0U, 2U, 2U, 1U },   /* eTimer_0 ETC2 on PA2 */
+    { 0U, 3U, 3U, 1U },   /* eTimer_0 ETC3 on PA3 */
+    { 0U, 4U, 4U, 3U },   /* eTimer_0 ETC4 on PA4 */
+    { 0U, 4U, 43U, 1U },   /* eTimer_0 ETC4 on PC11 */
+    { 0U, 5U, 44U, 1U },   /* eTimer_0 ETC5 on PC12 */
+    { 0U, 5U, 77U, 1U },   /* eTimer_0 ETC5 on PE13 */
+    { 1U, 0U, 4U, 1U },   /* eTimer_1 ETC0 on PA4 */
+    { 1U, 0U, 47U, 2U },   /* eTimer_1 ETC0 on PC15 */
+    { 1U, 1U, 45U, 1U },   /* eTimer_1 ETC1 on PC13 */
+    { 1U, 1U, 48U, 2U },   /* eTimer_1 ETC1 on PD0 */
+    { 1U, 2U, 16U, 2U },   /* eTimer_1 ETC2 on PB0 */
+    { 1U, 2U, 46U, 1U },   /* eTimer_1 ETC2 on PC14 */
+    { 1U, 2U, 49U, 2U },   /* eTimer_1 ETC2 on PD1 */
+    { 1U, 3U, 17U, 2U },   /* eTimer_1 ETC3 on PB1 */
+    { 1U, 3U, 50U, 2U },   /* eTimer_1 ETC3 on PD2 */
+    { 1U, 3U, 92U, 1U },   /* eTimer_1 ETC3 on PF12 */
+    { 1U, 4U, 14U, 2U },   /* eTimer_1 ETC4 on PA14 */
+    { 1U, 4U, 51U, 2U },   /* eTimer_1 ETC4 on PD3 */
+    { 1U, 4U, 56U, 2U },   /* eTimer_1 ETC4 on PD8 */
+    { 1U, 4U, 93U, 1U },   /* eTimer_1 ETC4 on PF13 */
+    { 1U, 5U, 5U, 2U },   /* eTimer_1 ETC5 on PA5 */
+    { 1U, 5U, 15U, 2U },   /* eTimer_1 ETC5 on PA15 */
+    { 1U, 5U, 52U, 2U },   /* eTimer_1 ETC5 on PD4 */
+    { 1U, 5U, 78U, 1U },   /* eTimer_1 ETC5 on PE14 */
+    { 2U, 2U, 6U, 2U },   /* eTimer_2 ETC2 on PA6 */
+    { 2U, 2U, 152U, 2U },   /* eTimer_2 ETC2 on PJ8 */
+    { 2U, 3U, 7U, 2U },   /* eTimer_2 ETC3 on PA7 */
+    { 2U, 4U, 8U, 2U },   /* eTimer_2 ETC4 on PA8 */
+    { 2U, 4U, 152U, 1U },   /* eTimer_2 ETC4 on PJ8 */
+    { 2U, 5U, 9U, 2U },   /* eTimer_2 ETC5 on PA9 */
+    { 2U, 5U, 153U, 1U },   /* eTimer_2 ETC5 on PJ9 */
+};
+
 /* DSPI master pins (default: lowest-MSCR 144 LQFP pad of each signal). ncs = chip selects
  * that have a pad; cs pads beyond ncs are DK_ROUTE_NONE. */
 typedef struct { dk_in_route_t sck; dk_in_route_t sout; dk_in_route_t sin; uint16_t sin_imcr;
