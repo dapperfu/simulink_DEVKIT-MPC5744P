@@ -76,8 +76,15 @@ dk_status_t dk_can_tx(uint8_t module, uint32_t id, uint8_t extended, uint8_t dlc
 dk_status_t dk_can_rx_filter(uint8_t module, uint32_t id, uint32_t mask, uint8_t extended);
 dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t extended, uint8_t data[8], uint8_t *dlc, uint8_t *fresh);
 
-/* LINFlexD UART (HW-07) */
-dk_status_t dk_uart_init(uint8_t instance, uint32_t baud);
+/* LINFlexD UART (HW-07). format packs the frame: parity (DK_UART_PARITY_*) in bits 0..1 and
+ * 2 stop bits in bit 2; data is 8 bits. One baud and format per instance: a second init asking
+ * for another returns DK_E_PARAM. */
+#define DK_UART_PARITY_NONE 0U
+#define DK_UART_PARITY_EVEN 1U
+#define DK_UART_PARITY_ODD  2U
+#define DK_UART_FORMAT(parity, stop_bits) ((uint8_t)((parity) | (((stop_bits) == 2U) ? 4U : 0U)))
+#define DK_UART_8N1 DK_UART_FORMAT(DK_UART_PARITY_NONE, 1U)
+dk_status_t dk_uart_init(uint8_t instance, uint32_t baud, uint8_t format);
 dk_status_t dk_uart_tx(uint8_t instance, const uint8_t *data, uint16_t len, uint16_t *sent);
 dk_status_t dk_uart_rx(uint8_t instance, uint8_t *buf, uint16_t max, uint16_t *count);
 
@@ -128,8 +135,9 @@ dk_status_t dk_can_status(uint8_t module, uint8_t *tec, uint8_t *rec, uint8_t *b
 
 /* LINFlexD LIN 2.x master (HW-07, DK-0018). One frame per call: the master sends the header for
  * frame_id (0..63); with publish != 0 it also sends data[8], otherwise it waits for an 8-byte slave
- * response into resp. Enhanced checksum. An instance used for LIN cannot also be a UART. */
-dk_status_t dk_lin_init(uint8_t instance, uint32_t baud);
+ * response into resp. classic != 0 selects the LIN 1.3 classic checksum, otherwise the LIN 2.x enhanced
+ * checksum. One baud and checksum type per instance. An instance used for LIN cannot also be a UART. */
+dk_status_t dk_lin_init(uint8_t instance, uint32_t baud, uint8_t classic);
 dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, const uint8_t data[8], uint8_t resp[8]);
 
 /* DSPI controller transfer (HW-08, DK-0019): len (0..8) 8-bit frames on chip select cs, mode 0,

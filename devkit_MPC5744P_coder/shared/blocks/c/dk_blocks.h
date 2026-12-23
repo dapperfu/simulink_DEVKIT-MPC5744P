@@ -36,11 +36,12 @@ void dk_blk_can_transmit_step(uint8_t module, uint32_t id, uint8_t extended, uin
 uint8_t dk_blk_can_receive_init(uint8_t module, uint32_t id, uint8_t extended, uint32_t mask);
 void dk_blk_can_receive_step(uint8_t module, uint32_t id, uint8_t extended, uint32_t mask,
                              uint8_t data[8], uint8_t *dlc, uint8_t *fresh, uint8_t *status);
-uint8_t dk_blk_uart_transmit_init(uint8_t instance, uint32_t baud);
-void dk_blk_uart_transmit_step(uint8_t instance, uint32_t baud, const uint8_t data[8], uint8_t len,
+/* UART and LIN blocks take baud and frame format from their UART Config / LIN Config block (HW-01-6). */
+uint8_t dk_blk_uart_transmit_init(uint8_t instance);
+void dk_blk_uart_transmit_step(uint8_t instance, const uint8_t data[8], uint8_t len,
                                uint8_t *sent, uint8_t *status);
-uint8_t dk_blk_uart_receive_init(uint8_t instance, uint32_t baud);
-void dk_blk_uart_receive_step(uint8_t instance, uint32_t baud, uint8_t data[8], uint8_t *count, uint8_t *status);
+uint8_t dk_blk_uart_receive_init(uint8_t instance);
+void dk_blk_uart_receive_step(uint8_t instance, uint8_t data[8], uint8_t *count, uint8_t *status);
 uint8_t dk_blk_external_interrupt_init(uint16_t pad, uint8_t eirq, uint8_t edge);
 void dk_blk_external_interrupt_step(uint16_t pad, uint8_t eirq, uint8_t edge, uint32_t *count, uint8_t *status);
 uint8_t dk_blk_temperature_sensor_init(void);
@@ -55,8 +56,8 @@ uint8_t dk_blk_etimer_capture_init(uint8_t module, uint8_t channel);
 void dk_blk_etimer_capture_step(uint8_t module, uint8_t channel, uint32_t *period, uint8_t *fresh, uint8_t *status);
 uint8_t dk_blk_can_status_init(uint8_t module);
 void dk_blk_can_status_step(uint8_t module, uint8_t *tx_err, uint8_t *rx_err, uint8_t *bus_off, uint8_t *status);
-uint8_t dk_blk_lin_master_init(uint8_t instance, uint32_t baud, uint8_t frame_id, uint8_t publish);
-void dk_blk_lin_master_step(uint8_t instance, uint32_t baud, uint8_t frame_id, uint8_t publish,
+uint8_t dk_blk_lin_master_init(uint8_t instance, uint8_t frame_id, uint8_t publish);
+void dk_blk_lin_master_step(uint8_t instance, uint8_t frame_id, uint8_t publish,
                             const uint8_t data[8], uint8_t response[8], uint8_t *status);
 uint8_t dk_blk_spi_transfer_init(uint8_t module, uint8_t cs, uint32_t baud);
 void dk_blk_spi_transfer_step(uint8_t module, uint8_t cs, uint32_t baud, const uint8_t tx[8], uint8_t len,
@@ -73,9 +74,9 @@ uint8_t dk_blk_xcp_can_init(uint8_t module, uint32_t cro_id, uint32_t dto_id, ui
                             uint16_t max_daq, uint16_t max_odt_entries, const char *station_id);
 void dk_blk_xcp_can_step(uint8_t module, uint32_t cro_id, uint32_t dto_id, uint8_t extended,
                          uint16_t max_daq, uint16_t max_odt_entries, const char *station_id);
-uint8_t dk_blk_xcp_uart_init(uint8_t instance, uint32_t baud, uint16_t max_cto, uint16_t max_dto,
+uint8_t dk_blk_xcp_uart_init(uint8_t instance, uint16_t max_cto, uint16_t max_dto,
                              uint16_t max_daq, uint16_t max_odt_entries, const char *station_id);
-void dk_blk_xcp_uart_step(uint8_t instance, uint32_t baud, uint16_t max_cto, uint16_t max_dto,
+void dk_blk_xcp_uart_step(uint8_t instance, uint16_t max_cto, uint16_t max_dto,
                           uint16_t max_daq, uint16_t max_odt_entries, const char *station_id);
 
 #endif /* DK_BLOCKS_H */

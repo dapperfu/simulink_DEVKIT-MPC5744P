@@ -30,4 +30,48 @@ static const uint8_t dk_cfg_can_used[3] = { DK_CFG_CAN0_USED, DK_CFG_CAN1_USED, 
 #endif
 static const uint32_t dk_cfg_can_bitrate[3] = { DK_CFG_CAN0_BITRATE, DK_CFG_CAN1_BITRATE, DK_CFG_CAN2_BITRATE };   /* Bit rate (sample point 80 %) */
 
+/* DK-0102 UART Config (HW-07-1): 2 instance(s) */
+#ifndef DK_CFG_UART0_USED
+#define DK_CFG_UART0_USED 0U   /* 1 when the model has this config block */
+#endif
+#ifndef DK_CFG_UART1_USED
+#define DK_CFG_UART1_USED 0U   /* 1 when the model has this config block */
+#endif
+static const uint8_t dk_cfg_uart_used[2] = { DK_CFG_UART0_USED, DK_CFG_UART1_USED };
+#ifndef DK_CFG_UART0_BAUD
+#define DK_CFG_UART0_BAUD 115200U
+#endif
+#ifndef DK_CFG_UART1_BAUD
+#define DK_CFG_UART1_BAUD 115200U
+#endif
+static const uint32_t dk_cfg_uart_baud[2] = { DK_CFG_UART0_BAUD, DK_CFG_UART1_BAUD };   /* Baud rate */
+#ifndef DK_CFG_UART0_PARITY
+#define DK_CFG_UART0_PARITY 0U
+#endif
+#ifndef DK_CFG_UART1_PARITY
+#define DK_CFG_UART1_PARITY 0U
+#endif
+static const uint8_t dk_cfg_uart_parity[2] = { DK_CFG_UART0_PARITY, DK_CFG_UART1_PARITY };   /* Parity (8 data bits) */
+#ifndef DK_CFG_UART0_STOP_BITS
+#define DK_CFG_UART0_STOP_BITS 1U
+#endif
+#ifndef DK_CFG_UART1_STOP_BITS
+#define DK_CFG_UART1_STOP_BITS 1U
+#endif
+static const uint8_t dk_cfg_uart_stop_bits[2] = { DK_CFG_UART0_STOP_BITS, DK_CFG_UART1_STOP_BITS };   /* Stop bits */
+
+/* DK-0103 LIN Config (HW-07-1): 1 instance(s) */
+#ifndef DK_CFG_LIN0_USED
+#define DK_CFG_LIN0_USED 0U   /* 1 when the model has this config block */
+#endif
+static const uint8_t dk_cfg_lin_used[1] = { DK_CFG_LIN0_USED };
+#ifndef DK_CFG_LIN0_BAUD
+#define DK_CFG_LIN0_BAUD 19200U
+#endif
+static const uint32_t dk_cfg_lin_baud[1] = { DK_CFG_LIN0_BAUD };   /* Baud rate */
+#ifndef DK_CFG_LIN0_CHECKSUM
+#define DK_CFG_LIN0_CHECKSUM 0U
+#endif
+static const uint8_t dk_cfg_lin_checksum[1] = { DK_CFG_LIN0_CHECKSUM };   /* Checksum */
+
 #endif /* DK_CFG_GEN_H */

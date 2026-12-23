@@ -26,7 +26,7 @@ uint16_t dk_xcp_limit_dto(void);
 dk_status_t dk_xcp_can_init(uint8_t module, uint32_t bitrate, uint32_t cro_id, uint32_t dto_id,
                             uint8_t extended, uint16_t max_daq, uint16_t max_odt_entry,
                             const char *station_id);
-dk_status_t dk_xcp_uart_init(uint8_t instance, uint32_t baud, uint16_t max_cto, uint16_t max_dto,
+dk_status_t dk_xcp_uart_init(uint8_t instance, uint32_t baud, uint8_t format, uint16_t max_cto, uint16_t max_dto,
                              uint16_t max_daq, uint16_t max_odt_entry, const char *station_id);
 /* Process every pending command of that transport's server; call once per base-rate step. */
 dk_status_t dk_xcp_service(uint8_t transport);

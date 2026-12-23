@@ -11,8 +11,6 @@ classdef LinMaster < devkit_MPC5744P_coder.DriverBlock
     properties (Nontunable)
         % instance LINFlexD instance
         instance = 'LINFlexD_0'
-        % baud LIN baud rate
-        baud = '19200 bit/s'
         % frame_id Frame ID
         frame_id = '0x00'
         % publish Data direction
@@ -20,8 +18,7 @@ classdef LinMaster < devkit_MPC5744P_coder.DriverBlock
     end
 
     properties (Constant, Hidden)
-        instanceSet = matlab.system.StringSet({'LINFlexD_0', 'LINFlexD_1'})
-        baudSet = matlab.system.StringSet({'2400 bit/s', '9600 bit/s', '10417 bit/s', '19200 bit/s'})
+        instanceSet = matlab.system.StringSet({'LINFlexD_0'})
         frame_idSet = matlab.system.StringSet({'0x00', '0x01', '0x02', '0x03', '0x04', '0x05', '0x06', '0x07', '0x08', '0x09', '0x0A', '0x0B', '0x0C', '0x0D', '0x0E', '0x0F', '0x10', '0x11', '0x12', '0x13', '0x14', '0x15', '0x16', '0x17', '0x18', '0x19', '0x1A', '0x1B', '0x1C', '0x1D', '0x1E', '0x1F', '0x20', '0x21', '0x22', '0x23', '0x24', '0x25', '0x26', '0x27', '0x28', '0x29', '0x2A', '0x2B', '0x2C', '0x2D', '0x2E', '0x2F', '0x30', '0x31', '0x32', '0x33', '0x34', '0x35', '0x36', '0x37', '0x38', '0x39', '0x3A', '0x3B', '0x3C', '0x3D', '0x3E', '0x3F'})
         publishSet = matlab.system.StringSet({'Slave responds', 'Master publishes'})
     end
@@ -37,25 +34,8 @@ classdef LinMaster < devkit_MPC5744P_coder.DriverBlock
             switch obj.instance
                 case 'LINFlexD_0'
                     v = uint8(0);
-                case 'LINFlexD_1'
-                    v = uint8(1);
                 otherwise
                     v = uint8(0);
-            end
-        end
-
-        function v = baudValue(obj)
-            switch obj.baud
-                case '2400 bit/s'
-                    v = uint32(2400);
-                case '9600 bit/s'
-                    v = uint32(9600);
-                case '10417 bit/s'
-                    v = uint32(10417);
-                case '19200 bit/s'
-                    v = uint32(19200);
-                otherwise
-                    v = uint32(19200);
             end
         end
 
@@ -217,14 +197,14 @@ classdef LinMaster < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_lin_master_init', instanceValue(obj), baudValue(obj), frame_idValue(obj), publishValue(obj));
+            st = coder.ceval('dk_blk_lin_master_init', instanceValue(obj), frame_idValue(obj), publishValue(obj));
             obj.InitStatus = st;
         end
 
         function [response, status] = stepImpl(obj, data)
             c_response = zeros(8, 1, 'uint8');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_lin_master_step', instanceValue(obj), baudValue(obj), frame_idValue(obj), publishValue(obj), coder.rref(data), coder.wref(c_response), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_lin_master_step', instanceValue(obj), frame_idValue(obj), publishValue(obj), coder.rref(data), coder.wref(c_response), coder.wref(c_status(1)));
             response = c_response;
             status = c_status;
             if obj.InitStatus ~= 0

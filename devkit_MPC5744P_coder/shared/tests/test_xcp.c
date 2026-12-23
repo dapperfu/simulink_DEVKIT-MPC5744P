@@ -61,12 +61,12 @@ int main(int argc, char **argv)
     CHECK(dk_xcp_can_init(0U, 500000U, 0x7E0U, 0x7E1U, 0U, (uint16_t)(dk_xcp_limit_daq() + 1U), 16U, "dk") == DK_E_PARAM);
     CHECK(dk_xcp_can_init(0U, 500000U, 0x7E0U, 0x7E1U, 0U, 1U, (uint16_t)(dk_xcp_limit_odt_entry() + 1U), "dk") == DK_E_PARAM);
     CHECK(dk_xcp_can_init(0U, 500000U, 0x7E0U, 0x7E1U, 0U, 1U, 16U, "") == DK_E_PARAM);
-    CHECK(dk_xcp_uart_init(1U, 115200U, 7U, 64U, 1U, 16U, "dk") == DK_E_PARAM);             /* CTO below 8 */
-    CHECK(dk_xcp_uart_init(1U, 115200U, 64U, (uint16_t)(dk_xcp_limit_dto() + 1U), 1U, 16U, "dk") == DK_E_PARAM);
+    CHECK(dk_xcp_uart_init(1U, 115200U, DK_UART_8N1, 7U, 64U, 1U, 16U, "dk") == DK_E_PARAM);             /* CTO below 8 */
+    CHECK(dk_xcp_uart_init(1U, 115200U, DK_UART_8N1, 64U, (uint16_t)(dk_xcp_limit_dto() + 1U), 1U, 16U, "dk") == DK_E_PARAM);
     CHECK(dk_xcp_service(DK_XCP_CAN) == DK_E_DEVICE);                                        /* not started */
 
     CHECK(dk_xcp_can_init(0U, 500000U, 0x7E0U, 0x7E1U, 0U, 4U, 64U, "dk_can") == DK_OK);
-    CHECK(dk_xcp_uart_init(1U, 115200U, 64U, 64U, 4U, 64U, "dk_sxi") == DK_OK);
+    CHECK(dk_xcp_uart_init(1U, 115200U, DK_UART_8N1, 64U, 64U, 4U, 64U, "dk_sxi") == DK_OK);
     CHECK(dk_xcp_connected(DK_XCP_CAN) == 0U && dk_xcp_connected(DK_XCP_UART) == 0U);
 
     CHECK(dk_xcp_service(DK_XCP_CAN) == DK_OK);
@@ -96,7 +96,7 @@ int main(void)
     setenv("DK_XCP_TCP_PORT", "25555", 1);
     dk_host_reset();
     dk_xcp_reset();
-    CHECK(dk_xcp_uart_init(1U, 115200U, 64U, 64U, 4U, 64U, "dk_sil") == DK_OK);
+    CHECK(dk_xcp_uart_init(1U, 115200U, DK_UART_8N1, 64U, 64U, 4U, 64U, "dk_sil") == DK_OK);
     fd = socket(AF_INET, SOCK_STREAM, 0);
     memset(&a, 0, sizeof a);
     a.sin_family = AF_INET;

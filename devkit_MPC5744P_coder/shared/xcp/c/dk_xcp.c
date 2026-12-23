@@ -171,7 +171,7 @@ dk_status_t dk_xcp_can_init(uint8_t module, uint32_t bitrate, uint32_t cro_id, u
     return DK_OK;
 }
 
-dk_status_t dk_xcp_uart_init(uint8_t instance, uint32_t baud, uint16_t max_cto, uint16_t max_dto,
+dk_status_t dk_xcp_uart_init(uint8_t instance, uint32_t baud, uint8_t format, uint16_t max_cto, uint16_t max_dto,
                              uint16_t max_daq, uint16_t max_odt_entry, const char *station_id)
 {
     dk_xcp_t *x = &g_xcp[DK_XCP_UART];
@@ -181,7 +181,7 @@ dk_status_t dk_xcp_uart_init(uint8_t instance, uint32_t baud, uint16_t max_cto, 
     st = dk_xcp_budget(max_daq, max_odt_entry, station_id);
     if (st != DK_OK) { return st; }
     dk_xcp_close(DK_XCP_UART);
-    st = dk_uart_init(instance, baud);
+    st = dk_uart_init(instance, baud, format);
     if (st != DK_OK) { return st; }
     x->inst = instance;
     dk_xcp_station(x, station_id);

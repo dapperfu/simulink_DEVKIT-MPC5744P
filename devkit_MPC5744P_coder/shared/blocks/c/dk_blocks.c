@@ -176,30 +176,45 @@ void dk_blk_can_receive_step(uint8_t module, uint32_t id, uint8_t extended, uint
     *status = (uint8_t)s;
 }
 
-uint8_t dk_blk_uart_transmit_init(uint8_t instance, uint32_t baud)
+/*
+ * Purpose: DK-0011 UART Transmit and DK-0012 UART Receive glue.
+ * Rationale: Baud, parity and stop bits are instance-wide, so they come from the instance's UART
+ *            Config block (dk_cfg_uart_*); the I/O blocks only pick the instance (HW-01-6).
+ * Reference: Req: HW-01-6, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: Req: HW-07-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ */
+static dk_status_t uart_instance_init(uint8_t instance)
 {
-    return (uint8_t)dk_uart_init(instance, baud);
+    if (instance >= DK_UART_INSTANCES) { return DK_E_PARAM; }
+#ifdef DK_CFG_MODEL
+    if (dk_cfg_uart_used[instance] == 0U) { return DK_E_PARAM; }   /* build check missed a config block */
+#endif
+    return dk_uart_init(instance, dk_cfg_uart_baud[instance],
+                        DK_UART_FORMAT(dk_cfg_uart_parity[instance], dk_cfg_uart_stop_bits[instance]));
 }
 
-void dk_blk_uart_transmit_step(uint8_t instance, uint32_t baud, const uint8_t data[8], uint8_t len,
+uint8_t dk_blk_uart_transmit_init(uint8_t instance)
+{
+    return (uint8_t)uart_instance_init(instance);
+}
+
+void dk_blk_uart_transmit_step(uint8_t instance, const uint8_t data[8], uint8_t len,
                                uint8_t *sent, uint8_t *status)
 {
     uint16_t n = 0U;
-    (void)baud;
     if (len > 8U) { *sent = 0U; *status = (uint8_t)DK_E_PARAM; return; }
     *status = (uint8_t)dk_uart_tx(instance, data, (uint16_t)len, &n);
     *sent = (uint8_t)n;
 }
 
-uint8_t dk_blk_uart_receive_init(uint8_t instance, uint32_t baud)
+uint8_t dk_blk_uart_receive_init(uint8_t instance)
 {
-    return (uint8_t)dk_uart_init(instance, baud);
+    return (uint8_t)uart_instance_init(instance);
 }
 
-void dk_blk_uart_receive_step(uint8_t instance, uint32_t baud, uint8_t data[8], uint8_t *count, uint8_t *status)
+void dk_blk_uart_receive_step(uint8_t instance, uint8_t data[8], uint8_t *count, uint8_t *status)
 {
     uint16_t n = 0U;
-    (void)baud;
     *status = (uint8_t)dk_uart_rx(instance, data, 8U, &n);
     *count = (uint8_t)n;
 }
@@ -345,19 +360,23 @@ void dk_blk_can_status_step(uint8_t module, uint8_t *tx_err, uint8_t *rx_err, ui
 
 /*
  * Purpose: DK-0018 LIN Master block: one frame per step.
+ * Rationale: Baud and checksum type come from the LIN Config block (dk_cfg_lin_*, HW-01-6).
  * Reference: Req: HW-07, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-01-6, plans/20261223_003204_hal-peripheral-audit-fixes.md
  */
-uint8_t dk_blk_lin_master_init(uint8_t instance, uint32_t baud, uint8_t frame_id, uint8_t publish)
+uint8_t dk_blk_lin_master_init(uint8_t instance, uint8_t frame_id, uint8_t publish)
 {
     (void)publish;
-    if (frame_id > 63U) { return (uint8_t)DK_E_PARAM; }
-    return (uint8_t)dk_lin_init(instance, baud);
+    if ((frame_id > 63U) || (instance != DK_LIN_INSTANCE)) { return (uint8_t)DK_E_PARAM; }
+#ifdef DK_CFG_MODEL
+    if (dk_cfg_lin_used[instance] == 0U) { return (uint8_t)DK_E_PARAM; }
+#endif
+    return (uint8_t)dk_lin_init(instance, dk_cfg_lin_baud[instance], dk_cfg_lin_checksum[instance]);
 }
 
-void dk_blk_lin_master_step(uint8_t instance, uint32_t baud, uint8_t frame_id, uint8_t publish,
+void dk_blk_lin_master_step(uint8_t instance, uint8_t frame_id, uint8_t publish,
                             const uint8_t data[8], uint8_t response[8], uint8_t *status)
 {
-    (void)baud;
     *status = (uint8_t)dk_lin_frame(instance, frame_id, publish, data, response);
 }
 
@@ -432,16 +451,22 @@ void dk_blk_xcp_can_step(uint8_t module, uint32_t cro_id, uint32_t dto_id, uint8
     dk_xcp_event(DK_XCP_CAN, 0U);
 }
 
-uint8_t dk_blk_xcp_uart_init(uint8_t instance, uint32_t baud, uint16_t max_cto, uint16_t max_dto,
+uint8_t dk_blk_xcp_uart_init(uint8_t instance, uint16_t max_cto, uint16_t max_dto,
                              uint16_t max_daq, uint16_t max_odt_entries, const char *station_id)
 {
-    return (uint8_t)dk_xcp_uart_init(instance, baud, max_cto, max_dto, max_daq, max_odt_entries, station_id);
+    if (instance >= DK_UART_INSTANCES) { return (uint8_t)DK_E_PARAM; }
+#ifdef DK_CFG_MODEL
+    if (dk_cfg_uart_used[instance] == 0U) { return (uint8_t)DK_E_PARAM; }
+#endif
+    return (uint8_t)dk_xcp_uart_init(instance, dk_cfg_uart_baud[instance],
+                                     DK_UART_FORMAT(dk_cfg_uart_parity[instance], dk_cfg_uart_stop_bits[instance]),
+                                     max_cto, max_dto, max_daq, max_odt_entries, station_id);
 }
 
-void dk_blk_xcp_uart_step(uint8_t instance, uint32_t baud, uint16_t max_cto, uint16_t max_dto,
+void dk_blk_xcp_uart_step(uint8_t instance, uint16_t max_cto, uint16_t max_dto,
                           uint16_t max_daq, uint16_t max_odt_entries, const char *station_id)
 {
-    (void)instance; (void)baud; (void)max_cto; (void)max_dto;
+    (void)instance; (void)max_cto; (void)max_dto;
     (void)max_daq; (void)max_odt_entries; (void)station_id;
     (void)dk_xcp_service(DK_XCP_UART);
     dk_xcp_event(DK_XCP_UART, 0U);

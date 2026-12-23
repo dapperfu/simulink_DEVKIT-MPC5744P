@@ -252,6 +252,11 @@
 #define DK_LIN_LINSR_DRF   0x00000004UL
 #define DK_LIN_BIDR_DIR    0x00000200UL
 #define DK_LIN_BIDR_DFL8   0x00001C00UL
+#define DK_LIN_BIDR_CCS    0x00000100UL  /* classic checksum (LIN 1.3) */
+#define DK_LIN_GCR_OFF     0x8CUL        /* 16 ID filters on both instances (RM Addendum 2.4.10, Table 52-17) */
+#define DK_LIN_GCR_STOP    0x00000002UL  /* 2 stop bits */
+#define DK_LIN_UARTCR_PCE  0x00000004UL  /* parity enable */
+#define DK_LIN_UARTCR_PC0  0x00000008UL  /* with PC1 = 0: odd parity */
 #define DK_LIN_BDRM_OFF    0x3CUL
 #define DK_LIN_UARTSR_DTF  0x00000002UL
 #define DK_LIN_UARTSR_DRF  0x00000004UL
