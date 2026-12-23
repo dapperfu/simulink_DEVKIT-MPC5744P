@@ -39,6 +39,9 @@ buildPot(m, L, [40 240]);
 buildHeartbeat(m, L, 'Heartbeat500', 0.5, 255, hex2dec('1D1'), 1, [40 340]);
 buildHeartbeat(m, L, 'Heartbeat50', 0.05, 65535, hex2dec('1D2'), 2, [40 440]);
 buildButtons(m, L, [40 540]);
+% FlexCAN_0 bit rate for the heartbeat frames (HW-01-6).
+add_block([L 'FlexCAN Config'], [m '/FlexCanConfig'], 'Position', [300 40 450 110], ...
+    'module', 'FlexCAN_0 (PB0 TX, PB1 RX)', 'bitrate', '500 kbit/s');
 
 if ~isfolder(outDir)
     mkdir(outDir);
@@ -209,7 +212,7 @@ end
 blk(s, 'simulink/Sources/Constant', 'Pad', 'Value', sprintf('zeros(%d,1,''uint8'')', 8 - nbytes), ...
     'OutDataTypeStr', 'uint8', 'SampleTime', num2str(period));
 add_line(s, 'Pad/1', sprintf('Payload/%d', nbytes + 1));
-blk(s, [L 'FlexCAN Transmit'], 'CanTx', 'module', 'FlexCAN_0', 'bitrate', '500 kbit/s', 'id', num2str(id), ...
+blk(s, [L 'FlexCAN Transmit'], 'CanTx', 'module', 'FlexCAN_0', 'id', num2str(id), ...
     'extended', 'Standard (11-bit)', 'dlc', sprintf('%d bytes', nbytes), 'sample_time', num2str(period));
 add_line(s, 'Payload/1', 'CanTx/1');
 term(s, 'CanTx/1');
