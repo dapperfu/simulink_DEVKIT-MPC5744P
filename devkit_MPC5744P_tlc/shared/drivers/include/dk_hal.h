@@ -112,7 +112,8 @@ dk_status_t dk_pwm_set_freq(uint8_t module, uint8_t submodule, uint32_t frequenc
 
 /* eTimer input capture of the rising-edge period in timer ticks (HW-05, DK-0016). fresh is 1 when
  * a new period was captured since the last read; otherwise period holds the last value. */
-dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel);
+/* pad: one of the pads RM routes to this channel (dk_periph_gen.h k_etm_in); prescale: IP bus / 2^n. */
+dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel, uint16_t pad, uint8_t prescale);
 dk_status_t dk_etimer_capture_read(uint8_t module, uint8_t channel, uint32_t *period, uint8_t *fresh);
 
 /* FlexCAN error state (HW-06, DK-0017): transmit and receive error counters and bus-off flag.

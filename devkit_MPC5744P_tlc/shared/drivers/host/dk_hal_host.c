@@ -13,6 +13,7 @@
 #include "dk_hal.h"
 #include "dk_pins_gen.h"
 #include "dk_adc_gen.h"
+#include "dk_periph_gen.h"
 #include "dk_hal_host.h"
 
 #include <stdio.h>
@@ -680,9 +681,15 @@ dk_status_t dk_pwm_set_freq(uint8_t module, uint8_t submodule, uint32_t frequenc
  *            new capture, so the last period is held with fresh = 0, as on the target (DP-011).
  * Reference: Req: HW-05, plans/20261222_125834_path-a-sfunction-tlc-target.md
  */
-dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel)
+dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel, uint16_t pad, uint8_t prescale)
 {
-    if ((module >= DK_ETIMER_MODULES) || (channel >= DK_ETIMER_CHANNELS)) { return DK_E_PARAM; }
+    uint8_t i;
+    uint8_t ok = 0U;
+    if ((module >= DK_ETIMER_MODULES) || (channel >= DK_ETIMER_CHANNELS) || (prescale > 7U)) { return DK_E_PARAM; }
+    for (i = 0U; i < DK_ETM_PADS; i++) {           /* same pad rule as the target */
+        if ((pad != DK_ROUTE_NONE) && (k_etm_in[module][channel][i].pad == pad)) { ok = 1U; }
+    }
+    if (ok == 0U) { return DK_E_PARAM; }
     g_etm_on[module][channel] = 1U;
     g_etm_period[module][channel] = 0U;
     return DK_OK;

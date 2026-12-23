@@ -86,7 +86,7 @@
 #define DK_PWM_CTRL1_PRSC_SHIFT 4U
 #define DK_PWM_CTRL2_INDEP 0x2000U
 #define DK_PWM_CLK_HZ      160000000UL
-/* eTimer (bases, offsets and bits UNVERIFIED against the reference manual) */
+/* eTimer (MPC5744PRM Rev 6.1, chapter 39) */
 #define DK_ETM_BASE0       0xFBC20000UL
 #define DK_ETM_BASE1       0xFFC24000UL
 #define DK_ETM_BASE2       0xFBC28000UL
@@ -96,8 +96,8 @@
 #define DK_ETM_STS_OFF     0x14UL
 #define DK_ETM_CCCTRL_OFF  0x1CUL
 #define DK_ETM_ENBL_OFF    0x10CUL
-#define DK_ETM_CTRL1_RUN   0x3000U   /* count rising edges of the primary clock (IP bus /1) */
-#define DK_ETM_CCCTRL_CPT1 0x0141U   /* capture 1 on rising edge, free-running, ARM */
+#define DK_ETM_CTRL1_CAPTURE 0x3800U /* CNTMODE 001, PRISRC 11000 (IP bus /1); add prescale<<8, SECSRC */
+#define DK_ETM_CCCTRL_CPT1 0x0021U   /* CPT1MODE = 10 (rising edges, bits 5:4), ARM (bit 0); RM 39.3.15 */
 #define DK_ETM_STS_ICF1    0x0040U
 /* DSPI_0..3 (bases, offsets and bits UNVERIFIED against the reference manual) */
 #define DK_SPI_BASE0       0xFFE70000UL

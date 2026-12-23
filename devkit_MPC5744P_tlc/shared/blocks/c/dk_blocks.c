@@ -16,6 +16,7 @@
  */
 #include "dk_blocks.h"
 #include "dk_board.h"
+#include "dk_periph_gen.h"
 #include "dk_xcp.h"
 
 static const uint16_t k_led_pad[3] = { DK_BOARD_LED_RED_PAD, DK_BOARD_LED_GREEN_PAD, DK_BOARD_LED_BLUE_PAD };
@@ -301,7 +302,10 @@ void dk_blk_flexpwm_output_step(uint8_t module, uint8_t submodule, uint8_t chann
  */
 uint8_t dk_blk_etimer_capture_init(uint8_t module, uint8_t channel)
 {
-    return (uint8_t)dk_etimer_capture_init(module, channel);
+    /* Until the eTimer configuration block selects the pad and prescaler (HW-01-6), use the
+     * channel's first 144 LQFP pad from the RM pin table and the IP bus clock undivided. */
+    if ((module >= DK_ETIMER_MODULES) || (channel >= DK_ETIMER_CHANNELS)) { return (uint8_t)DK_E_PARAM; }
+    return (uint8_t)dk_etimer_capture_init(module, channel, k_etm_in[module][channel][0].pad, 0U);
 }
 
 void dk_blk_etimer_capture_step(uint8_t module, uint8_t channel, uint32_t *period, uint8_t *fresh, uint8_t *status)

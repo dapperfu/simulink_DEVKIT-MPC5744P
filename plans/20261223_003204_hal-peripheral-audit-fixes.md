@@ -127,7 +127,7 @@ are re-checked as the first step of their TODO before any edit.
       (user chose "Do FlexPWM here" in that session); this plan no longer edits FlexPWM. Original scope: correct bases (0xFBC00000/0xFFC04000), OUTEN 0x140, MCTRL 0x148,
       CTRL2 INDEP, DTCNT0/1 = 0, DISMAP = 0, clock rate, prescaler, pin table; reject
       NaN duty; match mask ranges to the HAL.
-- [ ] **eTimer capture:** correct bases (0xFBC20000/0xFFC24000/0xFBC28000 — check
+- [x] **eTimer capture:** correct bases (0xFBC20000/0xFFC24000/0xFBC28000 — check
       ETIMER_1 in the RM memory map), CAPT1 0x04, CCCTRL 0x1C, ENBL 0x10C, CTRL1
       PRISRC = IP bus with SECSRC = channel input, CCCTRL CPT1 rising + ARM, input pin
       routing, disable channel before reconfiguring.

@@ -18,6 +18,7 @@
 #include "dk_mpc5744p_regs.h"
 #include "dk_pins_gen.h"
 #include "dk_adc_gen.h"
+#include "dk_periph_gen.h"
 
 #define DK_SPIN_MAX 100000UL
 #define DK_CAN_TX_MB0 8U
@@ -724,24 +725,40 @@ dk_status_t dk_pwm_set_freq(uint8_t module, uint8_t submodule, uint32_t frequenc
 /*
  * Purpose: eTimer channel capturing the counter on each rising input edge; the period is the
  *          16-bit difference between successive captures.
- * Assumptions: Input pad routed to the channel by board configuration; offsets UNVERIFIED.
- * Constraints: Periods longer than 65535 ticks wrap.
+ * Rationale: CTRL1 = CNTMODE 001 (count rising edges of the primary source) | PRISRC 11000+prescale
+ *            (IP bus clock / 2^prescale) | SECSRC = this channel's input pin; CCCTRL = CPT1MODE 01
+ *            (capture 1 on rising edge) | ARM. Field layout: MPC5744PRM Rev 6.1, 39.3.4 and 39.3.15.
+ * Assumptions: The eTimer IP bus clock is MOTC_CLK, 160 MHz (RM Figure 2-8, dk_rt_board.c). The pad
+ *              must be one that RM's pin table routes to this channel (k_etm_in, generated).
+ * Constraints: Periods longer than 65535 counts wrap: at /1 that is 409.6 us.
  * Reference: Req: HW-05, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-01-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
  */
 static const uint32_t k_etm[DK_ETIMER_MODULES] = { DK_ETM_BASE0, DK_ETM_BASE1, DK_ETM_BASE2 };
 static uint8_t g_etm_on[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 static uint16_t g_etm_last[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 static uint32_t g_etm_period[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 
-dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel)
+dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel, uint16_t pad, uint8_t prescale)
 {
     uint32_t ch;
-    if ((module >= DK_ETIMER_MODULES) || (channel >= DK_ETIMER_CHANNELS)) { return DK_E_PARAM; }
+    uint8_t i;
+    uint8_t sss = 0U;
+    uint16_t bit;
+    if ((module >= DK_ETIMER_MODULES) || (channel >= DK_ETIMER_CHANNELS) || (prescale > 7U)) { return DK_E_PARAM; }
+    for (i = 0U; i < DK_ETM_PADS; i++) {
+        if ((pad != DK_ROUTE_NONE) && (k_etm_in[module][channel][i].pad == pad)) { sss = k_etm_in[module][channel][i].sss; }
+    }
+    if (sss == 0U) { return DK_E_PARAM; }                        /* pad cannot drive this channel */
     ch = k_etm[module] + (DK_ETM_CH_STRIDE * (uint32_t)channel);
-    DK_REG16(ch + DK_ETM_CTRL1_OFF) = DK_ETM_CTRL1_RUN;
+    bit = (uint16_t)(1U << channel);
+    DK_REG16(k_etm[module] + DK_ETM_ENBL_OFF) &= (uint16_t)~bit;    /* stop before reconfiguring */
+    DK_SIUL2_MSCR(pad) |= DK_MSCR_IBE;
+    DK_SIUL2_IMCR(DK_ETM_IMCR0 + (6U * (uint32_t)module) + channel) = sss;
+    DK_REG16(ch + DK_ETM_CTRL1_OFF) = (uint16_t)(DK_ETM_CTRL1_CAPTURE | ((uint32_t)prescale << 8) | (uint32_t)channel);
     DK_REG16(ch + DK_ETM_CCCTRL_OFF) = DK_ETM_CCCTRL_CPT1;
     DK_REG16(ch + DK_ETM_STS_OFF) = DK_ETM_STS_ICF1;
-    DK_REG16(k_etm[module] + DK_ETM_ENBL_OFF) |= (uint16_t)(1U << channel);
+    DK_REG16(k_etm[module] + DK_ETM_ENBL_OFF) |= bit;
     g_etm_on[module][channel] = 1U;
     g_etm_last[module][channel] = 0U;
     g_etm_period[module][channel] = 0UL;

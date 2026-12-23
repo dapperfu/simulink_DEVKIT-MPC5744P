@@ -125,8 +125,10 @@ int main(int argc, char **argv)
     {   /* DK-0016: no capture, capture, hold, fault keeps the period */
         uint32_t pe = 7U; uint8_t fr = 9U;
         CHECK(dk_etimer_capture_read(2U, 5U, &pe, &fr) == DK_E_DEVICE);
-        CHECK(dk_etimer_capture_init(2U, 6U) == DK_E_PARAM);
-        CHECK(dk_etimer_capture_init(2U, 5U) == DK_OK);
+        CHECK(dk_etimer_capture_init(2U, 6U, 9U, 0U) == DK_E_PARAM);    /* no channel 6 */
+        CHECK(dk_etimer_capture_init(2U, 5U, 8U, 0U) == DK_E_PARAM);    /* PA8 is ETC4, not ETC5 */
+        CHECK(dk_etimer_capture_init(2U, 0U, 116U, 0U) == DK_E_PARAM);  /* PH4 not on 144 LQFP */
+        CHECK(dk_etimer_capture_init(2U, 5U, 9U, 0U) == DK_OK);         /* PA9 = eTimer_2 ETC5 */
         CHECK(dk_etimer_capture_read(2U, 5U, &pe, &fr) == DK_OK && fr == 0U && pe == 0U);
         CHECK(dk_etimer_capture_read(2U, 5U, &pe, &fr) == DK_OK && fr == 1U && pe == 1000U);
         CHECK(dk_etimer_capture_read(2U, 5U, &pe, &fr) == DK_OK && fr == 0U && pe == 1000U);
