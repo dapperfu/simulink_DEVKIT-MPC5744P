@@ -191,7 +191,7 @@ STATUS: Draft
 TAGS: derived
 TITLE: Software interrupts
 STATEMENT: >>>
-Both paths shall offer the 24 INTC software-settable interrupts. A Software Interrupt Trigger block shall select the channel (0 to 23) from a dropdown and set INTC SSCIRn on a rising edge of its input. A Software Interrupt block shall select the same channel and priority and run a function-call subsystem from that interrupt, clearing SSCIRn before it returns. Each channel shall have one handler in the resource allocation; a trigger without a handler, or two handlers for one channel, shall stop the build naming the blocks.
+Both paths shall offer the INTC software-settable interrupts 1 to 15; channel 0 is the FreeRTOS yield and shall not be offered (the MPC5744P has 16, SSCIR0 to SSCIR15). A Software Interrupt Trigger block shall select the channel from a dropdown and set INTC SSCIRn on a rising edge of its input. A Software Interrupt block shall select the same channel and its INTC priority. In Path A it shall have a function-call output: the generated ISR shall clear SSCIRn and then run the function-call subsystem it drives, preempting the model rates; it needs the FreeRTOS runtime, and a bare-metal build shall stop naming the block, since that runtime keeps external interrupts disabled. In Path B, whose System objects cannot emit function calls, the ISR shall clear SSCIRn and count, and the block shall output the number of interrupts since its last step, for a triggered or enabled subsystem that runs at the next step. Each channel shall have one Software Interrupt block in the resource allocation; two on one channel, or a trigger whose channel has none, shall stop the build naming the blocks.
 <<<
 RELATIONS:
 - TYPE: Parent
