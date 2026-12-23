@@ -418,6 +418,16 @@ dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t extend
     return (((cs >> 24) & 0xFUL) == 0x6UL) ? DK_E_OVERFLOW : DK_OK;
 }
 
+/* UART receive ring per instance (HW-07-2); filled and drained below dk_uart_tx */
+typedef struct {
+    uint8_t data[DK_UART_RING];
+    volatile uint8_t head;      /* written by the producer */
+    volatile uint8_t tail;      /* written by the consumer */
+    volatile uint32_t lost;     /* bytes dropped by the producer (ring full or BOF) */
+    uint32_t lost_seen;
+} dk_uart_ring_t;
+static dk_uart_ring_t g_uart_ring[DK_UART_INSTANCES];
+
 /*
  * Purpose: LINFlexD_1 as a UART to the PC (OpenSDA): 8 data bits, parity and stop bits from the
  *          UART Config block.
@@ -457,6 +467,12 @@ dk_status_t dk_uart_init(uint8_t instance, uint32_t baud, uint8_t format)
     DK_REG32(b + DK_LIN_LINIBRR_OFF) = div16 / 16UL;
     DK_REG32(b + DK_LIN_LINFBRR_OFF) = div16 % 16UL;
     DK_REG32(b + DK_LIN_LINCR1_OFF) = 0UL;                            /* leave INIT */
+    g_uart_ring[instance].head = 0U;
+    g_uart_ring[instance].tail = 0U;
+    g_uart_ring[instance].lost_seen = g_uart_ring[instance].lost;
+    /* HW-07-2: each received byte raises LINFlex_n RXI; dk_uart_rx_isr1 fills the ring */
+    DK_INTC_PSR(DK_LIN_RXI_VEC0 + (4U * (uint32_t)instance)) = (uint16_t)(DK_INTC_PSR_CPU0 | DK_UART_RX_PRIO);
+    DK_REG32(b + DK_LIN_LINIER_OFF) = DK_LIN_LINIER_DRIE;
     g_uart_on[instance] = 1U;
     g_lin_baud[instance] = baud;
     g_lin_fmt[instance] = format;
@@ -482,22 +498,73 @@ dk_status_t dk_uart_tx(uint8_t instance, const uint8_t *data, uint16_t len, uint
     return DK_OK;
 }
 
+/*
+ * Purpose: Receive ring per UART instance, filled by the LINFlexD RX interrupt and drained by
+ *          dk_uart_rx, so bytes arriving between model steps are kept (87 us per byte at 115200
+ *          baud against a 1 ms step).
+ * Rationale: One producer (the ISR, or dk_uart_rx itself while MSR[EE] is clear) and one
+ *            consumer; 8-bit indices wrap with the 256-byte ring, and an overflow is a counter
+ *            the reader compares, so neither side needs a critical section. RX depth stays one
+ *            byte (RDFL = 0): buffer mode sets DRF only after RDFL + 1 bytes and has no receive
+ *            timeout, so a deeper buffer would strand the last bytes of a frame.
+ * Assumptions: Handlers run with interrupts disabled (FreeRTOS port, IVOR4); single core.
+ * Constraints: The bare-metal runtime keeps external interrupts off; there dk_uart_rx moves the
+ *              hardware buffer itself and the old one-byte-per-poll limit remains.
+ * Reference: Req: HW-07-2, reqs/srs/SRS-002_hardware_capability.sdoc
+ * Reference: MPC5744PRM Rev 6.1, chapter 48 (LINFlexD), UART buffer mode, LINIER[DRIE]
+ */
+
+static void uart_fill(uint8_t instance)
+{
+    uint32_t b = k_lin[instance];
+    dk_uart_ring_t *r = &g_uart_ring[instance];
+    while ((DK_REG32(b + DK_LIN_UARTSR_OFF) & DK_LIN_UARTSR_DRF) != 0UL) {
+        uint32_t sr = DK_REG32(b + DK_LIN_UARTSR_OFF);
+        uint8_t byte = (uint8_t)DK_REG32(b + DK_LIN_BDRM_OFF);
+        uint8_t next = (uint8_t)(r->head + 1U);
+        DK_REG32(b + DK_LIN_UARTSR_OFF) = DK_LIN_UARTSR_DRF | DK_LIN_UARTSR_RMB | DK_LIN_UARTSR_BOF;
+        if ((sr & DK_LIN_UARTSR_BOF) != 0UL) { r->lost++; }
+        if (next == r->tail) {
+            r->lost++;
+        } else {
+            r->data[r->head] = byte;
+            r->head = next;
+        }
+    }
+}
+
+void dk_uart_rx_isr1(void)
+{
+    uart_fill(1U);
+}
+
+static uint32_t uart_msr(void)
+{
+    uint32_t msr;
+    __asm__ volatile ("mfmsr %0" : "=r" (msr));
+    return msr;
+}
+
 dk_status_t dk_uart_rx(uint8_t instance, uint8_t *buf, uint16_t max, uint16_t *count)
 {
-    uint32_t b;
-    dk_status_t st = DK_OK;
+    dk_uart_ring_t *r;
+    uint32_t lost;
     if ((instance >= DK_UART_INSTANCES) || (buf == 0) || (count == 0)) { return DK_E_PARAM; }
     if (g_uart_on[instance] == 0U) { return DK_E_DEVICE; }
-    b = k_lin[instance];
+    r = &g_uart_ring[instance];
+    if ((uart_msr() & 0x00008000UL) == 0UL) { uart_fill(instance); }   /* MSR[EE] clear: no ISR */
     *count = 0U;
-    while (((DK_REG32(b + DK_LIN_UARTSR_OFF) & DK_LIN_UARTSR_DRF) != 0UL) && (*count < max)) {
-        uint32_t sr = DK_REG32(b + DK_LIN_UARTSR_OFF);
-        if ((sr & DK_LIN_UARTSR_BOF) != 0UL) { st = DK_E_OVERFLOW; }
-        buf[*count] = (uint8_t)DK_REG32(b + DK_LIN_BDRM_OFF);
-        DK_REG32(b + DK_LIN_UARTSR_OFF) = DK_LIN_UARTSR_DRF | DK_LIN_UARTSR_RMB | DK_LIN_UARTSR_BOF;
+    while ((r->tail != r->head) && (*count < max)) {
+        buf[*count] = r->data[r->tail];
+        r->tail = (uint8_t)(r->tail + 1U);
         (*count)++;
     }
-    return st;
+    lost = r->lost;
+    if (lost != r->lost_seen) {
+        r->lost_seen = lost;
+        return DK_E_OVERFLOW;
+    }
+    return DK_OK;
 }
 
 /*
