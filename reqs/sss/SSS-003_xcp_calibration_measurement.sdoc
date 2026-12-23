@@ -274,7 +274,7 @@ STATUS: Draft
 TAGS: derived
 TITLE: Peripheral clash and budget overflow fail the build
 STATEMENT: >>>
-The build shall fail when an XCP server block uses a FlexCAN or LINFlexD instance that another block in the model also uses, or when its parameters exceed the XCP-007-1 bounds. The diagnostic shall name the blocks and the parameter involved.
+The build shall fail when an XCP server block uses a LINFlexD instance that another block in the model also uses, when an XCP server on CAN shares a FlexCAN instance with another block configured for a different bit rate, or when its parameters exceed the XCP-007-1 bounds. An XCP server on CAN may share a FlexCAN instance with CAN Transmit and CAN Receive blocks at the same bit rate; its CRO and DTO identifiers shall not equal another block's CAN identifier on that instance. The diagnostic shall name the blocks and the parameter involved.
 <<<
 RELATIONS:
 - TYPE: Parent
