@@ -112,8 +112,73 @@
  },
  "probes": [
   {
+   "id": "sil-rv1-3000-to-adc",
+   "t_ms": 200,
+   "same": true,
+   "method": "SIL drive, GDB read",
+   "what": "RV1 driven to 3000 through the SIL harness reaches ADC_1 CDR[6] (PE12, AN6) as the debugger reads it, equal on both ELFs",
+   "ops": [
+    {
+     "op": "drive",
+     "id": "part:RV1",
+     "value": 3000
+    },
+    {
+     "op": "wait",
+     "ms": 30
+    },
+    {
+     "op": "lldb",
+     "commands": [
+      "memory read -s 2 -c 1 -f x 0xFFE0411A"
+     ],
+     "capture": "0xffe0411a: (0x[0-9a-f]{4})"
+    }
+   ]
+  },
+  {
+   "id": "gdb-gpio-red-to-sil",
+   "t_ms": 250,
+   "same": true,
+   "method": "GDB write, SIL verify",
+   "what": "Writing the SIUL2 GPDO byte of PC11 with the debugger moves net:LED_RED at the pad as the SIL harness samples it, both levels",
+   "ops": [
+    {
+     "op": "lldb",
+     "commands": [
+      "memory write -s 1 0xFFFC132B 1",
+      "memory read -s 1 -c 1 -f x 0xFFFC132B"
+     ],
+     "expect": [
+      "0xfffc132b: 0x01"
+     ]
+    },
+    {
+     "op": "sample",
+     "id": "net:LED_RED",
+     "expect": "high"
+    },
+    {
+     "op": "lldb",
+     "commands": [
+      "memory write -s 1 0xFFFC132B 0",
+      "memory read -s 1 -c 1 -f x 0xFFFC132B"
+     ],
+     "expect": [
+      "0xfffc132b: 0x00"
+     ]
+    },
+    {
+     "op": "sample",
+     "id": "net:LED_RED",
+     "expect": "low"
+    }
+   ]
+  },
+  {
    "id": "gdb-counter-to-can",
    "t_ms": 300,
+   "note": "last: a breakpoint resume releases lockstep",
    "same": true,
    "method": "GDB write, candump verify",
    "what": "A U16 counter value 0x1234 written with the debugger before the 0x102 release comes out little-endian (34 12) in the next 0x102 frame after at most one queued frame, and the counter continues from it",
@@ -158,70 +223,6 @@
      "can_id": "102",
      "data": "3512",
      "within_ms": 120
-    }
-   ]
-  },
-  {
-   "id": "sil-rv1-3000-to-adc",
-   "t_ms": 1300,
-   "same": true,
-   "method": "SIL drive, GDB read",
-   "what": "RV1 driven to 3000 through the SIL harness reaches ADC_1 CDR[6] (PE12, AN6) as the debugger reads it, equal on both ELFs",
-   "ops": [
-    {
-     "op": "drive",
-     "id": "part:RV1",
-     "value": 3000
-    },
-    {
-     "op": "wait",
-     "ms": 30
-    },
-    {
-     "op": "lldb",
-     "commands": [
-      "memory read -s 2 -c 1 -f x 0xFFE0411A"
-     ],
-     "capture": "0xffe0411a: (0x[0-9a-f]{4})"
-    }
-   ]
-  },
-  {
-   "id": "gdb-gpio-red-to-sil",
-   "t_ms": 1600,
-   "same": true,
-   "method": "GDB write, SIL verify",
-   "what": "Writing the SIUL2 GPDO byte of PC11 with the debugger moves net:LED_RED at the pad as the SIL harness samples it, both levels",
-   "ops": [
-    {
-     "op": "lldb",
-     "commands": [
-      "memory write -s 1 0xFFFC132B 1",
-      "memory read -s 1 -c 1 -f x 0xFFFC132B"
-     ],
-     "expect": [
-      "0xfffc132b: 0x01"
-     ]
-    },
-    {
-     "op": "sample",
-     "id": "net:LED_RED",
-     "expect": "high"
-    },
-    {
-     "op": "lldb",
-     "commands": [
-      "memory write -s 1 0xFFFC132B 0",
-      "memory read -s 1 -c 1 -f x 0xFFFC132B"
-     ],
-     "expect": [
-      "0xfffc132b: 0x00"
-     ]
-    },
-    {
-     "op": "sample",
-     "id": "net:LED_RED",
-     "expect": "low"
     }
    ]
   }
