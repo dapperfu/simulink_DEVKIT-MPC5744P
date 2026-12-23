@@ -1,0 +1,50 @@
+VERSION "HelloWorld2 1.0"
+
+NS_ :
+	SIG_VALTYPE_
+
+BS_:
+
+BU_: DEVKIT_MPC5744P Tester
+
+BO_ 160 HW2_Sw1Raw: 1 DEVKIT_MPC5744P
+ SG_ sw1Raw : 7|8@0+ (1,0) [0|1] "" Tester
+
+BO_ 161 HW2_Sw1Filt1s: 4 DEVKIT_MPC5744P
+ SG_ sw1Filt1s : 7|32@0- (1,0) [0|1] "" Tester
+
+BO_ 162 HW2_Sw1Filt10s: 4 DEVKIT_MPC5744P
+ SG_ sw1Filt10s : 7|32@0- (1,0) [0|1] "" Tester
+
+BO_ 177 HW2_Heartbeat: 1 DEVKIT_MPC5744P
+ SG_ heartbeat : 7|8@0+ (1,0) [0|255] "" Tester
+
+BO_ 178 HW2_SquareWave: 1 DEVKIT_MPC5744P
+ SG_ squareWave : 0|1@0+ (1,0) [0|1] "" Tester
+
+BO_ 192 HW2_BlueCmd: 1 Tester
+ SG_ blueCmd : 0|1@0+ (1,0) [0|1] "" DEVKIT_MPC5744P
+
+BO_ 2032 XCP_CRO: 8 Tester
+ SG_ croData : 7|64@0+ (1,0) [0|0] "" DEVKIT_MPC5744P
+
+BO_ 2033 XCP_DTO: 8 DEVKIT_MPC5744P
+ SG_ dtoData : 7|64@0+ (1,0) [0|0] "" Tester
+
+CM_ BO_ 160 "SW1 state, 0 or 1, sent every 50 ms.";
+CM_ BO_ 161 "SW1 through a first-order low-pass, tau = tauFast (1 s), IEEE 754 single, sent every 50 ms.";
+CM_ BO_ 162 "SW1 through a first-order low-pass, tau = tauSlow (10 s), IEEE 754 single, sent every 50 ms.";
+CM_ BO_ 177 "uint8 heartbeat counter, +1 per frame, wraps 255 to 0, sent every 50 ms.";
+CM_ BO_ 178 "Bit 0 toggles every 500 ms (1 Hz square wave) to measure timing; sent every 10 ms.";
+CM_ BO_ 192 "Blue LED command from the tester: bit 0 = 1 turns the LED on. The last value is held.";
+CM_ BO_ 2032 "XCP on CAN, master to slave (CRO).";
+CM_ BO_ 2033 "XCP on CAN, slave to master (DTO).";
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
+BA_DEF_DEF_ "GenMsgCycleTime" 0;
+BA_ "GenMsgCycleTime" BO_ 160 50;
+BA_ "GenMsgCycleTime" BO_ 161 50;
+BA_ "GenMsgCycleTime" BO_ 162 50;
+BA_ "GenMsgCycleTime" BO_ 177 50;
+BA_ "GenMsgCycleTime" BO_ 178 10;
+SIG_VALTYPE_ 161 sw1Filt1s : 1;
+SIG_VALTYPE_ 162 sw1Filt10s : 1;
