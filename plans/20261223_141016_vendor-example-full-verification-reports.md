@@ -52,9 +52,8 @@ time-tagged checks after a GDB probe use their own time base.
 ## TODOs
 
 - [x] Save this plan to `plans/` and commit it.
-- [ ] Add `qemu_run.py` (QEMU with SIL, gdbstub and CAN).
-- [ ] Add `can_io.py` (candump capture, cansend stimulus, frame compare and statistics).
-- [ ] Add `gdb_probe.py` (lldb gdb-remote read, write, break, step).
+- [x] Add `session.py`: lockstep QEMU with SIL drive/sample, lldb gdb-remote probes, cansend and
+      candump capture on a quiet vcanN (replaces the planned qemu_run, can_io and gdb_probe).
 - [ ] Add `xcp_probe.py` (pyxcp connect, DAQ, upload, download from the A2L).
 - [ ] Add `verify.py` (run verify.json on both ELFs, write results.json).
 - [ ] Add `report.py` (HTML report with plots, snippets and DFMEA).

@@ -108,12 +108,10 @@ and the NOT VERIFIABLE reasons.</li>
 <ul class="task-list">
 <li><label><input type="checkbox" checked="" />Save this plan to
 <code>plans/</code> and commit it.</label></li>
-<li><label><input type="checkbox" />Add <code>qemu_run.py</code> (QEMU
-with SIL, gdbstub and CAN).</label></li>
-<li><label><input type="checkbox" />Add <code>can_io.py</code> (candump
-capture, cansend stimulus, frame compare and statistics).</label></li>
-<li><label><input type="checkbox" />Add <code>gdb_probe.py</code> (lldb
-gdb-remote read, write, break, step).</label></li>
+<li><label><input type="checkbox" checked="" />Add
+<code>session.py</code>: lockstep QEMU with SIL drive/sample, lldb
+gdb-remote probes, cansend and candump capture on a quiet vcanN
+(replaces the planned qemu_run, can_io and gdb_probe).</label></li>
 <li><label><input type="checkbox" />Add <code>xcp_probe.py</code> (pyxcp
 connect, DAQ, upload, download from the A2L).</label></li>
 <li><label><input type="checkbox" />Add <code>verify.py</code> (run
