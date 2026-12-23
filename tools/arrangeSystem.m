@@ -14,6 +14,7 @@ function arrangeSystem(sys, opts)
 %     ColumnGap  horizontal space between columns (default 80)
 %     RowGap     vertical space between blocks (default 30)
 %     Sweeps     barycenter sweep pairs (default 12)
+%     Style      apply styleBlocks first (default true)
 %
 %   The model is changed but not saved.
 %
@@ -26,6 +27,7 @@ arguments
     opts.ColumnGap (1,1) double = 80
     opts.RowGap (1,1) double = 30
     opts.Sweeps (1,1) double = 12
+    opts.Style (1,1) logical = true
 end
 
 blocks = find_system(sys, 'SearchDepth', 1, 'LookUnderMasks', 'all', ...
@@ -36,6 +38,9 @@ handles = [handles{:}];
 n = numel(handles);
 if n == 0
     return
+end
+if opts.Style
+    styleBlocks(handles);
 end
 
 [edges, conns] = collectConnections(handles);
