@@ -35,8 +35,8 @@ for k = 1:numel(blocks)
     for i = 1:numel(params)
         q = params{i};
         o = q.options;
-        if iscell(o)
-            o = [o{:}];
+        if iscell(o)   % options with rules (claims, requires) carry extra fields
+            o = cellfun(@(x) struct('value', x.value, 'label', x.label), o);
         end
         m.addParameter('Name', q.name, 'Prompt', q.label, 'Type', 'popup', ...
             'TypeOptions', {o.label}, 'Value', o([o.value] == q.default).label, ...
