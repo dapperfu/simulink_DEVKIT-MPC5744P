@@ -345,6 +345,20 @@ RELATIONS:
   VALUE: HW-01
 
 [REQUIREMENT]
+UID: HW-01-8
+STATUS: Draft
+TAGS: derived
+TITLE: Edit-time configuration feedback
+STATEMENT: >>>
+In both paths, every I/O block that selects a configurable module shall show, below the block, the configuration it resolves to: the module, its main setting and the configuration block's name, for example "FlexCAN_0 · 500 kbit/s (FlexCanConfig)". When the model has no configuration block for the selected module, the block shall show that in a warning colour, and updating the diagram shall raise a warning that names the module and the configuration blocks that exist. The feedback shall update when the I/O block's module changes, when the diagram is updated, when the model opens, and when a configuration block is added, removed, renamed or changed. An I/O block placed in a model with exactly one configuration block for its module type shall default to that module. Placed blocks shall stay linked to the library, and the build-time check of HW-01-6 shall remain.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-01
+- TYPE: Parent
+  VALUE: HW-01-6
+
+[REQUIREMENT]
 UID: HW-03-1
 STATUS: Draft
 TAGS: derived
