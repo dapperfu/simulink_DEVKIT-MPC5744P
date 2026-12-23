@@ -1,9 +1,11 @@
-%% SYSTLC: DEVKIT-MPC5744P Path A (S-Function and TLC, ERT based) TMF: ert_default_tmf MAKE: make_rtw EXTMODE: no_ext_comm
+%% SYSTLC: DEVKIT-MPC5744P Path A (S-Function and TLC, GRT based) TMF: grt_default_tmf MAKE: make_rtw EXTMODE: no_ext_comm
 %%
-%% Purpose: Embedded Coder system target file for Path A, derived from ert.tlc.
-%% Rationale: Production code for the MPC5744P must come from ERT (DP-012); the target
-%%   settings carry the PIL transport choice independently of the generation path (PIL-002).
-%% Assumptions: Embedded Coder is licensed. Not built in the authoring environment (OI-02).
+%% Purpose: Simulink Coder system target file for Path A, derived from grt.tlc.
+%% Rationale: No Embedded Coder license is available, so the target derives from GRT
+%%   (DP-012); the target settings carry the PIL transport choice independently of the
+%%   generation path (PIL-002). GRT has no ERTCustomFileTemplate, so the main generator
+%%   is wired through the CustomFileTemplate TLC variable, which GRT still honors.
+%% Assumptions: Simulink Coder is licensed; Embedded Coder is not required.
 %% Reference: Req: DP-012, plans/20261222_125834_path-a-sfunction-tlc-target.md
 %% Reference: Req: PIL-002, plans/20261222_125834_path-a-sfunction-tlc-target.md
 %% Reference: Req: PIL-004, plans/20261222_125834_path-a-sfunction-tlc-target.md
@@ -14,9 +16,11 @@
 
 %assign TargetType = "RT"
 %assign Language   = "C"
-%assign CodeFormat = "Embedded-C"
-%assign AutoBuildProcedure = !GenerateSampleERTMain
+%assign GenRTModel = 1
+%assign _GRT_      = 1
+%assign PreCodeGenExecCompliant = 1
 %assign DkImplementation = "tlc"
+%assign CustomFileTemplate = "dk_file_process.tlc"
 
 %include "codegenentry.tlc"
 
@@ -110,7 +114,7 @@
   rtwoptions(14).makevariable = 'DK_MEMORY';
   rtwoptions(14).tooltip      = 'Link map: Flash (survives reset) or RAM (debugger load only).';
 
-  rtwgensettings.DerivedFrom    = 'ert.tlc';
+  rtwgensettings.DerivedFrom    = 'grt.tlc';
   rtwgensettings.BuildDirSuffix = '_dk5744p_tlc';
   rtwgensettings.Version        = '1';
   rtwgensettings.SelectCallback = 'devkit_MPC5744P_tlc_select_callback(hDlg, hSrc)';
