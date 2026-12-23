@@ -21,7 +21,7 @@ to one end of a socat pty pair; xcp-client or `xcp_tools` opens the other end at
 - [x] Save this plan to `plans/`
 - [x] `xcpUart_init.m`: parameters and signals
 - [x] `buildXcpUart.m`: generator
-- [ ] `xcpUart.slx`: generated model
+- [x] `xcpUart.slx`: generated model
 - [ ] `tXcpUart.m` and `TEST_PLAN.md`
 - [ ] `run_qemu.py`: socat pty pair + QEMU launcher
 - [ ] `test_xcp_uart.py`: QEMU loop test
