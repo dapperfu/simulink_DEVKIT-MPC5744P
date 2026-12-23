@@ -56,7 +56,7 @@ time-tagged checks after a GDB probe use their own time base.
       candump capture on a quiet vcanN (replaces the planned qemu_run, can_io and gdb_probe).
 - [ ] Add `xcp_probe.py` (pyxcp connect, DAQ, upload, download from the A2L).
 - [x] Add `verify.py` (run verify.json on both ELFs, write results.json).
-- [ ] Add `report.py` (HTML report with plots, snippets and DFMEA).
+- [x] Add `report.py` (HTML report with plots, snippets and DFMEA).
 - [ ] Write verify.json for each of the 7 basics examples.
 - [ ] Run the 7 basics, commit reports under `docs/vendor/basics/`, link them from the index.
 - [ ] Record the DFMEA items that need model changes (for example no CHARACTERISTIC in any
