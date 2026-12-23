@@ -55,6 +55,7 @@ static void dk_rt_aux_clocks(void)
  * Reference: Req: HW-12-2, plans/20261223_025308_vendor-example-coder-remakes.md
  * Reference: MPC5744PRM Rev 6.1, sections 27.3.12 (SC_DC0) and 38.3 (MC_ME_DRUN_MC)
  */
+#if DK_CFG_CLK0_SYSCLK == 1U
 static void dk_rt_irc16mhz(void)
 {
     MC_CGM.SC_DC0.R = 0x80000000UL | (DK_CLK_PBRIDGE_DIV << 16);   /* DE, PBRIDGE = SYS / 2 */
@@ -63,6 +64,7 @@ static void dk_rt_irc16mhz(void)
     MC_ME.MCTL.R = 0x3000A50FUL;        /* inverted key */
     while (MC_ME.GS.B.S_MTRANS == 1U) {}
 }
+#endif
 
 /*
  * Purpose: Drive CLKOUT0 on PB6 from the source and divider of the Clock Config block.
