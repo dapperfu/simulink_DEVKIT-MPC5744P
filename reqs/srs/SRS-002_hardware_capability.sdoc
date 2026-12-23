@@ -433,6 +433,18 @@ RELATIONS:
   VALUE: HW-05
 
 [REQUIREMENT]
+UID: HW-05-2
+STATUS: Draft
+TAGS: derived
+TITLE: eTimer PWM output
+STATEMENT: >>>
+Both paths shall supply an eTimer PWM Output block that drives one eTimer channel output in the variable-frequency PWM mode of the reference manual (OUTMODE 0100, count to compare, COMP1 and COMP2 reloaded from CMPLD1 and CMPLD2 at their own compares), so a new duty takes effect at a period boundary. One dropdown shall list only the valid pairs of eTimer channel and output pin, for example "eTimer_0 ETC5 on PC12", and that choice shall claim the channel and the pin in the pin interlock. The PWM frequency shall be a dropdown from 50 Hz to 100 kHz; the driver shall choose the channel's own prescaler for the finest resolution. A polarity dropdown shall offer active high and active low. The duty input is a fraction from 0 to 1, clamped; 0 and 1 shall hold the output steadily inactive and active.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-05
+
+[REQUIREMENT]
 UID: HW-06-1
 STATUS: Draft
 TAGS: derived
