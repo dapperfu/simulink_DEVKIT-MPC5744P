@@ -12,6 +12,17 @@
 %% Constraints: At most 6 rates (DK_RT_MAX_RATES); no sample time offsets.
 %% Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
 %%
+%% The second part writes <model>_xcp.c, the XCP symbol records for the model:
+%%   XCP_CAL(name) for each Simulink.Parameter and XCP_MEAS(name, event) for each
+%%   Simulink.Signal, both with ExportedGlobal storage (XCP-013). The records
+%%   redeclare the model's own globals through __typeof__, so the generated
+%%   model code is unchanged and the record has the variable's real type and
+%%   address. xcp-a2l reads them from section xcp_symbols for the A2L.
+%% Constraints: The XCP blocks raise only event channel 0, so every measurement
+%%   is put on that one event ("xcp"); per-rate events need the blocks to
+%%   raise a channel per task first.
+%% Reference: Req: XCP-005, XCP-006, XCP-009, XCP-013, plans/20261222_202657_helloworld2-coder-freertos-can-xcp.md
+%%
 %selectfile NULL_FILE
 
 %if !EXISTS(GenerateSampleERTMain) || !GenerateSampleERTMain
@@ -72,4 +83,36 @@ int main(void)
   %assign cFile = LibCreateSourceFile("Source", "Custom", "ert_main")
   %<LibSetSourceFileSection(cFile, "Includes", dkIncludes)>
   %<LibSetSourceFileSection(cFile, "Functions", dkFunctions)>
+%endif
+
+%assign dkXcpMdl = LibGetModelName()
+%openfile dkXcpRecords
+%foreach i = CompiledModel.ModelParameters.NumParameters
+  %assign prm = CompiledModel.ModelParameters.Parameter[i]
+  %if prm.StorageClass == "ExportedGlobal"
+extern __typeof__(%<prm.Identifier>) XCP_CAL(%<prm.Identifier>);
+  %endif
+%endforeach
+%if ISFIELD(CompiledModel.BlockOutputs, "ExternalBlockOutput")
+  %foreach i = SIZE(CompiledModel.BlockOutputs.ExternalBlockOutput, 1)
+    %assign sig = CompiledModel.BlockOutputs.ExternalBlockOutput[i]
+    %if sig.StorageClass == "ExportedGlobal"
+extern __typeof__(%<sig.Identifier>) XCP_MEAS(%<sig.Identifier>, "xcp");
+    %endif
+  %endforeach
+%endif
+%closefile dkXcpRecords
+
+%if !WHITE_SPACE(dkXcpRecords)
+  %openfile dkXcpIncludes
+#include "xcp.h"
+#include "%<dkXcpMdl>.h"
+  %closefile dkXcpIncludes
+  %openfile dkXcpBody
+/* XCP calibrations (Simulink.Parameter) and measurements (Simulink.Signal). */
+%<dkXcpRecords>\
+  %closefile dkXcpBody
+  %assign xcpFile = LibCreateSourceFile("Source", "Custom", "%<dkXcpMdl>_xcp")
+  %<LibSetSourceFileSection(xcpFile, "Includes", dkXcpIncludes)>
+  %<LibSetSourceFileSection(xcpFile, "Definitions", dkXcpBody)>
 %endif
