@@ -68,7 +68,7 @@
 </aside>
 <main>
 <p class="crumbs"><a href="../index.html">Vendor examples</a> / applications</p>
-<h1>LED_Blink_XCP_MPC5744P <span class="badge plan">Planned, wave 2</span></h1>
+<h1>LED_Blink_XCP_MPC5744P <span class="badge ok">Model built</span></h1>
 <table class="facts"><tr><th>Peripherals</th><td>SW, pot, RGB, CAN, XCP</td></tr>
 <tr><th>Vendor SIL verdict (2026-12-09)</th><td>PASS</td></tr>
 <tr><th>Existing blocks</th><td>0003-0005, 0009, 0027</td></tr>
@@ -76,7 +76,7 @@
 <tr><th>QEMU gap (survey)</th><td>none</td></tr>
 <tr><th>Vendor source</th><td><code>/projects/DEVKIT-MPC5744P-Examples/examples/applications/LED_Blink_XCP_MPC5744P</code></td></tr>
 <tr><th>Vendor ELF</th><td>present</td></tr>
-<tr><th>Model</th><td>not built yet (<code>examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/</code>)</td></tr></table>
+<tr><th>Model</th><td><code>examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf</code></td></tr></table>
 <h2>SIL pair test</h2>
 <p>The NXP C ELF and the Simulink (Path B) model ELF each run for 3000 ms of virtual time on the
 e200 QEMU <code>devkit-mpc5744p</code> machine in strict lockstep, under the same stimulus. The
@@ -87,6 +87,8 @@ the vendor's. Stimulus edges are dropped; board reactions (switches, LEDs behind
 
 <h3>Limits</h3>
 <p>Calibration over XCP is a separate test; the pair runs without an XCP master.</p>
+<h3>Full verification report</h3>
+<p><a href="LED_Blink_XCP_MPC5744P/report.html">PASS: 8 of 8 checks</a> (SIL, debugger and CAN round trips on both ELFs).</p>
 
 <h3>Shared stimulus</h3>
 <table><tr><th>Time</th><th>Action</th></tr>
