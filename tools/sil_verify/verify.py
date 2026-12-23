@@ -120,7 +120,7 @@ def compare_timing(ven: dict[str, Any], mod: dict[str, Any], t: dict[str, Any]) 
             errs.append(f"net {net}: no firmware edge in either run")
         checks.append({"id": f"edges:{net}", "what": f"Firmware edges on {net} match within {tol} ms",
                        "method": "SIL", "pass": not errs, "detail": errs,
-                       "evidence": {"vendor": a[:16], "model": b[:16], "counts": [len(a), len(b)]}})
+                       "evidence": {"vendor": a, "model": b, "counts": [len(a), len(b)]}})
     if t.get("can_compare", False):
         # Purpose: Put each burst of frames in bus order before comparing.
         # Rationale: Frames queued in one burst leave a real bus in identifier order (arbitration);
