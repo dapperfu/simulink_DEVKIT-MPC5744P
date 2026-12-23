@@ -77,8 +77,10 @@ if v(1) < 9 || (v(1) == 9 && v(2) < 4)
     error('devkit_MPC5744P:init:unsupportedRelease', ...
         'MATLAB %s is older than R2018a, the minimum release. Use R2018a or newer.', version('-release'));
 end
+% Both targets generate code from GRT, so Embedded Coder is not required; only
+% PIL needs it, and the PIL setup checks for it itself.
 products = {'Simulink', 'Simulink'; 'MATLAB_Coder', 'MATLAB Coder'; ...
-    'Real-Time_Workshop', 'Simulink Coder'; 'RTW_Embedded_Coder', 'Embedded Coder'};
+    'Real-Time_Workshop', 'Simulink Coder'};
 missing = products(~cellfun(@(p) license('test', p) == 1, products(:, 1)), 2);
 if ~isempty(missing)
     msg = sprintf('Required products missing: %s. Install and license them.', strjoin(missing, ', '));
