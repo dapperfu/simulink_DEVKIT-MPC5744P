@@ -240,5 +240,13 @@
    "item": "CAN bit timing at 500 kbit/s",
    "reason": "QEMU's FlexCAN passes frames to SocketCAN without bit timing."
   }
+ ],
+ "dfmea": [
+  {
+   "check": "edges:net:LED_GREEN",
+   "effect": "The vendor green LED never changes (0 edges), so its breathing envelope is never visible; the model breathes the green LED as the example describes (97434 PWM edges).",
+   "cause": "Vendor drivers/etimer_pwm.c starts eTimer_0 channel PWM with LENGTH = 1, LOAD = 0 and COMP2 = 0. LENGTH reloads the counter on a match with either compare register (MPC5744PRM 39.3.8), so it reloads at 0 on every count and never reaches COMP1. OUTMODE sets the output only on COMP1, and CCCTRL CLC2 loads the duty from CMPLD2 only on COMP1, so the output and the duty never change. The old QEMU stalled on this channel, so earlier reports never compared green.",
+   "action": "Vendor defect: start COMP2 (and CMPLD2) at a non-zero duty below COMP1 in etimer_pwm.c, or reload only on COMP1, then re-run. The model follows the example's documented breathing behaviour, so the remake is left as is; confirm on the board."
+  }
  ]
 }
