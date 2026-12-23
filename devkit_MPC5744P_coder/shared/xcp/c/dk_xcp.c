@@ -248,9 +248,14 @@ dk_status_t dk_xcp_service(uint8_t transport)
                 uint8_t buf[DK_UART_BUF];
                 uint16_t n = 0U;
                 dk_status_t st = dk_uart_rx(x->inst, buf, (uint16_t)sizeof(buf), &n);
-                if (st != DK_OK) { return st; }
+                /*
+                 * Purpose: Feed what was read before acting on the status.
+                 * Rationale: OVERFLOW still returns the held bytes; the lost ones fail one frame and the master retries.
+                 * Reference: Req: HW-07-2, reqs/srs/SRS-002_hardware_capability.sdoc
+                 */
+                if (n != 0U) { xcp_deframer_feed(&x->rx, buf, n); }
+                if ((st != DK_OK) && (st != DK_E_OVERFLOW)) { return st; }
                 if (n == 0U) { break; }
-                xcp_deframer_feed(&x->rx, buf, n);
             }
         }
     }

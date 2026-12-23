@@ -15,6 +15,7 @@
 #include "dk_adc_gen.h"
 #include "dk_periph_gen.h"
 #include "dk_can_timing.h"
+#include "dk_spi_timing.h"
 #include "dk_hal_host.h"
 
 #include <stdio.h>
@@ -61,6 +62,7 @@ static uint8_t g_edma_on[DK_EDMA_CHANNELS];
 static uint8_t g_sent_on[DK_SENT_CHANNELS];
 static uint8_t g_sent_nib[DK_SENT_CHANNELS][6];
 static uint32_t g_spi_baud[DK_SPI_MODULES];
+static uint8_t g_spi_fmt[DK_SPI_MODULES];
 static uint8_t g_lin_on[DK_UART_INSTANCES];
 static uint8_t g_etm_on[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 static uint32_t g_etm_period[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
@@ -196,6 +198,7 @@ void dk_host_reset(void)
     memset(g_sent_on, 0, sizeof(g_sent_on));
     memset(g_sent_nib, 0, sizeof(g_sent_nib));
     memset(g_spi_baud, 0, sizeof(g_spi_baud));
+    memset(g_spi_fmt, 0, sizeof(g_spi_fmt));
     memset(g_lin_on, 0, sizeof(g_lin_on));
     memset(g_etm_on, 0, sizeof(g_etm_on));
     memset(g_etm_period, 0, sizeof(g_etm_period));
@@ -733,11 +736,12 @@ dk_status_t dk_pwm_set_freq(uint8_t module, uint8_t submodule, uint32_t frequenc
  *            new capture, so the last period is held with fresh = 0, as on the target (DP-011).
  * Reference: Req: HW-05, plans/20261222_125834_path-a-sfunction-tlc-target.md
  */
-dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel, uint16_t pad, uint8_t prescale)
+dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel, uint16_t pad, uint8_t prescale, uint8_t edge)
 {
     uint8_t i;
     uint8_t ok = 0U;
-    if ((module >= DK_ETIMER_MODULES) || (channel >= DK_ETIMER_CHANNELS) || (prescale > 7U)) { return DK_E_PARAM; }
+    if ((module >= DK_ETIMER_MODULES) || (channel >= DK_ETIMER_CHANNELS) || (prescale > 7U) ||
+        (edge > DK_ETM_EDGE_FALLING)) { return DK_E_PARAM; }
     for (i = 0U; i < DK_ETM_PADS; i++) {           /* same pad rule as the target */
         if ((pad != DK_ROUTE_NONE) && (k_etm_in[module][channel][i].pad == pad)) { ok = 1U; }
     }
@@ -850,13 +854,20 @@ dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, co
  *            spi.<m>.<cs> (hex), and missing bytes read 0xFF, as from an undriven MISO line (DP-011).
  * Reference: Req: HW-08, plans/20261222_125834_path-a-sfunction-tlc-target.md
  */
-dk_status_t dk_spi_init(uint8_t module, uint8_t cs, uint32_t baud)
+dk_status_t dk_spi_init(uint8_t module, uint8_t cs, uint32_t baud, uint8_t format)
 {
-    /* Same chip-select rule as the target: DSPI_2/3 have CS0..CS3 only (k_spi_pins). */
-    if ((module >= DK_SPI_MODULES) || (baud < 1000U) || (baud > 10000000U)) { return DK_E_PARAM; }
+    /* Same rules as the target: exact rate, DSPI_2/3 have CS0..CS3 only, one baud and format. */
+    uint32_t pbr;
+    uint32_t br;
+    if ((module >= DK_SPI_MODULES) || ((format & 0xF0U) != 0U) || (dk_spi_divider(baud, &pbr, &br) == 0)) {
+        return DK_E_PARAM;
+    }
     if (cs >= k_spi_pins[module].ncs) { return DK_E_PARAM; }
-    if ((g_spi_baud[module] != 0U) && (g_spi_baud[module] != baud)) { return DK_E_BUSY; }
+    if ((g_spi_baud[module] != 0U) && ((g_spi_baud[module] != baud) || (g_spi_fmt[module] != format))) {
+        return DK_E_BUSY;
+    }
     g_spi_baud[module] = baud;
+    g_spi_fmt[module] = format;
     return DK_OK;
 }
 

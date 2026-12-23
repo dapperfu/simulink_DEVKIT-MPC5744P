@@ -7,13 +7,14 @@ function cfg = dkConfigEmit(model, buildInfo)
 %   block, or a module configured twice, stops the build with both block paths named.
 % Assumptions: Runs from dk_add_runtime (PostCodeGenCommand) for both paths; blocks carry their
 %   ID in Tag; config blocks are masked subsystems whose popups compute <name>_v.
-% Constraints: With buildInfo omitted only the checks run (for tests and model checks).
+% Constraints: With buildInfo omitted only the checks run (for tests and model checks). Config
+%   entries that share a cname and uses (eTimer_0..2 Config) configure one instance each; an error
+%   names the entry for the instance in question.
 % Reference: Req: HW-01-6, plans/20261223_003204_hal-peripheral-audit-fixes.md
 % Reference: Req: HW-01-5, plans/20261223_003204_hal-peripheral-audit-fixes.md
-spec = jsondecode(fileread(fullfile(dkSharedRoot(), 'blocks', 'devkit_blocks.json')));
-cblocks = asCell(spec.config_blocks);
-ioblocks = asCell(spec.blocks);
-ioById = containers.Map(cellfun(@(b) b.id, ioblocks, 'UniformOutput', false), ioblocks);
+spec = dkConfigSpec();
+cblocks = spec.cfg;
+ioById = spec.io;
 cfg = struct('id', {}, 'cname', {}, 'instance', {}, 'values', {}, 'path', {});
 for c = cblocks
     b = c{1};
@@ -33,29 +34,31 @@ for c = cblocks
             'values', vals, 'path', blk{1}); %#ok<AGROW> one entry per config block
     end
 end
-% Every module an I/O block uses (resource kind named by the config block's "uses") needs its config block.
-for c = cblocks
-    b = c{1};
-    for blk = reshape(find_system(model, 'LookUnderMasks', 'all', 'FollowLinks', 'on', ...
-            'Regexp', 'on', 'Tag', '^DK-00\d\d$'), 1, [])
-        id = get_param(blk{1}, 'Tag');
-        if ~isKey(ioById, id)
-            continue
-        end
-        io = ioById(id);
-        for r = reshape(cellstr(io.resources), 1, [])
-            tok = regexp(r{1}, ['^' b.uses ':\{(\w+)\}'], 'tokens', 'once');
+% Every module an I/O block uses (resource kind named by a config entry's "uses") needs its config
+% block, and a setting marked needed_by (an eTimer channel's input pin) must be set for the channel used.
+kinds = unique(cellfun(@(b) b.uses, cblocks, 'UniformOutput', false));
+for blk = reshape(find_system(model, 'LookUnderMasks', 'all', 'FollowLinks', 'on', ...
+        'Regexp', 'on', 'Tag', '^DK-00\d\d$'), 1, [])
+    id = get_param(blk{1}, 'Tag');
+    if ~isKey(ioById, id)
+        continue
+    end
+    io = ioById(id);
+    for r = resourceList(io)
+        for u = kinds
+            tok = regexp(r{1}, ['^' u{1} ':\{(\w+)\}'], 'tokens', 'once');
             if isempty(tok)
                 continue
             end
-            q = asCell(io.params);
-            q = q{cellfun(@(p) strcmp(p.name, tok{1}), q)};
-            inst = paramValue(blk{1}, q);
-            if ~any(strcmp({cfg.cname}, b.cname) & [cfg.instance] == inst)
+            inst = paramValue(blk{1}, ioParam(io, tok{1}));
+            b = owner(cblocks, u{1}, inst);
+            hit = cfg(strcmp({cfg.cname}, b.cname) & [cfg.instance] == inst);
+            if isempty(hit)
                 error('devkit_MPC5744P:config:missing', ...
                     '%s uses %s, but the model has no %s block for it. Add one from the library.', ...
                     blk{1}, instanceName(b, inst), b.title);
             end
+            checkNeeded(blk{1}, io, b, hit(1));
         end
     end
 end
@@ -103,6 +106,54 @@ end
 v = slResolve(raw, blk);
 end
 
+function checkNeeded(blk, io, b, hit)
+% A config setting with needed_by must not be at its first option ("Not used") when the I/O block
+% selects the matching value, e.g. eTimer_0 Config channel 3 pin when an eTimer Capture uses channel 3.
+for q = asCell(b.params)
+    p = q{1};
+    if ~isfield(p, 'needed_by') || isempty(p.needed_by)
+        continue
+    end
+    if paramValue(blk, ioParam(io, p.needed_by.param)) ~= p.needed_by.value
+        continue
+    end
+    o = asCell(p.options);
+    if hit.values.(p.name) == o{1}.value
+        error('devkit_MPC5744P:config:unset', ...
+            '%s needs "%s" on %s, but it is set to %s. Choose a pin in the config block.', ...
+            blk, p.label, hit.path, o{1}.label);
+    end
+end
+end
+
+function q = ioParam(io, name)
+q = asCell(io.params);
+q = q{cellfun(@(p) strcmp(p.name, name), q)};
+end
+
+function b = owner(cblocks, uses, inst)
+% The config entry of resource kind uses that configures instance inst (the first one if none does).
+group = cblocks(cellfun(@(x) strcmp(x.uses, uses), cblocks));
+b = group{1};
+for g = group
+    ps = asCell(g{1}.params);
+    o = asCell(ps{cellfun(@(p) strcmp(p.name, g{1}.instance), ps)}.options);
+    if any(cellfun(@(x) x.value == inst, o))
+        b = g{1};
+        return
+    end
+end
+end
+
+function r = resourceList(b)
+% Resource claims of block spec b as a row cell; a block without claims decodes as [].
+if isempty(b.resources)
+    r = {};
+else
+    r = reshape(cellstr(b.resources), 1, []);
+end
+end
+
 function s = instanceName(b, inst)
 % Readable instance name, e.g. FlexCAN_0, from the config block's instance dropdown label.
 q = asCell(b.params);
@@ -123,8 +174,4 @@ elseif iscell(s)
 else
     c = num2cell(reshape(s, 1, []));
 end
-end
-
-function r = dkSharedRoot()
-r = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 end

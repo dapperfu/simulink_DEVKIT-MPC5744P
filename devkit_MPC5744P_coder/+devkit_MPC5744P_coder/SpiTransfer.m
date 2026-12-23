@@ -13,14 +13,11 @@ classdef SpiTransfer < devkit_MPC5744P_coder.DriverBlock
         module = 'DSPI_0'
         % cs Chip select
         cs = 'PCS0'
-        % baud SPI clock
-        baud = '1 Mbit/s'
     end
 
     properties (Constant, Hidden)
         moduleSet = matlab.system.StringSet({'DSPI_0', 'DSPI_1', 'DSPI_2', 'DSPI_3'})
         csSet = matlab.system.StringSet({'PCS0', 'PCS1', 'PCS2', 'PCS3', 'PCS4', 'PCS5', 'PCS6', 'PCS7'})
-        baudSet = matlab.system.StringSet({'125 kbit/s', '250 kbit/s', '500 kbit/s', '1 Mbit/s', '2 Mbit/s', '4 Mbit/s', '8 Mbit/s', '10 Mbit/s'})
     end
 
     methods
@@ -67,29 +64,6 @@ classdef SpiTransfer < devkit_MPC5744P_coder.DriverBlock
                     v = uint8(0);
             end
         end
-
-        function v = baudValue(obj)
-            switch obj.baud
-                case '125 kbit/s'
-                    v = uint32(125000);
-                case '250 kbit/s'
-                    v = uint32(250000);
-                case '500 kbit/s'
-                    v = uint32(500000);
-                case '1 Mbit/s'
-                    v = uint32(1000000);
-                case '2 Mbit/s'
-                    v = uint32(2000000);
-                case '4 Mbit/s'
-                    v = uint32(4000000);
-                case '8 Mbit/s'
-                    v = uint32(8000000);
-                case '10 Mbit/s'
-                    v = uint32(10000000);
-                otherwise
-                    v = uint32(1000000);
-            end
-        end
     end
 
     methods (Access = protected)
@@ -103,14 +77,14 @@ classdef SpiTransfer < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_spi_transfer_init', moduleValue(obj), csValue(obj), baudValue(obj));
+            st = coder.ceval('dk_blk_spi_transfer_init', moduleValue(obj), csValue(obj));
             obj.InitStatus = st;
         end
 
         function [rx, status] = stepImpl(obj, tx, len)
             c_rx = zeros(8, 1, 'uint8');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_spi_transfer_step', moduleValue(obj), csValue(obj), baudValue(obj), coder.rref(tx), uint8(len), coder.wref(c_rx), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_spi_transfer_step', moduleValue(obj), csValue(obj), coder.rref(tx), uint8(len), coder.wref(c_rx), coder.wref(c_status(1)));
             rx = c_rx;
             status = c_status;
             if obj.InitStatus ~= 0

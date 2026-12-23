@@ -8,7 +8,7 @@
 #include "dk_cfg_model.h"   /* the model's config blocks (dkConfigEmit) */
 #endif
 
-/* DK-0101 FlexCAN Config (HW-06-1): 3 instance(s) */
+/* DK-0101 FlexCAN Config: CAN, 3 instance(s) */
 #ifndef DK_CFG_CAN0_USED
 #define DK_CFG_CAN0_USED 0U   /* 1 when the model has this config block */
 #endif
@@ -30,7 +30,7 @@ static const uint8_t dk_cfg_can_used[3] = { DK_CFG_CAN0_USED, DK_CFG_CAN1_USED, 
 #endif
 static const uint32_t dk_cfg_can_bitrate[3] = { DK_CFG_CAN0_BITRATE, DK_CFG_CAN1_BITRATE, DK_CFG_CAN2_BITRATE };   /* Bit rate (sample point 80 %) */
 
-/* DK-0102 UART Config (HW-07-1): 2 instance(s) */
+/* DK-0102 UART Config: UART, 2 instance(s) */
 #ifndef DK_CFG_UART0_USED
 #define DK_CFG_UART0_USED 0U   /* 1 when the model has this config block */
 #endif
@@ -60,7 +60,7 @@ static const uint8_t dk_cfg_uart_parity[2] = { DK_CFG_UART0_PARITY, DK_CFG_UART1
 #endif
 static const uint8_t dk_cfg_uart_stop_bits[2] = { DK_CFG_UART0_STOP_BITS, DK_CFG_UART1_STOP_BITS };   /* Stop bits */
 
-/* DK-0103 LIN Config (HW-07-1): 1 instance(s) */
+/* DK-0103 LIN Config: LIN, 1 instance(s) */
 #ifndef DK_CFG_LIN0_USED
 #define DK_CFG_LIN0_USED 0U   /* 1 when the model has this config block */
 #endif
@@ -73,5 +73,164 @@ static const uint32_t dk_cfg_lin_baud[1] = { DK_CFG_LIN0_BAUD };   /* Baud rate 
 #define DK_CFG_LIN0_CHECKSUM 0U
 #endif
 static const uint8_t dk_cfg_lin_checksum[1] = { DK_CFG_LIN0_CHECKSUM };   /* Checksum */
+
+/* DK-0104 DSPI Config: SPI, 4 instance(s) */
+#ifndef DK_CFG_SPI0_USED
+#define DK_CFG_SPI0_USED 0U   /* 1 when the model has this config block */
+#endif
+#ifndef DK_CFG_SPI1_USED
+#define DK_CFG_SPI1_USED 0U   /* 1 when the model has this config block */
+#endif
+#ifndef DK_CFG_SPI2_USED
+#define DK_CFG_SPI2_USED 0U   /* 1 when the model has this config block */
+#endif
+#ifndef DK_CFG_SPI3_USED
+#define DK_CFG_SPI3_USED 0U   /* 1 when the model has this config block */
+#endif
+static const uint8_t dk_cfg_spi_used[4] = { DK_CFG_SPI0_USED, DK_CFG_SPI1_USED, DK_CFG_SPI2_USED, DK_CFG_SPI3_USED };
+#ifndef DK_CFG_SPI0_BAUD
+#define DK_CFG_SPI0_BAUD 1000000U
+#endif
+#ifndef DK_CFG_SPI1_BAUD
+#define DK_CFG_SPI1_BAUD 1000000U
+#endif
+#ifndef DK_CFG_SPI2_BAUD
+#define DK_CFG_SPI2_BAUD 1000000U
+#endif
+#ifndef DK_CFG_SPI3_BAUD
+#define DK_CFG_SPI3_BAUD 1000000U
+#endif
+static const uint32_t dk_cfg_spi_baud[4] = { DK_CFG_SPI0_BAUD, DK_CFG_SPI1_BAUD, DK_CFG_SPI2_BAUD, DK_CFG_SPI3_BAUD };   /* SCK rate (exact, 40 MHz clock) */
+#ifndef DK_CFG_SPI0_MODE
+#define DK_CFG_SPI0_MODE 0U
+#endif
+#ifndef DK_CFG_SPI1_MODE
+#define DK_CFG_SPI1_MODE 0U
+#endif
+#ifndef DK_CFG_SPI2_MODE
+#define DK_CFG_SPI2_MODE 0U
+#endif
+#ifndef DK_CFG_SPI3_MODE
+#define DK_CFG_SPI3_MODE 0U
+#endif
+static const uint8_t dk_cfg_spi_mode[4] = { DK_CFG_SPI0_MODE, DK_CFG_SPI1_MODE, DK_CFG_SPI2_MODE, DK_CFG_SPI3_MODE };   /* SPI mode */
+#ifndef DK_CFG_SPI0_BIT_ORDER
+#define DK_CFG_SPI0_BIT_ORDER 0U
+#endif
+#ifndef DK_CFG_SPI1_BIT_ORDER
+#define DK_CFG_SPI1_BIT_ORDER 0U
+#endif
+#ifndef DK_CFG_SPI2_BIT_ORDER
+#define DK_CFG_SPI2_BIT_ORDER 0U
+#endif
+#ifndef DK_CFG_SPI3_BIT_ORDER
+#define DK_CFG_SPI3_BIT_ORDER 0U
+#endif
+static const uint8_t dk_cfg_spi_bit_order[4] = { DK_CFG_SPI0_BIT_ORDER, DK_CFG_SPI1_BIT_ORDER, DK_CFG_SPI2_BIT_ORDER, DK_CFG_SPI3_BIT_ORDER };   /* Bit order */
+#ifndef DK_CFG_SPI0_CS_POLARITY
+#define DK_CFG_SPI0_CS_POLARITY 0U
+#endif
+#ifndef DK_CFG_SPI1_CS_POLARITY
+#define DK_CFG_SPI1_CS_POLARITY 0U
+#endif
+#ifndef DK_CFG_SPI2_CS_POLARITY
+#define DK_CFG_SPI2_CS_POLARITY 0U
+#endif
+#ifndef DK_CFG_SPI3_CS_POLARITY
+#define DK_CFG_SPI3_CS_POLARITY 0U
+#endif
+static const uint8_t dk_cfg_spi_cs_polarity[4] = { DK_CFG_SPI0_CS_POLARITY, DK_CFG_SPI1_CS_POLARITY, DK_CFG_SPI2_CS_POLARITY, DK_CFG_SPI3_CS_POLARITY };   /* Chip selects */
+
+/* DK-0105 eTimer_0 Config, DK-0106 eTimer_1 Config, DK-0107 eTimer_2 Config: ETM, 3 instance(s) */
+#ifndef DK_CFG_ETM0_USED
+#define DK_CFG_ETM0_USED 0U   /* 1 when the model has this config block */
+#endif
+#ifndef DK_CFG_ETM1_USED
+#define DK_CFG_ETM1_USED 0U   /* 1 when the model has this config block */
+#endif
+#ifndef DK_CFG_ETM2_USED
+#define DK_CFG_ETM2_USED 0U   /* 1 when the model has this config block */
+#endif
+static const uint8_t dk_cfg_etm_used[3] = { DK_CFG_ETM0_USED, DK_CFG_ETM1_USED, DK_CFG_ETM2_USED };
+#ifndef DK_CFG_ETM0_PRESCALE
+#define DK_CFG_ETM0_PRESCALE 0U
+#endif
+#ifndef DK_CFG_ETM1_PRESCALE
+#define DK_CFG_ETM1_PRESCALE 0U
+#endif
+#ifndef DK_CFG_ETM2_PRESCALE
+#define DK_CFG_ETM2_PRESCALE 0U
+#endif
+static const uint8_t dk_cfg_etm_prescale[3] = { DK_CFG_ETM0_PRESCALE, DK_CFG_ETM1_PRESCALE, DK_CFG_ETM2_PRESCALE };   /* Counter clock (MOTC_CLK 160 MHz / 2^n) */
+#ifndef DK_CFG_ETM0_EDGE
+#define DK_CFG_ETM0_EDGE 0U
+#endif
+#ifndef DK_CFG_ETM1_EDGE
+#define DK_CFG_ETM1_EDGE 0U
+#endif
+#ifndef DK_CFG_ETM2_EDGE
+#define DK_CFG_ETM2_EDGE 0U
+#endif
+static const uint8_t dk_cfg_etm_edge[3] = { DK_CFG_ETM0_EDGE, DK_CFG_ETM1_EDGE, DK_CFG_ETM2_EDGE };   /* Capture edge */
+#ifndef DK_CFG_ETM0_PAD_CH0
+#define DK_CFG_ETM0_PAD_CH0 65535U
+#endif
+#ifndef DK_CFG_ETM1_PAD_CH0
+#define DK_CFG_ETM1_PAD_CH0 65535U
+#endif
+#ifndef DK_CFG_ETM2_PAD_CH0
+#define DK_CFG_ETM2_PAD_CH0 65535U
+#endif
+static const uint16_t dk_cfg_etm_pad_ch0[3] = { DK_CFG_ETM0_PAD_CH0, DK_CFG_ETM1_PAD_CH0, DK_CFG_ETM2_PAD_CH0 };   /* Channel 0 input pin */
+#ifndef DK_CFG_ETM0_PAD_CH1
+#define DK_CFG_ETM0_PAD_CH1 65535U
+#endif
+#ifndef DK_CFG_ETM1_PAD_CH1
+#define DK_CFG_ETM1_PAD_CH1 65535U
+#endif
+#ifndef DK_CFG_ETM2_PAD_CH1
+#define DK_CFG_ETM2_PAD_CH1 65535U
+#endif
+static const uint16_t dk_cfg_etm_pad_ch1[3] = { DK_CFG_ETM0_PAD_CH1, DK_CFG_ETM1_PAD_CH1, DK_CFG_ETM2_PAD_CH1 };   /* Channel 1 input pin */
+#ifndef DK_CFG_ETM0_PAD_CH2
+#define DK_CFG_ETM0_PAD_CH2 65535U
+#endif
+#ifndef DK_CFG_ETM1_PAD_CH2
+#define DK_CFG_ETM1_PAD_CH2 65535U
+#endif
+#ifndef DK_CFG_ETM2_PAD_CH2
+#define DK_CFG_ETM2_PAD_CH2 65535U
+#endif
+static const uint16_t dk_cfg_etm_pad_ch2[3] = { DK_CFG_ETM0_PAD_CH2, DK_CFG_ETM1_PAD_CH2, DK_CFG_ETM2_PAD_CH2 };   /* Channel 2 input pin */
+#ifndef DK_CFG_ETM0_PAD_CH3
+#define DK_CFG_ETM0_PAD_CH3 65535U
+#endif
+#ifndef DK_CFG_ETM1_PAD_CH3
+#define DK_CFG_ETM1_PAD_CH3 65535U
+#endif
+#ifndef DK_CFG_ETM2_PAD_CH3
+#define DK_CFG_ETM2_PAD_CH3 65535U
+#endif
+static const uint16_t dk_cfg_etm_pad_ch3[3] = { DK_CFG_ETM0_PAD_CH3, DK_CFG_ETM1_PAD_CH3, DK_CFG_ETM2_PAD_CH3 };   /* Channel 3 input pin */
+#ifndef DK_CFG_ETM0_PAD_CH4
+#define DK_CFG_ETM0_PAD_CH4 65535U
+#endif
+#ifndef DK_CFG_ETM1_PAD_CH4
+#define DK_CFG_ETM1_PAD_CH4 65535U
+#endif
+#ifndef DK_CFG_ETM2_PAD_CH4
+#define DK_CFG_ETM2_PAD_CH4 65535U
+#endif
+static const uint16_t dk_cfg_etm_pad_ch4[3] = { DK_CFG_ETM0_PAD_CH4, DK_CFG_ETM1_PAD_CH4, DK_CFG_ETM2_PAD_CH4 };   /* Channel 4 input pin */
+#ifndef DK_CFG_ETM0_PAD_CH5
+#define DK_CFG_ETM0_PAD_CH5 65535U
+#endif
+#ifndef DK_CFG_ETM1_PAD_CH5
+#define DK_CFG_ETM1_PAD_CH5 65535U
+#endif
+#ifndef DK_CFG_ETM2_PAD_CH5
+#define DK_CFG_ETM2_PAD_CH5 65535U
+#endif
+static const uint16_t dk_cfg_etm_pad_ch5[3] = { DK_CFG_ETM0_PAD_CH5, DK_CFG_ETM1_PAD_CH5, DK_CFG_ETM2_PAD_CH5 };   /* Channel 5 input pin */
 
 #endif /* DK_CFG_GEN_H */

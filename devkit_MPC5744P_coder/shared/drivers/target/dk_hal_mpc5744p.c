@@ -20,6 +20,7 @@
 #include "dk_adc_gen.h"
 #include "dk_periph_gen.h"
 #include "dk_can_timing.h"
+#include "dk_spi_timing.h"
 
 #define DK_SPIN_MAX 100000UL
 #define DK_CAN_TX_MB0 8U
@@ -835,8 +836,9 @@ dk_status_t dk_pwm_set_freq(uint8_t module, uint8_t submodule, uint32_t frequenc
 }
 
 /*
- * Purpose: eTimer channel capturing the counter on each rising input edge; the period is the
- *          16-bit difference between successive captures.
+ * Purpose: eTimer channel capturing the counter on each rising (or falling) input edge; the period
+ *          is the 16-bit difference between successive captures. Pad, counter clock and edge come
+ *          from the module's eTimer Config block (HW-01-6).
  * Rationale: CTRL1 = CNTMODE 001 (count rising edges of the primary source) | PRISRC 11000+prescale
  *            (IP bus clock / 2^prescale) | SECSRC = this channel's input pin; CCCTRL = CPT1MODE 01
  *            (capture 1 on rising edge) | ARM. Field layout: MPC5744PRM Rev 6.1, 39.3.4 and 39.3.15.
@@ -851,13 +853,14 @@ static uint8_t g_etm_on[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 static uint16_t g_etm_last[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 static uint32_t g_etm_period[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 
-dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel, uint16_t pad, uint8_t prescale)
+dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel, uint16_t pad, uint8_t prescale, uint8_t edge)
 {
     uint32_t ch;
     uint8_t i;
     uint8_t sss = 0U;
     uint16_t bit;
-    if ((module >= DK_ETIMER_MODULES) || (channel >= DK_ETIMER_CHANNELS) || (prescale > 7U)) { return DK_E_PARAM; }
+    if ((module >= DK_ETIMER_MODULES) || (channel >= DK_ETIMER_CHANNELS) || (prescale > 7U) ||
+        (edge > DK_ETM_EDGE_FALLING)) { return DK_E_PARAM; }
     for (i = 0U; i < DK_ETM_PADS; i++) {
         if ((pad != DK_ROUTE_NONE) && (k_etm_in[module][channel][i].pad == pad)) { sss = k_etm_in[module][channel][i].sss; }
     }
@@ -868,7 +871,7 @@ dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel, uint16_t pad
     DK_SIUL2_MSCR(pad) |= DK_MSCR_IBE;
     DK_SIUL2_IMCR(DK_ETM_IMCR0 + (6U * (uint32_t)module) + channel) = sss;
     DK_REG16(ch + DK_ETM_CTRL1_OFF) = (uint16_t)(DK_ETM_CTRL1_CAPTURE | ((uint32_t)prescale << 8) | (uint32_t)channel);
-    DK_REG16(ch + DK_ETM_CCCTRL_OFF) = DK_ETM_CCCTRL_CPT1;
+    DK_REG16(ch + DK_ETM_CCCTRL_OFF) = (edge == DK_ETM_EDGE_FALLING) ? DK_ETM_CCCTRL_CPT1_FALL : DK_ETM_CCCTRL_CPT1;
     DK_REG16(ch + DK_ETM_STS_OFF) = DK_ETM_STS_ICF1;
     DK_REG16(k_etm[module] + DK_ETM_ENBL_OFF) |= bit;
     g_etm_on[module][channel] = 1U;
@@ -1013,35 +1016,53 @@ dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, co
  */
 static const uint32_t k_spi[DK_SPI_MODULES] = { DK_SPI_BASE0, DK_SPI_BASE1, DK_SPI_BASE2, DK_SPI_BASE3 };
 static uint32_t g_spi_baud[DK_SPI_MODULES];
+static uint8_t g_spi_fmt[DK_SPI_MODULES];
 static uint8_t g_spi_cs_routed[DK_SPI_MODULES];
 
 static void spi_route_out(dk_in_route_t r)
 {
     DK_SIUL2_MSCR(r.pad) = DK_MSCR_SRC_FULL | DK_MSCR_OBE | r.sss;
 }
-static const uint16_t k_spi_br[16] = { 2U, 4U, 6U, 8U, 16U, 32U, 64U, 128U, 256U, 512U, 1024U, 2048U, 4096U, 8192U, 16384U, 32768U };
-
-dk_status_t dk_spi_init(uint8_t module, uint8_t cs, uint32_t baud)
+/*
+ * Purpose: Set up a DSPI module as master once, from its DSPI Config block: exact SCK rate, SPI
+ *          mode, bit order and chip-select polarity; route each chip select on first use.
+ * Rationale: CTAR0 = FMSZ 7 | CPOL | CPHA | LSBFE | PBR | BR with the divider pair from
+ *            dk_spi_divider; MCR.PCSIS gives the idle level of every chip select (1 = idle high,
+ *            for active-low selects). Module-wide settings cannot differ between blocks.
+ * Reference: Req: HW-01-6, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: MPC5744PRM Rev 6.1, chapter 49 (DSPI), MCR and CTAR (master mode)
+ */
+dk_status_t dk_spi_init(uint8_t module, uint8_t cs, uint32_t baud, uint8_t format)
 {
+    uint32_t pbr = 0UL;
     uint32_t br = 0UL;
+    uint32_t ctar;
+    uint32_t pcsis;
     const dk_spi_pins_t *p;
-    if ((module >= DK_SPI_MODULES) || (baud < 1000UL) || (baud > 10000000UL)) { return DK_E_PARAM; }
+    if ((module >= DK_SPI_MODULES) || ((format & 0xF0U) != 0U) || (dk_spi_divider(baud, &pbr, &br) == 0)) {
+        return DK_E_PARAM;
+    }
     p = &k_spi_pins[module];
     if (cs >= p->ncs) { return DK_E_PARAM; }                           /* DSPI_2/3: CS0..CS3 only */
     if (g_spi_baud[module] != 0UL) {
-        if (g_spi_baud[module] != baud) { return DK_E_BUSY; }
+        if ((g_spi_baud[module] != baud) || (g_spi_fmt[module] != format)) { return DK_E_BUSY; }
     } else {
-        while ((br < 15UL) && ((DK_CLK_SPI_HZ / (2UL * (uint32_t)k_spi_br[br])) > baud)) { br++; }
+        ctar = DK_SPI_CTAR_FMSZ8 | (pbr << DK_SPI_CTAR_PBR_SHIFT) | br;
+        if ((format & 2U) != 0U) { ctar |= DK_SPI_CTAR_CPOL; }
+        if ((format & 1U) != 0U) { ctar |= DK_SPI_CTAR_CPHA; }
+        if ((format & 4U) != 0U) { ctar |= DK_SPI_CTAR_LSBFE; }
+        pcsis = ((format & 8U) != 0U) ? 0UL : DK_SPI_MCR_PCSIS;
         spi_route_out(p->sck);
         spi_route_out(p->sout);
         DK_SIUL2_MSCR(p->sin.pad) = DK_MSCR_IBE;
         DK_SIUL2_IMCR(p->sin_imcr) = p->sin.sss;
-        DK_REG32(k_spi[module] + DK_SPI_MCR_OFF) = DK_SPI_MCR_MSTR | DK_SPI_MCR_PCSIS | DK_SPI_MCR_HALT;
-        DK_REG32(k_spi[module] + DK_SPI_CTAR0_OFF) = DK_SPI_CTAR_FMSZ8 | br;
-        DK_REG32(k_spi[module] + DK_SPI_MCR_OFF) = DK_SPI_MCR_MSTR | DK_SPI_MCR_PCSIS | DK_SPI_MCR_HALT |
+        DK_REG32(k_spi[module] + DK_SPI_MCR_OFF) = DK_SPI_MCR_MSTR | pcsis | DK_SPI_MCR_HALT;
+        DK_REG32(k_spi[module] + DK_SPI_CTAR0_OFF) = ctar;
+        DK_REG32(k_spi[module] + DK_SPI_MCR_OFF) = DK_SPI_MCR_MSTR | pcsis | DK_SPI_MCR_HALT |
                                                    DK_SPI_MCR_CLR_TXF | DK_SPI_MCR_CLR_RXF;
-        DK_REG32(k_spi[module] + DK_SPI_MCR_OFF) = DK_SPI_MCR_MSTR | DK_SPI_MCR_PCSIS;
+        DK_REG32(k_spi[module] + DK_SPI_MCR_OFF) = DK_SPI_MCR_MSTR | pcsis;
         g_spi_baud[module] = baud;
+        g_spi_fmt[module] = format;
     }
     if ((g_spi_cs_routed[module] & (1U << cs)) == 0U) {
         spi_route_out(p->cs[cs]);

@@ -328,14 +328,26 @@ void dk_blk_flexpwm_output_step(uint8_t module, uint8_t submodule, uint8_t chann
 
 /*
  * Purpose: DK-0016 eTimer Capture block.
+ * Rationale: Input pin, counter clock and edge come from the module's eTimer_m Config block
+ *            (dk_cfg_etm_*, HW-01-6). A simulation build has no config header, so a channel left
+ *            at "Not used" there falls back to its first routable pad; the host model ignores pads.
  * Reference: Req: HW-05, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-01-6, plans/20261223_003204_hal-peripheral-audit-fixes.md
  */
 uint8_t dk_blk_etimer_capture_init(uint8_t module, uint8_t channel)
 {
-    /* Until the eTimer configuration block selects the pad and prescaler (HW-01-6), use the
-     * channel's first 144 LQFP pad from the RM pin table and the IP bus clock undivided. */
+    static const uint16_t *const pads[DK_ETIMER_CHANNELS] = {
+        dk_cfg_etm_pad_ch0, dk_cfg_etm_pad_ch1, dk_cfg_etm_pad_ch2,
+        dk_cfg_etm_pad_ch3, dk_cfg_etm_pad_ch4, dk_cfg_etm_pad_ch5 };
+    uint16_t pad;
     if ((module >= DK_ETIMER_MODULES) || (channel >= DK_ETIMER_CHANNELS)) { return (uint8_t)DK_E_PARAM; }
-    return (uint8_t)dk_etimer_capture_init(module, channel, k_etm_in[module][channel][0].pad, 0U);
+    pad = pads[channel][module];
+#ifdef DK_CFG_MODEL
+    if (dk_cfg_etm_used[module] == 0U) { return (uint8_t)DK_E_PARAM; }   /* build check missed a config block */
+#else
+    if (pad == DK_ROUTE_NONE) { pad = k_etm_in[module][channel][0].pad; }
+#endif
+    return (uint8_t)dk_etimer_capture_init(module, channel, pad, dk_cfg_etm_prescale[module], dk_cfg_etm_edge[module]);
 }
 
 void dk_blk_etimer_capture_step(uint8_t module, uint8_t channel, uint32_t *period, uint8_t *fresh, uint8_t *status)
@@ -382,17 +394,25 @@ void dk_blk_lin_master_step(uint8_t instance, uint8_t frame_id, uint8_t publish,
 
 /*
  * Purpose: DK-0019 DSPI Transfer block: one transfer of len bytes per step.
+ * Rationale: SCK rate, SPI mode, bit order and chip-select polarity come from the module's DSPI
+ *            Config block (dk_cfg_spi_*, HW-01-6); the block picks module and chip select.
  * Reference: Req: HW-08, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-01-6, plans/20261223_003204_hal-peripheral-audit-fixes.md
  */
-uint8_t dk_blk_spi_transfer_init(uint8_t module, uint8_t cs, uint32_t baud)
+uint8_t dk_blk_spi_transfer_init(uint8_t module, uint8_t cs)
 {
-    return (uint8_t)dk_spi_init(module, cs, baud);
+    if (module >= DK_SPI_MODULES) { return (uint8_t)DK_E_PARAM; }
+#ifdef DK_CFG_MODEL
+    if (dk_cfg_spi_used[module] == 0U) { return (uint8_t)DK_E_PARAM; }
+#endif
+    return (uint8_t)dk_spi_init(module, cs, dk_cfg_spi_baud[module],
+                                DK_SPI_FORMAT(dk_cfg_spi_mode[module], dk_cfg_spi_bit_order[module],
+                                              dk_cfg_spi_cs_polarity[module]));
 }
 
-void dk_blk_spi_transfer_step(uint8_t module, uint8_t cs, uint32_t baud, const uint8_t tx[8], uint8_t len,
+void dk_blk_spi_transfer_step(uint8_t module, uint8_t cs, const uint8_t tx[8], uint8_t len,
                               uint8_t rx[8], uint8_t *status)
 {
-    (void)baud;
     *status = (uint8_t)dk_spi_xfer(module, cs, tx, len, rx);
 }
 

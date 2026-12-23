@@ -4,12 +4,10 @@ function dkAddConfigBlocks(lib, spec, row0)
 %   paths use the same empty masked subsystem and this one builder (HW-01-6). Every setting is a
 %   dropdown with readable labels such as "500 kbit/s"; the mask computes <name>_v (HW-01-7).
 % Assumptions: spec is devkit_blocks.json decoded by jsondecode; row0 is the first free library row.
+%   Entries sharing a cname (eTimer_0..2 Config) each become their own library block.
 % Reference: Req: HW-01-6, plans/20261223_003204_hal-peripheral-audit-fixes.md
 % Reference: Req: HW-01-7, plans/20261223_003204_hal-peripheral-audit-fixes.md
-blocks = spec.config_blocks;
-if ~iscell(blocks)
-    blocks = num2cell(blocks);
-end
+blocks = dkConfigSpec(spec).cfg;   % options_ref resolved
 for k = 1:numel(blocks)
     b = blocks{k};
     col = mod(k - 1, 4);
