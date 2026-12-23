@@ -7,7 +7,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"None-SRS-001-DEVKIT-MPC5744P-Dual-path-Embedded-Coder-System-Requirements" },
 
-  {"_LINK":"fb797d25d7474ddc95f1627b8a3c4492" },
+  {"_LINK":"f5e75cf48bef42ec9da0a0de446f4964" },
 
   {"_LINK":"1-Required-outcome" },
 
@@ -95,7 +95,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"None-SRS-002-MPC5744P-Minimum-Hardware-Capability-Matrix" },
 
-  {"_LINK":"3f4693c8347e4d8bbde55c3e88bd7762" },
+  {"_LINK":"db56fc7b97b740b690ee906e796e0c82" },
 
   {"_LINK":"1-Capability-rows" },
 
@@ -129,7 +129,11 @@ window.StrictDoc.project.map = {
 
   {"UID":"HW-12","_LINK":"HW-12" },
 
+  {"UID":"HW-11-2","_LINK":"HW-11-2" },
+
   {"UID":"HW-12-1","_LINK":"HW-12-1" },
+
+  {"UID":"HW-12-2","_LINK":"HW-12-2" },
 
   {"UID":"HW-13","_LINK":"HW-13" },
 
@@ -181,7 +185,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"None-SSS-001-Libraries-Installation-and-Software-in-the-loop" },
 
-  {"_LINK":"dee47c3c91ad483492bc8220cb83d548" },
+  {"_LINK":"fa179b78c224473a820c9705b10e6e87" },
 
   {"_LINK":"1-Libraries-and-layout" },
 
@@ -219,7 +223,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"None-SSS-002-Processor-in-the-loop-Support" },
 
-  {"_LINK":"b1c1bd2c6604443c91eaccce2d1b691c" },
+  {"_LINK":"ea4188cb7fbe4d58bae8ae696a2f2d79" },
 
   {"_LINK":"1-PIL-requirements" },
 
@@ -245,7 +249,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"None-SSS-003-Automatic-XCP-Calibration-and-Measurement-Annex-A" },
 
-  {"_LINK":"e5a3af496ffe41c38389a4f2799b38ab" },
+  {"_LINK":"510ccb173fc44dcc8592b96231329c95" },
 
   {"_LINK":"1-Scope" },
 
@@ -305,7 +309,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"None-TP-001-Dual-path-Verification-and-Acceptance-Tests" },
 
-  {"_LINK":"beaa19d81fa24c09b8a73ce77d7968f1" },
+  {"_LINK":"0ed46dfbadfb4ece8eef58a61ced1e9c" },
 
   {"_LINK":"1-SIL-tests" },
 
@@ -329,7 +333,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"3-PIL-tests" },
 
-  {"_LINK":"ca208ec1e69c4edea2c92a4c282f743b" },
+  {"_LINK":"35bf55caae734a8e9a53f00bcd91b331" },
 
   {"UID":"PT-01","_LINK":"PT-01" },
 
@@ -359,7 +363,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"5-Annex-A-XCP-acceptance-tests" },
 
-  {"_LINK":"a73981f73bdf4c65a5113337269a8df9" },
+  {"_LINK":"11dca894634f40a695ded4ae8b897c02" },
 
   {"UID":"AT-01","_LINK":"AT-01" },
 

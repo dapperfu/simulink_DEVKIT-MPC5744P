@@ -186,12 +186,36 @@ RELATIONS:
   VALUE: DP-005
 
 [REQUIREMENT]
+UID: HW-11-2
+STATUS: Draft
+TAGS: derived
+TITLE: Software interrupts
+STATEMENT: >>>
+Both paths shall offer the 24 INTC software-settable interrupts. A Software Interrupt Trigger block shall select the channel (0 to 23) from a dropdown and set INTC SSCIRn on a rising edge of its input. A Software Interrupt block shall select the same channel and priority and run a function-call subsystem from that interrupt, clearing SSCIRn before it returns. Each channel shall have one handler in the resource allocation; a trigger without a handler, or two handlers for one channel, shall stop the build naming the blocks.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-11
+
+[REQUIREMENT]
 UID: HW-12-1
 STATUS: Draft
 TAGS: derived
 TITLE: Clock configuration validated at build time
 STATEMENT: >>>
 The build shall compute every derived peripheral clock from the selected clock configuration and reject any configuration that exceeds a data sheet frequency limit or yields a peripheral setting (baud rate, bit timing, PWM period, ADC conversion time) outside its requested tolerance.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-12
+
+[REQUIREMENT]
+UID: HW-12-2
+STATUS: Draft
+TAGS: derived
+TITLE: Clock Config block
+STATEMENT: >>>
+Both paths shall offer one Clock Config block per model. Its system clock dropdown shall offer 16 MHz IRC (no PLL) and 160 MHz PLL0 from the 40 MHz crystal. Without the block the system clock shall be 160 MHz PLL0, as before. Peripheral clocks follow the system clock; a block whose required clock does not exist at 16 MHz IRC (FlexPWM 160 MHz, ADC 80 MHz, SENT 80 MHz) shall stop the build naming that block. A CLKOUT0 dropdown shall offer Off or a source (16 MHz IRC, 40 MHz XOSC, PLL0 PHI, PLL1 PHI) with a divider, each shown with the resulting frequency (for example PLL0 / 10 = 16 MHz); when on, CLKOUT0 drives PB6, which joins the pin interlock.
 <<<
 RELATIONS:
 - TYPE: Parent
