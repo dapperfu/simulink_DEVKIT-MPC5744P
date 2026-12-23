@@ -1,0 +1,804 @@
+{
+ "example": "basics/Hello_World_PLL_Interrupt",
+ "spec": {
+  "example": "basics/Hello_World_PLL_Interrupt",
+  "vendor_elf": "$VENDOR/examples/basics/Hello_World_PLL_Interrupt/Hello_World_PLL_Interrupt.elf",
+  "model_elf": "examples/vendor/basics/Hello_World_PLL_Interrupt_coder/Hello_World_PLL_Interrupt_coder.elf",
+  "can": false,
+  "summary": "Three PIT_0 channels toggle the RGB LED colours in their handlers on the 160 MHz PLL0, and every fourth PIT0 period raises software interrupt 1, whose handler toggles PA0.",
+  "timing": {
+   "ms": 4500,
+   "tol_ms": 3.0,
+   "settle_ms": 5.0,
+   "can_compare": false,
+   "nets": [
+    "net:LED_RED",
+    "net:LED_GREEN",
+    "net:LED_BLUE",
+    "net:PA0",
+    "net:PC10",
+    "net:PC14"
+   ],
+   "about": "No input is read; the stimulus is empty. The software interrupt is also raised by the debugger in the probe run.",
+   "steps": []
+  },
+  "probes": [
+   {
+    "id": "pit-and-pll-setup",
+    "t_ms": 500,
+    "same": true,
+    "method": "GDB read, both ELFs",
+    "what": "PIT_0 channel periods and control and PLL0 are the same: PIT_0.MCR, PIT_0.LDVAL0, PIT_0.LDVAL1, PIT_0.LDVAL2, PIT_0.TCTRL0, PIT_0.TCTRL1, PIT_0.TCTRL2, PLLDIG.PLL0CR, PLLDIG.PLL0SR, PLLDIG.PLL0DV",
+    "ops": [
+     {
+      "op": "lldb",
+      "commands": [
+       "memory read -s 4 -c 1 -f x 0xFFF84000",
+       "memory read -s 4 -c 1 -f x 0xFFF84100",
+       "memory read -s 4 -c 1 -f x 0xFFF84110",
+       "memory read -s 4 -c 1 -f x 0xFFF84120",
+       "memory read -s 4 -c 1 -f x 0xFFF84108",
+       "memory read -s 4 -c 1 -f x 0xFFF84118",
+       "memory read -s 4 -c 1 -f x 0xFFF84128",
+       "memory read -s 4 -c 1 -f x 0xFFFB0100",
+       "memory read -s 4 -c 1 -f x 0xFFFB0104",
+       "memory read -s 4 -c 1 -f x 0xFFFB0108"
+      ],
+      "capture_all": "0x[0-9a-f]{8}: (0x[0-9a-f]{8})"
+     }
+    ]
+   },
+   {
+    "id": "gdb-swi1-to-sil",
+    "t_ms": 1000,
+    "same": true,
+    "method": "GDB write, SIL verify",
+    "what": "Setting INTC SSCIR[1].SET with the debugger raises software interrupt 1, and its handler toggles PA0 as the SIL harness samples it",
+    "ops": [
+     {
+      "op": "sample",
+      "id": "net:PA0"
+     },
+     {
+      "op": "lldb",
+      "commands": [
+       "memory write -s 1 0xFC040041 2"
+      ]
+     },
+     {
+      "op": "wait",
+      "ms": 5
+     },
+     {
+      "op": "sample",
+      "id": "net:PA0",
+      "expect_change": true
+     }
+    ]
+   },
+   {
+    "id": "gdb-gpio-red-to-sil",
+    "t_ms": 2000,
+    "same": true,
+    "method": "GDB write, SIL verify",
+    "what": "Writing the SIUL2 GPDO byte of PC11 with the debugger moves net:LED_RED at the pad as the SIL harness samples it, both levels",
+    "ops": [
+     {
+      "op": "lldb",
+      "commands": [
+       "memory write -s 1 0xFFFC132B 1",
+       "memory read -s 1 -c 1 -f x 0xFFFC132B"
+      ],
+      "expect": [
+       "0xfffc132b: 0x01"
+      ]
+     },
+     {
+      "op": "sample",
+      "id": "net:LED_RED",
+      "expect": "high"
+     },
+     {
+      "op": "lldb",
+      "commands": [
+       "memory write -s 1 0xFFFC132B 0",
+       "memory read -s 1 -c 1 -f x 0xFFFC132B"
+      ],
+      "expect": [
+       "0xfffc132b: 0x00"
+      ]
+     },
+     {
+      "op": "sample",
+      "id": "net:LED_RED",
+      "expect": "low"
+     }
+    ]
+   }
+  ],
+  "not_verifiable": [
+   {
+    "item": "XCP measurement and calibration",
+    "reason": "Neither the vendor C ELF nor the model ELF contains an XCP slave, and the model A2L has no CHARACTERISTIC (plan decision 13)."
+   }
+  ],
+  "dfmea": [
+   {
+    "check": "probe:pit-and-pll-setup",
+    "effect": "Same LED and software interrupt behaviour in SIL, but PIT_0 channels 1 and 2 are unused and the PIT freezes in debug mode, unlike the vendor code.",
+    "cause": "The vendor runs three PIT_0 channels (LDVAL 40 M, 20 M, 10 M at 40 MHz: 1 s, 0.5 s, 0.25 s) with MCR = 0. The Path B runtime drives every rate from one 1 ms PIT0 tick (LDVAL0 0x9c3f) with MCR.FRZ = 1 and divides in software.",
+    "action": "Decide whether peripheral-level equivalence is required for this remake. If it is, model the three handlers as PIT channel interrupt blocks (one per channel) instead of rate groups and clear FRZ, then regenerate and re-run; if not, drop the PIT registers from this check and record the decision."
+   }
+  ]
+ },
+ "elfs": {
+  "vendor": "/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL_Interrupt/Hello_World_PLL_Interrupt.elf",
+  "model": "/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_Interrupt_coder/Hello_World_PLL_Interrupt_coder.elf"
+ },
+ "checks": [
+  {
+   "id": "edges:net:LED_RED",
+   "what": "Firmware edges on net:LED_RED match within 3.0 ms",
+   "method": "SIL",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      1000.178416,
+      "low"
+     ],
+     [
+      2000.178448,
+      "high"
+     ],
+     [
+      3000.178464,
+      "low"
+     ],
+     [
+      4000.178496,
+      "high"
+     ]
+    ],
+    "model": [
+     [
+      1001.820448,
+      "low"
+     ],
+     [
+      2001.820432,
+      "high"
+     ],
+     [
+      3001.820432,
+      "low"
+     ],
+     [
+      4001.820432,
+      "high"
+     ]
+    ],
+    "counts": [
+     4,
+     4
+    ]
+   }
+  },
+  {
+   "id": "edges:net:LED_GREEN",
+   "what": "Firmware edges on net:LED_GREEN match within 3.0 ms",
+   "method": "SIL",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      500.178704,
+      "low"
+     ],
+     [
+      1000.17968,
+      "high"
+     ],
+     [
+      1500.178752,
+      "low"
+     ],
+     [
+      2000.179712,
+      "high"
+     ],
+     [
+      2500.1788,
+      "low"
+     ],
+     [
+      3000.179728,
+      "high"
+     ],
+     [
+      3500.178848,
+      "low"
+     ],
+     [
+      4000.18048,
+      "high"
+     ]
+    ],
+    "model": [
+     [
+      501.696944,
+      "low"
+     ],
+     [
+      1001.6976,
+      "high"
+     ],
+     [
+      1501.696944,
+      "low"
+     ],
+     [
+      2001.697584,
+      "high"
+     ],
+     [
+      2501.696944,
+      "low"
+     ],
+     [
+      3001.697584,
+      "high"
+     ],
+     [
+      3501.696944,
+      "low"
+     ],
+     [
+      4001.697584,
+      "high"
+     ]
+    ],
+    "counts": [
+     8,
+     8
+    ]
+   }
+  },
+  {
+   "id": "edges:net:LED_BLUE",
+   "what": "Firmware edges on net:LED_BLUE match within 3.0 ms",
+   "method": "SIL",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      250.179056,
+      "low"
+     ],
+     [
+      500.179088,
+      "high"
+     ],
+     [
+      750.179104,
+      "low"
+     ],
+     [
+      1000.179072,
+      "high"
+     ],
+     [
+      1250.179152,
+      "low"
+     ],
+     [
+      1500.179184,
+      "high"
+     ],
+     [
+      1750.1792,
+      "low"
+     ],
+     [
+      2000.179232,
+      "high"
+     ],
+     [
+      2250.179264,
+      "low"
+     ],
+     [
+      2500.17928,
+      "high"
+     ],
+     [
+      2750.179312,
+      "low"
+     ],
+     [
+      3000.179328,
+      "high"
+     ],
+     [
+      3250.17936,
+      "low"
+     ],
+     [
+      3500.179456,
+      "high"
+     ],
+     [
+      3750.179408,
+      "low"
+     ],
+     [
+      4000.1796,
+      "high"
+     ],
+     [
+      4250.179456,
+      "low"
+     ]
+    ],
+    "model": [
+     [
+      251.575376,
+      "low"
+     ],
+     [
+      501.576128,
+      "high"
+     ],
+     [
+      751.575376,
+      "low"
+     ],
+     [
+      1001.576768,
+      "high"
+     ],
+     [
+      1251.575376,
+      "low"
+     ],
+     [
+      1501.576128,
+      "high"
+     ],
+     [
+      1751.575376,
+      "low"
+     ],
+     [
+      2001.576768,
+      "high"
+     ],
+     [
+      2251.575376,
+      "low"
+     ],
+     [
+      2501.576128,
+      "high"
+     ],
+     [
+      2751.575376,
+      "low"
+     ],
+     [
+      3001.576768,
+      "high"
+     ],
+     [
+      3251.575376,
+      "low"
+     ],
+     [
+      3501.576128,
+      "high"
+     ],
+     [
+      3751.575376,
+      "low"
+     ],
+     [
+      4001.576768,
+      "high"
+     ],
+     [
+      4251.575376,
+      "low"
+     ]
+    ],
+    "counts": [
+     17,
+     17
+    ]
+   }
+  },
+  {
+   "id": "edges:net:PA0",
+   "what": "Firmware edges on net:PA0 match within 3.0 ms",
+   "method": "SIL",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      4000.178992,
+      "low"
+     ]
+    ],
+    "model": [
+     [
+      4002.454176,
+      "low"
+     ]
+    ],
+    "counts": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "edges:net:PC10",
+   "what": "Firmware edges on net:PC10 match within 3.0 ms",
+   "method": "SIL",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      0.177216,
+      "low"
+     ]
+    ],
+    "model": [
+     [
+      1.317712,
+      "low"
+     ]
+    ],
+    "counts": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "edges:net:PC14",
+   "what": "Firmware edges on net:PC14 match within 3.0 ms",
+   "method": "SIL",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      0.177408,
+      "low"
+     ]
+    ],
+    "model": [
+     [
+      1.318464,
+      "low"
+     ]
+    ],
+    "counts": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "probe:pit-and-pll-setup",
+   "what": "PIT_0 channel periods and control and PLL0 are the same: PIT_0.MCR, PIT_0.LDVAL0, PIT_0.LDVAL1, PIT_0.LDVAL2, PIT_0.TCTRL0, PIT_0.TCTRL1, PIT_0.TCTRL2, PLLDIG.PLL0CR, PLLDIG.PLL0SR, PLLDIG.PLL0DV",
+   "method": "GDB read, both ELFs",
+   "pass": false,
+   "detail": [
+    "captured values differ: vendor [['0x00000000', '0x02625a00', '0x01312d00', '0x00989680', '0x00000003', '0x00000003', '0x00000003', '0x00000000', '0x00000000', '0x00000000']], model [['0x00000001', '0x00009c3f', '0x00000000', '0x00000000', '0x00000003', '0x00000000', '0x00000000', '0x00000000', '0x00000000', '0x00000000']]"
+   ],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory read -s 4 -c 1 -f x 0xFFF84000",
+        "memory read -s 4 -c 1 -f x 0xFFF84100",
+        "memory read -s 4 -c 1 -f x 0xFFF84110",
+        "memory read -s 4 -c 1 -f x 0xFFF84120",
+        "memory read -s 4 -c 1 -f x 0xFFF84108",
+        "memory read -s 4 -c 1 -f x 0xFFF84118",
+        "memory read -s 4 -c 1 -f x 0xFFF84128",
+        "memory read -s 4 -c 1 -f x 0xFFFB0100",
+        "memory read -s 4 -c 1 -f x 0xFFFB0104",
+        "memory read -s 4 -c 1 -f x 0xFFFB0108"
+       ],
+       "capture_all": "0x[0-9a-f]{8}: (0x[0-9a-f]{8})"
+      },
+      "pass": true,
+      "value": [
+       "0x00000000",
+       "0x02625a00",
+       "0x01312d00",
+       "0x00989680",
+       "0x00000003",
+       "0x00000003",
+       "0x00000003",
+       "0x00000000",
+       "0x00000000",
+       "0x00000000"
+      ],
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL_Interrupt/Hello_World_PLL_Interrupt.elf\nno target \u2502 Parsing symbol table: Hello_World_PLL_Interrupt.elf                 no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_Interrupt.elf        no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_Interrupt.elf        no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_Interrupt.elf        no target                                                                       no target \u2502 [0/26] Manually indexing DWARF: Hello_World_PLL_Interrupt.elf       no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL_Interrupt/Hello_World_PLL_Interrupt.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:47605\n(lldb) memory read -s 4 -c 1 -f x 0xFFF84000\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01002bf2 Hello_World_PLL_Interrupt.elf`main at HelloWorldPLLInterrupt.c:125:10\n   122 \t\n   123 \t\n   124 \t\tfor(;;) {\t   \n-> 125 \t\t\tcounter++;\n    \t\t\t       ^\n   126 \t\t}\n   127 \t\t\n   128 \t\treturn 0;\nHello_World_PLL_Interrupt.elf \u2502 HelloWorldPLLInterrupt.c:125:10 \u2502 signal SIGTRAP0xfff84000: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFF84100\n0xfff84100: 0x02625a00\n(lldb) memory read -s 4 -c 1 -f x 0xFFF84110\n0xfff84110: 0x01312d00\n(lldb) memory read -s 4 -c 1 -f x 0xFFF84120\n0xfff84120: 0x00989680\n(lldb) memory read -s 4 -c 1 -f x 0xFFF84108\n0xfff84108: 0x00000003\n(lldb) memory read -s 4 -c 1 -f x 0xFFF84118\n0xfff84118: 0x00000003\n(lldb) memory read -s 4 -c 1 -f x 0xFFF84128\n0xfff84128: 0x00000003\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB0100\n0xfffb0100: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB0104\n0xfffb0104: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB0108\n0xfffb0108: 0x00000000\n",
+      "t_ms": 500.0
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory read -s 4 -c 1 -f x 0xFFF84000",
+        "memory read -s 4 -c 1 -f x 0xFFF84100",
+        "memory read -s 4 -c 1 -f x 0xFFF84110",
+        "memory read -s 4 -c 1 -f x 0xFFF84120",
+        "memory read -s 4 -c 1 -f x 0xFFF84108",
+        "memory read -s 4 -c 1 -f x 0xFFF84118",
+        "memory read -s 4 -c 1 -f x 0xFFF84128",
+        "memory read -s 4 -c 1 -f x 0xFFFB0100",
+        "memory read -s 4 -c 1 -f x 0xFFFB0104",
+        "memory read -s 4 -c 1 -f x 0xFFFB0108"
+       ],
+       "capture_all": "0x[0-9a-f]{8}: (0x[0-9a-f]{8})"
+      },
+      "pass": true,
+      "value": [
+       "0x00000001",
+       "0x00009c3f",
+       "0x00000000",
+       "0x00000000",
+       "0x00000003",
+       "0x00000000",
+       "0x00000000",
+       "0x00000000",
+       "0x00000000",
+       "0x00000000"
+      ],
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\n(lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_Interrupt_coder/Hello_World_PLL_Interrupt_coder.elf\nno target \u2502 Parsing symbol table: Hello_World_PLL_Interrupt_coder.elf           no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_Interrupt_coder.elf  no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_Interrupt_coder.elf  no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_Interrupt_coder.elf  no target                                                                       no target \u2502 [0/70] Manually indexing DWARF: Hello_World_PLL_Interrupt_coder.elf no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_Interrupt_coder/Hello_World_PLL_Interrupt_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:55871\n(lldb) memory read -s 4 -c 1 -f x 0xFFF84000\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003f16 Hello_World_PLL_Interrupt_coder.elf`prvIdleTask(pvParameters=<unavailable>) at tasks.c:5850:87 [opt]\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                                                                                      ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nHello_World_PLL_Interrupt_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP          warning: Hello_World_PLL_Interrupt_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHello_World_PLL_Interrupt_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP          0xfff84000: 0x00000001\n(lldb) memory read -s 4 -c 1 -f x 0xFFF84100\n0xfff84100: 0x00009c3f\n(lldb) memory read -s 4 -c 1 -f x 0xFFF84110\n0xfff84110: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFF84120\n0xfff84120: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFF84108\n0xfff84108: 0x00000003\n(lldb) memory read -s 4 -c 1 -f x 0xFFF84118\n0xfff84118: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFF84128\n0xfff84128: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB0100\n0xfffb0100: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB0104\n0xfffb0104: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB0108\n0xfffb0108: 0x00000000\n",
+      "t_ms": 500.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "probe:gdb-swi1-to-sil",
+   "what": "Setting INTC SSCIR[1].SET with the debugger raises software interrupt 1, and its handler toggles PA0 as the SIL harness samples it",
+   "method": "GDB write, SIL verify",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:PA0"
+      },
+      "pass": true,
+      "value": "high",
+      "evidence": "sample net:PA0 = high (uv 3300000)",
+      "t_ms": 1096.59344
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory write -s 1 0xFC040041 2"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\n(lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL_Interrupt/Hello_World_PLL_Interrupt.elf\nno target \u2502 Parsing symbol table: Hello_World_PLL_Interrupt.elf                 no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_Interrupt.elf        no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_Interrupt.elf        no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_Interrupt.elf        no target                                                                       no target \u2502 [0/26] Manually indexing DWARF: Hello_World_PLL_Interrupt.elf       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL_Interrupt/Hello_World_PLL_Interrupt.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:47605\nno target                                                                       (lldb) memory write -s 1 0xFC040041 2\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01002bf0 Hello_World_PLL_Interrupt.elf`main at HelloWorldPLLInterrupt.c:125:10\n   122 \t\n   123 \t\n   124 \t\tfor(;;) {\t   \n-> 125 \t\t\tcounter++;\n    \t\t\t       ^\n   126 \t\t}\n   127 \t\t\n   128 \t\treturn 0;\nHello_World_PLL_Interrupt.elf \u2502 HelloWorldPLLInterrupt.c:125:10 \u2502 signal SIGTRAP",
+      "t_ms": 1096.59344
+     },
+     {
+      "op": {
+       "op": "wait",
+       "ms": 5
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "ran to 1778.4 ms",
+      "t_ms": 1778.440192
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:PA0",
+       "expect_change": true
+      },
+      "pass": true,
+      "value": "low",
+      "evidence": "sample net:PA0 = low (uv 0)",
+      "t_ms": 1778.440192
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:PA0"
+      },
+      "pass": true,
+      "value": "high",
+      "evidence": "sample net:PA0 = high (uv 3300000)",
+      "t_ms": 1000.447744
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory write -s 1 0xFC040041 2"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_Interrupt_coder/Hello_World_PLL_Interrupt_coder.elf\nno target \u2502 Parsing symbol table: Hello_World_PLL_Interrupt_coder.elf           no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_Interrupt_coder.elf  no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_Interrupt_coder.elf  no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_Interrupt_coder.elf  no target                                                                       no target \u2502 [0/70] Manually indexing DWARF: Hello_World_PLL_Interrupt_coder.elf no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_Interrupt_coder/Hello_World_PLL_Interrupt_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:55871\n(lldb) memory write -s 1 0xFC040041 2\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003f16 Hello_World_PLL_Interrupt_coder.elf`prvIdleTask(pvParameters=<unavailable>) at tasks.c:5850:87 [opt]\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                                                                                      ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nHello_World_PLL_Interrupt_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP          warning: Hello_World_PLL_Interrupt_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHello_World_PLL_Interrupt_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP          ",
+      "t_ms": 1000.447744
+     },
+     {
+      "op": {
+       "op": "wait",
+       "ms": 5
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "ran to 1155.6 ms",
+      "t_ms": 1155.574352
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:PA0",
+       "expect_change": true
+      },
+      "pass": true,
+      "value": "low",
+      "evidence": "sample net:PA0 = low (uv 0)",
+      "t_ms": 1155.574352
+     }
+    ]
+   }
+  },
+  {
+   "id": "probe:gdb-gpio-red-to-sil",
+   "what": "Writing the SIUL2 GPDO byte of PC11 with the debugger moves net:LED_RED at the pad as the SIL harness samples it, both levels",
+   "method": "GDB write, SIL verify",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory write -s 1 0xFFFC132B 1",
+        "memory read -s 1 -c 1 -f x 0xFFFC132B"
+       ],
+       "expect": [
+        "0xfffc132b: 0x01"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL_Interrupt/Hello_World_PLL_Interrupt.elf\nno target \u2502 Parsing symbol table: Hello_World_PLL_Interrupt.elf                 no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_Interrupt.elf        no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_Interrupt.elf        no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_Interrupt.elf        no target                                                                       no target \u2502 [0/26] Manually indexing DWARF: Hello_World_PLL_Interrupt.elf       no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL_Interrupt/Hello_World_PLL_Interrupt.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:47605\n(lldb) memory write -s 1 0xFFFC132B 1\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01002bf6 Hello_World_PLL_Interrupt.elf`main at HelloWorldPLLInterrupt.c:124:2\n   121 \t    PIT_0.MCR.B.FRZ = 0; //Unfreeze timers\n   122 \t\n   123 \t\n-> 124 \t\tfor(;;) {\t   \n    \t\t^\n   125 \t\t\tcounter++;\n   126 \t\t}\n   127 \t\t\nHello_World_PLL_Interrupt.elf \u2502 HelloWorldPLLInterrupt.c:124:2 \u2502 signal SIGTRAP (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x01\n",
+      "t_ms": 2000.440192
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_RED",
+       "expect": "high"
+      },
+      "pass": true,
+      "value": "high",
+      "evidence": "sample net:LED_RED = high (uv 3300000)",
+      "t_ms": 2000.440192
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory write -s 1 0xFFFC132B 0",
+        "memory read -s 1 -c 1 -f x 0xFFFC132B"
+       ],
+       "expect": [
+        "0xfffc132b: 0x00"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) memory write -s 1 0xFFFC132B 0\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x00\n",
+      "t_ms": 2000.440192
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_RED",
+       "expect": "low"
+      },
+      "pass": true,
+      "value": "low",
+      "evidence": "sample net:LED_RED = low (uv 0)",
+      "t_ms": 2000.440192
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory write -s 1 0xFFFC132B 1",
+        "memory read -s 1 -c 1 -f x 0xFFFC132B"
+       ],
+       "expect": [
+        "0xfffc132b: 0x01"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_Interrupt_coder/Hello_World_PLL_Interrupt_coder.elf\nno target \u2502 Parsing symbol table: Hello_World_PLL_Interrupt_coder.elf           no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_Interrupt_coder.elf  no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_Interrupt_coder.elf  no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_Interrupt_coder.elf  no target                                                                       no target \u2502 [0/70] Manually indexing DWARF: Hello_World_PLL_Interrupt_coder.elf no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_Interrupt_coder/Hello_World_PLL_Interrupt_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:55871\n(lldb) memory write -s 1 0xFFFC132B 1\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x010036b4 Hello_World_PLL_Interrupt_coder.elf`dk_rt_time at dk_rt_board.c:106:22 [opt]\n   103 \t\n   104 \tuint32_t dk_rt_time(void)\n   105 \t{\n-> 106 \t    return STM_0.CNT.R;\n    \t                     ^\n   107 \t}\n   108 \t\n   109 \tuint32_t dk_rt_time_hz(void)\nHello_World_PLL_Interrupt_coder.elf \u2502 dk_rt_board.c:106:22 \u2502 signal SIGTRAP     warning: Hello_World_PLL_Interrupt_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHello_World_PLL_Interrupt_coder.elf \u2502 dk_rt_board.c:106:22 \u2502 signal SIGTRAP     (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x01\n",
+      "t_ms": 2000.574352
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_RED",
+       "expect": "high"
+      },
+      "pass": true,
+      "value": "high",
+      "evidence": "sample net:LED_RED = high (uv 3300000)",
+      "t_ms": 2000.574352
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory write -s 1 0xFFFC132B 0",
+        "memory read -s 1 -c 1 -f x 0xFFFC132B"
+       ],
+       "expect": [
+        "0xfffc132b: 0x00"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) memory write -s 1 0xFFFC132B 0\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x00\n",
+      "t_ms": 2000.574352
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_RED",
+       "expect": "low"
+      },
+      "pass": true,
+      "value": "low",
+      "evidence": "sample net:LED_RED = low (uv 0)",
+      "t_ms": 2000.574352
+     }
+    ]
+   }
+  }
+ ],
+ "can_stats": {
+  "vendor": null,
+  "model": null
+ },
+ "pass": false
+}

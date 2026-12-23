@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>basics/Hello_World_PLL_Interrupt verification · simulink_DEVKIT-MPC5744P</title>
+  <link rel="stylesheet" href="../../../style.css">
+  <style>.pass{color:#1a7f37} .fail{color:#d1242f} .plot{width:100%;max-width:900px;background:#fff}
+  pre{max-height:22em;overflow:auto}</style>
+</head>
+<body class="wide">
+<nav class="topbar">
+  <a class="brand" href="../../../index.html">simulink_DEVKIT-MPC5744P</a>
+  <a href="../../../reqs/index.html">Requirements</a>
+  <a href="../../../plans/index.html">Plans</a>
+  <a class="active" href="../../index.html">Vendor examples</a>
+</nav>
+<main>
+<h1>basics/Hello_World_PLL_Interrupt: vendor C against Path B model</h1>
+<p class="verdict fail"><strong>FAIL</strong>: 8 of 9 checks pass. Generated 2026-12-23 by <code>tools/sil_verify</code>.</p>
+<p>Three PIT_0 channels toggle the RGB LED colours in their handlers on the 160 MHz PLL0, and every fourth PIT0 period raises software interrupt 1, whose handler toggles PA0.</p>
+<table><tr><th>Side</th><th>ELF</th></tr><tr><td>vendor</td><td><code>DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL_Interrupt/Hello_World_PLL_Interrupt.elf</code></td></tr><tr><td>model</td><td><code>examples/vendor/basics/Hello_World_PLL_Interrupt_coder/Hello_World_PLL_Interrupt_coder.elf</code></td></tr></table>
+<h2>How it was verified</h2><p>Each ELF runs twice on the QEMU devkit-mpc5744p machine in lockstep. The <em>timing run</em> applies the stimulus with no debugger attached and compares firmware edges and CAN frames event for event. The <em>probe run</em> edits values one way and verifies them another way: SIL harness (<code>e200_sil.py</code>), the debugger (<code>powerpc-unknown-eabi-lldb</code> on the QEMU gdbstub) and the CAN bus (<code>cansend</code>, <code>candump</code>). Every check must pass.</p>
+<h2>Checks</h2><table><tr><th>Check</th><th>What</th><th>Method</th><th>Result</th></tr>
+<tr><td><a href="#edges:net:LED_RED">edges:net:LED_RED</a></td><td>Firmware edges on net:LED_RED match within 3.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#edges:net:LED_GREEN">edges:net:LED_GREEN</a></td><td>Firmware edges on net:LED_GREEN match within 3.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#edges:net:LED_BLUE">edges:net:LED_BLUE</a></td><td>Firmware edges on net:LED_BLUE match within 3.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#edges:net:PA0">edges:net:PA0</a></td><td>Firmware edges on net:PA0 match within 3.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#edges:net:PC10">edges:net:PC10</a></td><td>Firmware edges on net:PC10 match within 3.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#edges:net:PC14">edges:net:PC14</a></td><td>Firmware edges on net:PC14 match within 3.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#probe:pit-and-pll-setup">probe:pit-and-pll-setup</a></td><td>PIT_0 channel periods and control and PLL0 are the same: PIT_0.MCR, PIT_0.LDVAL0, PIT_0.LDVAL1, PIT_0.LDVAL2, PIT_0.TCTRL0, PIT_0.TCTRL1, PIT_0.TCTRL2, PLLDIG.PLL0CR, PLLDIG.PLL0SR, PLLDIG.PLL0DV</td><td>GDB read, both ELFs</td><td class="fail">FAIL</td></tr>
+<tr><td><a href="#probe:gdb-swi1-to-sil">probe:gdb-swi1-to-sil</a></td><td>Setting INTC SSCIR[1].SET with the debugger raises software interrupt 1, and its handler toggles PA0 as the SIL harness samples it</td><td>GDB write, SIL verify</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#probe:gdb-gpio-red-to-sil">probe:gdb-gpio-red-to-sil</a></td><td>Writing the SIUL2 GPDO byte of PC11 with the debugger moves net:LED_RED at the pad as the SIL harness samples it, both levels</td><td>GDB write, SIL verify</td><td class="pass">PASS</td></tr>
+</table>
+<h2>DFMEA</h2><table><tr><th>Item</th><th>Failure mode</th><th>Effect</th><th>Cause</th><th>Detection</th><th>Action</th></tr>
+<tr><td>probe:pit-and-pll-setup</td><td>PIT_0 channel periods and control and PLL0 are the same: PIT_0.MCR, PIT_0.LDVAL0, PIT_0.LDVAL1, PIT_0.LDVAL2, PIT_0.TCTRL0, PIT_0.TCTRL1, PIT_0.TCTRL2, PLLDIG.PLL0CR, PLLDIG.PLL0SR, PLLDIG.PLL0DV does not hold</td><td>Same LED and software interrupt behaviour in SIL, but PIT_0 channels 1 and 2 are unused and the PIT freezes in debug mode, unlike the vendor code.</td><td>The vendor runs three PIT_0 channels (LDVAL 40 M, 20 M, 10 M at 40 MHz: 1 s, 0.5 s, 0.25 s) with MCR = 0. The Path B runtime drives every rate from one 1 ms PIT0 tick (LDVAL0 0x9c3f) with MCR.FRZ = 1 and divides in software.</td><td>GDB read, both ELFs</td><td>Decide whether peripheral-level equivalence is required for this remake. If it is, model the three handlers as PIT channel interrupt blocks (one per channel) instead of rate groups and clear FRZ, then regenerate and re-run; if not, drop the PIT registers from this check and record the decision.</td></tr>
+</table>
+<h2>Stimulus (timing run, 4500 ms, tolerance 3.0 ms, settle 5.0 ms)</h2><p>No input is read; the stimulus is empty. The software interrupt is also raised by the debugger in the probe run.</p><table><tr><th>t (ms)</th><th>Action</th></tr>
+</table>
+<h2>Timing run</h2>
+<h3 id="edges:net:LED_RED">edges:net:LED_RED: PASS</h3><p>4 vendor and 4 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:LED_RED edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 252.3,25 252.3,25 434.5,25 434.5,5 616.7,5 616.7,25 798.9,25 798.9,5 890,5"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 252.6,60 252.6,60 434.8,60 434.8,40 617.0,40 617.0,60 799.2,60 799.2,40 890,40"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">900 ms</text><text x="398" y="88" font-size="10">1800 ms</text><text x="562" y="88" font-size="10">2700 ms</text><text x="726" y="88" font-size="10">3600 ms</text><text x="890" y="88" font-size="10">4500 ms</text></svg>
+<h3 id="edges:net:LED_GREEN">edges:net:LED_GREEN: PASS</h3><p>8 vendor and 8 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:LED_GREEN edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 161.1,25 161.1,25 252.3,25 252.3,5 343.4,5 343.4,25 434.5,25 434.5,5 525.6,5 525.6,25 616.7,25 616.7,5 707.8,5 707.8,25 798.9,25 798.9,5 890,5"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 161.4,60 161.4,60 252.5,60 252.5,40 343.6,40 343.6,60 434.8,60 434.8,40 525.9,40 525.9,60 617.0,60 617.0,40 708.1,40 708.1,60 799.2,60 799.2,40 890,40"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">900 ms</text><text x="398" y="88" font-size="10">1800 ms</text><text x="562" y="88" font-size="10">2700 ms</text><text x="726" y="88" font-size="10">3600 ms</text><text x="890" y="88" font-size="10">4500 ms</text></svg>
+<h3 id="edges:net:LED_BLUE">edges:net:LED_BLUE: PASS</h3><p>17 vendor and 17 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:LED_BLUE edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 115.6,25 115.6,25 161.1,25 161.1,5 206.7,5 206.7,25 252.3,25 252.3,5 297.8,5 297.8,25 343.4,25 343.4,5 388.9,5 388.9,25 434.5,25 434.5,5 480.0,5 480.0,25 525.6,25 525.6,5 571.1,5 571.1,25 616.7,25 616.7,5 662.3,5 662.3,25 707.8,25 707.8,5 753.4,5 753.4,25 798.9,25 798.9,5 844.5,5 844.5,25 890,25"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 115.8,60 115.8,60 161.4,60 161.4,40 207.0,40 207.0,60 252.5,60 252.5,40 298.1,40 298.1,60 343.6,60 343.6,40 389.2,40 389.2,60 434.7,60 434.7,40 480.3,40 480.3,60 525.8,60 525.8,40 571.4,40 571.4,60 617.0,60 617.0,40 662.5,40 662.5,60 708.1,60 708.1,40 753.6,40 753.6,60 799.2,60 799.2,40 844.7,40 844.7,60 890,60"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">900 ms</text><text x="398" y="88" font-size="10">1800 ms</text><text x="562" y="88" font-size="10">2700 ms</text><text x="726" y="88" font-size="10">3600 ms</text><text x="890" y="88" font-size="10">4500 ms</text></svg>
+<h3 id="edges:net:PA0">edges:net:PA0: PASS</h3><p>1 vendor and 1 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:PA0 edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 798.9,25 798.9,25 890,25"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 799.3,60 799.3,60 890,60"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">900 ms</text><text x="398" y="88" font-size="10">1800 ms</text><text x="562" y="88" font-size="10">2700 ms</text><text x="726" y="88" font-size="10">3600 ms</text><text x="890" y="88" font-size="10">4500 ms</text></svg>
+<h3 id="edges:net:PC10">edges:net:PC10: PASS</h3><p>1 vendor and 1 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:PC10 edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 70.0,25 70.0,25 890,25"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 70.2,60 70.2,60 890,60"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">900 ms</text><text x="398" y="88" font-size="10">1800 ms</text><text x="562" y="88" font-size="10">2700 ms</text><text x="726" y="88" font-size="10">3600 ms</text><text x="890" y="88" font-size="10">4500 ms</text></svg>
+<h3 id="edges:net:PC14">edges:net:PC14: PASS</h3><p>1 vendor and 1 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:PC14 edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 70.0,25 70.0,25 890,25"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 70.2,60 70.2,60 890,60"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">900 ms</text><text x="398" y="88" font-size="10">1800 ms</text><text x="562" y="88" font-size="10">2700 ms</text><text x="726" y="88" font-size="10">3600 ms</text><text x="890" y="88" font-size="10">4500 ms</text></svg>
+<h2>Probe run</h2>
+<h3 id="probe:pit-and-pll-setup">probe:pit-and-pll-setup: FAIL</h3><p>PIT_0 channel periods and control and PLL0 are the same: PIT_0.MCR, PIT_0.LDVAL0, PIT_0.LDVAL1, PIT_0.LDVAL2, PIT_0.TCTRL0, PIT_0.TCTRL1, PIT_0.TCTRL2, PLLDIG.PLL0CR, PLLDIG.PLL0SR, PLLDIG.PLL0DV <em>(GDB read, both ELFs)</em></p><p class='fail'>captured values differ: vendor [[&#x27;0x00000000&#x27;, &#x27;0x02625a00&#x27;, &#x27;0x01312d00&#x27;, &#x27;0x00989680&#x27;, &#x27;0x00000003&#x27;, &#x27;0x00000003&#x27;, &#x27;0x00000003&#x27;, &#x27;0x00000000&#x27;, &#x27;0x00000000&#x27;, &#x27;0x00000000&#x27;]], model [[&#x27;0x00000001&#x27;, &#x27;0x00009c3f&#x27;, &#x27;0x00000000&#x27;, &#x27;0x00000000&#x27;, &#x27;0x00000003&#x27;, &#x27;0x00000000&#x27;, &#x27;0x00000000&#x27;, &#x27;0x00000000&#x27;, &#x27;0x00000000&#x27;, &#x27;0x00000000&#x27;]]</p>
+<details><summary>vendor transcript</summary>
+<p><code>lldb</code> at 500.0 ms: PASS, captured <code>[&#x27;0x00000000&#x27;, &#x27;0x02625a00&#x27;, &#x27;0x01312d00&#x27;, &#x27;0x00989680&#x27;, &#x27;0x00000003&#x27;, &#x27;0x00000003&#x27;, &#x27;0x00000003&#x27;, &#x27;0x00000000&#x27;, &#x27;0x00000000&#x27;, &#x27;0x00000000&#x27;]</code></p><pre>Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x01002bf2 Hello_World_PLL_Interrupt.elf`main at HelloWorldPLLInterrupt.c:125:10
+   122 	
+   123 	
+   124 		for(;;) {	   
+-&gt; 125 			counter++;
+    			       ^
+   126 		}
+   127 		
+   128 		return 0;
+Hello_World_PLL_Interrupt.elf │ HelloWorldPLLInterrupt.c:125:10 │ signal SIGTRAP0xfff84000: 0x00000000
+(lldb) memory read -s 4 -c 1 -f x 0xFFF84100
+0xfff84100: 0x02625a00
+(lldb) memory read -s 4 -c 1 -f x 0xFFF84110
+0xfff84110: 0x01312d00
+(lldb) memory read -s 4 -c 1 -f x 0xFFF84120
+0xfff84120: 0x00989680
+(lldb) memory read -s 4 -c 1 -f x 0xFFF84108
+0xfff84108: 0x00000003
+(lldb) memory read -s 4 -c 1 -f x 0xFFF84118
+0xfff84118: 0x00000003
+(lldb) memory read -s 4 -c 1 -f x 0xFFF84128
+0xfff84128: 0x00000003
+(lldb) memory read -s 4 -c 1 -f x 0xFFFB0100
+0xfffb0100: 0x00000000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFB0104
+0xfffb0104: 0x00000000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFB0108
+0xfffb0108: 0x00000000</pre>
+</details>
+<details><summary>model transcript</summary>
+<p><code>lldb</code> at 500.0 ms: PASS, captured <code>[&#x27;0x00000001&#x27;, &#x27;0x00009c3f&#x27;, &#x27;0x00000000&#x27;, &#x27;0x00000000&#x27;, &#x27;0x00000003&#x27;, &#x27;0x00000000&#x27;, &#x27;0x00000000&#x27;, &#x27;0x00000000&#x27;, &#x27;0x00000000&#x27;, &#x27;0x00000000&#x27;]</code></p><pre>* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x01003f16 Hello_World_PLL_Interrupt_coder.elf`prvIdleTask(pvParameters=&lt;unavailable&gt;) at tasks.c:5850:87 [opt]
+   5847	             * the ready list at the idle priority contains one more task than the
+   5848	             * number of idle tasks, which is equal to the configured numbers of cores
+   5849	             * then a task other than the idle task is ready to execute. */
+-&gt; 5850	            if( listCURRENT_LIST_LENGTH( &amp;( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) &gt; ( UBaseType_t ) configNUMBER_OF_CORES )
+    	                                                                                      ^
+   5851	            {
+   5852	                taskYIELD();
+   5853	            }
+Hello_World_PLL_Interrupt_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP          warning: Hello_World_PLL_Interrupt_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available
+Hello_World_PLL_Interrupt_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP          0xfff84000: 0x00000001
+(lldb) memory read -s 4 -c 1 -f x 0xFFF84100
+0xfff84100: 0x00009c3f
+(lldb) memory read -s 4 -c 1 -f x 0xFFF84110
+0xfff84110: 0x00000000
+(lldb) memory read -s 4 -c 1 -f x 0xFFF84120
+0xfff84120: 0x00000000
+(lldb) memory read -s 4 -c 1 -f x 0xFFF84108
+0xfff84108: 0x00000003
+(lldb) memory read -s 4 -c 1 -f x 0xFFF84118
+0xfff84118: 0x00000000
+(lldb) memory read -s 4 -c 1 -f x 0xFFF84128
+0xfff84128: 0x00000000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFB0100
+0xfffb0100: 0x00000000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFB0104
+0xfffb0104: 0x00000000
+(lldb) memory read -s 4 -c 1 -f x 0xFFFB0108
+0xfffb0108: 0x00000000</pre>
+</details>
+<h3 id="probe:gdb-swi1-to-sil">probe:gdb-swi1-to-sil: PASS</h3><p>Setting INTC SSCIR[1].SET with the debugger raises software interrupt 1, and its handler toggles PA0 as the SIL harness samples it <em>(GDB write, SIL verify)</em></p>
+<details><summary>vendor transcript</summary>
+<p><code>sample</code> at 1096.6 ms: PASS, captured <code>high</code></p><pre>sample net:PA0 = high (uv 3300000)</pre>
+<p><code>lldb</code> at 1096.6 ms: PASS</p><pre>(lldb) settings set target.process.disable-memory-cache true
+(lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL_Interrupt/Hello_World_PLL_Interrupt.elf
+no target │ Parsing symbol table: Hello_World_PLL_Interrupt.elf                 no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:47605
+no target                                                                       (lldb) memory write -s 1 0xFC040041 2
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x01002bf0 Hello_World_PLL_Interrupt.elf`main at HelloWorldPLLInterrupt.c:125:10
+   122 	
+   123 	
+   124 		for(;;) {	   
+-&gt; 125 			counter++;
+    			       ^
+   126 		}
+   127 		
+   128 		return 0;
+Hello_World_PLL_Interrupt.elf │ HelloWorldPLLInterrupt.c:125:10 │ signal SIGTRAP</pre>
+<p><code>wait</code> at 1778.4 ms: PASS</p><pre>ran to 1778.4 ms</pre>
+<p><code>sample</code> at 1778.4 ms: PASS, captured <code>low</code></p><pre>sample net:PA0 = low (uv 0)</pre>
+</details>
+<details><summary>model transcript</summary>
+<p><code>sample</code> at 1000.4 ms: PASS, captured <code>high</code></p><pre>sample net:PA0 = high (uv 3300000)</pre>
+<p><code>lldb</code> at 1000.4 ms: PASS</p><pre>(lldb) settings set target.process.disable-memory-cache true
+no target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_Interrupt_coder/Hello_W ...
+no target │ Parsing symbol table: Hello_World_PLL_Interrupt_coder.elf           no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:55871
+(lldb) memory write -s 1 0xFC040041 2
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x01003f16 Hello_World_PLL_Interrupt_coder.elf`prvIdleTask(pvParameters=&lt;unavailable&gt;) at tasks.c:5850:87 [opt]
+   5847	             * the ready list at the idle priority contains one more task than the
+   5848	             * number of idle tasks, which is equal to the configured numbers of cores
+   5849	             * then a task other than the idle task is ready to execute. */
+-&gt; 5850	            if( listCURRENT_LIST_LENGTH( &amp;( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) &gt; ( UBaseType_t ) configNUMBER_OF_CORES )
+    	                                                                                      ^
+   5851	            {
+   5852	                taskYIELD();
+   5853	            }
+Hello_World_PLL_Interrupt_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP          warning: Hello_World_PLL_Interrupt_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available
+Hello_World_PLL_Interrupt_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP          </pre>
+<p><code>wait</code> at 1155.6 ms: PASS</p><pre>ran to 1155.6 ms</pre>
+<p><code>sample</code> at 1155.6 ms: PASS, captured <code>low</code></p><pre>sample net:PA0 = low (uv 0)</pre>
+</details>
+<h3 id="probe:gdb-gpio-red-to-sil">probe:gdb-gpio-red-to-sil: PASS</h3><p>Writing the SIUL2 GPDO byte of PC11 with the debugger moves net:LED_RED at the pad as the SIL harness samples it, both levels <em>(GDB write, SIL verify)</em></p>
+<details><summary>vendor transcript</summary>
+<p><code>lldb</code> at 2000.4 ms: PASS</p><pre>(lldb) settings set target.process.disable-memory-cache true
+no target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL_Interrupt/Hello_World_PLL_Interrupt.elf
+no target │ Parsing symbol table: Hello_World_PLL_Interrupt.elf                 no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:47605
+(lldb) memory write -s 1 0xFFFC132B 1
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x01002bf6 Hello_World_PLL_Interrupt.elf`main at HelloWorldPLLInterrupt.c:124:2
+   121 	    PIT_0.MCR.B.FRZ = 0; //Unfreeze timers
+   122 	
+   123 	
+-&gt; 124 		for(;;) {	   
+    		^
+   125 			counter++;
+   126 		}
+   127 		
+Hello_World_PLL_Interrupt.elf │ HelloWorldPLLInterrupt.c:124:2 │ signal SIGTRAP (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B
+0xfffc132b: 0x01</pre>
+<p><code>sample</code> at 2000.4 ms: PASS, captured <code>high</code></p><pre>sample net:LED_RED = high (uv 3300000)</pre>
+<p><code>lldb</code> at 2000.4 ms: PASS</p><pre>(lldb) memory write -s 1 0xFFFC132B 0
+(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B
+0xfffc132b: 0x00</pre>
+<p><code>sample</code> at 2000.4 ms: PASS, captured <code>low</code></p><pre>sample net:LED_RED = low (uv 0)</pre>
+</details>
+<details><summary>model transcript</summary>
+<p><code>lldb</code> at 2000.6 ms: PASS</p><pre>(lldb) settings set target.process.disable-memory-cache true
+no target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_Interrupt_coder/Hello_W ...
+no target │ Parsing symbol table: Hello_World_PLL_Interrupt_coder.elf           no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:55871
+(lldb) memory write -s 1 0xFFFC132B 1
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x010036b4 Hello_World_PLL_Interrupt_coder.elf`dk_rt_time at dk_rt_board.c:106:22 [opt]
+   103 	
+   104 	uint32_t dk_rt_time(void)
+   105 	{
+-&gt; 106 	    return STM_0.CNT.R;
+    	                     ^
+   107 	}
+   108 	
+   109 	uint32_t dk_rt_time_hz(void)
+Hello_World_PLL_Interrupt_coder.elf │ dk_rt_board.c:106:22 │ signal SIGTRAP     warning: Hello_World_PLL_Interrupt_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available
+Hello_World_PLL_Interrupt_coder.elf │ dk_rt_board.c:106:22 │ signal SIGTRAP     (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B
+0xfffc132b: 0x01</pre>
+<p><code>sample</code> at 2000.6 ms: PASS, captured <code>high</code></p><pre>sample net:LED_RED = high (uv 3300000)</pre>
+<p><code>lldb</code> at 2000.6 ms: PASS</p><pre>(lldb) memory write -s 1 0xFFFC132B 0
+(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B
+0xfffc132b: 0x00</pre>
+<p><code>sample</code> at 2000.6 ms: PASS, captured <code>low</code></p><pre>sample net:LED_RED = low (uv 0)</pre>
+</details>
+<h2>Not verifiable in SIL</h2><table><tr><th>Item</th><th>Reason</th></tr><tr><td>XCP measurement and calibration</td><td>Neither the vendor C ELF nor the model ELF contains an XCP slave, and the model A2L has no CHARACTERISTIC (plan decision 13).</td></tr></table>
+<h2>Artifacts</h2><p><a href='results.json'>results.json</a> (every check with its evidence).</p>
+</main>
+</body>
+</html>
