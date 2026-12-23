@@ -10,6 +10,7 @@
 #include "dk_hal.h"
 #include "dk_hal_host.h"
 #include "dk_xcp.h"
+#include "dk_echo.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -80,6 +81,25 @@ int main(int argc, char **argv)
     dk_xcp_event(DK_XCP_CAN, 0U);                                                 /* no DAQ running: no-op */
     dk_xcp_reset();
     CHECK(dk_xcp_connected(DK_XCP_CAN) == 0U);
+    {   /* HW-07-2 echo cancel: a full echo is dropped, a partial match is passed on unchanged */
+        static dk_echo_t e;
+        const uint8_t tx[4] = { 0x08U, 0x00U, 0x00U, 0x00U };
+        const uint8_t echo_cmd[6] = { 0x08U, 0x00U, 0x00U, 0x00U, 0xFFU, 0x00U };
+        const uint8_t part[3] = { 0x08U, 0x00U, 0x02U };
+        uint8_t out[16];
+        uint16_t m;
+        dk_echo_reset(&e);
+        dk_echo_sent(&e, tx, 4U);
+        m = dk_echo_filter(&e, echo_cmd, 2U, out);          /* echo split over two reads */
+        CHECK(m == 0U && e.held == 2U);
+        m = dk_echo_filter(&e, &echo_cmd[2], 4U, out);       /* rest of echo, then a command */
+        CHECK(m == 2U && out[0] == 0xFFU && out[1] == 0x00U && e.len == 0U);
+        dk_echo_sent(&e, tx, 4U);
+        m = dk_echo_filter(&e, part, 3U, out);              /* no echo on the link: nothing lost */
+        CHECK(m == 3U && memcmp(out, part, 3U) == 0 && e.len == 0U);
+        m = dk_echo_filter(&e, part, 3U, out);              /* nothing queued: passes through */
+        CHECK(m == 3U);
+    }
     printf("%s (%d failures)\n", fails ? "FAILED" : "PASSED", fails);
     return fails ? 1 : 0;
 }
