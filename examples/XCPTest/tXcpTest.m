@@ -112,7 +112,9 @@ classdef tXcpTest < matlab.unittest.TestCase
             % XT-TC-08
             can = [tc.MODEL '/XcpCan'];
             tc.verifyEqual(get_param(can, 'module'), 'FlexCAN_0');
-            tc.verifyEqual(get_param(can, 'bitrate'), '500 kbit/s');
+            cfg = [tc.MODEL '/FlexCanConfig'];
+            tc.verifyEqual(get_param(cfg, 'module'), 'FlexCAN_0 (PB0 TX, PB1 RX)');
+            tc.verifyEqual(get_param(cfg, 'bitrate'), '500 kbit/s');
             tc.verifyEqual(str2double(get_param(can, 'cro_id')), hex2dec('6E0'));
             tc.verifyEqual(str2double(get_param(can, 'dto_id')), hex2dec('6E1'));
             uart = [tc.MODEL '/XcpUart'];
