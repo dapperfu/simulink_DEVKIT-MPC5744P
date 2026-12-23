@@ -57,10 +57,49 @@ def shown(path: str) -> str:
     return path
 
 
+def svg_daq(va: list[dict[str, Any]], vm: list[dict[str, Any]]) -> str:
+    """XCP DAQ samples of both ELFs on one machine-time axis: one row per signal, vendor blue
+    above model red; numbers wider than one bit are scaled to the row."""
+    names = sorted({k for smp in va + vm for k in smp if k != "t_ms"})
+    ts = [smp["t_ms"] for smp in va + vm]
+    if not names or not ts:
+        return ""
+    t0, t1 = min(ts), max(ts)
+    w, pad, row = 900, 110, 34
+    h = row * len(names) + 20
+
+    def x(t: float) -> float:
+        return pad + (w - pad - 10) * (t - t0) / max(t1 - t0, 1)
+
+    out = [f'<svg viewBox="0 0 {w} {h}" class="plot" role="img" aria-label="XCP DAQ samples">']
+    for i, n in enumerate(names):
+        top = i * row + 4
+        vals = [smp[n] for smp in va + vm if n in smp]
+        span = max(max(vals) - min(vals), 1)
+        lo = min(vals)
+        out.append(f'<text x="2" y="{top + 18}" font-size="11">{E(n)}</text>')
+        for samples, colour, off in ((va, "#1f6feb", 0), (vm, "#d1242f", 3)):
+            pts = " ".join(f"{x(smp['t_ms']):.1f},{top + off + 24 - 20 * (smp[n] - lo) / span:.1f}"
+                           for smp in samples if n in smp)
+            out.append(f'<polyline fill="none" stroke="{colour}" stroke-width="1.2" points="{pts}"/>')
+    out.append(f'<text x="{pad}" y="{h - 2}" font-size="10">{t0:.0f} ms</text>'
+               f'<text x="{w - 60}" y="{h - 2}" font-size="10">{t1:.0f} ms</text></svg>')
+    return "".join(out)
+
+
 def snippet(text: str, lines: int = 14) -> str:
     """The first lines of a log as a pre block."""
     body = "\n".join(text.splitlines()[:lines])
     return f"<pre>{E(body)}</pre>"
+
+
+def daq_clip(o: dict[str, Any]) -> str:
+    """The evidence of an op; a DAQ capture as its first and last samples, one per line."""
+    if o["op"]["op"] != "xcp_daq":
+        return str(o["evidence"])
+    smp = json.loads(o["evidence"])["samples"]
+    rows = smp[:5] + ([{"...": f"{len(smp) - 10} more"}] if len(smp) > 10 else []) + smp[-5:]
+    return "\n".join(json.dumps(r) for r in rows)
 
 
 def lldb_clip(text: str, keep: int = 30) -> str:
@@ -174,13 +213,19 @@ def render(res: dict[str, Any], run: Path, out: Path) -> str:
         parts.append(f'<h3 id="{E(c["id"])}">{E(c["id"])}: {"PASS" if c["pass"] else "FAIL"}</h3>'
                      f"<p>{E(c['what'])} <em>({E(c['method'])})</em></p>"
                      + "".join(f"<p class='fail'>{E(str(d))}</p>" for d in c["detail"]))
+        da = [o for o in c["evidence"]["vendor"] if o["op"]["op"] == "xcp_daq"]
+        dm = [o for o in c["evidence"]["model"] if o["op"]["op"] == "xcp_daq"]
+        for k, (oa, ob) in enumerate(zip(da, dm)):
+            sa, sm = json.loads(oa["evidence"])["samples"], json.loads(ob["evidence"])["samples"]
+            parts.append(f"<p>XCP DAQ capture {k + 1}: {len(sa)} vendor and {len(sm)} model samples "
+                         "(vendor blue, model red).</p>" + svg_daq(sa, sm))
         for side in ("vendor", "model"):
             parts.append(f"<details><summary>{side} transcript</summary>")
             for o in c["evidence"][side]:
                 mark = "PASS" if o["pass"] else "FAIL"
                 parts.append(f"<p><code>{E(o['op']['op'])}</code> at {o['t_ms']:.1f} ms: {mark}"
                              + (f", captured <code>{E(str(o['value']))}</code>" if o["value"] is not None else "")
-                             + f"</p><pre>{E(lldb_clip(o['evidence']))}</pre>")
+                             + f"</p><pre>{E(lldb_clip(daq_clip(o)))}</pre>")
             parts.append("</details>")
 
     nv = spec.get("not_verifiable", [])
@@ -196,7 +241,7 @@ def render(res: dict[str, Any], run: Path, out: Path) -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{E(res['example'])} verification · simulink_DEVKIT-MPC5744P</title>
-  <link rel="stylesheet" href="../../../style.css">
+  <link rel="stylesheet" href="{"../" * (res['example'].count("/") + 2)}style.css">
   <style>.pass{{color:#1a7f37}} .fail{{color:#d1242f}} .plot{{width:100%;max-width:900px;background:#fff}}
   pre{{max-height:22em;overflow:auto}}</style>
 </head>
