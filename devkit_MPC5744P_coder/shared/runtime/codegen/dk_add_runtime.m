@@ -7,10 +7,13 @@ function dk_add_runtime(buildInfo)
 % Assumptions: GNU make is on the PATH. Path A records the runtime and memory
 %   in its rtwoptions DkRuntime/DkMemory; Path B in the configuration set
 %   description as runtime=<x> and memory=<y> (targetConfig).
-% Constraints: Builds the EWL C library once into build/e200_ewl2. Not run in
-%   the authoring environment: Embedded Coder is not installed.
+% Constraints: Builds the EWL C library once into build/e200_ewl2.
 % Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
 [runtime, memory] = selection(buildInfo.ModelName);
+% GRT adds its classic rt_main.c; ert_main.c from dk_file_process.tlc is the
+% only main on this target.
+mainNames = arrayfun(@(s) s.FileName, buildInfo.Src.Files, 'UniformOutput', false);
+removeSourceFiles(buildInfo, mainNames(strcmp(mainNames, 'rt_main.c')));
 mk = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'runtime.mk');
 make(mk, 'ewl', '');
 vars = make(mk, 'print', sprintf('DK_RUNTIME=%s DK_MEMORY=%s', runtime, memory));
