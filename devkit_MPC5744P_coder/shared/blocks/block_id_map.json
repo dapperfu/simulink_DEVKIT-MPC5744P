@@ -127,6 +127,18 @@
       "name": "lin_master",
       "tlc": "devkit_MPC5744P_tlc/LINFlexD LIN Master",
       "coder": "devkit_MPC5744P_coder/LINFlexD LIN Master"
+    },
+    {
+      "id": "DK-0019",
+      "name": "spi_transfer",
+      "tlc": "devkit_MPC5744P_tlc/DSPI Transfer",
+      "coder": "devkit_MPC5744P_coder/DSPI Transfer"
+    },
+    {
+      "id": "DK-0020",
+      "name": "sent_receive",
+      "tlc": "devkit_MPC5744P_tlc/SENT Receive",
+      "coder": "devkit_MPC5744P_coder/SENT Receive"
     }
   ]
 }

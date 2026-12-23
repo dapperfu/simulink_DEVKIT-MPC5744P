@@ -44,6 +44,9 @@ static uint32_t g_stm;
 static uint8_t g_tsens_on;
 static uint32_t g_swt_timeout;
 static uint8_t g_rgm_on;
+static uint8_t g_sent_on[DK_SENT_CHANNELS];
+static uint8_t g_sent_nib[DK_SENT_CHANNELS][6];
+static uint32_t g_spi_baud[DK_SPI_MODULES];
 static uint8_t g_lin_on[DK_UART_INSTANCES];
 static uint8_t g_etm_on[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 static uint32_t g_etm_period[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
@@ -174,6 +177,9 @@ void dk_host_reset(void)
     g_tsens_on = 0U;
     g_swt_timeout = 0U;
     g_rgm_on = 0U;
+    memset(g_sent_on, 0, sizeof(g_sent_on));
+    memset(g_sent_nib, 0, sizeof(g_sent_nib));
+    memset(g_spi_baud, 0, sizeof(g_spi_baud));
     memset(g_lin_on, 0, sizeof(g_lin_on));
     memset(g_etm_on, 0, sizeof(g_etm_on));
     memset(g_etm_period, 0, sizeof(g_etm_period));
@@ -722,4 +728,83 @@ dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, co
     hex(resp, 8U, val, sizeof(val));
     trace("r", key, val);
     return DK_OK;
+}
+
+/*
+ * Purpose: Host model of a DSPI transfer.
+ * Rationale: The bytes sent are traced as w:spi.<m>.<cs>; the bytes received come from stimulus
+ *            spi.<m>.<cs> (hex), and missing bytes read 0xFF, as from an undriven MISO line (DP-011).
+ * Reference: Req: HW-08, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+dk_status_t dk_spi_init(uint8_t module, uint8_t cs, uint32_t baud)
+{
+    if ((module >= DK_SPI_MODULES) || (cs >= DK_SPI_CS) || (baud < 1000U) || (baud > 10000000U)) { return DK_E_PARAM; }
+    if ((g_spi_baud[module] != 0U) && (g_spi_baud[module] != baud)) { return DK_E_BUSY; }
+    g_spi_baud[module] = baud;
+    return DK_OK;
+}
+
+dk_status_t dk_spi_xfer(uint8_t module, uint8_t cs, const uint8_t tx[8], uint8_t len, uint8_t rx[8])
+{
+    char key[KEY_LEN];
+    char val[24];
+    dk_status_t f;
+    const char *v;
+    uint16_t n = 0U;
+    uint8_t i;
+    if ((module >= DK_SPI_MODULES) || (cs >= DK_SPI_CS) || (tx == NULL) || (rx == NULL) || (len > 8U)) { return DK_E_PARAM; }
+    if (g_spi_baud[module] == 0U) { return DK_E_DEVICE; }
+    (void)snprintf(key, sizeof(key), "spi.%u.%u", (unsigned)module, (unsigned)cs);
+    v = take(key, &f);
+    if (f != DK_OK) { return f; }
+    hex(tx, len, val, sizeof(val));
+    trace("w", key, val);
+    if (v != NULL) { n = unhex(v, rx, len); }
+    for (i = (uint8_t)n; i < 8U; i++) { rx[i] = (i < len) ? 0xFFU : 0U; }
+    return DK_OK;
+}
+
+/*
+ * Purpose: Host model of a SENT fast-channel receiver.
+ * Rationale: Stimulus sent.<ch> is six hex digits, one per nibble, at the step a frame arrives
+ *            (exact k, like a one-shot event); other steps hold the last frame with fresh = 0. A CRC
+ *            error is injected with fault.sent.<ch> (DP-011).
+ * Reference: Req: HW-09, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+dk_status_t dk_sent_init(uint8_t channel)
+{
+    if (channel >= DK_SENT_CHANNELS) { return DK_E_PARAM; }
+    g_sent_on[channel] = 1U;
+    memset(g_sent_nib[channel], 0, 6U);
+    return DK_OK;
+}
+
+dk_status_t dk_sent_read(uint8_t channel, uint8_t nibbles[6], uint8_t *fresh)
+{
+    char key[KEY_LEN];
+    char val[8];
+    dk_status_t f;
+    const char *v;
+    ctr_t *c;
+    uint8_t i;
+    if ((channel >= DK_SENT_CHANNELS) || (nibbles == NULL) || (fresh == NULL)) { return DK_E_PARAM; }
+    if (g_sent_on[channel] == 0U) { return DK_E_DEVICE; }
+    (void)snprintf(key, sizeof(key), "sent.%u", (unsigned)channel);
+    load();
+    c = counter(key);
+    v = (c == NULL) ? NULL : lookup_exact(key, c->count);
+    (void)take(key, &f);
+    *fresh = 0U;
+    if (f == DK_OK && v != NULL && strlen(v) >= 6U) {
+        for (i = 0U; i < 6U; i++) {
+            char h[2] = { v[i], '\0' };
+            g_sent_nib[channel][i] = (uint8_t)(strtoul(h, NULL, 16) & 0xFUL);
+            val[i] = v[i];
+        }
+        val[6] = '\0';
+        *fresh = 1U;
+        trace("r", key, val);
+    }
+    memcpy(nibbles, g_sent_nib[channel], 6U);
+    return f;
 }

@@ -57,6 +57,11 @@ void dk_blk_can_status_step(uint8_t module, uint8_t *tx_err, uint8_t *rx_err, ui
 uint8_t dk_blk_lin_master_init(uint8_t instance, uint32_t baud, uint8_t frame_id, uint8_t publish);
 void dk_blk_lin_master_step(uint8_t instance, uint32_t baud, uint8_t frame_id, uint8_t publish,
                             const uint8_t data[8], uint8_t response[8], uint8_t *status);
+uint8_t dk_blk_spi_transfer_init(uint8_t module, uint8_t cs, uint32_t baud);
+void dk_blk_spi_transfer_step(uint8_t module, uint8_t cs, uint32_t baud, const uint8_t tx[8], uint8_t len,
+                              uint8_t rx[8], uint8_t *status);
+uint8_t dk_blk_sent_receive_init(uint8_t channel);
+void dk_blk_sent_receive_step(uint8_t channel, uint8_t nibbles[6], uint8_t *fresh, uint8_t *status);
 uint8_t dk_blk_adc_injected_init(uint8_t module, uint8_t channel);
 void dk_blk_adc_injected_step(uint8_t module, uint8_t channel, uint8_t trigger, uint16_t *value, uint8_t *fresh, uint8_t *status);
 
