@@ -803,153 +803,14 @@
       "hw_row": "HW-01",
       "params": [
         {
-          "name": "pad",
-          "type": "uint16",
-          "default": 92,
-          "min": 0,
-          "max": 143,
-          "unit": "pad index",
-          "label": "Pad (SIUL2 MSCR)",
-          "options_ref": "pads"
-        },
-        {
           "name": "eirq",
           "type": "uint8",
           "default": 30,
           "min": 0,
           "max": 31,
           "unit": "EIRQ line",
-          "label": "EIRQ line",
-          "options": [
-            {
-              "value": 0,
-              "label": "EIRQ[0]"
-            },
-            {
-              "value": 1,
-              "label": "EIRQ[1]"
-            },
-            {
-              "value": 2,
-              "label": "EIRQ[2]"
-            },
-            {
-              "value": 3,
-              "label": "EIRQ[3]"
-            },
-            {
-              "value": 4,
-              "label": "EIRQ[4]"
-            },
-            {
-              "value": 5,
-              "label": "EIRQ[5]"
-            },
-            {
-              "value": 6,
-              "label": "EIRQ[6]"
-            },
-            {
-              "value": 7,
-              "label": "EIRQ[7]"
-            },
-            {
-              "value": 8,
-              "label": "EIRQ[8]"
-            },
-            {
-              "value": 9,
-              "label": "EIRQ[9]"
-            },
-            {
-              "value": 10,
-              "label": "EIRQ[10]"
-            },
-            {
-              "value": 11,
-              "label": "EIRQ[11]"
-            },
-            {
-              "value": 12,
-              "label": "EIRQ[12]"
-            },
-            {
-              "value": 13,
-              "label": "EIRQ[13]"
-            },
-            {
-              "value": 14,
-              "label": "EIRQ[14]"
-            },
-            {
-              "value": 15,
-              "label": "EIRQ[15]"
-            },
-            {
-              "value": 16,
-              "label": "EIRQ[16]"
-            },
-            {
-              "value": 17,
-              "label": "EIRQ[17]"
-            },
-            {
-              "value": 18,
-              "label": "EIRQ[18]"
-            },
-            {
-              "value": 19,
-              "label": "EIRQ[19]"
-            },
-            {
-              "value": 20,
-              "label": "EIRQ[20]"
-            },
-            {
-              "value": 21,
-              "label": "EIRQ[21]"
-            },
-            {
-              "value": 22,
-              "label": "EIRQ[22]"
-            },
-            {
-              "value": 23,
-              "label": "EIRQ[23]"
-            },
-            {
-              "value": 24,
-              "label": "EIRQ[24]"
-            },
-            {
-              "value": 25,
-              "label": "EIRQ[25]"
-            },
-            {
-              "value": 26,
-              "label": "EIRQ[26]"
-            },
-            {
-              "value": 27,
-              "label": "EIRQ[27]"
-            },
-            {
-              "value": 28,
-              "label": "EIRQ[28]"
-            },
-            {
-              "value": 29,
-              "label": "EIRQ[29]"
-            },
-            {
-              "value": 30,
-              "label": "EIRQ[30]"
-            },
-            {
-              "value": 31,
-              "label": "EIRQ[31]"
-            }
-          ]
+          "label": "Input pin",
+          "options_ref": "eirq_pins"
         },
         {
           "name": "edge",
@@ -973,6 +834,29 @@
               "label": "Both"
             }
           ]
+        },
+        {
+          "name": "pull",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 2,
+          "unit": "",
+          "label": "Pad pull",
+          "options": [
+            {
+              "value": 0,
+              "label": "None"
+            },
+            {
+              "value": 1,
+              "label": "Pull-up"
+            },
+            {
+              "value": 2,
+              "label": "Pull-down"
+            }
+          ]
         }
       ],
       "inputs": [],
@@ -991,7 +875,6 @@
         }
       ],
       "resources": [
-        "pad:{pad}",
         "eirq:{eirq}"
       ]
     },
@@ -1941,6 +1824,25 @@
       "hw_row": "HW-09",
       "params": [
         {
+          "name": "module",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "SENT module",
+          "options": [
+            {
+              "value": 0,
+              "label": "SENT_0"
+            },
+            {
+              "value": 1,
+              "label": "SENT_1"
+            }
+          ]
+        },
+        {
           "name": "channel",
           "type": "uint8",
           "default": 0,
@@ -1982,7 +1884,8 @@
         }
       ],
       "resources": [
-        "sent:{channel}"
+        "sent:{module}.{channel}",
+        "sntmod:{module}=used"
       ]
     },
     {
@@ -3192,6 +3095,196 @@
         "value": 153,
         "label": "PJ9"
       }
+    ],
+    "sent0_ch0": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      },
+      {
+        "value": 53,
+        "label": "PD5"
+      },
+      {
+        "value": 104,
+        "label": "PG8"
+      }
+    ],
+    "sent0_ch1": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      },
+      {
+        "value": 9,
+        "label": "PA9"
+      },
+      {
+        "value": 106,
+        "label": "PG10"
+      }
+    ],
+    "sent1_ch0": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      },
+      {
+        "value": 44,
+        "label": "PC12"
+      },
+      {
+        "value": 55,
+        "label": "PD7"
+      },
+      {
+        "value": 105,
+        "label": "PG9"
+      }
+    ],
+    "sent1_ch1": [
+      {
+        "value": 65535,
+        "label": "Not used"
+      },
+      {
+        "value": 10,
+        "label": "PA10"
+      },
+      {
+        "value": 107,
+        "label": "PG11"
+      }
+    ],
+    "eirq_pins": [
+      {
+        "value": 0,
+        "label": "PA0 (EIRQ[0])"
+      },
+      {
+        "value": 1,
+        "label": "PA1 (EIRQ[1])"
+      },
+      {
+        "value": 2,
+        "label": "PA2 (EIRQ[2])"
+      },
+      {
+        "value": 3,
+        "label": "PA3 (EIRQ[3])"
+      },
+      {
+        "value": 4,
+        "label": "PA4 (EIRQ[4])"
+      },
+      {
+        "value": 5,
+        "label": "PA5 (EIRQ[5])"
+      },
+      {
+        "value": 6,
+        "label": "PA6 (EIRQ[6])"
+      },
+      {
+        "value": 7,
+        "label": "PA7 (EIRQ[7])"
+      },
+      {
+        "value": 8,
+        "label": "PA8 (EIRQ[8])"
+      },
+      {
+        "value": 9,
+        "label": "PA10 (EIRQ[9])"
+      },
+      {
+        "value": 10,
+        "label": "PA11 (EIRQ[10])"
+      },
+      {
+        "value": 11,
+        "label": "PA12 (EIRQ[11])"
+      },
+      {
+        "value": 12,
+        "label": "PA13 (EIRQ[12])"
+      },
+      {
+        "value": 13,
+        "label": "PA14 (EIRQ[13])"
+      },
+      {
+        "value": 14,
+        "label": "PA15 (EIRQ[14])"
+      },
+      {
+        "value": 15,
+        "label": "PB0 (EIRQ[15])"
+      },
+      {
+        "value": 16,
+        "label": "PB1 (EIRQ[16])"
+      },
+      {
+        "value": 17,
+        "label": "PB2 (EIRQ[17])"
+      },
+      {
+        "value": 18,
+        "label": "PB6 (EIRQ[18])"
+      },
+      {
+        "value": 19,
+        "label": "PB14 (EIRQ[19])"
+      },
+      {
+        "value": 20,
+        "label": "PB15 (EIRQ[20])"
+      },
+      {
+        "value": 21,
+        "label": "PG8 (EIRQ[21])"
+      },
+      {
+        "value": 22,
+        "label": "PC4 (EIRQ[22])"
+      },
+      {
+        "value": 23,
+        "label": "PC5 (EIRQ[23])"
+      },
+      {
+        "value": 24,
+        "label": "PC6 (EIRQ[24])"
+      },
+      {
+        "value": 25,
+        "label": "PE13 (EIRQ[25])"
+      },
+      {
+        "value": 26,
+        "label": "PE14 (EIRQ[26])"
+      },
+      {
+        "value": 27,
+        "label": "PE15 (EIRQ[27])"
+      },
+      {
+        "value": 28,
+        "label": "PF0 (EIRQ[28])"
+      },
+      {
+        "value": 29,
+        "label": "PG9 (EIRQ[29])"
+      },
+      {
+        "value": 30,
+        "label": "PF12 (EIRQ[30])"
+      },
+      {
+        "value": 31,
+        "label": "PF13 (EIRQ[31])"
+      }
     ]
   },
   "config_blocks_doc": "One block per module instance that holds the module-wide settings (HW-01-6). It generates no code: the build hook dkConfigEmit reads every config block, writes dk_cfg_model.h (DK_CFG_<CNAME><inst>_<PARAM>) and rejects a module used by an I/O block without its config block (resource kind in uses) or configured twice. scripts/gen_cfg_tables.py turns this list into blocks/c/dk_cfg_gen.h, the defaults used by simulation. Several entries may share cname and uses, one per instance, when an instance's dropdowns differ (eTimer pads). A parameter with needed_by must not be at its first option (Not used) when an I/O block on that instance has needed_by.param equal to needed_by.value. options_ref names an option_sets list.",
@@ -4161,6 +4254,854 @@
           }
         }
       ]
+    },
+    {
+      "id": "DK-0108",
+      "name": "sent0_config",
+      "title": "SENT_0 Config",
+      "hw_row": "HW-09",
+      "cname": "SNT",
+      "uses": "sntmod",
+      "instance": "module",
+      "resources": [
+        "pad:{pad_ch0}=SENT_{module} RX0",
+        "pad:{pad_ch1}=SENT_{module} RX1"
+      ],
+      "params": [
+        {
+          "name": "module",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 0,
+          "unit": "",
+          "label": "SENT module",
+          "options": [
+            {
+              "value": 0,
+              "label": "SENT_0"
+            }
+          ]
+        },
+        {
+          "name": "pad_ch0",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 0 input pin",
+          "options_ref": "sent0_ch0",
+          "needed_by": {
+            "param": "channel",
+            "value": 0
+          }
+        },
+        {
+          "name": "tick_ch0",
+          "type": "uint8",
+          "default": 3,
+          "min": 1,
+          "max": 90,
+          "unit": "us",
+          "label": "Channel 0 clock tick",
+          "options": [
+            {
+              "value": 1,
+              "label": "1 us"
+            },
+            {
+              "value": 2,
+              "label": "2 us"
+            },
+            {
+              "value": 3,
+              "label": "3 us (SAE J2716 typical)"
+            },
+            {
+              "value": 4,
+              "label": "4 us"
+            },
+            {
+              "value": 5,
+              "label": "5 us"
+            },
+            {
+              "value": 6,
+              "label": "6 us"
+            },
+            {
+              "value": 8,
+              "label": "8 us"
+            },
+            {
+              "value": 10,
+              "label": "10 us"
+            },
+            {
+              "value": 12,
+              "label": "12 us"
+            },
+            {
+              "value": 15,
+              "label": "15 us"
+            },
+            {
+              "value": 20,
+              "label": "20 us"
+            },
+            {
+              "value": 25,
+              "label": "25 us"
+            },
+            {
+              "value": 30,
+              "label": "30 us"
+            },
+            {
+              "value": 40,
+              "label": "40 us"
+            },
+            {
+              "value": 50,
+              "label": "50 us"
+            },
+            {
+              "value": 60,
+              "label": "60 us"
+            },
+            {
+              "value": 90,
+              "label": "90 us"
+            }
+          ]
+        },
+        {
+          "name": "nibbles_ch0",
+          "type": "uint8",
+          "default": 6,
+          "min": 1,
+          "max": 6,
+          "unit": "",
+          "label": "Channel 0 data nibbles",
+          "options": [
+            {
+              "value": 1,
+              "label": "1 nibble (4 bits)"
+            },
+            {
+              "value": 2,
+              "label": "2 nibbles (8 bits)"
+            },
+            {
+              "value": 3,
+              "label": "3 nibbles (12 bits)"
+            },
+            {
+              "value": 4,
+              "label": "4 nibbles (16 bits)"
+            },
+            {
+              "value": 5,
+              "label": "5 nibbles (20 bits)"
+            },
+            {
+              "value": 6,
+              "label": "6 nibbles (24 bits)"
+            }
+          ]
+        },
+        {
+          "name": "crc_ch0",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 4,
+          "unit": "",
+          "label": "Channel 0 CRC",
+          "options": [
+            {
+              "value": 0,
+              "label": "Recommended, data nibbles (SAE J2716 2010+)"
+            },
+            {
+              "value": 1,
+              "label": "Recommended, status and data nibbles"
+            },
+            {
+              "value": 2,
+              "label": "Legacy, data nibbles (SAE J2716 2008 and earlier)"
+            },
+            {
+              "value": 3,
+              "label": "Legacy, status and data nibbles"
+            },
+            {
+              "value": 4,
+              "label": "Off (no CRC check)"
+            }
+          ]
+        },
+        {
+          "name": "pause_ch0",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Channel 0 pause pulse",
+          "options": [
+            {
+              "value": 0,
+              "label": "No pause pulse"
+            },
+            {
+              "value": 1,
+              "label": "Pause pulse after each frame"
+            }
+          ]
+        },
+        {
+          "name": "calrng_ch0",
+          "type": "uint8",
+          "default": 1,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Channel 0 calibration tolerance",
+          "options": [
+            {
+              "value": 0,
+              "label": "20 % (sensor clock within +/-20 %)"
+            },
+            {
+              "value": 1,
+              "label": "25 % (SAE J2716 maximum)"
+            }
+          ]
+        },
+        {
+          "name": "pad_ch1",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 1 input pin",
+          "options_ref": "sent0_ch1",
+          "needed_by": {
+            "param": "channel",
+            "value": 1
+          }
+        },
+        {
+          "name": "tick_ch1",
+          "type": "uint8",
+          "default": 3,
+          "min": 1,
+          "max": 90,
+          "unit": "us",
+          "label": "Channel 1 clock tick",
+          "options": [
+            {
+              "value": 1,
+              "label": "1 us"
+            },
+            {
+              "value": 2,
+              "label": "2 us"
+            },
+            {
+              "value": 3,
+              "label": "3 us (SAE J2716 typical)"
+            },
+            {
+              "value": 4,
+              "label": "4 us"
+            },
+            {
+              "value": 5,
+              "label": "5 us"
+            },
+            {
+              "value": 6,
+              "label": "6 us"
+            },
+            {
+              "value": 8,
+              "label": "8 us"
+            },
+            {
+              "value": 10,
+              "label": "10 us"
+            },
+            {
+              "value": 12,
+              "label": "12 us"
+            },
+            {
+              "value": 15,
+              "label": "15 us"
+            },
+            {
+              "value": 20,
+              "label": "20 us"
+            },
+            {
+              "value": 25,
+              "label": "25 us"
+            },
+            {
+              "value": 30,
+              "label": "30 us"
+            },
+            {
+              "value": 40,
+              "label": "40 us"
+            },
+            {
+              "value": 50,
+              "label": "50 us"
+            },
+            {
+              "value": 60,
+              "label": "60 us"
+            },
+            {
+              "value": 90,
+              "label": "90 us"
+            }
+          ]
+        },
+        {
+          "name": "nibbles_ch1",
+          "type": "uint8",
+          "default": 6,
+          "min": 1,
+          "max": 6,
+          "unit": "",
+          "label": "Channel 1 data nibbles",
+          "options": [
+            {
+              "value": 1,
+              "label": "1 nibble (4 bits)"
+            },
+            {
+              "value": 2,
+              "label": "2 nibbles (8 bits)"
+            },
+            {
+              "value": 3,
+              "label": "3 nibbles (12 bits)"
+            },
+            {
+              "value": 4,
+              "label": "4 nibbles (16 bits)"
+            },
+            {
+              "value": 5,
+              "label": "5 nibbles (20 bits)"
+            },
+            {
+              "value": 6,
+              "label": "6 nibbles (24 bits)"
+            }
+          ]
+        },
+        {
+          "name": "crc_ch1",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 4,
+          "unit": "",
+          "label": "Channel 1 CRC",
+          "options": [
+            {
+              "value": 0,
+              "label": "Recommended, data nibbles (SAE J2716 2010+)"
+            },
+            {
+              "value": 1,
+              "label": "Recommended, status and data nibbles"
+            },
+            {
+              "value": 2,
+              "label": "Legacy, data nibbles (SAE J2716 2008 and earlier)"
+            },
+            {
+              "value": 3,
+              "label": "Legacy, status and data nibbles"
+            },
+            {
+              "value": 4,
+              "label": "Off (no CRC check)"
+            }
+          ]
+        },
+        {
+          "name": "pause_ch1",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Channel 1 pause pulse",
+          "options": [
+            {
+              "value": 0,
+              "label": "No pause pulse"
+            },
+            {
+              "value": 1,
+              "label": "Pause pulse after each frame"
+            }
+          ]
+        },
+        {
+          "name": "calrng_ch1",
+          "type": "uint8",
+          "default": 1,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Channel 1 calibration tolerance",
+          "options": [
+            {
+              "value": 0,
+              "label": "20 % (sensor clock within +/-20 %)"
+            },
+            {
+              "value": 1,
+              "label": "25 % (SAE J2716 maximum)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DK-0109",
+      "name": "sent1_config",
+      "title": "SENT_1 Config",
+      "hw_row": "HW-09",
+      "cname": "SNT",
+      "uses": "sntmod",
+      "instance": "module",
+      "resources": [
+        "pad:{pad_ch0}=SENT_{module} RX0",
+        "pad:{pad_ch1}=SENT_{module} RX1"
+      ],
+      "params": [
+        {
+          "name": "module",
+          "type": "uint8",
+          "default": 1,
+          "min": 1,
+          "max": 1,
+          "unit": "",
+          "label": "SENT module",
+          "options": [
+            {
+              "value": 1,
+              "label": "SENT_1"
+            }
+          ]
+        },
+        {
+          "name": "pad_ch0",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 0 input pin",
+          "options_ref": "sent1_ch0",
+          "needed_by": {
+            "param": "channel",
+            "value": 0
+          }
+        },
+        {
+          "name": "tick_ch0",
+          "type": "uint8",
+          "default": 3,
+          "min": 1,
+          "max": 90,
+          "unit": "us",
+          "label": "Channel 0 clock tick",
+          "options": [
+            {
+              "value": 1,
+              "label": "1 us"
+            },
+            {
+              "value": 2,
+              "label": "2 us"
+            },
+            {
+              "value": 3,
+              "label": "3 us (SAE J2716 typical)"
+            },
+            {
+              "value": 4,
+              "label": "4 us"
+            },
+            {
+              "value": 5,
+              "label": "5 us"
+            },
+            {
+              "value": 6,
+              "label": "6 us"
+            },
+            {
+              "value": 8,
+              "label": "8 us"
+            },
+            {
+              "value": 10,
+              "label": "10 us"
+            },
+            {
+              "value": 12,
+              "label": "12 us"
+            },
+            {
+              "value": 15,
+              "label": "15 us"
+            },
+            {
+              "value": 20,
+              "label": "20 us"
+            },
+            {
+              "value": 25,
+              "label": "25 us"
+            },
+            {
+              "value": 30,
+              "label": "30 us"
+            },
+            {
+              "value": 40,
+              "label": "40 us"
+            },
+            {
+              "value": 50,
+              "label": "50 us"
+            },
+            {
+              "value": 60,
+              "label": "60 us"
+            },
+            {
+              "value": 90,
+              "label": "90 us"
+            }
+          ]
+        },
+        {
+          "name": "nibbles_ch0",
+          "type": "uint8",
+          "default": 6,
+          "min": 1,
+          "max": 6,
+          "unit": "",
+          "label": "Channel 0 data nibbles",
+          "options": [
+            {
+              "value": 1,
+              "label": "1 nibble (4 bits)"
+            },
+            {
+              "value": 2,
+              "label": "2 nibbles (8 bits)"
+            },
+            {
+              "value": 3,
+              "label": "3 nibbles (12 bits)"
+            },
+            {
+              "value": 4,
+              "label": "4 nibbles (16 bits)"
+            },
+            {
+              "value": 5,
+              "label": "5 nibbles (20 bits)"
+            },
+            {
+              "value": 6,
+              "label": "6 nibbles (24 bits)"
+            }
+          ]
+        },
+        {
+          "name": "crc_ch0",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 4,
+          "unit": "",
+          "label": "Channel 0 CRC",
+          "options": [
+            {
+              "value": 0,
+              "label": "Recommended, data nibbles (SAE J2716 2010+)"
+            },
+            {
+              "value": 1,
+              "label": "Recommended, status and data nibbles"
+            },
+            {
+              "value": 2,
+              "label": "Legacy, data nibbles (SAE J2716 2008 and earlier)"
+            },
+            {
+              "value": 3,
+              "label": "Legacy, status and data nibbles"
+            },
+            {
+              "value": 4,
+              "label": "Off (no CRC check)"
+            }
+          ]
+        },
+        {
+          "name": "pause_ch0",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Channel 0 pause pulse",
+          "options": [
+            {
+              "value": 0,
+              "label": "No pause pulse"
+            },
+            {
+              "value": 1,
+              "label": "Pause pulse after each frame"
+            }
+          ]
+        },
+        {
+          "name": "calrng_ch0",
+          "type": "uint8",
+          "default": 1,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Channel 0 calibration tolerance",
+          "options": [
+            {
+              "value": 0,
+              "label": "20 % (sensor clock within +/-20 %)"
+            },
+            {
+              "value": 1,
+              "label": "25 % (SAE J2716 maximum)"
+            }
+          ]
+        },
+        {
+          "name": "pad_ch1",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "",
+          "label": "Channel 1 input pin",
+          "options_ref": "sent1_ch1",
+          "needed_by": {
+            "param": "channel",
+            "value": 1
+          }
+        },
+        {
+          "name": "tick_ch1",
+          "type": "uint8",
+          "default": 3,
+          "min": 1,
+          "max": 90,
+          "unit": "us",
+          "label": "Channel 1 clock tick",
+          "options": [
+            {
+              "value": 1,
+              "label": "1 us"
+            },
+            {
+              "value": 2,
+              "label": "2 us"
+            },
+            {
+              "value": 3,
+              "label": "3 us (SAE J2716 typical)"
+            },
+            {
+              "value": 4,
+              "label": "4 us"
+            },
+            {
+              "value": 5,
+              "label": "5 us"
+            },
+            {
+              "value": 6,
+              "label": "6 us"
+            },
+            {
+              "value": 8,
+              "label": "8 us"
+            },
+            {
+              "value": 10,
+              "label": "10 us"
+            },
+            {
+              "value": 12,
+              "label": "12 us"
+            },
+            {
+              "value": 15,
+              "label": "15 us"
+            },
+            {
+              "value": 20,
+              "label": "20 us"
+            },
+            {
+              "value": 25,
+              "label": "25 us"
+            },
+            {
+              "value": 30,
+              "label": "30 us"
+            },
+            {
+              "value": 40,
+              "label": "40 us"
+            },
+            {
+              "value": 50,
+              "label": "50 us"
+            },
+            {
+              "value": 60,
+              "label": "60 us"
+            },
+            {
+              "value": 90,
+              "label": "90 us"
+            }
+          ]
+        },
+        {
+          "name": "nibbles_ch1",
+          "type": "uint8",
+          "default": 6,
+          "min": 1,
+          "max": 6,
+          "unit": "",
+          "label": "Channel 1 data nibbles",
+          "options": [
+            {
+              "value": 1,
+              "label": "1 nibble (4 bits)"
+            },
+            {
+              "value": 2,
+              "label": "2 nibbles (8 bits)"
+            },
+            {
+              "value": 3,
+              "label": "3 nibbles (12 bits)"
+            },
+            {
+              "value": 4,
+              "label": "4 nibbles (16 bits)"
+            },
+            {
+              "value": 5,
+              "label": "5 nibbles (20 bits)"
+            },
+            {
+              "value": 6,
+              "label": "6 nibbles (24 bits)"
+            }
+          ]
+        },
+        {
+          "name": "crc_ch1",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 4,
+          "unit": "",
+          "label": "Channel 1 CRC",
+          "options": [
+            {
+              "value": 0,
+              "label": "Recommended, data nibbles (SAE J2716 2010+)"
+            },
+            {
+              "value": 1,
+              "label": "Recommended, status and data nibbles"
+            },
+            {
+              "value": 2,
+              "label": "Legacy, data nibbles (SAE J2716 2008 and earlier)"
+            },
+            {
+              "value": 3,
+              "label": "Legacy, status and data nibbles"
+            },
+            {
+              "value": 4,
+              "label": "Off (no CRC check)"
+            }
+          ]
+        },
+        {
+          "name": "pause_ch1",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Channel 1 pause pulse",
+          "options": [
+            {
+              "value": 0,
+              "label": "No pause pulse"
+            },
+            {
+              "value": 1,
+              "label": "Pause pulse after each frame"
+            }
+          ]
+        },
+        {
+          "name": "calrng_ch1",
+          "type": "uint8",
+          "default": 1,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Channel 1 calibration tolerance",
+          "options": [
+            {
+              "value": 0,
+              "label": "20 % (sensor clock within +/-20 %)"
+            },
+            {
+              "value": 1,
+              "label": "25 % (SAE J2716 maximum)"
+            }
+          ]
+        }
+      ]
     }
   ],
   "pad_routes": {
@@ -4470,6 +5411,230 @@
         "pad": 62,
         "name": "PD14",
         "function": "DSPI_3 CS3"
+      }
+    ],
+    "eirq:0": [
+      {
+        "pad": 0,
+        "name": "PA0",
+        "function": "EIRQ[0]"
+      }
+    ],
+    "eirq:1": [
+      {
+        "pad": 1,
+        "name": "PA1",
+        "function": "EIRQ[1]"
+      }
+    ],
+    "eirq:2": [
+      {
+        "pad": 2,
+        "name": "PA2",
+        "function": "EIRQ[2]"
+      }
+    ],
+    "eirq:3": [
+      {
+        "pad": 3,
+        "name": "PA3",
+        "function": "EIRQ[3]"
+      }
+    ],
+    "eirq:4": [
+      {
+        "pad": 4,
+        "name": "PA4",
+        "function": "EIRQ[4]"
+      }
+    ],
+    "eirq:5": [
+      {
+        "pad": 5,
+        "name": "PA5",
+        "function": "EIRQ[5]"
+      }
+    ],
+    "eirq:6": [
+      {
+        "pad": 6,
+        "name": "PA6",
+        "function": "EIRQ[6]"
+      }
+    ],
+    "eirq:7": [
+      {
+        "pad": 7,
+        "name": "PA7",
+        "function": "EIRQ[7]"
+      }
+    ],
+    "eirq:8": [
+      {
+        "pad": 8,
+        "name": "PA8",
+        "function": "EIRQ[8]"
+      }
+    ],
+    "eirq:9": [
+      {
+        "pad": 10,
+        "name": "PA10",
+        "function": "EIRQ[9]"
+      }
+    ],
+    "eirq:10": [
+      {
+        "pad": 11,
+        "name": "PA11",
+        "function": "EIRQ[10]"
+      }
+    ],
+    "eirq:11": [
+      {
+        "pad": 12,
+        "name": "PA12",
+        "function": "EIRQ[11]"
+      }
+    ],
+    "eirq:12": [
+      {
+        "pad": 13,
+        "name": "PA13",
+        "function": "EIRQ[12]"
+      }
+    ],
+    "eirq:13": [
+      {
+        "pad": 14,
+        "name": "PA14",
+        "function": "EIRQ[13]"
+      }
+    ],
+    "eirq:14": [
+      {
+        "pad": 15,
+        "name": "PA15",
+        "function": "EIRQ[14]"
+      }
+    ],
+    "eirq:15": [
+      {
+        "pad": 16,
+        "name": "PB0",
+        "function": "EIRQ[15]"
+      }
+    ],
+    "eirq:16": [
+      {
+        "pad": 17,
+        "name": "PB1",
+        "function": "EIRQ[16]"
+      }
+    ],
+    "eirq:17": [
+      {
+        "pad": 18,
+        "name": "PB2",
+        "function": "EIRQ[17]"
+      }
+    ],
+    "eirq:18": [
+      {
+        "pad": 22,
+        "name": "PB6",
+        "function": "EIRQ[18]"
+      }
+    ],
+    "eirq:19": [
+      {
+        "pad": 30,
+        "name": "PB14",
+        "function": "EIRQ[19]"
+      }
+    ],
+    "eirq:20": [
+      {
+        "pad": 31,
+        "name": "PB15",
+        "function": "EIRQ[20]"
+      }
+    ],
+    "eirq:22": [
+      {
+        "pad": 36,
+        "name": "PC4",
+        "function": "EIRQ[22]"
+      }
+    ],
+    "eirq:23": [
+      {
+        "pad": 37,
+        "name": "PC5",
+        "function": "EIRQ[23]"
+      }
+    ],
+    "eirq:24": [
+      {
+        "pad": 38,
+        "name": "PC6",
+        "function": "EIRQ[24]"
+      }
+    ],
+    "eirq:25": [
+      {
+        "pad": 77,
+        "name": "PE13",
+        "function": "EIRQ[25]"
+      }
+    ],
+    "eirq:26": [
+      {
+        "pad": 78,
+        "name": "PE14",
+        "function": "EIRQ[26]"
+      }
+    ],
+    "eirq:27": [
+      {
+        "pad": 79,
+        "name": "PE15",
+        "function": "EIRQ[27]"
+      }
+    ],
+    "eirq:28": [
+      {
+        "pad": 80,
+        "name": "PF0",
+        "function": "EIRQ[28]"
+      }
+    ],
+    "eirq:30": [
+      {
+        "pad": 92,
+        "name": "PF12",
+        "function": "EIRQ[30]"
+      }
+    ],
+    "eirq:31": [
+      {
+        "pad": 93,
+        "name": "PF13",
+        "function": "EIRQ[31]"
+      }
+    ],
+    "eirq:21": [
+      {
+        "pad": 104,
+        "name": "PG8",
+        "function": "EIRQ[21]"
+      }
+    ],
+    "eirq:29": [
+      {
+        "pad": 105,
+        "name": "PG9",
+        "function": "EIRQ[29]"
       }
     ],
     "adcch:0.11": [

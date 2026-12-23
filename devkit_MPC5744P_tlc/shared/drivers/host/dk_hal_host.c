@@ -62,8 +62,9 @@ static uint8_t g_tsens_on;
 static uint32_t g_swt_timeout;
 static uint8_t g_rgm_on;
 static uint8_t g_edma_on[DK_EDMA_CHANNELS];
-static uint8_t g_sent_on[DK_SENT_CHANNELS];
-static uint8_t g_sent_nib[DK_SENT_CHANNELS][6];
+static uint8_t g_sent_on[DK_SENT_MODULES][DK_SENT_CHANNELS];
+static uint8_t g_sent_count[DK_SENT_MODULES][DK_SENT_CHANNELS];
+static uint8_t g_sent_nib[DK_SENT_MODULES][DK_SENT_CHANNELS][6];
 static uint32_t g_spi_baud[DK_SPI_MODULES];
 static uint8_t g_spi_fmt[DK_SPI_MODULES];
 static uint8_t g_lin_on[DK_UART_INSTANCES];
@@ -200,6 +201,7 @@ void dk_host_reset(void)
     memset(g_edma_on, 0, sizeof(g_edma_on));
     memset(g_sent_on, 0, sizeof(g_sent_on));
     memset(g_sent_nib, 0, sizeof(g_sent_nib));
+    memset(g_sent_count, 0, sizeof(g_sent_count));
     memset(g_spi_baud, 0, sizeof(g_spi_baud));
     memset(g_spi_fmt, 0, sizeof(g_spi_fmt));
     memset(g_lin_on, 0, sizeof(g_lin_on));
@@ -537,10 +539,10 @@ dk_status_t dk_uart_rx(uint8_t instance, uint8_t *buf, uint16_t max, uint16_t *c
  *            (one edge at most per step) and keeps sim and SIL equal (DP-011).
  * Reference: Req: DP-011, plans/20261222_125834_path-a-sfunction-tlc-target.md
  */
-dk_status_t dk_eirq_init(uint16_t pad, uint8_t eirq, uint8_t edge)
+dk_status_t dk_eirq_init(uint8_t eirq, uint8_t edge, uint8_t pull)
 {
-    if ((eirq > DK_EIRQ_MAX) || (edge < 1U) || (edge > 3U)) { return DK_E_PARAM; }
-    if (pad != k_eirq_route[eirq].pad) { return DK_E_PARAM; }   /* same pad/line rule as the target */
+    if ((eirq > DK_EIRQ_MAX) || (edge < 1U) || (edge > 3U) || (pull > DK_PULL_DOWN)) { return DK_E_PARAM; }
+    if (k_eirq_route[eirq].pad == DK_ROUTE_NONE) { return DK_E_PARAM; }   /* same rule as the target */
     g_eirq_edge[eirq] = edge;
     g_eirq_level[eirq] = 0U;
     g_eirq_count[eirq] = 0U;
@@ -918,21 +920,33 @@ dk_status_t dk_spi_xfer(uint8_t module, uint8_t cs, const uint8_t tx[8], uint8_t
 }
 
 /*
- * Purpose: Host model of a SENT fast-channel receiver.
- * Rationale: Stimulus sent.<ch> is six hex digits, one per nibble, at the step a frame arrives
- *            (exact k, like a one-shot event); other steps hold the last frame with fresh = 0. A CRC
- *            error is injected with fault.sent.<ch> (DP-011).
+ * Purpose: Host model of a SENT fast-channel receiver on SRX module m, channel c.
+ * Rationale: Stimulus sent.<m>.<c> is six hex digits, one per nibble, at the step a frame arrives
+ *            (exact k, like a one-shot event); other steps hold the last frame with fresh = 0.
+ *            Nibbles past the configured count read 0, as on the target. A CRC error is injected
+ *            with fault.sent.<m>.<c> (DP-011). The configuration is checked by the target's rules
+ *            (pad from k_sent_in, tick, nibbles, CRC) so a model that simulates also builds.
  * Reference: Req: HW-09, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-09-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
  */
-dk_status_t dk_sent_init(uint8_t channel)
+dk_status_t dk_sent_init(uint8_t module, uint8_t channel, const dk_sent_cfg_t *cfg)
 {
-    if (channel >= DK_SENT_CHANNELS) { return DK_E_PARAM; }
-    g_sent_on[channel] = 1U;
-    memset(g_sent_nib[channel], 0, 6U);
+    uint8_t k;
+    uint8_t ok = 0U;
+    if ((module >= DK_SENT_MODULES) || (channel >= DK_SENT_CHANNELS) || (cfg == NULL)) { return DK_E_PARAM; }
+    if ((cfg->tick_us < 1U) || (cfg->tick_us > DK_SENT_TICK_MAX_US) || (cfg->nibbles < 1U) || (cfg->nibbles > 6U)
+        || (cfg->crc > DK_SENT_CRC_OFF) || (cfg->pause > 1U) || (cfg->cal25 > 1U)) { return DK_E_PARAM; }
+    for (k = 0U; k < DK_SENT_PADS; k++) {
+        if ((cfg->pad != DK_ROUTE_NONE) && (k_sent_in[module][channel][k].pad == cfg->pad)) { ok = 1U; }
+    }
+    if (ok == 0U) { return DK_E_PARAM; }
+    g_sent_on[module][channel] = 1U;
+    g_sent_count[module][channel] = cfg->nibbles;
+    memset(g_sent_nib[module][channel], 0, 6U);
     return DK_OK;
 }
 
-dk_status_t dk_sent_read(uint8_t channel, uint8_t nibbles[6], uint8_t *fresh)
+dk_status_t dk_sent_read(uint8_t module, uint8_t channel, uint8_t nibbles[6], uint8_t *fresh)
 {
     char key[KEY_LEN];
     char val[8];
@@ -940,9 +954,9 @@ dk_status_t dk_sent_read(uint8_t channel, uint8_t nibbles[6], uint8_t *fresh)
     const char *v;
     ctr_t *c;
     uint8_t i;
-    if ((channel >= DK_SENT_CHANNELS) || (nibbles == NULL) || (fresh == NULL)) { return DK_E_PARAM; }
-    if (g_sent_on[channel] == 0U) { return DK_E_DEVICE; }
-    (void)snprintf(key, sizeof(key), "sent.%u", (unsigned)channel);
+    if ((module >= DK_SENT_MODULES) || (channel >= DK_SENT_CHANNELS) || (nibbles == NULL) || (fresh == NULL)) { return DK_E_PARAM; }
+    if (g_sent_on[module][channel] == 0U) { return DK_E_DEVICE; }
+    (void)snprintf(key, sizeof(key), "sent.%u.%u", (unsigned)module, (unsigned)channel);
     load();
     c = counter(key);
     v = (c == NULL) ? NULL : lookup_exact(key, c->count);
@@ -951,14 +965,14 @@ dk_status_t dk_sent_read(uint8_t channel, uint8_t nibbles[6], uint8_t *fresh)
     if (f == DK_OK && v != NULL && strlen(v) >= 6U) {
         for (i = 0U; i < 6U; i++) {
             char h[2] = { v[i], '\0' };
-            g_sent_nib[channel][i] = (uint8_t)(strtoul(h, NULL, 16) & 0xFUL);
+            g_sent_nib[module][channel][i] = (i < g_sent_count[module][channel]) ? (uint8_t)(strtoul(h, NULL, 16) & 0xFUL) : 0U;
             val[i] = v[i];
         }
         val[6] = '\0';
         *fresh = 1U;
         trace("r", key, val);
     }
-    memcpy(nibbles, g_sent_nib[channel], 6U);
+    memcpy(nibbles, g_sent_nib[module][channel], 6U);
     return f;
 }
 

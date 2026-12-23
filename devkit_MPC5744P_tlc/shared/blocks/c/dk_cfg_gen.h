@@ -233,4 +233,97 @@ static const uint16_t dk_cfg_etm_pad_ch4[3] = { DK_CFG_ETM0_PAD_CH4, DK_CFG_ETM1
 #endif
 static const uint16_t dk_cfg_etm_pad_ch5[3] = { DK_CFG_ETM0_PAD_CH5, DK_CFG_ETM1_PAD_CH5, DK_CFG_ETM2_PAD_CH5 };   /* Channel 5 input pin */
 
+/* DK-0108 SENT_0 Config, DK-0109 SENT_1 Config: SNT, 2 instance(s) */
+#ifndef DK_CFG_SNT0_USED
+#define DK_CFG_SNT0_USED 0U   /* 1 when the model has this config block */
+#endif
+#ifndef DK_CFG_SNT1_USED
+#define DK_CFG_SNT1_USED 0U   /* 1 when the model has this config block */
+#endif
+static const uint8_t dk_cfg_snt_used[2] = { DK_CFG_SNT0_USED, DK_CFG_SNT1_USED };
+#ifndef DK_CFG_SNT0_PAD_CH0
+#define DK_CFG_SNT0_PAD_CH0 65535U
+#endif
+#ifndef DK_CFG_SNT1_PAD_CH0
+#define DK_CFG_SNT1_PAD_CH0 65535U
+#endif
+static const uint16_t dk_cfg_snt_pad_ch0[2] = { DK_CFG_SNT0_PAD_CH0, DK_CFG_SNT1_PAD_CH0 };   /* Channel 0 input pin */
+#ifndef DK_CFG_SNT0_TICK_CH0
+#define DK_CFG_SNT0_TICK_CH0 3U
+#endif
+#ifndef DK_CFG_SNT1_TICK_CH0
+#define DK_CFG_SNT1_TICK_CH0 3U
+#endif
+static const uint8_t dk_cfg_snt_tick_ch0[2] = { DK_CFG_SNT0_TICK_CH0, DK_CFG_SNT1_TICK_CH0 };   /* Channel 0 clock tick */
+#ifndef DK_CFG_SNT0_NIBBLES_CH0
+#define DK_CFG_SNT0_NIBBLES_CH0 6U
+#endif
+#ifndef DK_CFG_SNT1_NIBBLES_CH0
+#define DK_CFG_SNT1_NIBBLES_CH0 6U
+#endif
+static const uint8_t dk_cfg_snt_nibbles_ch0[2] = { DK_CFG_SNT0_NIBBLES_CH0, DK_CFG_SNT1_NIBBLES_CH0 };   /* Channel 0 data nibbles */
+#ifndef DK_CFG_SNT0_CRC_CH0
+#define DK_CFG_SNT0_CRC_CH0 0U
+#endif
+#ifndef DK_CFG_SNT1_CRC_CH0
+#define DK_CFG_SNT1_CRC_CH0 0U
+#endif
+static const uint8_t dk_cfg_snt_crc_ch0[2] = { DK_CFG_SNT0_CRC_CH0, DK_CFG_SNT1_CRC_CH0 };   /* Channel 0 CRC */
+#ifndef DK_CFG_SNT0_PAUSE_CH0
+#define DK_CFG_SNT0_PAUSE_CH0 0U
+#endif
+#ifndef DK_CFG_SNT1_PAUSE_CH0
+#define DK_CFG_SNT1_PAUSE_CH0 0U
+#endif
+static const uint8_t dk_cfg_snt_pause_ch0[2] = { DK_CFG_SNT0_PAUSE_CH0, DK_CFG_SNT1_PAUSE_CH0 };   /* Channel 0 pause pulse */
+#ifndef DK_CFG_SNT0_CALRNG_CH0
+#define DK_CFG_SNT0_CALRNG_CH0 1U
+#endif
+#ifndef DK_CFG_SNT1_CALRNG_CH0
+#define DK_CFG_SNT1_CALRNG_CH0 1U
+#endif
+static const uint8_t dk_cfg_snt_calrng_ch0[2] = { DK_CFG_SNT0_CALRNG_CH0, DK_CFG_SNT1_CALRNG_CH0 };   /* Channel 0 calibration tolerance */
+#ifndef DK_CFG_SNT0_PAD_CH1
+#define DK_CFG_SNT0_PAD_CH1 65535U
+#endif
+#ifndef DK_CFG_SNT1_PAD_CH1
+#define DK_CFG_SNT1_PAD_CH1 65535U
+#endif
+static const uint16_t dk_cfg_snt_pad_ch1[2] = { DK_CFG_SNT0_PAD_CH1, DK_CFG_SNT1_PAD_CH1 };   /* Channel 1 input pin */
+#ifndef DK_CFG_SNT0_TICK_CH1
+#define DK_CFG_SNT0_TICK_CH1 3U
+#endif
+#ifndef DK_CFG_SNT1_TICK_CH1
+#define DK_CFG_SNT1_TICK_CH1 3U
+#endif
+static const uint8_t dk_cfg_snt_tick_ch1[2] = { DK_CFG_SNT0_TICK_CH1, DK_CFG_SNT1_TICK_CH1 };   /* Channel 1 clock tick */
+#ifndef DK_CFG_SNT0_NIBBLES_CH1
+#define DK_CFG_SNT0_NIBBLES_CH1 6U
+#endif
+#ifndef DK_CFG_SNT1_NIBBLES_CH1
+#define DK_CFG_SNT1_NIBBLES_CH1 6U
+#endif
+static const uint8_t dk_cfg_snt_nibbles_ch1[2] = { DK_CFG_SNT0_NIBBLES_CH1, DK_CFG_SNT1_NIBBLES_CH1 };   /* Channel 1 data nibbles */
+#ifndef DK_CFG_SNT0_CRC_CH1
+#define DK_CFG_SNT0_CRC_CH1 0U
+#endif
+#ifndef DK_CFG_SNT1_CRC_CH1
+#define DK_CFG_SNT1_CRC_CH1 0U
+#endif
+static const uint8_t dk_cfg_snt_crc_ch1[2] = { DK_CFG_SNT0_CRC_CH1, DK_CFG_SNT1_CRC_CH1 };   /* Channel 1 CRC */
+#ifndef DK_CFG_SNT0_PAUSE_CH1
+#define DK_CFG_SNT0_PAUSE_CH1 0U
+#endif
+#ifndef DK_CFG_SNT1_PAUSE_CH1
+#define DK_CFG_SNT1_PAUSE_CH1 0U
+#endif
+static const uint8_t dk_cfg_snt_pause_ch1[2] = { DK_CFG_SNT0_PAUSE_CH1, DK_CFG_SNT1_PAUSE_CH1 };   /* Channel 1 pause pulse */
+#ifndef DK_CFG_SNT0_CALRNG_CH1
+#define DK_CFG_SNT0_CALRNG_CH1 1U
+#endif
+#ifndef DK_CFG_SNT1_CALRNG_CH1
+#define DK_CFG_SNT1_CALRNG_CH1 1U
+#endif
+static const uint8_t dk_cfg_snt_calrng_ch1[2] = { DK_CFG_SNT0_CALRNG_CH1, DK_CFG_SNT1_CALRNG_CH1 };   /* Channel 1 calibration tolerance */
+
 #endif /* DK_CFG_GEN_H */

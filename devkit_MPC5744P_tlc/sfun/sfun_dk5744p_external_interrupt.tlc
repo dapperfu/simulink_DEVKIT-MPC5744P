@@ -9,10 +9,10 @@
 
 %function Start(block, system) Output
   /* DK-0013 SIUL2 External Interrupt: initialize before the first output (DP-010) */
-  (void)dk_blk_external_interrupt_init((uint16_t)%<CAST("Number", SFcnParamSettings.pad)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.eirq)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.edge)>U);
+  (void)dk_blk_external_interrupt_init((uint8_t)%<CAST("Number", SFcnParamSettings.eirq)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.edge)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.pull)>U);
 %endfunction
 
 %function Outputs(block, system) Output
   /* DK-0013 SIUL2 External Interrupt */
-  dk_blk_external_interrupt_step((uint16_t)%<CAST("Number", SFcnParamSettings.pad)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.eirq)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.edge)>U, (uint32_t *)%<LibBlockOutputSignalAddr(0, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(1, "", "", 0)>);
+  dk_blk_external_interrupt_step((uint8_t)%<CAST("Number", SFcnParamSettings.eirq)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.edge)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.pull)>U, (uint32_t *)%<LibBlockOutputSignalAddr(0, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(1, "", "", 0)>);
 %endfunction

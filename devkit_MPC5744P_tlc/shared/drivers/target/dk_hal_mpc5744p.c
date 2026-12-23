@@ -578,22 +578,28 @@ dk_status_t dk_uart_rx(uint8_t instance, uint8_t *buf, uint16_t max, uint16_t *c
 /*
  * Purpose: SIUL2 external interrupt edge counter on the MPC5744P.
  * Rationale: Polls the latched DISR flag at block rate; no ISR, so generated code stays free of
- *            interrupt configuration. Several edges between two steps count once.
- * Assumptions: Each REQ line has exactly one pad (RM pin table, k_eirq_route); the HAL routes it
- *              through IMCR[173+n] itself and keeps the pad's pull setting.
+ *            interrupt configuration. Several edges between two steps count once. The block names
+ *            only the REQ line; its one pad comes from the RM pin table (k_eirq_route) and the HAL
+ *            sets that pad's input buffer and the pull the block selects (HW-01-3).
+ * Assumptions: Each REQ line has exactly one pad (RM pin table); IMCR[173+n] selects it.
  * Reference: Req: HW-01, plans/20261222_125834_path-a-sfunction-tlc-target.md
  * Reference: Req: HW-01-3, plans/20261223_003204_hal-peripheral-audit-fixes.md
  */
 static uint32_t g_eirq_count[DK_EIRQ_MAX + 1U];
 static uint8_t g_eirq_on[DK_EIRQ_MAX + 1U];
 
-dk_status_t dk_eirq_init(uint16_t pad, uint8_t eirq, uint8_t edge)
+dk_status_t dk_eirq_init(uint8_t eirq, uint8_t edge, uint8_t pull)
 {
     uint32_t bit;
-    if ((eirq > DK_EIRQ_MAX) || (edge < 1U) || (edge > 3U)) { return DK_E_PARAM; }
-    if (pad != k_eirq_route[eirq].pad) { return DK_E_PARAM; }       /* pad cannot drive this line */
+    uint32_t mscr = DK_MSCR_IBE;
+    uint16_t pad;
+    if ((eirq > DK_EIRQ_MAX) || (edge < 1U) || (edge > 3U) || (pull > DK_PULL_DOWN)) { return DK_E_PARAM; }
+    pad = k_eirq_route[eirq].pad;
+    if (pad == DK_ROUTE_NONE) { return DK_E_PARAM; }                 /* line has no pad */
+    if (pull == DK_PULL_UP) { mscr |= DK_MSCR_PUE | DK_MSCR_PUS; }
+    if (pull == DK_PULL_DOWN) { mscr |= DK_MSCR_PUE; }
     bit = 1UL << eirq;
-    DK_SIUL2_MSCR(pad) |= DK_MSCR_IBE;                               /* keep any pull setting */
+    DK_SIUL2_MSCR(pad) = mscr;
     DK_SIUL2_IMCR(DK_EIRQ_IMCR0 + eirq) = k_eirq_route[eirq].sss;
     if ((edge & 1U) != 0U) { DK_SIUL2_IREER0 |= bit; } else { DK_SIUL2_IREER0 &= ~bit; }
     if ((edge & 2U) != 0U) { DK_SIUL2_IFEER0 |= bit; } else { DK_SIUL2_IFEER0 &= ~bit; }
@@ -1168,64 +1174,96 @@ dk_status_t dk_spi_xfer(uint8_t module, uint8_t cs, const uint8_t tx[8], uint8_t
 }
 
 /*
- * Purpose: SENT (SAE J2716) fast-message receive on SRX_0 channel 0 or 1, polled.
- * Rationale: Channel n is set up before it is enabled, as the RM requires: input pad routed
- *            (IMCR 205+n), 6 data nibbles (DATA_CTRL1), receive tick prescaler = 3 us * SENT_CLK
- *            with clock compensation on, so a sensor clock within the J2716 +/-25 % still decodes.
- *            Fast clear: reading DATA, CRC and TS releases the message. Errors are taken from
- *            CH_STATUS and cleared (w1c); F_RDY is only set for error-free messages.
- * Assumptions: SENT_CLK = 80 MHz (AC1_DC1, dk_rt_board.c). Default pads PD5 (ch0, IMCR205 SSS1) and
- *              PA9 (ch1, IMCR206 SSS3), the lowest-MSCR 144 LQFP pads in blocks/pins.json, until the
- *              SENT configuration block selects pad and tick (HW-01-6). Recommended CRC (reset).
+ * Purpose: SENT (SAE J2716) fast-message receive on SRX_0 or SRX_1, channel 0 or 1, polled.
+ * Rationale: The channel is set up before it is enabled, as RM 51.4.1 requires: input pad routed
+ *            (IMCR k_sent_imcr[m]+n, from the pin table), data nibble count (DATA_CTRL1), receive
+ *            tick prescaler = tick * SENT_CLK with clock compensation on, and CHn_CONFIG (CRC type,
+ *            status nibble in CRC, CRC check off, pause pulse, calibration tolerance), all from the
+ *            SENT Config block (HW-09-1). SENT_EN is set last, after the time stamp prescaler,
+ *            when the module is first used (RM 51.3.1). Fast clear: reading DATA, CRC and TS
+ *            releases the message. Errors are taken from CH_STATUS and cleared (w1c); F_RDY is
+ *            only set for messages that pass the enabled checks. Data nibbles past the configured
+ *            count are returned as 0 (RM 51.3.20: they are to be ignored).
+ * Assumptions: SENT_CLK = 80 MHz for both modules (AC1_DC1, dk_rt_board.c). SUCC_CAL_CHK keeps its
+ *              reset value (option 1, the SAE preferred check) and FIL_CNT its reset 4.
  * Reference: Req: HW-09-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
- * Reference: MPC5744PRM Rev 6.1, chapter 51 (SRX): GBL_CTRL, DATA_CTRL1, CHn_CLK_CTRL, FMSG_RDY
+ * Reference: MPC5744PRM Rev 6.1, chapter 51 (SRX): 51.3.1 GBL_CTRL, DATA_CTRL1, CHn_CLK_CTRL,
+ *            CHn_CONFIG, 51.3.20 CHn_FMSG_DATA, 51.4.1
  */
-#define DK_SENT_TICK_NS 3000UL
-static const dk_in_route_t k_sent_pad[DK_SENT_CHANNELS] = { { 53U, 1U }, { 9U, 3U } };
-static uint8_t g_sent_on[DK_SENT_CHANNELS];
-static uint8_t g_sent_nib[DK_SENT_CHANNELS][6];
+static uint8_t g_sent_on[DK_SENT_MODULES][DK_SENT_CHANNELS];
+static uint8_t g_sent_count[DK_SENT_MODULES][DK_SENT_CHANNELS];
+static uint8_t g_sent_nib[DK_SENT_MODULES][DK_SENT_CHANNELS][6];
 
-dk_status_t dk_sent_init(uint8_t channel)
+static uint32_t sent_config(const dk_sent_cfg_t *cfg)
+{
+    uint32_t v = DK_SRX_CFG_RESET;
+    if (cfg->crc == DK_SENT_CRC_OFF) { v |= DK_SRX_CFG_FCRC_OFF; }
+    if ((cfg->crc == DK_SENT_CRC_LEGACY) || (cfg->crc == DK_SENT_CRC_LEGACY_SC)) { v |= DK_SRX_CFG_FCRC_LEG; }
+    if ((cfg->crc == DK_SENT_CRC_REC_SC) || (cfg->crc == DK_SENT_CRC_LEGACY_SC)) { v |= DK_SRX_CFG_FCRC_SC; }
+    if (cfg->pause != 0U) { v |= DK_SRX_CFG_PAUSE_EN; }
+    if (cfg->cal25 != 0U) { v |= DK_SRX_CFG_CAL_RNG25; }
+    return v;
+}
+
+dk_status_t dk_sent_init(uint8_t module, uint8_t channel, const dk_sent_cfg_t *cfg)
 {
     uint32_t bit;
-    if (channel >= DK_SENT_CHANNELS) { return DK_E_PARAM; }
-    if (g_sent_on[channel] != 0U) { return DK_OK; }
+    uint32_t sh;
+    uint8_t k;
+    uint8_t sss = 0U;
+    if ((module >= DK_SENT_MODULES) || (channel >= DK_SENT_CHANNELS) || (cfg == 0)) { return DK_E_PARAM; }
+    if ((cfg->tick_us < 1U) || (cfg->tick_us > DK_SENT_TICK_MAX_US) || (cfg->nibbles < 1U) || (cfg->nibbles > 6U)
+        || (cfg->crc > DK_SENT_CRC_OFF) || (cfg->pause > 1U) || (cfg->cal25 > 1U)) { return DK_E_PARAM; }
+    for (k = 0U; k < DK_SENT_PADS; k++) {
+        if ((cfg->pad != DK_ROUTE_NONE) && (k_sent_in[module][channel][k].pad == cfg->pad)) { sss = k_sent_in[module][channel][k].sss; }
+    }
+    if (sss == 0U) { return DK_E_PARAM; }                           /* pad cannot drive this channel */
+    if (g_sent_on[module][channel] != 0U) { return DK_OK; }
     bit = 1UL << channel;
-    DK_SRX_CHNL_EN &= ~bit;                                          /* PRSC writable only while off */
-    DK_SIUL2_MSCR(k_sent_pad[channel].pad) = DK_MSCR_IBE;
-    DK_SIUL2_IMCR(205U + channel) = k_sent_pad[channel].sss;
-    DK_SRX_GBL_CTRL = DK_SRX_TSPRSC_1US | DK_SRX_GBL_FAST_CLR | DK_SRX_GBL_DBG_FRZ | DK_SRX_GBL_SENT_EN;
-    DK_SRX_DATA_CTRL1 = (DK_SRX_DATA_CTRL1 & ~(0x7UL << (28U - (4U * channel)))) | (6UL << (28U - (4U * channel)));
-    DK_SRX_CLK_CTRL(channel) = (DK_CLK_SENT_HZ / 1000000UL) * DK_SENT_TICK_NS / 1000UL;   /* PRSC = 240 */
-    DK_SRX_CLK_CTRL(channel) |= DK_SRX_COMP_EN;                       /* after PRSC (RM) */
-    DK_SRX_STATUS(channel) = 0xFFFFFFFFUL;
-    DK_SRX_CHNL_EN |= bit;
-    g_sent_on[channel] = 1U;
+    sh = 28U - (4U * channel);
+    DK_SRX_CHNL_EN(module) &= ~bit;                                  /* channel settings only while off */
+    if ((DK_SRX_GBL_CTRL(module) & DK_SRX_GBL_SENT_EN) == 0UL) {
+        DK_SRX_GBL_CTRL(module) = DK_SRX_TSPRSC_1US | DK_SRX_GBL_FAST_CLR | DK_SRX_GBL_DBG_FRZ;
+    }
+    DK_SIUL2_MSCR(cfg->pad) = DK_MSCR_IBE;
+    DK_SIUL2_IMCR(k_sent_imcr[module] + channel) = sss;
+    DK_SRX_DATA_CTRL1(module) = (DK_SRX_DATA_CTRL1(module) & ~(0x7UL << sh)) | ((uint32_t)cfg->nibbles << sh);
+    DK_SRX_CLK_CTRL(module, channel) = (DK_CLK_SENT_HZ / 1000000UL) * (uint32_t)cfg->tick_us;
+    DK_SRX_CLK_CTRL(module, channel) |= DK_SRX_COMP_EN;              /* after PRSC (RM) */
+    DK_SRX_CONFIG(module, channel) = sent_config(cfg);
+    DK_SRX_STATUS(module, channel) = 0xFFFFFFFFUL;
+    DK_SRX_GBL_CTRL(module) |= DK_SRX_GBL_SENT_EN;                   /* last module setting (RM 51.3.1) */
+    DK_SRX_CHNL_EN(module) |= bit;
+    g_sent_count[module][channel] = cfg->nibbles;
+    g_sent_on[module][channel] = 1U;
     return DK_OK;
 }
 
-dk_status_t dk_sent_read(uint8_t channel, uint8_t nibbles[6], uint8_t *fresh)
+dk_status_t dk_sent_read(uint8_t module, uint8_t channel, uint8_t nibbles[6], uint8_t *fresh)
 {
     uint32_t data;
     uint32_t st;
     uint8_t i;
     dk_status_t s = DK_OK;
-    if ((channel >= DK_SENT_CHANNELS) || (nibbles == 0) || (fresh == 0)) { return DK_E_PARAM; }
-    if (g_sent_on[channel] == 0U) { return DK_E_DEVICE; }
+    if ((module >= DK_SENT_MODULES) || (channel >= DK_SENT_CHANNELS) || (nibbles == 0) || (fresh == 0)) { return DK_E_PARAM; }
+    if (g_sent_on[module][channel] == 0U) { return DK_E_DEVICE; }
     *fresh = 0U;
-    st = DK_SRX_STATUS(channel) & DK_SRX_ST_FMSG_ERR;
+    st = DK_SRX_STATUS(module, channel) & DK_SRX_ST_FMSG_ERR;
     if (st != 0UL) {
-        DK_SRX_STATUS(channel) = st;                                /* w1c */
-        s = DK_E_DEVICE;                                            /* CRC, nibble, pulse or overflow */
+        DK_SRX_STATUS(module, channel) = st;                         /* w1c */
+        s = DK_E_DEVICE;                                             /* CRC, nibble, pulse or overflow */
     }
-    if ((DK_SRX_FMSG_RDY & (1UL << channel)) != 0UL) {
-        data = DK_SRX_DATA(channel);
-        (void)DK_SRX_CRC(channel);
-        (void)DK_SRX_TS(channel);                                   /* third read releases (FAST_CLR) */
-        for (i = 0U; i < 6U; i++) { g_sent_nib[channel][i] = (uint8_t)((data >> (20U - (4U * i))) & 0xFUL); }
+    if ((DK_SRX_FMSG_RDY(module) & (1UL << channel)) != 0UL) {
+        data = DK_SRX_DATA(module, channel);
+        (void)DK_SRX_CRC(module, channel);
+        (void)DK_SRX_TS(module, channel);                            /* third read releases (FAST_CLR) */
+        for (i = 0U; i < 6U; i++) {
+            g_sent_nib[module][channel][i] = (i < g_sent_count[module][channel])
+                ? (uint8_t)((data >> (20U - (4U * i))) & 0xFUL) : 0U;
+        }
         *fresh = 1U;
     }
-    for (i = 0U; i < 6U; i++) { nibbles[i] = g_sent_nib[channel][i]; }
+    for (i = 0U; i < 6U; i++) { nibbles[i] = g_sent_nib[module][channel][i]; }
     return s;
 }
 

@@ -48,6 +48,7 @@ typedef enum { DK_PULL_NONE = 0, DK_PULL_UP = 1, DK_PULL_DOWN = 2 } dk_pull_t;
 #define DK_ETIMER_CHANNELS 6U
 #define DK_SPI_MODULES 4U
 #define DK_SPI_CS 8U
+#define DK_SENT_MODULES 2U
 #define DK_SENT_CHANNELS 2U
 #define DK_EDMA_CHANNELS 16U
 
@@ -92,10 +93,14 @@ dk_status_t dk_uart_rx(uint8_t instance, uint8_t *buf, uint16_t max, uint16_t *c
 void dk_uart_rx_isr1(void);
 #define DK_UART_RING 256U   /* bytes held per instance between dk_uart_rx calls */
 
-/* SIUL2 external interrupt edge counter (HW-01, C-0004). edge: 1 rising, 2 falling, 3 both.
- * The edge flag is latched by hardware and counted at the block rate, so several edges between
- * two steps count once. */
-dk_status_t dk_eirq_init(uint16_t pad, uint8_t eirq, uint8_t edge);
+/* SIUL2 external interrupt edge counter (HW-01, HW-01-3, C-0004). eirq is the REQ line; its pad is
+ * fixed by the RM pin table and routed by the HAL. edge: 1 rising, 2 falling, 3 both. pull:
+ * DK_PULL_NONE, DK_PULL_UP, DK_PULL_DOWN. The edge flag is latched by hardware and counted at the
+ * block rate, so several edges between two steps count once. */
+#define DK_PULL_NONE 0U
+#define DK_PULL_UP   1U
+#define DK_PULL_DOWN 2U
+dk_status_t dk_eirq_init(uint8_t eirq, uint8_t edge, uint8_t pull);
 dk_status_t dk_eirq_read(uint8_t eirq, uint32_t *count);
 
 /* On-chip temperature sensor (HW-10, DK-0021): junction temperature in degrees Celsius. */
@@ -157,10 +162,25 @@ dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, co
 dk_status_t dk_spi_init(uint8_t module, uint8_t cs, uint32_t baud, uint8_t format);
 dk_status_t dk_spi_xfer(uint8_t module, uint8_t cs, const uint8_t tx[8], uint8_t len, uint8_t rx[8]);
 
-/* SENT (SAE J2716) fast-channel receive (HW-09, DK-0020): six data nibbles of the latest frame with
- * a valid CRC; fresh is 1 when a new frame arrived since the last read. */
-dk_status_t dk_sent_init(uint8_t channel);
-dk_status_t dk_sent_read(uint8_t channel, uint8_t nibbles[6], uint8_t *fresh);
+/* SENT (SAE J2716) fast-channel receive (HW-09, HW-09-1, DK-0020) on SRX module 0 or 1, channel 0
+ * or 1, with the SENT Config block's settings. nibbles[] holds the data nibbles of the latest frame
+ * that passed the checks, unused ones 0; fresh is 1 when a new frame arrived since the last read. */
+#define DK_SENT_CRC_REC      0U   /* recommended (J2716 2010+), data nibbles only */
+#define DK_SENT_CRC_REC_SC   1U   /* recommended, status and data nibbles */
+#define DK_SENT_CRC_LEGACY   2U   /* legacy, data nibbles only */
+#define DK_SENT_CRC_LEGACY_SC 3U  /* legacy, status and data nibbles */
+#define DK_SENT_CRC_OFF      4U
+#define DK_SENT_TICK_MAX_US 90U
+typedef struct {
+    uint16_t pad;        /* input pad MSCR, one of k_sent_in for the channel */
+    uint8_t tick_us;     /* nominal clock tick, 1..DK_SENT_TICK_MAX_US */
+    uint8_t nibbles;     /* data nibbles per fast message, 1..6 */
+    uint8_t crc;         /* DK_SENT_CRC_* */
+    uint8_t pause;       /* 1: frames end with a pause pulse */
+    uint8_t cal25;       /* 1: calibration pulse tolerance 25 %, 0: 20 % */
+} dk_sent_cfg_t;
+dk_status_t dk_sent_init(uint8_t module, uint8_t channel, const dk_sent_cfg_t *cfg);
+dk_status_t dk_sent_read(uint8_t module, uint8_t channel, uint8_t nibbles[6], uint8_t *fresh);
 
 /* eDMA memory-to-memory copy of 8 bytes (HW-11, DK-0022): with start != 0 copies src to dst by DMA
  * and waits for completion; done is 1 in that step. Without start, dst is left unchanged. */
