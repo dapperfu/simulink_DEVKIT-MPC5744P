@@ -371,6 +371,20 @@ RELATIONS:
   VALUE: HW-03
 
 [REQUIREMENT]
+UID: HW-03-2
+STATUS: Draft
+TAGS: derived
+TITLE: ADC configuration block
+STATEMENT: >>>
+Each SAR ADC module shall be configured by an ADC Config block in both paths that holds, as dropdowns with readable labels, the conversion clock (AD_clk 80 MHz or 40 MHz), the sample phase (8 to 255 AD_clk cycles, shown with its duration at both clocks) and the result alignment (12-bit right-aligned, 0 to 4095, or left-aligned in 16 bits, 0 to 65520). Every block that samples a module, including ADC Read, ADC Injected, the board potentiometer and the temperature sensor, shall take these settings from that module's Config block, and the build shall fail without it. Calibration shall always run at power-up. The temperature sensor shall sample its bandgap and sensor channels with the longest sample phase and restore the configured one afterwards, and shall compute from right-aligned codes whatever the alignment.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-03
+- TYPE: Parent
+  VALUE: HW-01-6
+
+[REQUIREMENT]
 UID: HW-04-2
 STATUS: Draft
 TAGS: derived
