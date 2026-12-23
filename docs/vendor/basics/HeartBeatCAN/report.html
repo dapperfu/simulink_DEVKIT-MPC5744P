@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>basics/HeartBeatCAN verification · simulink_DEVKIT-MPC5744P</title>
+  <link rel="stylesheet" href="../../../style.css">
+  <style>.pass{color:#1a7f37} .fail{color:#d1242f} .plot{width:100%;max-width:900px;background:#fff}
+  pre{max-height:22em;overflow:auto}</style>
+</head>
+<body class="wide">
+<nav class="topbar">
+  <a class="brand" href="../../../index.html">simulink_DEVKIT-MPC5744P</a>
+  <a href="../../../reqs/index.html">Requirements</a>
+  <a href="../../../plans/index.html">Plans</a>
+  <a class="active" href="../../index.html">Vendor examples</a>
+</nav>
+<main>
+<h1>basics/HeartBeatCAN: vendor C against Path B model</h1>
+<p class="verdict pass"><strong>PASS</strong>: 7 of 7 checks pass. Generated 2026-12-23 by <code>tools/sil_verify</code>.</p>
+<p>Four little-endian counters on FlexCAN_0 at 500 kbit/s (0x100 u8 up 1000 ms, 0x101 u8 down 500 ms, 0x102 u16 up 100 ms, 0x103 u16 down 50 ms) and the green LED breathing through eTimer_0 PWM on PC12 at 1 to 10 Hz set by the potentiometer.</p>
+<table><tr><th>Side</th><th>ELF</th></tr><tr><td>vendor</td><td><code>DEVKIT-MPC5744P-Examples/examples/basics/HeartBeatCAN/HeartBeatCAN.elf</code></td></tr><tr><td>model</td><td><code>examples/vendor/basics/HeartBeatCAN_coder/HeartBeatCAN_coder.elf</code></td></tr></table>
+<h2>How it was verified</h2><p>Each ELF runs twice on the QEMU devkit-mpc5744p machine in lockstep. The <em>timing run</em> applies the stimulus with no debugger attached and compares firmware edges and CAN frames event for event. The <em>probe run</em> edits values one way and verifies them another way: SIL harness (<code>e200_sil.py</code>), the debugger (<code>powerpc-unknown-eabi-lldb</code> on the QEMU gdbstub) and the CAN bus (<code>cansend</code>, <code>candump</code>). Every check must pass.</p>
+<h2>Checks</h2><table><tr><th>Check</th><th>What</th><th>Method</th><th>Result</th></tr>
+<tr><td><a href="#edges:net:LED_RED">edges:net:LED_RED</a></td><td>Firmware edges on net:LED_RED match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#edges:net:LED_GREEN">edges:net:LED_GREEN</a></td><td>Firmware edges on net:LED_GREEN match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#edges:net:LED_BLUE">edges:net:LED_BLUE</a></td><td>Firmware edges on net:LED_BLUE match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#can:frames">can:frames</a></td><td>Firmware CAN frames match per identifier: length, data, order and time</td><td>candump</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#probe:sil-rv1-3000-to-adc">probe:sil-rv1-3000-to-adc</a></td><td>RV1 driven to 3000 through the SIL harness reaches ADC_1 CDR[6] (PE12, AN6) as the debugger reads it, equal on both ELFs</td><td>SIL drive, GDB read</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#probe:gdb-gpio-red-to-sil">probe:gdb-gpio-red-to-sil</a></td><td>Writing the SIUL2 GPDO byte of PC11 with the debugger moves net:LED_RED at the pad as the SIL harness samples it, both levels</td><td>GDB write, SIL verify</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#probe:gdb-counter-to-can">probe:gdb-counter-to-can</a></td><td>A U16 counter value 0x1234 written with the debugger before the 0x102 release comes out little-endian (34 12) in the next 0x102 frame after at most one queued frame, and the counter continues from it</td><td>GDB write, candump verify</td><td class="pass">PASS</td></tr>
+</table>
+<h2>Stimulus (timing run, 2500 ms, tolerance 2.0 ms, settle 5.0 ms)</h2><p>Bus traffic the firmware must ignore (an unknown identifier, an extended identifier, a zero length frame spoofing its own 0x102, a burst), with RV1 swept so the breathing rate changes.</p><table><tr><th>t (ms)</th><th>Action</th></tr>
+<tr><td>0</td><td><code>drive part:RV1 = 0</code></td></tr>
+<tr><td>300</td><td><code>drive part:RV1 = 1024</code></td></tr>
+<tr><td>400</td><td><code>cansend 123#0102030405060708</code></td></tr>
+<tr><td>600</td><td><code>cansend 7FF#FF</code></td></tr>
+<tr><td>600</td><td><code>drive part:RV1 = 2048</code></td></tr>
+<tr><td>800</td><td><code>cansend 18DAF110#0211223344 (extended)</code></td></tr>
+<tr><td>900</td><td><code>drive part:RV1 = 3072</code></td></tr>
+<tr><td>1000</td><td><code>cansend 102#</code></td></tr>
+<tr><td>1200</td><td><code>cansend 0FF#00</code></td></tr>
+<tr><td>1200</td><td><code>drive part:RV1 = 4095</code></td></tr>
+<tr><td>1201</td><td><code>cansend 0FF#01</code></td></tr>
+<tr><td>1202</td><td><code>cansend 0FF#02</code></td></tr>
+<tr><td>1203</td><td><code>cansend 0FF#03</code></td></tr>
+<tr><td>1500</td><td><code>drive part:RV1 = 0</code></td></tr>
+<tr><td>1800</td><td><code>drive part:RV1 = 2048</code></td></tr>
+</table>
+<h2>Timing run</h2>
+<h3 id="edges:net:LED_RED">edges:net:LED_RED: PASS</h3><p>2 vendor and 1 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:LED_RED edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 70.2,25 70.2,25 70.2,25 70.2,5 890,5"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 70.4,60 70.4,40 890,40"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">500 ms</text><text x="398" y="88" font-size="10">1000 ms</text><text x="562" y="88" font-size="10">1500 ms</text><text x="726" y="88" font-size="10">2000 ms</text><text x="890" y="88" font-size="10">2500 ms</text></svg>
+<h3 id="edges:net:LED_GREEN">edges:net:LED_GREEN: PASS</h3><p>1 vendor and 1 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:LED_GREEN edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 70.2,25 70.2,25 890,25"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 70.4,60 70.4,60 890,60"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">500 ms</text><text x="398" y="88" font-size="10">1000 ms</text><text x="562" y="88" font-size="10">1500 ms</text><text x="726" y="88" font-size="10">2000 ms</text><text x="890" y="88" font-size="10">2500 ms</text></svg>
+<h3 id="edges:net:LED_BLUE">edges:net:LED_BLUE: PASS</h3><p>2 vendor and 1 model firmware edges.</p><svg viewBox="0 0 900 90" class="plot" role="img" aria-label="edges:net:LED_BLUE edges"><text x="2" y="22" font-size="11">vendor</text><text x="2" y="57" font-size="11">model</text><polyline fill="none" stroke="#1f6feb" stroke-width="1.5" points="70,25 70.2,25 70.2,25 70.2,25 70.2,5 890,5"/><polyline fill="none" stroke="#d1242f" stroke-width="1.5" points="70,60 70.4,60 70.4,40 890,40"/><text x="70" y="88" font-size="10">0 ms</text><text x="234" y="88" font-size="10">500 ms</text><text x="398" y="88" font-size="10">1000 ms</text><text x="562" y="88" font-size="10">1500 ms</text><text x="726" y="88" font-size="10">2000 ms</text><text x="890" y="88" font-size="10">2500 ms</text></svg>
+<h3 id="can:frames">CAN frames: PASS</h3><p>79 vendor and 79 model frames after the settle time, compared in bus order (each burst sorted by identifier).</p>
+<h4>Frame counts and periods (reported, not judged)</h4><table><tr><th>ID</th><th>vendor count</th><th>vendor period / jitter (ms)</th><th>model count</th><th>model period / jitter (ms)</th></tr>
+<tr><td>0x100</td><td>3</td><td>1000.5 / 1.0</td><td>3</td><td>1000.0 / 0.0</td></tr>
+<tr><td>0x101</td><td>5</td><td>500.0 / 0.0</td><td>5</td><td>500.0 / 0.0</td></tr>
+<tr><td>0x102</td><td>25</td><td>100.0 / 0.0</td><td>25</td><td>100.0 / 0.0</td></tr>
+<tr><td>0x103</td><td>50</td><td>50.0 / 0.0</td><td>50</td><td>50.0 / 0.0</td></tr>
+</table>
+<h4>candump, vendor (first lines, <a href='vendor-candump.log'>full log</a>)</h4><pre>(1798054242.501882) vcan7 100#00
+(1798054242.503865) vcan7 101#FF
+(1798054242.503989) vcan7 102#0000
+(1798054242.504072) vcan7 103#FFFF
+(1798054242.534052) vcan7 103#FEFF
+(1798054242.551283) vcan7 102#0100
+(1798054242.551480) vcan7 103#FDFF
+(1798054242.569907) vcan7 103#FCFF
+(1798054242.579227) vcan7 102#0200
+(1798054242.579319) vcan7 103#FBFF
+(1798054242.590040) vcan7 103#FAFF
+(1798054242.602712) vcan7 102#0300
+(1798054242.602796) vcan7 103#F9FF
+(1798054242.623355) vcan7 103#F8FF</pre>
+<h4>candump, model (first lines, <a href='model-candump.log'>full log</a>)</h4><pre>(1798054243.800581) vcan7 103#FFFF
+(1798054243.801047) vcan7 102#0000
+(1798054243.801979) vcan7 101#FF
+(1798054243.802251) vcan7 100#00
+(1798054243.849903) vcan7 103#FEFF
+(1798054243.890568) vcan7 103#FDFF
+(1798054243.890809) vcan7 102#0100
+(1798054243.934461) vcan7 103#FCFF
+(1798054243.975506) vcan7 103#FBFF
+(1798054243.975607) vcan7 102#0200
+(1798054244.016462) vcan7 103#FAFF
+(1798054244.059655) vcan7 103#F9FF
+(1798054244.059760) vcan7 102#0300
+(1798054244.098915) vcan7 103#F8FF</pre>
+<h2>Probe run</h2>
+<h3 id="probe:sil-rv1-3000-to-adc">probe:sil-rv1-3000-to-adc: PASS</h3><p>RV1 driven to 3000 through the SIL harness reaches ADC_1 CDR[6] (PE12, AN6) as the debugger reads it, equal on both ELFs <em>(SIL drive, GDB read)</em></p>
+<details><summary>vendor transcript</summary>
+<p><code>drive</code> at 200.0 ms: PASS</p><pre>drive part:RV1 = 3000</pre>
+<p><code>wait</code> at 230.0 ms: PASS</p><pre>ran to 230.0 ms</pre>
+<p><code>lldb</code> at 230.0 ms: PASS, captured <code>0x0bb8</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
+
+no target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/HeartBeatCAN/HeartBeatCAN.elf
+no target │ Parsing symbol table: HeartBeatCAN.elf                              no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:35925
+(lldb) memory read -s 2 -c 1 -f x 0xFFE0411A
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x0100628c HeartBeatCAN.elf`hbc_wait_insn at wait.S:20
+   17  	    wrteei  1
+   18  	hbc_wait_insn:
+   19  	    .long   0x7C00007C
+-&gt; 20  	    wrteei  0
+   21  	    se_blr
+HeartBeatCAN.elf │ signal SIGTRAP                                               0xffe0411a: 0x0bb8</pre>
+</details>
+<details><summary>model transcript</summary>
+<p><code>drive</code> at 200.0 ms: PASS</p><pre>drive part:RV1 = 3000</pre>
+<p><code>wait</code> at 230.0 ms: PASS</p><pre>ran to 230.0 ms</pre>
+<p><code>lldb</code> at 230.0 ms: PASS, captured <code>0x0bb8</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
+no target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/HeartBeatCAN_coder/HeartBeatCAN_coder.elf
+no target │ Parsing symbol table: HeartBeatCAN_coder.elf                        no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:33951
+(lldb) memory read -s 2 -c 1 -f x 0xFFE0411A
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x01006038 HeartBeatCAN_coder.elf`prvIdleTask(pvParameters=&lt;unavailable&gt;) at tasks.c:5850:87 [opt]
+   5847	             * the ready list at the idle priority contains one more task than the
+   5848	             * number of idle tasks, which is equal to the configured numbers of cores
+   5849	             * then a task other than the idle task is ready to execute. */
+-&gt; 5850	            if( listCURRENT_LIST_LENGTH( &amp;( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) &gt; ( UBaseType_t ) configNUMBER_OF_CORES )
+    	                                                                                      ^
+   5851	            {
+   5852	                taskYIELD();
+   5853	            }
+HeartBeatCAN_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                       warning: HeartBeatCAN_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available
+HeartBeatCAN_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                       0xffe0411a: 0x0bb8</pre>
+</details>
+<h3 id="probe:gdb-gpio-red-to-sil">probe:gdb-gpio-red-to-sil: PASS</h3><p>Writing the SIUL2 GPDO byte of PC11 with the debugger moves net:LED_RED at the pad as the SIL harness samples it, both levels <em>(GDB write, SIL verify)</em></p>
+<details><summary>vendor transcript</summary>
+<p><code>lldb</code> at 1502.2 ms: PASS</p><pre>(lldb) settings set target.process.disable-memory-cache true
+no target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/HeartBeatCAN/HeartBeatCAN.elf
+no target │ Parsing symbol table: HeartBeatCAN.elf                              no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:35925
+(lldb) memory write -s 1 0xFFFC132B 1
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x0100628c HeartBeatCAN.elf`hbc_wait_insn at wait.S:20
+   17  	    wrteei  1
+   18  	hbc_wait_insn:
+   19  	    .long   0x7C00007C
+-&gt; 20  	    wrteei  0
+   21  	    se_blr
+HeartBeatCAN.elf │ signal SIGTRAP                                               (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B
+0xfffc132b: 0x01</pre>
+<p><code>sample</code> at 1502.2 ms: PASS, captured <code>high</code></p><pre>sample net:LED_RED = high (uv 3300000)</pre>
+<p><code>lldb</code> at 1502.2 ms: PASS</p><pre>(lldb) memory write -s 1 0xFFFC132B 0
+(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B
+0xfffc132b: 0x00</pre>
+<p><code>sample</code> at 1502.2 ms: PASS, captured <code>low</code></p><pre>sample net:LED_RED = low (uv 0)</pre>
+</details>
+<details><summary>model transcript</summary>
+<p><code>lldb</code> at 437.5 ms: PASS</p><pre>(lldb) settings set target.process.disable-memory-cache true
+no target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/HeartBeatCAN_coder/HeartBeatCAN_coder.elf
+no target │ Parsing symbol table: HeartBeatCAN_coder.elf                        no target                                                                       no target │ Locating external symbol fil ...
+(lldb) gdb-remote 127.0.0.1:33951
+(lldb) memory write -s 1 0xFFFC132B 1
+Process 1 stopped
+* thread #1, stop reason = signal SIGTRAP
+       frame #0: 0x01005d92 HeartBeatCAN_coder.elf`vTaskSwitchContext at tasks.c:5167:13 [opt]
+   5164	            /* MISRA Ref 11.5.3 [Void pointer assignment] */
+   5165	            /* More details at: https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/MISRA.md#rule-115 */
+   5166	            /* coverity[misra_c_2012_rule_11_5_violation] */
+-&gt; 5167	            taskSELECT_HIGHEST_PRIORITY_TASK();
+    	            ^
+   5168	            traceTASK_SWITCHED_IN();
+   5169	
+   5170	            /* Macro to inject port specific behaviour immediately after
+HeartBeatCAN_coder.elf │ tasks.c:5167:13 │ signal SIGTRAP                       warning: HeartBeatCAN_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available
+HeartBeatCAN_coder.elf │ tasks.c:5167:13 │ signal SIGTRAP                       (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B
+0xfffc132b: 0x01</pre>
+<p><code>sample</code> at 437.5 ms: PASS, captured <code>high</code></p><pre>sample net:LED_RED = high (uv 3300000)</pre>
+<p><code>lldb</code> at 437.5 ms: PASS</p><pre>(lldb) memory write -s 1 0xFFFC132B 0
+(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B
+0xfffc132b: 0x00</pre>
+<p><code>sample</code> at 437.5 ms: PASS, captured <code>low</code></p><pre>sample net:LED_RED = low (uv 0)</pre>
+</details>
+<h3 id="probe:gdb-counter-to-can">probe:gdb-counter-to-can: PASS</h3><p>A U16 counter value 0x1234 written with the debugger before the 0x102 release comes out little-endian (34 12) in the next 0x102 frame after at most one queued frame, and the counter continues from it <em>(GDB write, candump verify)</em></p>
+<details><summary>vendor transcript</summary>
+<p><code>lldb</code> at 1502.2 ms: PASS</p><pre>(lldb) breakpoint set -f heartbeat.c -l 34
+HeartBeatCAN.elf │ signal SIGTRAP                                               Breakpoint 1: where = HeartBeatCAN.elf`heartbeat_task + 42 at heartbeat.c:34:61, address = 0x0100542e
+(lldb) process continue
+HeartBeatCAN.elf │ signal SIGTRAP                                               Process 1 resuming
+(lldb) frame variable slots[2].can_id
+HeartBeatCAN.elf                                                                Process 1 stopped
+* thread #1, stop reason = breakpoint 1.1
+       frame #0: 0x0100542e HeartBeatCAN.elf`heartbeat_task(argument=0x00000000) at heartbeat.c:34:61
+   31  	
+   32  	    for (;;) {
+   33  	        now = xTaskGetTickCount();
+-&gt; 34  	        count = hbc_counters_service(slots, HBC_SLOT_COUNT, now, frames,
+    	                                                            ^
+   35  	                                     HBC_SLOT_COUNT);
+   36  	        for (i = 0U; i &lt; count; i++) {
+   37  	            diag_release(frames[i].slot, stm_now());
+HeartBeatCAN.elf │ heartbeat.c:34:61 │ breakpoint 1.1                           (uint16_t) slots[2].can_id = 258
+(lldb) expression slots[2].value = 0x1234
+(uint16_t) $0 = 4660
+(lldb) breakpoint delete -f
+HeartBeatCAN.elf │ heartbeat.c:34:61 │ breakpoint 1.1 │ Running expression: slotHeartBeatCAN.elf │ heartbeat.c:34:61 │ breakpoint 1.1                           All breakpoints removed. (1 breakpoint)</pre>
+<p><code>can_expect</code> at 3290.1 ms: PASS, captured <code>3412</code></p><pre>0x102 3412 at 3290.1 ms after 16 queued frame(s) [&#x27;3512&#x27;, &#x27;3612&#x27;, &#x27;3712&#x27;, &#x27;3812&#x27;, &#x27;3912&#x27;, &#x27;3a12&#x27;, &#x27;3b12&#x27;, &#x27;3c12&#x27;, &#x27;3d12&#x27;, &#x27;3e12&#x27;, &#x27;3f12&#x27;, &#x27;4012&#x27;, &#x27;4112&#x27;, &#x27;4212&#x27;, &#x27;4312&#x27;, &#x27;4412&#x27;]</pre>
+<p><code>can_expect</code> at 3290.1 ms: PASS, captured <code>3512</code></p><pre>first 0x102 frame at 3290.1 ms: 3512</pre>
+</details>
+<details><summary>model transcript</summary>
+<p><code>lldb</code> at 437.5 ms: PASS</p><pre>(lldb) breakpoint set -n HeartBeatCAN_coder_step3
+HeartBeatCAN_coder.elf │ tasks.c:5167:13 │ signal SIGTRAP                       HeartBeatCAN_coder.elf │ tasks.c:5167:13 │ signal SIGTRAP                       Breakpoint 1: where = HeartBeatCAN_coder ...
+(lldb) process continue
+Process 1 resuming
+(lldb) expression HeartBeatCAN_coder_DW.c = 0x1234
+HeartBeatCAN_coder.elf                                                          Process 1 stopped
+* thread #1, stop reason = breakpoint 1.1
+       frame #0: 0x0100516a HeartBeatCAN_coder.elf`HeartBeatCAN_coder_step3 at HeartBeatCAN_coder.c:760:51 [opt]
+   757 	    rtb_data_h[i] = 0U;
+   758 	  }
+   759 	
+-&gt; 760 	  rtb_data_h[0] = (uint8_T)(HeartBeatCAN_coder_DW.c &amp; 255U);
+    	                                                  ^
+   761 	  rtb_data_h[1] = (uint8_T)((uint32_T)HeartBeatCAN_coder_DW.c &gt;&gt; 8);
+   762 	  i = (int32_T)fmod((real_T)HeartBeatCAN_coder_DW.c + 1.0, 65536.0);
+   763 	  if (i &lt; 65536) {
+HeartBeatCAN_coder.elf │ HeartBeatCAN_coder.c:760:51 │ breakpoint 1.1           (uint16_T) $0 = 4660
+(lldb) breakpoint delete -f
+HeartBeatCAN_coder.elf │ HeartBeatCAN_coder.c:760:51 │ breakpoint 1.1 │ Running HeartBeatCAN_coder.elf │ HeartBeatCAN_coder.c:760:51 │ breakpoint 1.1           All breakpoints removed. (1 breakpoint)</pre>
+<p><code>can_expect</code> at 665.5 ms: PASS, captured <code>3412</code></p><pre>0x102 3412 at 665.5 ms after 1 queued frame(s) [&#x27;3512&#x27;]</pre>
+<p><code>can_expect</code> at 665.5 ms: PASS, captured <code>3512</code></p><pre>first 0x102 frame at 665.5 ms: 3512</pre>
+</details>
+<h2>Not verifiable in SIL</h2><table><tr><th>Item</th><th>Reason</th></tr><tr><td>XCP measurement and calibration</td><td>Neither the vendor C ELF nor the model ELF contains an XCP slave, and the model A2L has no CHARACTERISTIC (plan decision 13).</td></tr><tr><td>Green LED PWM duty and breathing rate at PC12</td><td>QEMU does not model eTimer, FlexPWM or eMIOS outputs at the pins (docs/system/ppc/e200-sil.rst), so the breathing waveform cannot be sampled.</td></tr><tr><td>CAN bit timing at 500 kbit/s</td><td>QEMU&#x27;s FlexCAN passes frames to SocketCAN without bit timing.</td></tr></table>
+<h2>Artifacts</h2><p><a href='results.json'>results.json</a> (every check with its evidence).</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,897 @@
+{
+ "example": "basics/HeartBeatCAN",
+ "spec": {
+  "example": "basics/HeartBeatCAN",
+  "vendor_elf": "$VENDOR/examples/basics/HeartBeatCAN/HeartBeatCAN.elf",
+  "model_elf": "examples/vendor/basics/HeartBeatCAN_coder/HeartBeatCAN_coder.elf",
+  "can": true,
+  "summary": "Four little-endian counters on FlexCAN_0 at 500 kbit/s (0x100 u8 up 1000 ms, 0x101 u8 down 500 ms, 0x102 u16 up 100 ms, 0x103 u16 down 50 ms) and the green LED breathing through eTimer_0 PWM on PC12 at 1 to 10 Hz set by the potentiometer.",
+  "timing": {
+   "ms": 2500,
+   "tol_ms": 2.0,
+   "settle_ms": 5.0,
+   "can_compare": true,
+   "nets": [
+    "net:LED_RED",
+    "net:LED_GREEN",
+    "net:LED_BLUE"
+   ],
+   "about": "Bus traffic the firmware must ignore (an unknown identifier, an extended identifier, a zero length frame spoofing its own 0x102, a burst), with RV1 swept so the breathing rate changes.",
+   "steps": [
+    {
+     "t_ms": 0,
+     "drive": "part:RV1",
+     "value": 0
+    },
+    {
+     "t_ms": 300,
+     "drive": "part:RV1",
+     "value": 1024
+    },
+    {
+     "t_ms": 400,
+     "can": {
+      "id": "123",
+      "data": "0102030405060708"
+     }
+    },
+    {
+     "t_ms": 600,
+     "can": {
+      "id": "7FF",
+      "data": "FF"
+     }
+    },
+    {
+     "t_ms": 600,
+     "drive": "part:RV1",
+     "value": 2048
+    },
+    {
+     "t_ms": 800,
+     "can": {
+      "id": "18DAF110",
+      "data": "0211223344",
+      "ext": true
+     }
+    },
+    {
+     "t_ms": 900,
+     "drive": "part:RV1",
+     "value": 3072
+    },
+    {
+     "t_ms": 1000,
+     "can": {
+      "id": "102",
+      "data": ""
+     }
+    },
+    {
+     "t_ms": 1200,
+     "can": {
+      "id": "0FF",
+      "data": "00"
+     }
+    },
+    {
+     "t_ms": 1200,
+     "drive": "part:RV1",
+     "value": 4095
+    },
+    {
+     "t_ms": 1201,
+     "can": {
+      "id": "0FF",
+      "data": "01"
+     }
+    },
+    {
+     "t_ms": 1202,
+     "can": {
+      "id": "0FF",
+      "data": "02"
+     }
+    },
+    {
+     "t_ms": 1203,
+     "can": {
+      "id": "0FF",
+      "data": "03"
+     }
+    },
+    {
+     "t_ms": 1500,
+     "drive": "part:RV1",
+     "value": 0
+    },
+    {
+     "t_ms": 1800,
+     "drive": "part:RV1",
+     "value": 2048
+    }
+   ]
+  },
+  "probes": [
+   {
+    "id": "sil-rv1-3000-to-adc",
+    "t_ms": 200,
+    "same": true,
+    "method": "SIL drive, GDB read",
+    "what": "RV1 driven to 3000 through the SIL harness reaches ADC_1 CDR[6] (PE12, AN6) as the debugger reads it, equal on both ELFs",
+    "ops": [
+     {
+      "op": "drive",
+      "id": "part:RV1",
+      "value": 3000
+     },
+     {
+      "op": "wait",
+      "ms": 30
+     },
+     {
+      "op": "lldb",
+      "commands": [
+       "memory read -s 2 -c 1 -f x 0xFFE0411A"
+      ],
+      "capture": "0xffe0411a: (0x[0-9a-f]{4})"
+     }
+    ]
+   },
+   {
+    "id": "gdb-gpio-red-to-sil",
+    "t_ms": 250,
+    "same": true,
+    "method": "GDB write, SIL verify",
+    "what": "Writing the SIUL2 GPDO byte of PC11 with the debugger moves net:LED_RED at the pad as the SIL harness samples it, both levels",
+    "ops": [
+     {
+      "op": "lldb",
+      "commands": [
+       "memory write -s 1 0xFFFC132B 1",
+       "memory read -s 1 -c 1 -f x 0xFFFC132B"
+      ],
+      "expect": [
+       "0xfffc132b: 0x01"
+      ]
+     },
+     {
+      "op": "sample",
+      "id": "net:LED_RED",
+      "expect": "high"
+     },
+     {
+      "op": "lldb",
+      "commands": [
+       "memory write -s 1 0xFFFC132B 0",
+       "memory read -s 1 -c 1 -f x 0xFFFC132B"
+      ],
+      "expect": [
+       "0xfffc132b: 0x00"
+      ]
+     },
+     {
+      "op": "sample",
+      "id": "net:LED_RED",
+      "expect": "low"
+     }
+    ]
+   },
+   {
+    "id": "gdb-counter-to-can",
+    "t_ms": 300,
+    "note": "last: a breakpoint resume releases lockstep",
+    "same": true,
+    "method": "GDB write, candump verify",
+    "what": "A U16 counter value 0x1234 written with the debugger before the 0x102 release comes out little-endian (34 12) in the next 0x102 frame after at most one queued frame, and the counter continues from it",
+    "ops": [
+     {
+      "op": "lldb",
+      "expect": [
+       "stop reason = breakpoint"
+      ],
+      "vendor": {
+       "commands": [
+        "breakpoint set -f heartbeat.c -l 34",
+        "process continue",
+        "frame variable slots[2].can_id",
+        "expression slots[2].value = 0x1234",
+        "breakpoint delete -f"
+       ],
+       "expect": [
+        "stop reason = breakpoint",
+        "can_id = 258"
+       ]
+      },
+      "model": {
+       "commands": [
+        "breakpoint set -n HeartBeatCAN_coder_step3",
+        "process continue",
+        "expression HeartBeatCAN_coder_DW.c = 0x1234",
+        "breakpoint delete -f"
+       ]
+      }
+     },
+     {
+      "op": "can_expect",
+      "can_id": "102",
+      "data": "3412",
+      "within_ms": 250,
+      "search": true,
+      "max_stale": 1
+     },
+     {
+      "op": "can_expect",
+      "can_id": "102",
+      "data": "3512",
+      "within_ms": 120
+     }
+    ]
+   }
+  ],
+  "not_verifiable": [
+   {
+    "item": "XCP measurement and calibration",
+    "reason": "Neither the vendor C ELF nor the model ELF contains an XCP slave, and the model A2L has no CHARACTERISTIC (plan decision 13)."
+   },
+   {
+    "item": "Green LED PWM duty and breathing rate at PC12",
+    "reason": "QEMU does not model eTimer, FlexPWM or eMIOS outputs at the pins (docs/system/ppc/e200-sil.rst), so the breathing waveform cannot be sampled."
+   },
+   {
+    "item": "CAN bit timing at 500 kbit/s",
+    "reason": "QEMU's FlexCAN passes frames to SocketCAN without bit timing."
+   }
+  ]
+ },
+ "elfs": {
+  "vendor": "/projects/DEVKIT-MPC5744P-Examples/examples/basics/HeartBeatCAN/HeartBeatCAN.elf",
+  "model": "/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/HeartBeatCAN_coder/HeartBeatCAN_coder.elf"
+ },
+ "checks": [
+  {
+   "id": "edges:net:LED_RED",
+   "what": "Firmware edges on net:LED_RED match within 2.0 ms",
+   "method": "SIL",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      0.54824,
+      "low"
+     ],
+     [
+      0.548272,
+      "high"
+     ]
+    ],
+    "model": [
+     [
+      1.347536,
+      "high"
+     ]
+    ],
+    "counts": [
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "id": "edges:net:LED_GREEN",
+   "what": "Firmware edges on net:LED_GREEN match within 2.0 ms",
+   "method": "SIL",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      0.548624,
+      "periph"
+     ]
+    ],
+    "model": [
+     [
+      1.32672,
+      "periph"
+     ]
+    ],
+    "counts": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "edges:net:LED_BLUE",
+   "what": "Firmware edges on net:LED_BLUE match within 2.0 ms",
+   "method": "SIL",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      0.548368,
+      "low"
+     ],
+     [
+      0.548384,
+      "high"
+     ]
+    ],
+    "model": [
+     [
+      1.346656,
+      "high"
+     ]
+    ],
+    "counts": [
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "id": "can:frames",
+   "what": "Firmware CAN frames match per identifier: length, data, order and time",
+   "method": "candump",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      52.000003,
+      [
+       "0x103",
+       2,
+       "feff"
+      ]
+     ],
+     [
+      102.000003,
+      [
+       "0x102",
+       2,
+       "0100"
+      ]
+     ],
+     [
+      102.000003,
+      [
+       "0x103",
+       2,
+       "fdff"
+      ]
+     ],
+     [
+      152.000003,
+      [
+       "0x103",
+       2,
+       "fcff"
+      ]
+     ],
+     [
+      202.000003,
+      [
+       "0x102",
+       2,
+       "0200"
+      ]
+     ],
+     [
+      202.000003,
+      [
+       "0x103",
+       2,
+       "fbff"
+      ]
+     ],
+     [
+      252.000003,
+      [
+       "0x103",
+       2,
+       "faff"
+      ]
+     ],
+     [
+      302.000003,
+      [
+       "0x102",
+       2,
+       "0300"
+      ]
+     ],
+     [
+      302.000003,
+      [
+       "0x103",
+       2,
+       "f9ff"
+      ]
+     ],
+     [
+      352.000003,
+      [
+       "0x103",
+       2,
+       "f8ff"
+      ]
+     ],
+     [
+      402.000003,
+      [
+       "0x102",
+       2,
+       "0400"
+      ]
+     ],
+     [
+      402.000003,
+      [
+       "0x103",
+       2,
+       "f7ff"
+      ]
+     ]
+    ],
+    "model": [
+     [
+      52.0,
+      [
+       "0x103",
+       2,
+       "feff"
+      ]
+     ],
+     [
+      102.0,
+      [
+       "0x102",
+       2,
+       "0100"
+      ]
+     ],
+     [
+      102.0,
+      [
+       "0x103",
+       2,
+       "fdff"
+      ]
+     ],
+     [
+      152.0,
+      [
+       "0x103",
+       2,
+       "fcff"
+      ]
+     ],
+     [
+      202.0,
+      [
+       "0x102",
+       2,
+       "0200"
+      ]
+     ],
+     [
+      202.0,
+      [
+       "0x103",
+       2,
+       "fbff"
+      ]
+     ],
+     [
+      252.0,
+      [
+       "0x103",
+       2,
+       "faff"
+      ]
+     ],
+     [
+      302.0,
+      [
+       "0x102",
+       2,
+       "0300"
+      ]
+     ],
+     [
+      302.0,
+      [
+       "0x103",
+       2,
+       "f9ff"
+      ]
+     ],
+     [
+      352.0,
+      [
+       "0x103",
+       2,
+       "f8ff"
+      ]
+     ],
+     [
+      402.0,
+      [
+       "0x102",
+       2,
+       "0400"
+      ]
+     ],
+     [
+      402.0,
+      [
+       "0x103",
+       2,
+       "f7ff"
+      ]
+     ]
+    ],
+    "counts": [
+     79,
+     79
+    ]
+   }
+  },
+  {
+   "id": "probe:sil-rv1-3000-to-adc",
+   "what": "RV1 driven to 3000 through the SIL harness reaches ADC_1 CDR[6] (PE12, AN6) as the debugger reads it, equal on both ELFs",
+   "method": "SIL drive, GDB read",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "drive",
+       "id": "part:RV1",
+       "value": 3000
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "drive part:RV1 = 3000",
+      "t_ms": 200.000003
+     },
+     {
+      "op": {
+       "op": "wait",
+       "ms": 30
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "ran to 230.0 ms",
+      "t_ms": 230.000003
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory read -s 2 -c 1 -f x 0xFFE0411A"
+       ],
+       "capture": "0xffe0411a: (0x[0-9a-f]{4})"
+      },
+      "pass": true,
+      "value": "0x0bb8",
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\n\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/HeartBeatCAN/HeartBeatCAN.elf\nno target \u2502 Parsing symbol table: HeartBeatCAN.elf                              no target                                                                       no target \u2502 Locating external symbol file: HeartBeatCAN.elf                     no target                                                                       no target \u2502 Locating external symbol file: HeartBeatCAN.elf                     no target                                                                       no target \u2502 Locating external symbol file: HeartBeatCAN.elf                     no target                                                                       no target \u2502 [0/60] Manually indexing DWARF: HeartBeatCAN.elf                    no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/HeartBeatCAN/HeartBeatCAN.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:35925\n(lldb) memory read -s 2 -c 1 -f x 0xFFE0411A\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x0100628c HeartBeatCAN.elf`hbc_wait_insn at wait.S:20\n   17  \t    wrteei  1\n   18  \thbc_wait_insn:\n   19  \t    .long   0x7C00007C\n-> 20  \t    wrteei  0\n   21  \t    se_blr\nHeartBeatCAN.elf \u2502 signal SIGTRAP                                               0xffe0411a: 0x0bb8\n",
+      "t_ms": 230.000003
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "drive",
+       "id": "part:RV1",
+       "value": 3000
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "drive part:RV1 = 3000",
+      "t_ms": 200.0
+     },
+     {
+      "op": {
+       "op": "wait",
+       "ms": 30
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "ran to 230.0 ms",
+      "t_ms": 230.0
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory read -s 2 -c 1 -f x 0xFFE0411A"
+       ],
+       "capture": "0xffe0411a: (0x[0-9a-f]{4})"
+      },
+      "pass": true,
+      "value": "0x0bb8",
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/HeartBeatCAN_coder/HeartBeatCAN_coder.elf\nno target \u2502 Parsing symbol table: HeartBeatCAN_coder.elf                        no target                                                                       no target \u2502 Locating external symbol file: HeartBeatCAN_coder.elf               no target                                                                       no target \u2502 Locating external symbol file: HeartBeatCAN_coder.elf               no target                                                                       no target \u2502 Locating external symbol file: HeartBeatCAN_coder.elf               no target                                                                       no target \u2502 [0/76] Manually indexing DWARF: HeartBeatCAN_coder.elf              no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/HeartBeatCAN_coder/HeartBeatCAN_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:33951\n(lldb) memory read -s 2 -c 1 -f x 0xFFE0411A\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01006038 HeartBeatCAN_coder.elf`prvIdleTask(pvParameters=<unavailable>) at tasks.c:5850:87 [opt]\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                                                                                      ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nHeartBeatCAN_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP                       warning: HeartBeatCAN_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHeartBeatCAN_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP                       0xffe0411a: 0x0bb8\n",
+      "t_ms": 230.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "probe:gdb-gpio-red-to-sil",
+   "what": "Writing the SIUL2 GPDO byte of PC11 with the debugger moves net:LED_RED at the pad as the SIL harness samples it, both levels",
+   "method": "GDB write, SIL verify",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory write -s 1 0xFFFC132B 1",
+        "memory read -s 1 -c 1 -f x 0xFFFC132B"
+       ],
+       "expect": [
+        "0xfffc132b: 0x01"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/HeartBeatCAN/HeartBeatCAN.elf\nno target \u2502 Parsing symbol table: HeartBeatCAN.elf                              no target                                                                       no target \u2502 Locating external symbol file: HeartBeatCAN.elf                     no target                                                                       no target \u2502 Locating external symbol file: HeartBeatCAN.elf                     no target                                                                       no target \u2502 Locating external symbol file: HeartBeatCAN.elf                     no target                                                                       no target \u2502 [0/60] Manually indexing DWARF: HeartBeatCAN.elf                    no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/HeartBeatCAN/HeartBeatCAN.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:35925\n(lldb) memory write -s 1 0xFFFC132B 1\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x0100628c HeartBeatCAN.elf`hbc_wait_insn at wait.S:20\n   17  \t    wrteei  1\n   18  \thbc_wait_insn:\n   19  \t    .long   0x7C00007C\n-> 20  \t    wrteei  0\n   21  \t    se_blr\nHeartBeatCAN.elf \u2502 signal SIGTRAP                                               (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x01\n",
+      "t_ms": 1502.167219
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_RED",
+       "expect": "high"
+      },
+      "pass": true,
+      "value": "high",
+      "evidence": "sample net:LED_RED = high (uv 3300000)",
+      "t_ms": 1502.167219
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory write -s 1 0xFFFC132B 0",
+        "memory read -s 1 -c 1 -f x 0xFFFC132B"
+       ],
+       "expect": [
+        "0xfffc132b: 0x00"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) memory write -s 1 0xFFFC132B 0\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x00\n",
+      "t_ms": 1502.167219
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_RED",
+       "expect": "low"
+      },
+      "pass": true,
+      "value": "low",
+      "evidence": "sample net:LED_RED = low (uv 0)",
+      "t_ms": 1502.167219
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory write -s 1 0xFFFC132B 1",
+        "memory read -s 1 -c 1 -f x 0xFFFC132B"
+       ],
+       "expect": [
+        "0xfffc132b: 0x01"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/HeartBeatCAN_coder/HeartBeatCAN_coder.elf\nno target \u2502 Parsing symbol table: HeartBeatCAN_coder.elf                        no target                                                                       no target \u2502 Locating external symbol file: HeartBeatCAN_coder.elf               no target                                                                       no target \u2502 Locating external symbol file: HeartBeatCAN_coder.elf               no target                                                                       no target \u2502 Locating external symbol file: HeartBeatCAN_coder.elf               no target                                                                       no target \u2502 [0/76] Manually indexing DWARF: HeartBeatCAN_coder.elf              no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/HeartBeatCAN_coder/HeartBeatCAN_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:33951\n(lldb) memory write -s 1 0xFFFC132B 1\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01005d92 HeartBeatCAN_coder.elf`vTaskSwitchContext at tasks.c:5167:13 [opt]\n   5164\t            /* MISRA Ref 11.5.3 [Void pointer assignment] */\n   5165\t            /* More details at: https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/MISRA.md#rule-115 */\n   5166\t            /* coverity[misra_c_2012_rule_11_5_violation] */\n-> 5167\t            taskSELECT_HIGHEST_PRIORITY_TASK();\n    \t            ^\n   5168\t            traceTASK_SWITCHED_IN();\n   5169\t\n   5170\t            /* Macro to inject port specific behaviour immediately after\nHeartBeatCAN_coder.elf \u2502 tasks.c:5167:13 \u2502 signal SIGTRAP                       warning: HeartBeatCAN_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHeartBeatCAN_coder.elf \u2502 tasks.c:5167:13 \u2502 signal SIGTRAP                       (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x01\n",
+      "t_ms": 437.518176
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_RED",
+       "expect": "high"
+      },
+      "pass": true,
+      "value": "high",
+      "evidence": "sample net:LED_RED = high (uv 3300000)",
+      "t_ms": 437.518176
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory write -s 1 0xFFFC132B 0",
+        "memory read -s 1 -c 1 -f x 0xFFFC132B"
+       ],
+       "expect": [
+        "0xfffc132b: 0x00"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) memory write -s 1 0xFFFC132B 0\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x00\n",
+      "t_ms": 437.518176
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_RED",
+       "expect": "low"
+      },
+      "pass": true,
+      "value": "low",
+      "evidence": "sample net:LED_RED = low (uv 0)",
+      "t_ms": 437.518176
+     }
+    ]
+   }
+  },
+  {
+   "id": "probe:gdb-counter-to-can",
+   "what": "A U16 counter value 0x1234 written with the debugger before the 0x102 release comes out little-endian (34 12) in the next 0x102 frame after at most one queued frame, and the counter continues from it",
+   "method": "GDB write, candump verify",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "lldb",
+       "expect": [
+        "stop reason = breakpoint",
+        "can_id = 258"
+       ],
+       "commands": [
+        "breakpoint set -f heartbeat.c -l 34",
+        "process continue",
+        "frame variable slots[2].can_id",
+        "expression slots[2].value = 0x1234",
+        "breakpoint delete -f"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) breakpoint set -f heartbeat.c -l 34\nHeartBeatCAN.elf \u2502 signal SIGTRAP                                               Breakpoint 1: where = HeartBeatCAN.elf`heartbeat_task + 42 at heartbeat.c:34:61, address = 0x0100542e\n(lldb) process continue\nHeartBeatCAN.elf \u2502 signal SIGTRAP                                               Process 1 resuming\n(lldb) frame variable slots[2].can_id\nHeartBeatCAN.elf                                                                Process 1 stopped\n* thread #1, stop reason = breakpoint 1.1\n       frame #0: 0x0100542e HeartBeatCAN.elf`heartbeat_task(argument=0x00000000) at heartbeat.c:34:61\n   31  \t\n   32  \t    for (;;) {\n   33  \t        now = xTaskGetTickCount();\n-> 34  \t        count = hbc_counters_service(slots, HBC_SLOT_COUNT, now, frames,\n    \t                                                            ^\n   35  \t                                     HBC_SLOT_COUNT);\n   36  \t        for (i = 0U; i < count; i++) {\n   37  \t            diag_release(frames[i].slot, stm_now());\nHeartBeatCAN.elf \u2502 heartbeat.c:34:61 \u2502 breakpoint 1.1                           (uint16_t) slots[2].can_id = 258\n(lldb) expression slots[2].value = 0x1234\n(uint16_t) $0 = 4660\n(lldb) breakpoint delete -f\nHeartBeatCAN.elf \u2502 heartbeat.c:34:61 \u2502 breakpoint 1.1 \u2502 Running expression: slotHeartBeatCAN.elf \u2502 heartbeat.c:34:61 \u2502 breakpoint 1.1                           All breakpoints removed. (1 breakpoint)\n",
+      "t_ms": 1502.167219
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "102",
+       "data": "3412",
+       "within_ms": 250,
+       "search": true,
+       "max_stale": 1
+      },
+      "pass": true,
+      "value": "3412",
+      "evidence": "0x102 3412 at 3290.1 ms after 16 queued frame(s) ['3512', '3612', '3712', '3812', '3912', '3a12', '3b12', '3c12', '3d12', '3e12', '3f12', '4012', '4112', '4212', '4312', '4412']",
+      "t_ms": 3290.073363
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "102",
+       "data": "3512",
+       "within_ms": 120
+      },
+      "pass": true,
+      "value": "3512",
+      "evidence": "first 0x102 frame at 3290.1 ms: 3512",
+      "t_ms": 3290.073363
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "lldb",
+       "expect": [
+        "stop reason = breakpoint"
+       ],
+       "commands": [
+        "breakpoint set -n HeartBeatCAN_coder_step3",
+        "process continue",
+        "expression HeartBeatCAN_coder_DW.c = 0x1234",
+        "breakpoint delete -f"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) breakpoint set -n HeartBeatCAN_coder_step3\nHeartBeatCAN_coder.elf \u2502 tasks.c:5167:13 \u2502 signal SIGTRAP                       HeartBeatCAN_coder.elf \u2502 tasks.c:5167:13 \u2502 signal SIGTRAP                       Breakpoint 1: where = HeartBeatCAN_coder.elf`HeartBeatCAN_coder_step3 + 8 at HeartBeatCAN_coder.c:760:51, address = 0x0100516a\n(lldb) process continue\nProcess 1 resuming\n(lldb) expression HeartBeatCAN_coder_DW.c = 0x1234\nHeartBeatCAN_coder.elf                                                          Process 1 stopped\n* thread #1, stop reason = breakpoint 1.1\n       frame #0: 0x0100516a HeartBeatCAN_coder.elf`HeartBeatCAN_coder_step3 at HeartBeatCAN_coder.c:760:51 [opt]\n   757 \t    rtb_data_h[i] = 0U;\n   758 \t  }\n   759 \t\n-> 760 \t  rtb_data_h[0] = (uint8_T)(HeartBeatCAN_coder_DW.c & 255U);\n    \t                                                  ^\n   761 \t  rtb_data_h[1] = (uint8_T)((uint32_T)HeartBeatCAN_coder_DW.c >> 8);\n   762 \t  i = (int32_T)fmod((real_T)HeartBeatCAN_coder_DW.c + 1.0, 65536.0);\n   763 \t  if (i < 65536) {\nHeartBeatCAN_coder.elf \u2502 HeartBeatCAN_coder.c:760:51 \u2502 breakpoint 1.1           (uint16_T) $0 = 4660\n(lldb) breakpoint delete -f\nHeartBeatCAN_coder.elf \u2502 HeartBeatCAN_coder.c:760:51 \u2502 breakpoint 1.1 \u2502 Running HeartBeatCAN_coder.elf \u2502 HeartBeatCAN_coder.c:760:51 \u2502 breakpoint 1.1           All breakpoints removed. (1 breakpoint)\n",
+      "t_ms": 437.518176
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "102",
+       "data": "3412",
+       "within_ms": 250,
+       "search": true,
+       "max_stale": 1
+      },
+      "pass": true,
+      "value": "3412",
+      "evidence": "0x102 3412 at 665.5 ms after 1 queued frame(s) ['3512']",
+      "t_ms": 665.518176
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "102",
+       "data": "3512",
+       "within_ms": 120
+      },
+      "pass": true,
+      "value": "3512",
+      "evidence": "first 0x102 frame at 665.5 ms: 3512",
+      "t_ms": 665.518176
+     }
+    ]
+   }
+  }
+ ],
+ "can_stats": {
+  "vendor": {
+   "0x100": {
+    "count": 3,
+    "period_ms": 1000.5,
+    "jitter_ms": 1.0
+   },
+   "0x101": {
+    "count": 5,
+    "period_ms": 500.0,
+    "jitter_ms": 0.0
+   },
+   "0x102": {
+    "count": 25,
+    "period_ms": 100.0,
+    "jitter_ms": 0.0
+   },
+   "0x103": {
+    "count": 50,
+    "period_ms": 50.0,
+    "jitter_ms": 0.0
+   }
+  },
+  "model": {
+   "0x100": {
+    "count": 3,
+    "period_ms": 1000.0,
+    "jitter_ms": 0.0
+   },
+   "0x101": {
+    "count": 5,
+    "period_ms": 500.0,
+    "jitter_ms": 0.0
+   },
+   "0x102": {
+    "count": 25,
+    "period_ms": 100.0,
+    "jitter_ms": 0.0
+   },
+   "0x103": {
+    "count": 50,
+    "period_ms": 50.0,
+    "jitter_ms": 0.0
+   }
+  }
+ },
+ "pass": true
+}
