@@ -207,6 +207,8 @@ class Session:
             self.dbg = pexpect.spawn(str(tool("DK_LLDB")), ["--no-use-colors"], encoding="utf-8",
                                      timeout=timeout, echo=False)
             self.dbg.expect(LLDB_PROMPT)
+            # register blocks sit next to reserved space; a cached 256 byte line read would fault
+            text += self._dbg("settings set target.process.disable-memory-cache true")
             text += self._dbg(f"target create {self.elf}")
             text += self._dbg(f"gdb-remote 127.0.0.1:{self.port}")
         for c in commands:
