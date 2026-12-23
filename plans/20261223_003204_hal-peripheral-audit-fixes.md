@@ -1,0 +1,120 @@
+# HAL peripheral fixes from the vendor-example audit
+
+## Goal
+
+Make the shared MPC5744P HAL (`devkit_MPC5744P_tlc/shared/drivers/target/`) set up each
+peripheral correctly, checked against the MPC5744P Reference Manual Rev 6.1 and
+`MPC5744P.h`, not only the vendor examples. Both `_tlc` and `_coder` use the same
+`shared/`, so each fix lands once in `devkit_MPC5744P_tlc/shared` and is then copied to
+`devkit_MPC5744P_coder/shared` (refresh `PINNED_REVISION`).
+
+Source: the five-part audit of 2026-12-23 (clocks/GPIO/safety, analog, CAN, serial,
+timers/DMA). "Confirmed" findings were re-checked against the header or RM; the rest
+are re-checked as the first step of their TODO before any edit.
+
+## Approach
+
+1. Stop hand-typed addresses. A host test compiles `dk_mpc5744p_regs.h` together with
+   `MPC5744P.h` and checks every `DK_*_BASE*` and register offset against the header's
+   module instance and `offsetof()` on its struct. The test fails first, then each
+   peripheral fix makes its part pass (test and fix share a commit, Exception 1a).
+2. Fix one peripheral per group of commits, in order of what breaks the most blocks.
+3. Requirement changes (`reqs/`) are committed before the code that implements them.
+4. Each edit is its own commit and push; the TODO checkoff rides in the commit that
+   finishes it.
+
+## Open questions (answers recorded here before Build)
+
+1. **Pin ownership:** should each HAL `*_init` route its own pins (as `dk_can_init` does),
+   or should one board-level pin table in `dk_rt_board.c` route all DEVKIT pins at start?
+2. **Which LINFlexD is the PC serial link?** The vendor examples use LINFlexD_1
+   (PD9/PD12) for OpenSDA; PIL defaults to instance 0. Change the PIL/XCP UART default
+   to 1, and is LINFlexD_0 (PB2/PB3) the LIN PHY on your board?
+3. **Auxiliary clock 0 rates:** vendor examples use MOTC_CLK = 160 MHz (PLL0/1) and
+   ADC_CLK = 32 MHz (/5) or 80 MHz (/2). Which ADC_CLK do you want, and should FlexPWM
+   assume 160 MHz (changes `DK_PWM_CLK_HZ` and lowers the minimum PWM frequency only if
+   the prescaler is also added)?
+4. **FlexPWM prescaler:** add PRSC so the block covers ~1 Hz to 1 MHz (which would let
+   HelloWorld2's green LED use hardware PWM later), or keep the current range and tighten
+   the mask to what the HAL accepts?
+5. **PWM pin table:** which FlexPWM module/submodule/channel A pads should the block
+   offer on the DEVKIT headers? Without a table the block cannot route its output.
+6. **CAN 1 Mbit/s:** fix the bit timing (e.g. 10 tq with PRESDIV=3, or 20 tq with
+   PRESDIV=1) and keep 1 Mbit/s, or remove it from both masks?
+7. **CAN extended-ID receive:** add an `extended` parameter to `dk_can_rx` and to the
+   CAN Receive block (both flavours), which changes the block's parameters and the
+   coverage matrix?
+8. **CAN receive filters:** set every RXIMR inside Freeze in `dk_can_init` (needs all
+   filters known at init, so the block registers its filter at init), or briefly
+   re-enter Freeze when a new filter is added at run time (drops bus traffic for a few
+   bit times)?
+9. **External interrupt:** replace the free "pad" + "EIRQ line" pair with one list of
+   valid pad→REQ pairs from RM Table 2-5 (breaks saved models that use an invalid pair),
+   or keep both fields and reject invalid pairs at build time?
+10. **Temperature sensor:** implement the RM 7.8.1 ratiometric formula (bandgap ADC0
+    ch10 plus factory K1..K4 from test flash), or mark the block "planned" until it can
+    be checked on hardware?
+11. **PitCounter channel 0:** forbid it (range 1..3) since it is the base-rate tick, or
+    keep 0 available for FreeRTOS builds if the FreeRTOS tick moves elsewhere?
+12. **Watchdog reset:** configure FCCU NCF[14] as a functional reset in the Watchdog
+    block init, which means writing FCCU configuration (its own unlock/config sequence)?
+13. **SENT:** fix the SRX register map, prescaler and pin now, or mark the block
+    "planned" until there is a SENT source to test against?
+14. **Safety blocks (FCCU, XBIC, ECC injection, register protection):** out of scope
+    for this plan, or add HAL code for them here?
+15. **Hardware checks:** can you run each fixed peripheral on the board (LED/scope/CAN
+    analyser/terminal) after its TODO, or should the plan stop at host tests and SIL?
+
+## TODOs
+
+- [ ] Save this plan to `plans/` and commit it.
+- [ ] Record the answers to the open questions in this file.
+- [ ] Amend the affected `reqs/` items (CAN extended RX, PWM range, EIRQ pad pairs,
+      PIT channel range, TSENS method, as decided) before any code change.
+- [ ] Add the host register-map test (`shared/tests/test_regs_map.c` + Makefile target)
+      that checks `dk_mpc5744p_regs.h` against `MPC5744P.h`; expected to fail.
+- [ ] **Clocks:** enable MC_CGM AC0_SC = PLL0, AC0_DC0 (MOTC_CLK) and AC0_DC2 (ADC_CLK)
+      in board init; fix the `mode_entry.c` SC_DC0 comment.
+- [ ] **GPIO:** swap `DK_MSCR_PUE`/`DK_MSCR_PUS`; add a host test for pull-down.
+- [ ] **External interrupt:** write IMCR[173+n] with the pad's SSS; validate pad/line
+      pairs in the HAL and both block masks; keep the pad's pull setting.
+- [ ] **Reset cause:** keep the F_VOR and F_TSR bits in the reported cause.
+- [ ] **Watchdog:** configure FCCU NCF[14] reaction (if answered yes).
+- [ ] **ADC:** set `MSCR.APC` on the selected pad (pad table per module/channel), run
+      calibration, set ADCLKSEL and CTR timing; restrict channels to those that exist.
+- [ ] **Temperature sensor:** implement the RM formula, or mark planned (per answer).
+- [ ] **FlexPWM:** correct bases (0xFBC00000/0xFFC04000), OUTEN 0x140, MCTRL 0x148,
+      CTRL2 INDEP, DTCNT0/1 = 0, DISMAP = 0, clock rate, prescaler, pin table; reject
+      NaN duty; match mask ranges to the HAL.
+- [ ] **eTimer capture:** correct bases (0xFBC20000/0xFFC24000/0xFBC28000 — check
+      ETIMER_1 in the RM memory map), CAPT1 0x04, CCCTRL 0x1C, ENBL 0x10C, CTRL1
+      PRISRC = IP bus with SECSRC = channel input, CCCTRL CPT1 rising + ARM, input pin
+      routing, disable channel before reconfiguring.
+- [ ] **eDMA:** SSRT 0x1E, CDNE 0x1F; clear errors through CERR; clear CSR before
+      writing the TCD; check D-cache state.
+- [ ] **PIT:** forbid channel 0 (per answer); read-modify-write PIT MCR so FRZ stays set.
+- [ ] **FlexCAN:** RXIMR inside Freeze (per answer); wait for FRZACK/NOTRDY to clear on
+      exit; check BUSY on RX; fix or drop 1 Mbit/s; extended-ID RX (per answer); reject a
+      second bit rate on a running module; detect shared (id, mask) between blocks.
+- [ ] **XCP on CAN:** treat DK_E_OVERFLOW as data in `dk_xcp.c` CRO poll.
+- [ ] **LINFlexD:** correct bases (0xFBE84000/0xFFE90000); route TX/RX pins; UART and
+      PIL default instance (per answer); one baud per instance enforced.
+- [ ] **LIN master:** wait for INIT state; 13-bit break (MBL=3); release RMB after each
+      frame; abort (ABRQ) on timeout.
+- [ ] **DSPI:** correct DSPI_2/3 bases (0xFBE70000/0xFBE74000); `DK_CLK_SPI_HZ` = 40 MHz;
+      route SIN/SOUT/SCK/CS pins; CLR_TXF/CLR_RXF on init; limit CS to 4 on DSPI_2/3.
+- [ ] **SENT:** fix the SRX map, prescaler, F_RDY clear and pin, or mark planned.
+- [ ] Align `_tlc` and `_coder` mask ranges and option lists (UART/SPI/LIN baud, CAN
+      bitrate, PWM frequency, channels).
+- [ ] Remove the stale "UNVERIFIED" comments as each section is fixed.
+- [ ] Copy `devkit_MPC5744P_tlc/shared` to `devkit_MPC5744P_coder/shared` and update
+      `PINNED_REVISION`.
+- [ ] Run the host tests, rebuild the S-functions, regenerate the coder classes, and
+      build HelloWorld/HelloWorld2 in SIL to show nothing regressed.
+- [ ] Hardware check of each fixed peripheral (if answered yes).
+
+## Not in scope
+
+- New safety peripherals (FCCU/XBIC/ECC/register protection) unless question 14 says so.
+- The DEVKIT schematic check and the CAN transceiver (SBC) setup, which need the board
+  documents.
