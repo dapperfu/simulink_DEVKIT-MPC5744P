@@ -109,4 +109,4 @@ to move XCPTest to 0x7E0/0x7E1 (supersedes decision 9's CAN IDs).
 
 - [x] Generator, model and harness on 0x7E0/0x7E1 (plus UART Config block from fcd529a)
 - [x] DBC and test plan on 0x7E0/0x7E1
-- [ ] Rebuild ELF and XCP files; xcp_tools CONNECT on 0x7E0 in QEMU
+- [x] Rebuild ELF and XCP files; xcp_tools CONNECT on 0x7E0 in QEMU (CONNECT, DOWNLOAD redLedOn lights red)

@@ -2,13 +2,13 @@
   "schema": "devkit-xcp-manifest",
   "version": 1,
   "model": "XCPTest",
-  "build": "sha256:a3f6f1cda1141943d05205a7190bbee5c6529f3857c4f5c62bb3bfd60a96b27c",
+  "build": "sha256:c2fa29176b19f32d98d8af1368e7f5119be28935f6cc990440dc655a65b34289",
   "transport": {
     "block": "XCPTest/XcpCan",
     "transport": "can",
     "module": "FlexCAN_0",
-    "cro_id": "1760",
-    "dto_id": "1761",
+    "cro_id": "2016",
+    "dto_id": "2017",
     "extended": "Standard (11-bit)",
     "max_daq": "8",
     "max_odt_entries": "256",
@@ -23,7 +23,7 @@
       "users": [
         "XCPTest/Leds/BlueOn"
       ],
-      "address": "0x4000294D",
+      "address": "0x40002951",
       "byteLength": 1,
       "type": "UBYTE",
       "event": ""
@@ -35,7 +35,7 @@
       "users": [
         "XCPTest/Leds/GreenBlink/Gate"
       ],
-      "address": "0x4000294C",
+      "address": "0x40002950",
       "byteLength": 1,
       "type": "UBYTE",
       "event": "xcp"
@@ -59,7 +59,7 @@
       "users": [
         "XCPTest/Heartbeat/HeartbeatAlgorithm/ToU8"
       ],
-      "address": "0x4000294B",
+      "address": "0x4000294F",
       "byteLength": 1,
       "type": "UBYTE",
       "event": "xcp"
@@ -95,7 +95,7 @@
       "users": [
         "XCPTest/Pwm/Pwm0Out"
       ],
-      "address": "0x4000294A",
+      "address": "0x4000294E",
       "byteLength": 1,
       "type": "UBYTE",
       "event": "xcp"
@@ -131,7 +131,7 @@
       "users": [
         "XCPTest/Pwm/Pwm1Out"
       ],
-      "address": "0x40002949",
+      "address": "0x4000294D",
       "byteLength": 1,
       "type": "UBYTE",
       "event": "xcp"
@@ -167,7 +167,7 @@
       "users": [
         "XCPTest/Pwm/Pwm2Out"
       ],
-      "address": "0x40002948",
+      "address": "0x4000294C",
       "byteLength": 1,
       "type": "UBYTE",
       "event": "xcp"
@@ -179,7 +179,7 @@
       "users": [
         "XCPTest/Leds/RedOn"
       ],
-      "address": "0x4000294E",
+      "address": "0x40002952",
       "byteLength": 1,
       "type": "UBYTE",
       "event": ""
@@ -215,7 +215,7 @@
       "users": [
         "XCPTest/Sine/SineAlgorithm/Scale"
       ],
-      "address": "0x40002940",
+      "address": "0x40002944",
       "byteLength": 4,
       "type": "FLOAT32_IEEE",
       "event": "xcp"
@@ -227,7 +227,7 @@
       "users": [
         "XCPTest/Sine/SineAlgorithm/PhaseStep"
       ],
-      "address": "0x40002944",
+      "address": "0x40002948",
       "byteLength": 4,
       "type": "FLOAT32_IEEE",
       "event": "xcp"

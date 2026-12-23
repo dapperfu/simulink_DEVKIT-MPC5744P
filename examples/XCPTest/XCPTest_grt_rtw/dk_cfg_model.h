@@ -4,4 +4,9 @@
 /* XCPTest/FlexCanConfig */
 #define DK_CFG_CAN0_USED 1U
 #define DK_CFG_CAN0_BITRATE 500000U
+/* XCPTest/UartConfig */
+#define DK_CFG_UART1_USED 1U
+#define DK_CFG_UART1_BAUD 115200U
+#define DK_CFG_UART1_PARITY 0U
+#define DK_CFG_UART1_STOP_BITS 1U
 #endif
