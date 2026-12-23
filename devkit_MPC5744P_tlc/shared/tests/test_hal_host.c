@@ -25,7 +25,7 @@ int main(int argc, char **argv)
     f = fopen(stim, "w");
     fputs("# dkvec v1\n0,gpio.5,1\n2,gpio.5,0\n0,adc.0.3,5000\n1,adc.0.3,100\n1,fault.adc.0.3,3\n"
           "1,can.0.rx,123:0102\n0,uart.1.rx,AABBCCDDEE\n"
-          "1,fault.edma.3,3\n1,sent.1,1A2B3C\n3,fault.sent.1,3\n0,spi.2.1,A5\n1,lin.0.17,0102030405060708\n1,can.0.err,96:12\n2,can.0.err,300:4\n0,etimer.2.5,0\n1,etimer.2.5,1000\n2,etimer.2.5,0\n3,fault.etimer.2.5,3\n1,fault.pwm.1.2,3\n0,adc.0.3.inj,700\n1,adc.0.3.inj,9000\n2,fault.adc.0.3.inj,3\n0,rgm.0,00010004\n1,fault.swt.0,3\n0,tsens.0,30.5\n2,tsens.0,200\n1,fault.tsens.0,3\n0,eirq.4,0\n1,eirq.4,1\n3,eirq.4,0\n4,eirq.4,1\n0,eirq.5,0\n1,eirq.5,1\n2,eirq.5,0\n", f);
+          "1,fault.edma.3,3\n1,sent.1,1A2B3C\n3,fault.sent.1,3\n0,spi.2.1,A5\n1,lin.0.17,0102030405060708\n1,can.0.err,96:12\n2,can.0.err,300:4\n0,etimer.2.5,0\n1,etimer.2.5,1000\n2,etimer.2.5,0\n3,fault.etimer.2.5,3\n1,fault.pwm.1.2,3\n0,adc.0.3.inj,700\n1,adc.0.3.inj,9000\n2,fault.adc.0.3.inj,3\n0,rgm.0,00010004\n1,fault.swt.0,3\n0,tsens.0,30.5\n2,tsens.0,200\n1,fault.tsens.0,3\n0,eirq.30,0\n1,eirq.30,1\n3,eirq.30,0\n4,eirq.30,1\n0,eirq.31,0\n1,eirq.31,1\n2,eirq.31,0\n", f);
     fclose(f);
     remove(tr);
     setenv("DK_HOST_STIM", stim, 1);
@@ -52,20 +52,21 @@ int main(int argc, char **argv)
     CHECK(dk_uart_rx(1U, ub, 4U, &n) == DK_E_OVERFLOW && n == 4U);
     CHECK(dk_gpio_init(7U, DK_DIR_OUT, DK_PULL_NONE, 1U) == DK_OK);
     CHECK(dk_gpio_write(7U, 0U) == DK_OK);
-    {   /* DK-0013: eirq.4 rising only over 0,1,1,0,1; eirq.5 both edges over 0,1,0 */
+    {   /* DK-0013: eirq.30 rising only over 0,1,1,0,1; eirq.31 both edges over 0,1,0 */
         uint32_t ec = 0U;
-        CHECK(dk_eirq_read(4U, &ec) == DK_E_DEVICE);
-        CHECK(dk_eirq_init(92U, 4U, 0U) == DK_E_PARAM);
-        CHECK(dk_eirq_init(92U, 4U, 1U) == DK_OK);
-        CHECK(dk_eirq_init(92U, 5U, 3U) == DK_OK);
-        CHECK(dk_eirq_read(4U, &ec) == DK_OK && ec == 0U);
-        CHECK(dk_eirq_read(4U, &ec) == DK_OK && ec == 1U);
-        CHECK(dk_eirq_read(4U, &ec) == DK_OK && ec == 1U);
-        CHECK(dk_eirq_read(4U, &ec) == DK_OK && ec == 1U);
-        CHECK(dk_eirq_read(4U, &ec) == DK_OK && ec == 2U);
-        CHECK(dk_eirq_read(5U, &ec) == DK_OK && ec == 0U);
-        CHECK(dk_eirq_read(5U, &ec) == DK_OK && ec == 1U);
-        CHECK(dk_eirq_read(5U, &ec) == DK_OK && ec == 2U);
+        CHECK(dk_eirq_read(30U, &ec) == DK_E_DEVICE);
+        CHECK(dk_eirq_init(92U, 30U, 0U) == DK_E_PARAM);   /* no edge */
+        CHECK(dk_eirq_init(92U, 4U, 1U) == DK_E_PARAM);    /* PF12 cannot drive REQ4 */
+        CHECK(dk_eirq_init(92U, 30U, 1U) == DK_OK);        /* PF12 = REQ30 (RM pin table) */
+        CHECK(dk_eirq_init(93U, 31U, 3U) == DK_OK);        /* PF13 = REQ31 */
+        CHECK(dk_eirq_read(30U, &ec) == DK_OK && ec == 0U);
+        CHECK(dk_eirq_read(30U, &ec) == DK_OK && ec == 1U);
+        CHECK(dk_eirq_read(30U, &ec) == DK_OK && ec == 1U);
+        CHECK(dk_eirq_read(30U, &ec) == DK_OK && ec == 1U);
+        CHECK(dk_eirq_read(30U, &ec) == DK_OK && ec == 2U);
+        CHECK(dk_eirq_read(31U, &ec) == DK_OK && ec == 0U);
+        CHECK(dk_eirq_read(31U, &ec) == DK_OK && ec == 1U);
+        CHECK(dk_eirq_read(31U, &ec) == DK_OK && ec == 2U);
     }
     {   /* DK-0021: value, injected fault, clamp to 150 */
         float tc = 0.0f;

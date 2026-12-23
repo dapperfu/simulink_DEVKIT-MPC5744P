@@ -11,6 +11,7 @@
  * Reference: Req: SIL-003-1, plans/20261222_125834_path-a-sfunction-tlc-target.md
  */
 #include "dk_hal.h"
+#include "dk_pins_gen.h"
 #include "dk_hal_host.h"
 
 #include <stdio.h>
@@ -446,7 +447,8 @@ dk_status_t dk_uart_rx(uint8_t instance, uint8_t *buf, uint16_t max, uint16_t *c
  */
 dk_status_t dk_eirq_init(uint16_t pad, uint8_t eirq, uint8_t edge)
 {
-    if ((pad > DK_GPIO_PAD_MAX) || (eirq > DK_EIRQ_MAX) || (edge < 1U) || (edge > 3U)) { return DK_E_PARAM; }
+    if ((eirq > DK_EIRQ_MAX) || (edge < 1U) || (edge > 3U)) { return DK_E_PARAM; }
+    if (pad != k_eirq_route[eirq].pad) { return DK_E_PARAM; }   /* same pad/line rule as the target */
     g_eirq_edge[eirq] = edge;
     g_eirq_level[eirq] = 0U;
     g_eirq_count[eirq] = 0U;

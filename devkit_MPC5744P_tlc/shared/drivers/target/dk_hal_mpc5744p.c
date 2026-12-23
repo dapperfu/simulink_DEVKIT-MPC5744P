@@ -16,6 +16,7 @@
  */
 #include "dk_hal.h"
 #include "dk_mpc5744p_regs.h"
+#include "dk_pins_gen.h"
 
 #define DK_SPIN_MAX 100000UL
 #define DK_CAN_TX_MB0 8U
@@ -350,8 +351,10 @@ dk_status_t dk_uart_rx(uint8_t instance, uint8_t *buf, uint16_t max, uint16_t *c
  * Purpose: SIUL2 external interrupt edge counter on the MPC5744P.
  * Rationale: Polls the latched DISR flag at block rate; no ISR, so generated code stays free of
  *            interrupt configuration. Several edges between two steps count once.
- * Assumptions: The pad is routed to EIRQ eirq by the board; register offsets are UNVERIFIED.
+ * Assumptions: Each REQ line has exactly one pad (RM pin table, k_eirq_route); the HAL routes it
+ *              through IMCR[173+n] itself and keeps the pad's pull setting.
  * Reference: Req: HW-01, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-01-3, plans/20261223_003204_hal-peripheral-audit-fixes.md
  */
 static uint32_t g_eirq_count[DK_EIRQ_MAX + 1U];
 static uint8_t g_eirq_on[DK_EIRQ_MAX + 1U];
@@ -359,9 +362,11 @@ static uint8_t g_eirq_on[DK_EIRQ_MAX + 1U];
 dk_status_t dk_eirq_init(uint16_t pad, uint8_t eirq, uint8_t edge)
 {
     uint32_t bit;
-    if ((pad > DK_GPIO_PAD_MAX) || (eirq > DK_EIRQ_MAX) || (edge < 1U) || (edge > 3U)) { return DK_E_PARAM; }
+    if ((eirq > DK_EIRQ_MAX) || (edge < 1U) || (edge > 3U)) { return DK_E_PARAM; }
+    if (pad != k_eirq_route[eirq].pad) { return DK_E_PARAM; }       /* pad cannot drive this line */
     bit = 1UL << eirq;
-    DK_SIUL2_MSCR(pad) = DK_MSCR_IBE;
+    DK_SIUL2_MSCR(pad) |= DK_MSCR_IBE;                               /* keep any pull setting */
+    DK_SIUL2_IMCR(DK_EIRQ_IMCR0 + eirq) = k_eirq_route[eirq].sss;
     if ((edge & 1U) != 0U) { DK_SIUL2_IREER0 |= bit; } else { DK_SIUL2_IREER0 &= ~bit; }
     if ((edge & 2U) != 0U) { DK_SIUL2_IFEER0 |= bit; } else { DK_SIUL2_IFEER0 &= ~bit; }
     DK_SIUL2_DISR0 = bit;                                   /* write 1 to clear a stale flag */
