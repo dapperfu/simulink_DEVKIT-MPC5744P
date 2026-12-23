@@ -1,0 +1,10 @@
+# Build output of slbuild('HelloWorld2_coder'). The generated .c/.h, makefile
+# and CMake files in HelloWorld2_coder_grt_rtw/ are tracked; the rest is not.
+*.elf
+*.a2l
+HelloWorld2_coder_grt_rtw/*.o
+HelloWorld2_coder_grt_rtw/*.mat
+HelloWorld2_coder_grt_rtw/*.dmr
+HelloWorld2_coder_grt_rtw/*.tmw
+HelloWorld2_coder_grt_rtw/html/
+HelloWorld2_coder_grt_rtw/tmwinternal/
