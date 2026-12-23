@@ -18,6 +18,11 @@ tc.Platform = 'glnxa64';
 tc.SupportedVersion = '24';
 tc.addAttribute('TransformPathsWithSpaces');
 tc.addMacro('DK_LLVM', llvm);
+xcpTools = getenv('DK_XCP_TOOLS');
+if isempty(xcpTools)
+    xcpTools = '/opt/e200-tooling';
+end
+tc.addMacro('DK_XCP_TOOLS', xcpTools);
 clang = '$(DK_LLVM)/bin/powerpc-unknown-eabi-clang';
 
 cc = tc.getBuildTool('C Compiler');
@@ -58,6 +63,19 @@ ar.setName('LLVM archiver');
 ar.setCommand('$(DK_LLVM)/bin/powerpc-unknown-eabi-llvm-ar');
 ar.setDirective('OutputFlag', '');
 ar.setFileExtension('Static Library', '.a');
+
+% Post-build: write <model>.a2l next to the linked ELF (XCP-009, XCP-010).
+% xcp-a2l reads addresses from the final ELF's DWARF info, so the A2L always
+% matches the firmware that was just linked. A failure fails the build.
+% Reference: Req: XCP-009, XCP-010
+a2l = coder.make.BuildTool('XCP A2L generator');
+a2l.setName('xcp-a2l');
+tc.addMacro('XCP_A2L_ARGS', '-q --elf $(PRODUCT) -o $(basename $(PRODUCT)).a2l');
+a2l.setCommand('$(DK_XCP_TOOLS)/bin/xcp-a2l $(XCP_A2L_ARGS)');
+a2l.OptionsRegistry = {'XCP A2L generator', 'XCP_A2L_FLAGS'};
+a2l.SupportedOutputs = {coder.make.enum.BuildOutput.EXECUTABLE};
+a2l.CommandPattern = '|>TOOL<| |>TOOL_OPTIONS<|';
+tc.addPostbuildTool('XCP A2L generator', a2l);
 
 tc.setBuildConfigurationOption('all', 'C Compiler', '-c -Os -g');
 tc.setBuildConfigurationOption('all', 'Assembler', '-c -g');
