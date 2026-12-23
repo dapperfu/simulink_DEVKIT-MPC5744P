@@ -29,6 +29,8 @@ buildInfo.addLinkFlags(strjoin([vars.DK_LDFLAGS, vars.DK_LIBS], ' '), 'DK_RUNTIM
 % Last, so CMake sees the same complete file lists as the makefile.
 % Reference: Req: DP-012-7
 dkEmitCmake(buildInfo);
+% Every XCP object must have its record before the build goes on (XCP-008).
+dkCheckXcpRecords(buildInfo);
 end
 
 function [runtime, memory] = selection(model)
