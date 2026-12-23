@@ -28,6 +28,15 @@ stimulus that only moves the user switches, potentiometer and LEDs.
 12. No MATLAB tests. MATLAB only generates code. Make/CMake, the devkit SIL, pyxcp, candump and
     cansend all run outside MATLAB, from Python and the shell.
 
+13. Basics (2026-12-23): neither the vendor C ELFs nor the model ELFs of the 7 basics contain an
+    XCP slave, and no basics A2L has a CHARACTERISTIC. The basics stay one to one; their two
+    independent ways are the SIL harness and GDB on both ELFs, and each basics DFMEA records the
+    missing XCP slave. XCP round trips start with the vendor examples that have XCP.
+
+GDB at a lockstep boundary works (lldb `gdb-remote` reads `xTickCount = 499` at 500 ms on the
+vendor Heartbeat ELF), but detaching lets the machine run about 36 ms past the boundary, so
+time-tagged checks after a GDB probe use their own time base.
+
 ## Design
 
 - `tools/sil_verify/` (Python, outside MATLAB):
