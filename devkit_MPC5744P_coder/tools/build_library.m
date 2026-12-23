@@ -62,6 +62,8 @@ end
 % Module config blocks (HW-01-6): the same masked subsystems as Path A.
 addpath(fullfile(shared, 'runtime', 'codegen'));
 dkAddConfigBlocks(lib, ifc, ceil(numel(blocks) / 4));
+% Edit-time configuration feedback on placed blocks (HW-01-8).
+dkAddConfigCallbacks(lib, ifc);
 libFile = fullfile(outDir, [lib '.slx']);
 save_for_release(lib, libFile);
 end
