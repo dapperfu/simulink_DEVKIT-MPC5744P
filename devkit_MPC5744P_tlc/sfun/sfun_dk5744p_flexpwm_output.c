@@ -10,11 +10,11 @@
 #include "dk_blocks.h"
 #include "dk_hal_host.h"
 
-#define NPARAMS 4
-static const double k_min[NPARAMS] = { 0, 0, 1, -1 };
-static const double k_max[NPARAMS] = { 1, 3, 1000000, 1000000 };
-static const int k_int[NPARAMS] = { 1, 1, 1, 0 };
-static const char *k_name[NPARAMS] = { "module", "submodule", "frequency_hz", "sample_time" };
+#define NPARAMS 6
+static const double k_min[NPARAMS] = { 0, 0, 0, 0, 20, -1 };
+static const double k_max[NPARAMS] = { 1, 3, 1, 65535, 1000000, 1000000 };
+static const int k_int[NPARAMS] = { 1, 1, 1, 1, 1, 0 };
+static const char *k_name[NPARAMS] = { "module", "submodule", "channel", "pad", "frequency_hz", "sample_time" };
 #define P(i) (mxGetScalar(ssGetSFcnParam(S, (i))))
 
 #define MDL_CHECK_PARAMETERS
@@ -50,9 +50,11 @@ static void mdlInitializeSizes(SimStruct *S)
     if (ssGetErrorStatus(S) != NULL) { return; }
     for (i = 0; i < NPARAMS; i++) { ssSetSFcnParamTunable(S, i, SS_PRM_NOT_TUNABLE); }
     ssSetNumContStates(S, 0); ssSetNumDiscStates(S, 0);
-    if (!ssSetNumInputPorts(S, 1)) { return; }
+    if (!ssSetNumInputPorts(S, 2)) { return; }
     ssSetInputPortWidth(S, 0, 1); ssSetInputPortDataType(S, 0, SS_SINGLE);
     ssSetInputPortDirectFeedThrough(S, 0, 1); ssSetInputPortRequiredContiguous(S, 0, 1);
+    ssSetInputPortWidth(S, 1, 1); ssSetInputPortDataType(S, 1, SS_UINT32);
+    ssSetInputPortDirectFeedThrough(S, 1, 1); ssSetInputPortRequiredContiguous(S, 1, 1);
     if (!ssSetNumOutputPorts(S, 1)) { return; }
     ssSetOutputPortWidth(S, 0, 1); ssSetOutputPortDataType(S, 0, SS_UINT8);
     ssSetNumSampleTimes(S, 1);
@@ -71,7 +73,7 @@ static void mdlInitializeSampleTimes(SimStruct *S)
 static void mdlStart(SimStruct *S)
 {
     static char msg[256];
-    uint8_t st = dk_blk_flexpwm_output_init((uint8_t)P(0), (uint8_t)P(1), (uint32_t)P(2));
+    uint8_t st = dk_blk_flexpwm_output_init((uint8_t)P(0), (uint8_t)P(1), (uint8_t)P(2), (uint16_t)P(3), (uint32_t)P(4));
     if (st != 0U) {
         sprintf(msg, "devkit_MPC5744P:init:driver: %s failed driver initialization with status %u. Check the block parameters and the host stimulus.", ssGetPath(S), (unsigned)st);
         ssSetErrorStatus(S, msg);
@@ -81,7 +83,7 @@ static void mdlStart(SimStruct *S)
 static void mdlOutputs(SimStruct *S, int_T tid)
 {
     (void)tid;
-    dk_blk_flexpwm_output_step((uint8_t)P(0), (uint8_t)P(1), (uint32_t)P(2), *(const float *)ssGetInputPortSignal(S, 0), (uint8_t *)ssGetOutputPortSignal(S, 0));
+    dk_blk_flexpwm_output_step((uint8_t)P(0), (uint8_t)P(1), (uint8_t)P(2), (uint16_t)P(3), (uint32_t)P(4), *(const float *)ssGetInputPortSignal(S, 0), *(const uint32_t *)ssGetInputPortSignal(S, 1), (uint8_t *)ssGetOutputPortSignal(S, 0));
 }
 
 /* Host driver state is per MEX; clearing it at terminate makes every simulation start from reset (DP-011). */
@@ -93,7 +95,9 @@ static void mdlRTW(SimStruct *S)
     real_T p0 = P(0);
     real_T p1 = P(1);
     real_T p2 = P(2);
-    if (!ssWriteRTWParamSettings(S, 3, SSWRITE_VALUE_NUM, "module", p0, SSWRITE_VALUE_NUM, "submodule", p1, SSWRITE_VALUE_NUM, "frequency_hz", p2)) { return; }
+    real_T p3 = P(3);
+    real_T p4 = P(4);
+    if (!ssWriteRTWParamSettings(S, 5, SSWRITE_VALUE_NUM, "module", p0, SSWRITE_VALUE_NUM, "submodule", p1, SSWRITE_VALUE_NUM, "channel", p2, SSWRITE_VALUE_NUM, "pad", p3, SSWRITE_VALUE_NUM, "frequency_hz", p4)) { return; }
 }
 
 #ifdef MATLAB_MEX_FILE

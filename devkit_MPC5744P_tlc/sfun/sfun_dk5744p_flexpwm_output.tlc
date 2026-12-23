@@ -9,10 +9,10 @@
 
 %function Start(block, system) Output
   /* DK-0015 FlexPWM Output: initialize before the first output (DP-010) */
-  (void)dk_blk_flexpwm_output_init((uint8_t)%<CAST("Number", SFcnParamSettings.module)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.submodule)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.frequency_hz)>U);
+  (void)dk_blk_flexpwm_output_init((uint8_t)%<CAST("Number", SFcnParamSettings.module)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.submodule)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.channel)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.pad)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.frequency_hz)>U);
 %endfunction
 
 %function Outputs(block, system) Output
   /* DK-0015 FlexPWM Output */
-  dk_blk_flexpwm_output_step((uint8_t)%<CAST("Number", SFcnParamSettings.module)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.submodule)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.frequency_hz)>U, (float)%<LibBlockInputSignal(0, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(0, "", "", 0)>);
+  dk_blk_flexpwm_output_step((uint8_t)%<CAST("Number", SFcnParamSettings.module)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.submodule)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.channel)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.pad)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.frequency_hz)>U, (float)%<LibBlockInputSignal(0, "", "", 0)>, (uint32_t)%<LibBlockInputSignal(1, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(0, "", "", 0)>);
 %endfunction
