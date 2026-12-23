@@ -25,7 +25,7 @@ CAN layout: `XCPTest.dbc`. Parameters and signals: `XCPTest_init.m`. XCP setting
 | XT-TC-05 | Heartbeat | none, 300 s | `heartbeat` +1 every 1 s and wraps 255 to 0 |
 | XT-TC-06 | PWM limits | duty -0.5, 0.3, 1.5; freq 5 kHz, 50 kHz, 200 kHz | duty 0, 0.3, 1; freq 10 kHz, 50 kHz, 100 kHz |
 | XT-TC-07 | PWM wiring | none, model | PA11 / FlexPWM_0 sub 0 A, PA3 / FlexPWM_0 sub 3 B, PA4 / FlexPWM_1 sub 2 A; start-up frequency = calibration default |
-| XT-TC-08 | XCP servers | none, model | CAN on FlexCAN_0 500 kbit/s, CRO 0x6E0, DTO 0x6E1; UART on LINFlexD_1 at 115200 |
+| XT-TC-08 | XCP servers | none, model | CAN on FlexCAN_0, CRO 0x6E0, DTO 0x6E1; UART on LINFlexD_1 at 115200; one FlexCAN Config block sets FlexCAN_0 to 500 kbit/s |
 | XT-TC-09 | LED wiring | none, model | Red, Green, Blue channels read `redLedOn`, `greenLedOn`, `blueLedOn`; green goes through GreenBlink |
 | XT-TC-10 | Green blink | `greenLedOn` true, then false | `greenLed` toggles every 0.5 s (1 Hz, 50 %); stays 0 when disabled |
 
