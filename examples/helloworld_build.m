@@ -8,7 +8,7 @@ function file = helloworld_build(backend, outDir)
 % Reference: plans/20261222_145005_helloworld-examples.md
 % Reference: plans/20261222_170714_freertos-runtime-wiring.md
 arguments
-    backend (1,:) = {mustBeMember(backend, {'tlc', 'coder'})}
+    backend (1,:) char {mustBeMember(backend, {'tlc', 'coder'})}
     outDir (1,:) = fullfile(fileparts(mfilename('fullpath')), ['HelloWorld_' backend])
 end
 lib = ['devkit_MPC5744P_' backend];
@@ -77,6 +77,12 @@ delete_block([s '/In1']);
 delete_block([s '/Out1']);
 end
 
+function name = colorName(color)
+% RGB LED channel index (0 red, 1 green, 2 blue) to its mask option.
+names = {'Red', 'Green', 'Blue'};
+name = names{color + 1};
+end
+
 function blk(s, src, name, varargin)
 % Add a block, setting only the parameters the block has (library blocks
 % differ slightly in dialog parameters between backends).
@@ -113,7 +119,7 @@ blk(s, 'simulink/Logic and Bit Operations/Logical Operator', 'Toggle', 'Operator
 blk(s, 'simulink/Sources/Constant', 'Enable', 'Value', enable, 'OutDataTypeStr', 'boolean', ...
     'SampleTime', num2str(period));
 blk(s, 'simulink/Logic and Bit Operations/Logical Operator', 'Gate', 'Operator', 'AND');
-blk(s, [L 'Board RGB LED Channel'], 'LED', 'color', num2str(color), 'sample_time', num2str(period));
+blk(s, [L 'Board RGB LED Channel'], 'LED', 'color', colorName(color), 'sample_time', num2str(period));
 add_line(s, 'State/1', 'Toggle/1');
 add_line(s, 'Toggle/1', 'State/1');
 add_line(s, 'Toggle/1', 'Gate/1');
@@ -134,7 +140,7 @@ blk(s, 'simulink/Signal Attributes/Data Type Conversion', 'Duty', 'OutDataTypeSt
 blk(s, 'simulink/Sources/Counter Limited', 'PwmCount', 'uplimit', '9', 'tsamp', '0.001');
 blk(s, 'simulink/Signal Attributes/Data Type Conversion', 'CountU8', 'OutDataTypeStr', 'uint8');
 blk(s, 'simulink/Logic and Bit Operations/Relational Operator', 'Compare', 'Operator', '<');
-blk(s, [L 'Board RGB LED Channel'], 'Green', 'color', '1', 'sample_time', '0.001');
+blk(s, [L 'Board RGB LED Channel'], 'Green', 'color', 'Green', 'sample_time', '0.001');
 add_line(s, 'Pot/1', 'ToDouble/1');
 add_line(s, 'ToDouble/1', 'Scale/1');
 add_line(s, 'Scale/1', 'Duty/1');
@@ -161,7 +167,7 @@ function buildButtons(m, L, xy)
 s = newSub(m, 'Buttons', xy);
 for k = 1:2
     sw = sprintf('SW%d', k);
-    blk(s, [L 'Board User Switch'], sw, 'sw', num2str(k - 1), 'sample_time', '0.05');
+    blk(s, [L 'Board User Switch'], sw, 'sw', sprintf('SW%d', k), 'sample_time', '0.05');
     term(s, [sw '/2']);
     blk(s, 'simulink/Signal Attributes/Data Type Conversion', [sw 'Bool'], 'OutDataTypeStr', 'boolean');
     blk(s, 'simulink/Signal Attributes/Data Type Conversion', [sw 'U8'], 'OutDataTypeStr', 'uint8');
@@ -203,8 +209,8 @@ end
 blk(s, 'simulink/Sources/Constant', 'Pad', 'Value', sprintf('zeros(%d,1,''uint8'')', 8 - nbytes), ...
     'OutDataTypeStr', 'uint8', 'SampleTime', num2str(period));
 add_line(s, 'Pad/1', sprintf('Payload/%d', nbytes + 1));
-blk(s, [L 'FlexCAN Transmit'], 'CanTx', 'module', '0', 'bitrate', '500000', 'id', num2str(id), ...
-    'extended', '0', 'dlc', num2str(nbytes), 'sample_time', num2str(period));
+blk(s, [L 'FlexCAN Transmit'], 'CanTx', 'module', 'FlexCAN_0', 'bitrate', '500 kbit/s', 'id', num2str(id), ...
+    'extended', 'Standard (11-bit)', 'dlc', sprintf('%d bytes', nbytes), 'sample_time', num2str(period));
 add_line(s, 'Payload/1', 'CanTx/1');
 term(s, 'CanTx/1');
 end
