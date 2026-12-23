@@ -24,8 +24,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
-# Nets whose edges are stimulus, not firmware output.
-STIMULUS_CAUSES = {"drive", "stimulus", "harness"}
+# Edge causes of the e200 SIL board (hw/misc/e200_board.c cause_names): reset, mcu (a pad the
+# firmware drives), harness (the stimulus drove the net), part (a board part reacted, e.g. a switch
+# or an LED behind a pad), fault and config. Only harness edges are the stimulus itself; part and
+# reset edges stay in, since both ELFs get the same stimulus and must react the same way.
+STIMULUS_CAUSES = {"harness"}
 
 
 def load(path: Path) -> dict[str, Any]:
