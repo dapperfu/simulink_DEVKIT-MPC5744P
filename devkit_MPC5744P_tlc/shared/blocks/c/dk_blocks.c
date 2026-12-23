@@ -154,7 +154,8 @@ void dk_blk_can_receive_step(uint8_t module, uint32_t bitrate, uint32_t id, uint
     dk_status_t s;
     (void)bitrate;
     s = dk_can_rx(module, id, mask, data, dlc, fresh);
-    if (s != DK_OK) { *fresh = 0U; }
+    /* OVERRUN still delivers the newest frame: only a frame lost, not this one. */
+    if ((s != DK_OK) && (s != DK_E_OVERFLOW)) { *fresh = 0U; }
     *status = (uint8_t)s;
 }
 
