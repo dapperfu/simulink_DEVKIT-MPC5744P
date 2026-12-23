@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 typedef struct { uint16_t pad; uint8_t sss; } dk_in_route_t;
+typedef struct { uint16_t tx_pad; uint8_t tx_sss; uint16_t rx_pad; uint16_t rx_imcr; uint8_t rx_sss; } dk_txrx_pins_t;
 
 #define DK_ETM_IMCR0   59U
 #define DK_ETM_PADS    4U
@@ -52,6 +53,19 @@ static const dk_spi_pins_t k_spi_pins[4] = {
     { { 0U, 2U }, { 1U, 2U }, { 2U, 2U }, 47U, 4U, { { 3U, 2U }, { 4U, 2U }, { 22U, 2U }, { 44U, 2U }, { 0xFFFFU, 0U }, { 0xFFFFU, 0U }, { 0xFFFFU, 0U }, { 0xFFFFU, 0U } } },
     /* DSPI3: CS0=PC11 CS1=PC12 CS2=PD12 CS3=PD14 SCK=PD6 SIN=PD7 SOUT=PD5 */
     { { 54U, 4U }, { 53U, 4U }, { 55U, 2U }, 50U, 4U, { { 43U, 4U }, { 44U, 4U }, { 60U, 3U }, { 62U, 3U }, { 0xFFFFU, 0U }, { 0xFFFFU, 0U }, { 0xFFFFU, 0U }, { 0xFFFFU, 0U } } },
+};
+
+/* FlexCAN TX/RX pads (board choice in scripts/gen_periph_tables.py); 0xFFFF = unrouted. */
+static const dk_txrx_pins_t k_can_pins[3] = {
+    { 16U, 1U, 17U, 32U, 2U },   /* TX PB0, RX PB1 */
+    { 14U, 1U, 15U, 33U, 1U },   /* TX PA14, RX PA15 */
+    { 0xFFFFU, 0U, 0xFFFFU, 0U, 0U },   /* unrouted */
+};
+
+/* LINFlexD TX/RX pads (board choice in scripts/gen_periph_tables.py); 0xFFFF = unrouted. */
+static const dk_txrx_pins_t k_lin_pins[2] = {
+    { 18U, 1U, 19U, 165U, 1U },   /* TX PB2, RX PB3 */
+    { 57U, 2U, 60U, 166U, 2U },   /* TX PD9, RX PD12 */
 };
 
 #endif /* DK_PERIPH_GEN_H */

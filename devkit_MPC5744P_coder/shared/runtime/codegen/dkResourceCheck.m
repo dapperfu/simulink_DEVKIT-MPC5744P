@@ -1,0 +1,15 @@
+function claims = dkResourceCheck(model)
+% Purpose: Stop the build when two blocks of a model claim the same pad or resource incompatibly.
+% Rationale: The pin interlock (HW-01-4) must run on every build of both paths, so dkConfigEmit
+%   calls this from dk_add_runtime; dk_resource_report and devkit_MPC5744P_coder.resources.check
+%   wrap the same claims and conflicts for reports and tests.
+% Assumptions: The model is loaded.
+% Constraints: One error lists every conflict, each with the pad and both block paths.
+% Reference: Req: HW-01-4, plans/20261223_003204_hal-peripheral-audit-fixes.md
+claims = dkResourceClaims(model);
+msgs = dkResourceConflicts(claims);
+if ~isempty(msgs)
+    error('devkit_MPC5744P:resource:conflict', 'Resource conflict in %s: %s. Change one block''s parameters.', ...
+        model, strjoin(msgs, '; '));
+end
+end

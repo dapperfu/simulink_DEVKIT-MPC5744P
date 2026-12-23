@@ -19,7 +19,9 @@
 void dummy 						  (void);
 extern void vPortYieldISR(void);     /* FreeRTOS port: yield (software interrupt 0) */
 extern void vPortTickISR(void);      /* FreeRTOS port: tick (PIT_0 channel 0) */
-extern void dk_uart_rx_isr1(void);   /* dk_hal: LINFlexD_1 RX into the UART ring (HW-07-2) */
+/* dk_hal: LINFlexD_1 RX into the UART ring (HW-07-2). Weak alias of dummy, so an image linked
+ * without the HAL (runtime stand-in tests) still links; the HAL's definition overrides it. */
+void dk_uart_rx_isr1(void) __attribute__((weak, alias("dummy")));
 
 /*========================================================================*/
 /*	GLOBAL VARIABLES						                              */

@@ -44,27 +44,16 @@ static uint32_t g_can_rate[DK_CAN_MODULES];
 
 static const uint32_t k_adc[DK_ADC_MODULES] = { DK_ADC_BASE0, DK_ADC_BASE1, DK_ADC_BASE2, DK_ADC_BASE3 };
 static const uint32_t k_can[DK_CAN_MODULES] = { DK_CAN_BASE0, DK_CAN_BASE1, DK_CAN_BASE2 };
-/* FlexCAN pins: TX pad and its MSCR source, RX pad, its IMCR and source. CAN0 on PB0/PB1 (to the
- * SBC transceiver through J174) and CAN1 on PA14/PA15, as the DEVKIT FlexCAN_MPC5744P example
- * routes them. CAN2 has no pins chosen (tx_pad 0xFFFF): it is left unrouted. */
-typedef struct { uint16_t tx_pad; uint8_t tx_sss; uint16_t rx_pad; uint16_t rx_imcr; uint8_t rx_sss; } dk_can_pins_t;
-static const dk_can_pins_t k_can_pins[DK_CAN_MODULES] = {
-    { 16U, 1U, 17U, 32U, 2U },
-    { 14U, 1U, 15U, 33U, 1U },
-    { 0xFFFFU, 0U, 0xFFFFU, 0U, 0U }
-};
+/* FlexCAN and LINFlexD TX/RX pads: k_can_pins and k_lin_pins in dk_periph_gen.h, generated from
+ * the RM pin table with the board's choice of pads, the same data the pin interlock checks (HW-01-4). */
 static const uint32_t k_lin[DK_UART_INSTANCES] = { DK_LIN_BASE0, DK_LIN_BASE1 };
 static uint32_t g_lin_baud[DK_UART_INSTANCES];
 static uint8_t g_lin_fmt[DK_UART_INSTANCES];   /* UART format, or LIN classic flag */
-/* LINFlexD pins (RM pin table, blocks/pins.json): LIN0 TXD PB2 (MSCR18 SSS1), RXD PB3 (IMCR165
- * SSS1) to the LIN transceiver; LIN1 TXD PD9 (MSCR57 SSS2), RXD PD12 (IMCR166 SSS2) to OpenSDA. */
-typedef struct { uint16_t tx_pad; uint8_t tx_sss; uint16_t rx_pad; uint16_t rx_imcr; uint8_t rx_sss; } dk_lin_pins_t;
-static const dk_lin_pins_t k_lin_pins[DK_UART_INSTANCES] = { { 18U, 1U, 19U, 165U, 1U }, { 57U, 2U, 60U, 166U, 2U } };
 
 /* Route one LINFlexD instance's TXD/RXD pads (HW-01-2). */
 static void lin_route(uint8_t instance)
 {
-    const dk_lin_pins_t *p = &k_lin_pins[instance];
+    const dk_txrx_pins_t *p = &k_lin_pins[instance];
     DK_SIUL2_MSCR(p->tx_pad) = DK_MSCR_SRC_FULL | DK_MSCR_OBE | p->tx_sss;
     DK_SIUL2_MSCR(p->rx_pad) = DK_MSCR_IBE;
     DK_SIUL2_IMCR(p->rx_imcr) = p->rx_sss;

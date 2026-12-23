@@ -64,6 +64,34 @@ classdef ResourceBindingTest < matlab.unittest.TestCase
             tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit_MPC5744P:resource:conflict');
         end
 
+        function gpioOnRoutedCanPadConflicts(tc)
+            % HW-01-4: FlexCAN_0 routes TX to PB0 (MSCR 16) inside its init function.
+            tc.add('FlexCAN Transmit', 'tx');
+            tc.add('FlexCAN Receive', 'rx');
+            devkit_MPC5744P_coder.resources.check(tc.Model);
+            tc.add('SIUL2 Digital Output', 'do', 'pad', '16');
+            tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit_MPC5744P:resource:conflict');
+        end
+
+        function linAndSpiChipSelectShareNoPad(tc)
+            % LINFlexD_0 TX and DSPI_0 CS4 are both on PB2.
+            tc.add('LINFlexD LIN Master', 'lin');
+            tc.add('DSPI Transfer', 'spi', 'cs', '0');
+            devkit_MPC5744P_coder.resources.check(tc.Model);
+            set_param([tc.Model '/spi'], 'cs', devkit_MPC5744P_coder.DriverBlock.paramLabel( ...
+                get_param([tc.Model '/spi'], 'System'), 'cs', '4'));
+            tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit_MPC5744P:resource:conflict');
+        end
+
+        function configBlockPadsAreClaimed(tc)
+            % An eTimer Config input pin is a pad claim like any block's own pad.
+            add_block('devkit_MPC5744P_coder/eTimer_1 Config', [tc.Model '/etm']);
+            set_param([tc.Model '/etm'], 'pad_ch0', 'PA4');
+            devkit_MPC5744P_coder.resources.check(tc.Model);
+            tc.add('SIUL2 Digital Input', 'di', 'pad', '4');
+            tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit_MPC5744P:resource:conflict');
+        end
+
         function potAndAdcChannelConflict(tc)
             tc.add('Board Potentiometer', 'pot');
             tc.add('ADC Single Conversion', 'adc', 'module', '1', 'channel', '6');   % RV1 on ADC_1 AN6
@@ -96,8 +124,11 @@ classdef ResourceBindingTest < matlab.unittest.TestCase
             report = devkit_MPC5744P_coder.resources.check(tc.Model, fullfile(pwd, 'report.json'));
             j = jsondecode(fileread('report.json'));
             tc.verifyEqual(j.schema, 'devkit-resource-report');
-            tc.verifyEqual(numel(report.claims), 5);
+            % LED pad, plus per UART block its uarttx/uartrx, uartmod and the two LINFlexD_1 pads it
+            % routes (PD9 TX, PD12 RX), which the pin interlock claims (HW-01-4).
+            tc.verifyEqual(numel(report.claims), 9);
             tc.verifyTrue(any(strcmp({report.claims.resource}, 'pad:43')));
+            tc.verifyTrue(all(ismember({'pad:57', 'pad:60'}, {report.claims.resource})));
             tc.verifyTrue(all(startsWith({report.claims.blockId}, 'DK-')));
         end
 
