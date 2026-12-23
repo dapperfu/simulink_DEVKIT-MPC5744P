@@ -380,4 +380,18 @@ static const uint8_t dk_cfg_adc_sample[4] = { DK_CFG_ADC0_SAMPLE, DK_CFG_ADC1_SA
 #endif
 static const uint8_t dk_cfg_adc_align[4] = { DK_CFG_ADC0_ALIGN, DK_CFG_ADC1_ALIGN, DK_CFG_ADC2_ALIGN, DK_CFG_ADC3_ALIGN };   /* Result alignment */
 
+/* DK-0111 Clock Config: CLK, 1 instance(s) */
+#ifndef DK_CFG_CLK0_USED
+#define DK_CFG_CLK0_USED 0U   /* 1 when the model has this config block */
+#endif
+static const uint8_t dk_cfg_clk_used[1] = { DK_CFG_CLK0_USED };
+#ifndef DK_CFG_CLK0_SYSCLK
+#define DK_CFG_CLK0_SYSCLK 0U
+#endif
+static const uint8_t dk_cfg_clk_sysclk[1] = { DK_CFG_CLK0_SYSCLK };   /* System clock */
+#ifndef DK_CFG_CLK0_CLKOUT
+#define DK_CFG_CLK0_CLKOUT 0U
+#endif
+static const uint16_t dk_cfg_clk_clkout[1] = { DK_CFG_CLK0_CLKOUT };   /* CLKOUT0 on PB6 */
+
 #endif /* DK_CFG_GEN_H */
