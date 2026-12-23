@@ -155,6 +155,10 @@ block offers the DEVKIT header pads found in RM Table 2-5 for each
 submodule’s channel A; safety peripherals stay out of scope;
 verification stops at host tests and SIL, with hardware checks left to
 the user.</li>
+<li>(2026-12-23, user) A pin interlock fails the build when two blocks
+route one pad to different functions, and every pin and peripheral
+selection is validated before code generation, in both flavours
+(HW-01-4, HW-01-5).</li>
 </ol>
 <h2 id="todos">TODOs</h2>
 <ul class="task-list">
@@ -162,7 +166,7 @@ the user.</li>
 <code>plans/</code> and commit it.</label></li>
 <li><label><input type="checkbox" checked="" />Record the answers to the
 open questions in this file.</label></li>
-<li><label><input type="checkbox" />Amend the affected
+<li><label><input type="checkbox" checked="" />Amend the affected
 <code>reqs/</code> items (CAN extended RX, PWM range, EIRQ pad pairs,
 PIT channel range, TSENS method, as decided) before any code
 change.</label></li>
@@ -222,6 +226,11 @@ MHz; route SIN/SOUT/SCK/CS pins; CLR_TXF/CLR_RXF on init; limit CS to 4
 on DSPI_2/3.</label></li>
 <li><label><input type="checkbox" /><strong>SENT:</strong> fix the SRX
 map, prescaler, F_RDY clear and pin, or mark planned.</label></li>
+<li><label><input type="checkbox" /><strong>Pin interlock and
+validation:</strong> one shared pad/function table (generated from RM
+Table 2-5 data) used by a build-time check in both flavours; fail on a
+pad routed twice to different functions and on any invalid pad, channel,
+setting or reserved resource (HW-01-4, HW-01-5).</label></li>
 <li><label><input type="checkbox" />Align <code>_tlc</code> and
 <code>_coder</code> mask ranges and option lists (UART/SPI/LIN baud, CAN
 bitrate, PWM frequency, channels).</label></li>

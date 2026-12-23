@@ -93,12 +93,15 @@ are re-checked as the first step of their TODO before any edit.
     DEVKIT header pads found in RM Table 2-5 for each submodule's channel A; safety
     peripherals stay out of scope; verification stops at host tests and SIL, with
     hardware checks left to the user.
+12. (2026-12-23, user) A pin interlock fails the build when two blocks route one pad to
+    different functions, and every pin and peripheral selection is validated before code
+    generation, in both flavours (HW-01-4, HW-01-5).
 
 ## TODOs
 
 - [x] Save this plan to `plans/` and commit it.
 - [x] Record the answers to the open questions in this file.
-- [ ] Amend the affected `reqs/` items (CAN extended RX, PWM range, EIRQ pad pairs,
+- [x] Amend the affected `reqs/` items (CAN extended RX, PWM range, EIRQ pad pairs,
       PIT channel range, TSENS method, as decided) before any code change.
 - [ ] Add the host register-map test (`shared/tests/test_regs_map.c` + Makefile target)
       that checks `dk_mpc5744p_regs.h` against `MPC5744P.h`; expected to fail.
@@ -133,6 +136,10 @@ are re-checked as the first step of their TODO before any edit.
 - [ ] **DSPI:** correct DSPI_2/3 bases (0xFBE70000/0xFBE74000); `DK_CLK_SPI_HZ` = 40 MHz;
       route SIN/SOUT/SCK/CS pins; CLR_TXF/CLR_RXF on init; limit CS to 4 on DSPI_2/3.
 - [ ] **SENT:** fix the SRX map, prescaler, F_RDY clear and pin, or mark planned.
+- [ ] **Pin interlock and validation:** one shared pad/function table (generated from
+      RM Table 2-5 data) used by a build-time check in both flavours; fail on a pad routed
+      twice to different functions and on any invalid pad, channel, setting or reserved
+      resource (HW-01-4, HW-01-5).
 - [ ] Align `_tlc` and `_coder` mask ranges and option lists (UART/SPI/LIN baud, CAN
       bitrate, PWM frequency, channels).
 - [ ] Remove the stale "UNVERIFIED" comments as each section is fixed.
