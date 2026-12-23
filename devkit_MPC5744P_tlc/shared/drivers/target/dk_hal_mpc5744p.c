@@ -427,6 +427,7 @@ typedef struct {
     uint32_t lost_seen;
 } dk_uart_ring_t;
 static dk_uart_ring_t g_uart_ring[DK_UART_INSTANCES];
+static void uart_fill_masked(uint8_t instance);
 
 /*
  * Purpose: LINFlexD_1 as a UART to the PC (OpenSDA): 8 data bits, parity and stop bits from the
@@ -493,6 +494,7 @@ dk_status_t dk_uart_tx(uint8_t instance, const uint8_t *data, uint16_t len, uint
         while (((DK_REG32(b + DK_LIN_UARTSR_OFF) & DK_LIN_UARTSR_DTF) == 0UL) && (spin < DK_SPIN_MAX)) { spin++; }
         if (spin >= DK_SPIN_MAX) { return DK_E_TIMEOUT; }
         DK_REG32(b + DK_LIN_UARTSR_OFF) = DK_LIN_UARTSR_DTF;
+        uart_fill_masked(instance);
         *sent = (uint16_t)(i + 1U);
     }
     return DK_OK;
@@ -531,6 +533,23 @@ static void uart_fill(uint8_t instance)
             r->head = next;
         }
     }
+}
+
+/*
+ * Purpose: Move received bytes into the ring from task context after each transmitted byte.
+ * Rationale: A LIN transceiver (DEVKIT J175) echoes every TXD byte. The next byte can go out
+ *            before the RX interrupt has run, and its echo then overruns the one still in the
+ *            buffer. With MSR[EE] cleared around the fill, this code and the ISR are never the
+ *            producer at the same time (single core; handlers run with EE clear).
+ * Reference: Req: HW-07-2, reqs/srs/SRS-002_hardware_capability.sdoc
+ */
+static void uart_fill_masked(uint8_t instance)
+{
+    uint32_t msr;
+    __asm__ volatile ("mfmsr %0" : "=r" (msr));
+    __asm__ volatile ("wrteei 0" ::: "memory");
+    uart_fill(instance);
+    __asm__ volatile ("wrtee %0" :: "r" (msr) : "memory");
 }
 
 void dk_uart_rx_isr1(void)
