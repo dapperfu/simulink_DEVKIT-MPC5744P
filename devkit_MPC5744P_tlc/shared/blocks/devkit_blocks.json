@@ -16,7 +16,8 @@
   "resource_rules": {
     "exclusive": "<kind>:<instance> may have one owner",
     "shared": "<kind>:<instance>=<value> may have many owners only when every value is equal; the module is initialized once",
-    "xcp": "xcp:<transport> is exclusive, so a model has at most one XCP server per transport (XCP-012-1). The UART XCP block claims uartmod with the value xcp, so any other block on that LINFlexD instance is a conflict. The CAN XCP block claims canmod like the CAN blocks, so it shares a FlexCAN module with them at the module's configured bit rate; its CRO/DTO canid claims stay exclusive (XCP-012-2)."
+    "xcp": "xcp:<transport> is exclusive, so a model has at most one XCP server per transport (XCP-012-1). The UART XCP block claims uartmod with the value xcp, so any other block on that LINFlexD instance is a conflict. The CAN XCP block claims canmod like the CAN blocks, so it shares a FlexCAN module with them at the module's configured bit rate; its CRO/DTO canid claims stay exclusive (XCP-012-2).",
+    "pads": "Pin interlock (HW-01-4). A claim whose key appears in pad_routes (canmod:0, spics:0.4, adcch:1.6) also claims each listed pad as pad:<MSCR>=<function>; a block's own pad:<MSCR> is exclusive. Two blocks may share a pad only when both route the identical function on the same instance, so GPIO on PB0 conflicts with FlexCAN_0 TX, and a pad of 65535 (Not used) claims nothing. Config blocks claim the pads they choose (eTimer inputs)."
   },
   "status_type": "uint8",
   "status_doc": "0 OK, 1 parameter, 2 direction, 3 timeout, 4 busy, 5 overflow, 6 bus-off, 7 device (dk_status_t)",
@@ -3629,6 +3630,14 @@
       "cname": "ETM",
       "uses": "etmmod",
       "instance": "module",
+      "resources": [
+        "pad:{pad_ch0}=eTimer_{module} ETC0",
+        "pad:{pad_ch1}=eTimer_{module} ETC1",
+        "pad:{pad_ch2}=eTimer_{module} ETC2",
+        "pad:{pad_ch3}=eTimer_{module} ETC3",
+        "pad:{pad_ch4}=eTimer_{module} ETC4",
+        "pad:{pad_ch5}=eTimer_{module} ETC5"
+      ],
       "params": [
         {
           "name": "module",
@@ -3801,6 +3810,14 @@
       "cname": "ETM",
       "uses": "etmmod",
       "instance": "module",
+      "resources": [
+        "pad:{pad_ch0}=eTimer_{module} ETC0",
+        "pad:{pad_ch1}=eTimer_{module} ETC1",
+        "pad:{pad_ch2}=eTimer_{module} ETC2",
+        "pad:{pad_ch3}=eTimer_{module} ETC3",
+        "pad:{pad_ch4}=eTimer_{module} ETC4",
+        "pad:{pad_ch5}=eTimer_{module} ETC5"
+      ],
       "params": [
         {
           "name": "module",
@@ -3973,6 +3990,14 @@
       "cname": "ETM",
       "uses": "etmmod",
       "instance": "module",
+      "resources": [
+        "pad:{pad_ch0}=eTimer_{module} ETC0",
+        "pad:{pad_ch1}=eTimer_{module} ETC1",
+        "pad:{pad_ch2}=eTimer_{module} ETC2",
+        "pad:{pad_ch3}=eTimer_{module} ETC3",
+        "pad:{pad_ch4}=eTimer_{module} ETC4",
+        "pad:{pad_ch5}=eTimer_{module} ETC5"
+      ],
       "params": [
         {
           "name": "module",
@@ -4137,5 +4162,539 @@
         }
       ]
     }
-  ]
+  ],
+  "pad_routes": {
+    "canmod:0": [
+      {
+        "pad": 16,
+        "name": "PB0",
+        "function": "FlexCAN_0 TX"
+      },
+      {
+        "pad": 17,
+        "name": "PB1",
+        "function": "FlexCAN_0 RX"
+      }
+    ],
+    "canmod:1": [
+      {
+        "pad": 14,
+        "name": "PA14",
+        "function": "FlexCAN_1 TX"
+      },
+      {
+        "pad": 15,
+        "name": "PA15",
+        "function": "FlexCAN_1 RX"
+      }
+    ],
+    "uartmod:0": [
+      {
+        "pad": 18,
+        "name": "PB2",
+        "function": "LINFlexD_0 TX"
+      },
+      {
+        "pad": 19,
+        "name": "PB3",
+        "function": "LINFlexD_0 RX"
+      }
+    ],
+    "linmod:0": [
+      {
+        "pad": 18,
+        "name": "PB2",
+        "function": "LINFlexD_0 TX"
+      },
+      {
+        "pad": 19,
+        "name": "PB3",
+        "function": "LINFlexD_0 RX"
+      }
+    ],
+    "uartmod:1": [
+      {
+        "pad": 57,
+        "name": "PD9",
+        "function": "LINFlexD_1 TX"
+      },
+      {
+        "pad": 60,
+        "name": "PD12",
+        "function": "LINFlexD_1 RX"
+      }
+    ],
+    "linmod:1": [
+      {
+        "pad": 57,
+        "name": "PD9",
+        "function": "LINFlexD_1 TX"
+      },
+      {
+        "pad": 60,
+        "name": "PD12",
+        "function": "LINFlexD_1 RX"
+      }
+    ],
+    "spimod:0": [
+      {
+        "pad": 37,
+        "name": "PC5",
+        "function": "DSPI_0 SCK"
+      },
+      {
+        "pad": 38,
+        "name": "PC6",
+        "function": "DSPI_0 SOUT"
+      },
+      {
+        "pad": 39,
+        "name": "PC7",
+        "function": "DSPI_0 SIN"
+      }
+    ],
+    "spics:0.0": [
+      {
+        "pad": 36,
+        "name": "PC4",
+        "function": "DSPI_0 CS0"
+      }
+    ],
+    "spics:0.1": [
+      {
+        "pad": 79,
+        "name": "PE15",
+        "function": "DSPI_0 CS1"
+      }
+    ],
+    "spics:0.2": [
+      {
+        "pad": 54,
+        "name": "PD6",
+        "function": "DSPI_0 CS2"
+      }
+    ],
+    "spics:0.3": [
+      {
+        "pad": 53,
+        "name": "PD5",
+        "function": "DSPI_0 CS3"
+      }
+    ],
+    "spics:0.4": [
+      {
+        "pad": 18,
+        "name": "PB2",
+        "function": "DSPI_0 CS4"
+      }
+    ],
+    "spics:0.5": [
+      {
+        "pad": 19,
+        "name": "PB3",
+        "function": "DSPI_0 CS5"
+      }
+    ],
+    "spics:0.6": [
+      {
+        "pad": 83,
+        "name": "PF3",
+        "function": "DSPI_0 CS6"
+      }
+    ],
+    "spics:0.7": [
+      {
+        "pad": 5,
+        "name": "PA5",
+        "function": "DSPI_0 CS7"
+      }
+    ],
+    "spimod:1": [
+      {
+        "pad": 6,
+        "name": "PA6",
+        "function": "DSPI_1 SCK"
+      },
+      {
+        "pad": 7,
+        "name": "PA7",
+        "function": "DSPI_1 SOUT"
+      },
+      {
+        "pad": 8,
+        "name": "PA8",
+        "function": "DSPI_1 SIN"
+      }
+    ],
+    "spics:1.0": [
+      {
+        "pad": 5,
+        "name": "PA5",
+        "function": "DSPI_1 CS0"
+      }
+    ],
+    "spics:1.1": [
+      {
+        "pad": 98,
+        "name": "PG2",
+        "function": "DSPI_1 CS1"
+      }
+    ],
+    "spics:1.2": [
+      {
+        "pad": 56,
+        "name": "PD8",
+        "function": "DSPI_1 CS2"
+      }
+    ],
+    "spics:1.3": [
+      {
+        "pad": 55,
+        "name": "PD7",
+        "function": "DSPI_1 CS3"
+      }
+    ],
+    "spics:1.4": [
+      {
+        "pad": 77,
+        "name": "PE13",
+        "function": "DSPI_1 CS4"
+      }
+    ],
+    "spics:1.5": [
+      {
+        "pad": 78,
+        "name": "PE14",
+        "function": "DSPI_1 CS5"
+      }
+    ],
+    "spics:1.6": [
+      {
+        "pad": 60,
+        "name": "PD12",
+        "function": "DSPI_1 CS6"
+      }
+    ],
+    "spics:1.7": [
+      {
+        "pad": 46,
+        "name": "PC14",
+        "function": "DSPI_1 CS7"
+      }
+    ],
+    "spimod:2": [
+      {
+        "pad": 0,
+        "name": "PA0",
+        "function": "DSPI_2 SCK"
+      },
+      {
+        "pad": 1,
+        "name": "PA1",
+        "function": "DSPI_2 SOUT"
+      },
+      {
+        "pad": 2,
+        "name": "PA2",
+        "function": "DSPI_2 SIN"
+      }
+    ],
+    "spics:2.0": [
+      {
+        "pad": 3,
+        "name": "PA3",
+        "function": "DSPI_2 CS0"
+      }
+    ],
+    "spics:2.1": [
+      {
+        "pad": 4,
+        "name": "PA4",
+        "function": "DSPI_2 CS1"
+      }
+    ],
+    "spics:2.2": [
+      {
+        "pad": 22,
+        "name": "PB6",
+        "function": "DSPI_2 CS2"
+      }
+    ],
+    "spics:2.3": [
+      {
+        "pad": 44,
+        "name": "PC12",
+        "function": "DSPI_2 CS3"
+      }
+    ],
+    "spimod:3": [
+      {
+        "pad": 54,
+        "name": "PD6",
+        "function": "DSPI_3 SCK"
+      },
+      {
+        "pad": 53,
+        "name": "PD5",
+        "function": "DSPI_3 SOUT"
+      },
+      {
+        "pad": 55,
+        "name": "PD7",
+        "function": "DSPI_3 SIN"
+      }
+    ],
+    "spics:3.0": [
+      {
+        "pad": 43,
+        "name": "PC11",
+        "function": "DSPI_3 CS0"
+      }
+    ],
+    "spics:3.1": [
+      {
+        "pad": 44,
+        "name": "PC12",
+        "function": "DSPI_3 CS1"
+      }
+    ],
+    "spics:3.2": [
+      {
+        "pad": 60,
+        "name": "PD12",
+        "function": "DSPI_3 CS2"
+      }
+    ],
+    "spics:3.3": [
+      {
+        "pad": 62,
+        "name": "PD14",
+        "function": "DSPI_3 CS3"
+      }
+    ],
+    "adcch:0.11": [
+      {
+        "pad": 25,
+        "name": "PB9",
+        "function": "analog input"
+      }
+    ],
+    "adcch:1.11": [
+      {
+        "pad": 25,
+        "name": "PB9",
+        "function": "analog input"
+      }
+    ],
+    "adcch:0.12": [
+      {
+        "pad": 26,
+        "name": "PB10",
+        "function": "analog input"
+      }
+    ],
+    "adcch:1.12": [
+      {
+        "pad": 26,
+        "name": "PB10",
+        "function": "analog input"
+      }
+    ],
+    "adcch:0.13": [
+      {
+        "pad": 27,
+        "name": "PB11",
+        "function": "analog input"
+      }
+    ],
+    "adcch:1.13": [
+      {
+        "pad": 27,
+        "name": "PB11",
+        "function": "analog input"
+      }
+    ],
+    "adcch:0.14": [
+      {
+        "pad": 28,
+        "name": "PB12",
+        "function": "analog input"
+      }
+    ],
+    "adcch:1.14": [
+      {
+        "pad": 28,
+        "name": "PB12",
+        "function": "analog input"
+      }
+    ],
+    "adcch:0.4": [
+      {
+        "pad": 70,
+        "name": "PE6",
+        "function": "analog input"
+      }
+    ],
+    "adcch:2.4": [
+      {
+        "pad": 70,
+        "name": "PE6",
+        "function": "analog input"
+      }
+    ],
+    "adcch:0.0": [
+      {
+        "pad": 23,
+        "name": "PB7",
+        "function": "analog input"
+      }
+    ],
+    "adcch:0.1": [
+      {
+        "pad": 24,
+        "name": "PB8",
+        "function": "analog input"
+      }
+    ],
+    "adcch:0.2": [
+      {
+        "pad": 33,
+        "name": "PC1",
+        "function": "analog input"
+      }
+    ],
+    "adcch:0.3": [
+      {
+        "pad": 34,
+        "name": "PC2",
+        "function": "analog input"
+      }
+    ],
+    "adcch:0.5": [
+      {
+        "pad": 66,
+        "name": "PE2",
+        "function": "analog input"
+      }
+    ],
+    "adcch:0.6": [
+      {
+        "pad": 71,
+        "name": "PE7",
+        "function": "analog input"
+      }
+    ],
+    "adcch:0.7": [
+      {
+        "pad": 68,
+        "name": "PE4",
+        "function": "analog input"
+      }
+    ],
+    "adcch:0.8": [
+      {
+        "pad": 69,
+        "name": "PE5",
+        "function": "analog input"
+      }
+    ],
+    "adcch:1.0": [
+      {
+        "pad": 29,
+        "name": "PB13",
+        "function": "analog input"
+      }
+    ],
+    "adcch:1.1": [
+      {
+        "pad": 30,
+        "name": "PB14",
+        "function": "analog input"
+      }
+    ],
+    "adcch:1.2": [
+      {
+        "pad": 31,
+        "name": "PB15",
+        "function": "analog input"
+      }
+    ],
+    "adcch:1.3": [
+      {
+        "pad": 32,
+        "name": "PC0",
+        "function": "analog input"
+      }
+    ],
+    "adcch:1.4": [
+      {
+        "pad": 75,
+        "name": "PE11",
+        "function": "analog input"
+      }
+    ],
+    "adcch:3.3": [
+      {
+        "pad": 75,
+        "name": "PE11",
+        "function": "analog input"
+      }
+    ],
+    "adcch:1.5": [
+      {
+        "pad": 64,
+        "name": "PE0",
+        "function": "analog input"
+      }
+    ],
+    "adcch:3.4": [
+      {
+        "pad": 64,
+        "name": "PE0",
+        "function": "analog input"
+      }
+    ],
+    "adcch:1.6": [
+      {
+        "pad": 76,
+        "name": "PE12",
+        "function": "analog input"
+      }
+    ],
+    "adcch:3.5": [
+      {
+        "pad": 76,
+        "name": "PE12",
+        "function": "analog input"
+      }
+    ],
+    "adcch:1.7": [
+      {
+        "pad": 73,
+        "name": "PE9",
+        "function": "analog input"
+      }
+    ],
+    "adcch:3.6": [
+      {
+        "pad": 73,
+        "name": "PE9",
+        "function": "analog input"
+      }
+    ],
+    "adcch:1.8": [
+      {
+        "pad": 74,
+        "name": "PE10",
+        "function": "analog input"
+      }
+    ],
+    "adcch:3.7": [
+      {
+        "pad": 74,
+        "name": "PE10",
+        "function": "analog input"
+      }
+    ]
+  }
 }

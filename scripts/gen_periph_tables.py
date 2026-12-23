@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Purpose: Generate the HAL's peripheral pin-route tables (eTimer inputs, DSPI master pins, and
-#   later SENT) from the JSON pin database.
+# Purpose: Generate the HAL's peripheral pin-route tables (eTimer inputs, DSPI master pins, FlexCAN
+#   and LINFlexD TX/RX, and later SENT) from the JSON pin database, plus the block spec's pad_routes.
 # Rationale: Each driver routes its own pins (HW-01-2) from data generated from the RM, the same
 #   data the masks and build-time pin checks use.
 # Assumptions: pins.json comes from scripts/rm_pin_table.py. Only pads bonded on the 144 LQFP
@@ -8,7 +8,8 @@
 # Reference: Req: HW-01-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
 """Usage: python3 scripts/gen_periph_tables.py PINS_JSON OUT_H [BLOCKS_JSON]
 
-With BLOCKS_JSON, also rewrite its option_sets etimer<m>_ch<c> (the eTimer Config pad dropdowns)."""
+With BLOCKS_JSON, also rewrite its option_sets etimer<m>_ch<c> (the eTimer Config pad dropdowns)
+and its pad_routes (the pads each module or chip select routes, for the pin interlock)."""
 import json
 import re
 import sys
@@ -91,11 +92,74 @@ def spi_lines(spi):
     return out
 
 
+# Board choice of FlexCAN and LINFlexD pads (TX, RX). CAN0 goes to the SBC transceiver through
+# J174 and CAN1 to PA14/PA15, as the DEVKIT FlexCAN_MPC5744P example routes them; LIN0 goes to the
+# LIN transceiver and LIN1 to OpenSDA. CAN2 has no pads chosen and stays unrouted.
+CAN_MODULES = 3
+LIN_INSTANCES = 2
+CAN_PADS = {0: ("PB0", "PB1"), 1: ("PA14", "PA15")}
+LIN_PADS = {0: ("PB2", "PB3"), 1: ("PD9", "PD12")}
+
+
+# Purpose: Resolve a board TX/RX pad pair to its MSCR source and IMCR selection from the RM table.
+# Rationale: The SSS and IMCR values were hand-copied into the HAL; taking them from pins.json lets
+#   the build fail when a chosen pad does not offer the signal (HW-01-5).
+# Reference: Req: HW-01-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
+def txrx_pins(pads, module, tx, rx):
+    by_name = {p["name"]: p for p in pads}
+    t = [o for o in by_name[tx]["out"] if o["module"] == module and o["signal"] == "TXD"]
+    r = [i for i in by_name[rx]["in"] if i["module"] == module and i["signal"] == "RXD"]
+    if len(t) != 1 or len(r) != 1:
+        sys.exit(f"{module}: {tx} must offer TXD and {rx} RXD")
+    return {"tx": (by_name[tx]["mscr"], t[0]["sss"], tx), "rx": (by_name[rx]["mscr"], r[0]["sss"], rx, r[0]["imcr"])}
+
+
+def txrx_lines(name, count, chosen, what):
+    out = [f"/* {what} TX/RX pads (board choice in scripts/gen_periph_tables.py); 0xFFFF = unrouted. */",
+           f"static const dk_txrx_pins_t {name}[{count}] = {{"]
+    for i in range(count):
+        if i in chosen:
+            c = chosen[i]
+            out.append(f"    {{ {c['tx'][0]}U, {c['tx'][1]}U, {c['rx'][0]}U, {c['rx'][3]}U, {c['rx'][1]}U }},"
+                       f"   /* TX {c['tx'][2]}, RX {c['rx'][2]} */")
+        else:
+            out.append(f"    {{ 0x{NONE:04X}U, 0U, 0x{NONE:04X}U, 0U, 0U }},   /* unrouted */")
+    return out + ["};", ""]
+
+
+# Purpose: List, per resource claim key, the pads that claim routes and the function on each pad.
+# Rationale: The pin interlock (HW-01-4) must see pads a module routes on its own (CAN TX/RX, DSPI
+#   SCK) as well as pads a block names; it reads this map, generated from the same data as the C
+#   tables, so the check cannot drift from what the drivers route. ADC pads carry the function
+#   "analog input" without an instance, because ADC_0 and ADC_1 may both sample a shared pad.
+# Reference: Req: HW-01-4, plans/20261223_003204_hal-peripheral-audit-fixes.md
+def pad_routes(pads, adc, can, lin, spi):
+    def pad(mscr, name, fn):
+        return {"pad": mscr, "name": name, "function": fn}
+    r = {}
+    for m, c in can.items():
+        r[f"canmod:{m}"] = [pad(c["tx"][0], c["tx"][2], f"FlexCAN_{m} TX"), pad(c["rx"][0], c["rx"][2], f"FlexCAN_{m} RX")]
+    for i, c in lin.items():
+        pins = [pad(c["tx"][0], c["tx"][2], f"LINFlexD_{i} TX"), pad(c["rx"][0], c["rx"][2], f"LINFlexD_{i} RX")]
+        r[f"uartmod:{i}"] = pins
+        r[f"linmod:{i}"] = pins
+    for m, t in enumerate(spi):
+        r[f"spimod:{m}"] = [pad(t[s][0], t[s][2], f"DSPI_{m} {s}") for s in ("SCK", "SOUT", "SIN")]
+        for c in range(SPI_CS):
+            if f"CS{c}" in t:
+                r[f"spics:{m}.{c}"] = [pad(t[f"CS{c}"][0], t[f"CS{c}"][2], f"DSPI_{m} CS{c}")]
+    names = {p["mscr"]: p["name"] for p in pads}
+    for a in adc:
+        if a["kind"] == "ext" and a["lqfp144"] and a["pad"] is not None:
+            r[f"adcch:{a['adc']}.{a['channel']}"] = [pad(a["pad"], names.get(a["pad"], f"MSCR{a['pad']}"), "analog input")]
+    return r
+
+
 # Purpose: Write the eTimer Config pad dropdowns (option_sets etimer<m>_ch<c>) into the block spec.
 # Rationale: The dropdowns list exactly the pads k_etm_in accepts, from the same data, so a mask can
 #   only offer a pad the driver routes (HW-01-7). "Not used" (DK_ROUTE_NONE) leaves the channel off.
 # Reference: Req: HW-01-7, plans/20261223_003204_hal-peripheral-audit-fixes.md
-def update_spec(path, etm):
+def update_spec(path, etm, routes):
     with open(path, encoding="utf-8") as f:
         raw = f.read()
     spec = json.loads(raw)
@@ -104,6 +168,7 @@ def update_spec(path, etm):
         for c in range(ETM_CHANNELS):
             sets[f"etimer{m}_ch{c}"] = [{"value": NONE, "label": "Not used"}] + \
                 [{"value": mscr, "label": name} for mscr, _, name in etm[m][c]]
+    spec["pad_routes"] = routes
     with open(path, "w", encoding="utf-8") as f:
         f.write(json.dumps(spec, indent=2) + ("\n" if raw.endswith("\n") else ""))
 
@@ -112,8 +177,12 @@ def main():
     if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
     with open(sys.argv[1], encoding="utf-8") as f:
-        pads = json.load(f)["pads"]
+        db = json.load(f)
+    pads = db["pads"]
     etm = etimer_inputs(pads)
+    spi = spi_pins(pads)
+    can = {m: txrx_pins(pads, f"CAN{m}", *p) for m, p in CAN_PADS.items()}
+    lin = {i: txrx_pins(pads, f"LIN{i}", *p) for i, p in LIN_PADS.items()}
     out = [
         "/* Generated by scripts/gen_periph_tables.py from blocks/pins.json. Do not edit. */",
         "/* Reference: Req: HW-01-2, plans/20261223_003204_hal-peripheral-audit-fixes.md */",
@@ -123,6 +192,7 @@ def main():
         "#include <stdint.h>",
         "",
         "typedef struct { uint16_t pad; uint8_t sss; } dk_in_route_t;",
+        "typedef struct { uint16_t tx_pad; uint8_t tx_sss; uint16_t rx_pad; uint16_t rx_imcr; uint8_t rx_sss; } dk_txrx_pins_t;",
         "",
         f"#define DK_ETM_IMCR0   {ETM_IMCR0}U",
         f"#define DK_ETM_PADS    {ETM_PADS}U",
@@ -140,12 +210,14 @@ def main():
             out.append(f"        {{ {', '.join(cells)} }},   /* eTimer_{m} ETC{c}: {names} */")
         out.append("    },")
     out += ["};", ""]
-    out += spi_lines(spi_pins(pads))
+    out += spi_lines(spi)
+    out += txrx_lines("k_can_pins", CAN_MODULES, can, "FlexCAN")
+    out += txrx_lines("k_lin_pins", LIN_INSTANCES, lin, "LINFlexD")
     out += ["#endif /* DK_PERIPH_GEN_H */", ""]
     with open(sys.argv[2], "w", encoding="utf-8") as f:
         f.write("\n".join(out))
     if len(sys.argv) == 4:
-        update_spec(sys.argv[3], etm)
+        update_spec(sys.argv[3], etm, pad_routes(pads, db["adc"], can, lin, spi))
 
 
 if __name__ == "__main__":
