@@ -16,6 +16,7 @@ with scripts/e200_sil.py and plans/devkit-mpc5744p-nets.tsv) and DK_LLDB.
 from __future__ import annotations
 
 import os
+import re
 import select
 import socket
 import struct
@@ -45,6 +46,10 @@ def tool(name: str) -> Path:
 
 sys.path.insert(0, str(tool("DK_QEMU_SRC") / "scripts"))
 import e200_sil  # noqa: E402  pylint: disable=wrong-import-position,import-error
+import pexpect  # noqa: E402  pylint: disable=wrong-import-position
+
+LLDB_PROMPT = r"\(lldb\) "
+ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b[78]")
 
 
 # Purpose: Find a CAN interface nothing else is using.
@@ -75,8 +80,10 @@ def free_port() -> int:
 # Rationale: Vendor and model ELFs must be run by the same code with the same machine options, so a
 #   difference in a report can only come from the firmware.
 # Assumptions: The CAN interface, when given, exists, is up and is not used by another run.
-# Constraints: A debugger probe resumes the machine briefly on detach (about 36 ms seen), so steps
-#   after a probe land at a later boundary; timing comparisons use runs without probes.
+# Constraints: While lldb is attached the machine is halted and SIL drive/sample still work at that
+#   instant. Detaching resumes it free running until the harness steps again (50 to 1000 ms seen
+#   when lldb was a new process per probe), so lldb stays attached between commands and is detached
+#   just before the next step; timing comparisons use runs without probes.
 # Reference: plans/20261223_141016_vendor-example-full-verification-reports.md
 class Session:
     """A lockstep QEMU run of one ELF with SIL, lldb and CAN access."""
@@ -90,7 +97,7 @@ class Session:
         self.edges: dict[str, list[list[Any]]] = defaultdict(list)
         self.frames: list[dict[str, Any]] = []
         self.log: list[dict[str, Any]] = []
-        self.proc = self.h = self.can = self.dump = None
+        self.proc = self.h = self.can = self.dump = self.dbg = None
         self.t0 = 0
 
     def __enter__(self) -> "Session":
@@ -126,6 +133,8 @@ class Session:
         return self
 
     def __exit__(self, *exc: Any) -> None:
+        if self.dbg:
+            self.dbg.close(force=True)
         for c in (self.h, self.can):
             try:
                 if c:
@@ -158,6 +167,8 @@ class Session:
 
     def step_to(self, t_ms: float) -> None:
         """Run the machine to the first boundary at or after t_ms."""
+        if self.now_ms < t_ms:
+            self.detach()
         while self.now_ms < t_ms:
             self.h.step()
             self._drain()
@@ -183,14 +194,30 @@ class Session:
         subprocess.run(["cansend", self.can_if, f"{ident}#{data}"], check=True)
         self.log.append({"t_ms": self.now_ms, "kind": "cansend", "id": cid, "ext": ext, "data": data})
 
+    def _dbg(self, command: str, timeout: float = 60) -> str:
+        self.dbg.sendline(command)
+        self.dbg.expect(LLDB_PROMPT, timeout=timeout)
+        return f"(lldb) {command}\n" + ANSI.sub("", self.dbg.before).replace("\r", "")
+
     def lldb(self, commands: list[str], timeout: float = 60) -> str:
-        """Run lldb commands against the stopped machine, then detach; return the transcript."""
-        args = [str(tool("DK_LLDB")), "--batch", "-o", f"target create {self.elf}",
-                "-o", f"gdb-remote 127.0.0.1:{self.port}"]
+        """Run lldb commands against the halted machine (attaching on first use); return the
+        transcript. The machine stays halted until the next step_to()."""
+        text = ""
+        if self.dbg is None:
+            self.dbg = pexpect.spawn(str(tool("DK_LLDB")), ["--no-use-colors"], encoding="utf-8",
+                                     timeout=timeout, echo=False)
+            self.dbg.expect(LLDB_PROMPT)
+            text += self._dbg(f"target create {self.elf}")
+            text += self._dbg(f"gdb-remote 127.0.0.1:{self.port}")
         for c in commands:
-            args += ["-o", c]
-        args += ["-o", "process detach"]
-        r = subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=False)
-        text = r.stdout + r.stderr
+            text += self._dbg(c, timeout)
         self.log.append({"t_ms": self.now_ms, "kind": "lldb", "commands": commands, "out": text})
         return text
+
+    def detach(self) -> None:
+        """Let the machine go: detach lldb and leave it, so the next step follows at once."""
+        if self.dbg is not None:
+            self.dbg.sendline("process detach")
+            self.dbg.expect(LLDB_PROMPT)
+            self.dbg.close(force=True)
+            self.dbg = None
