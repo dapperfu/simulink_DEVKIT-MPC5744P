@@ -69,7 +69,7 @@ generates code; the ELF and its A2L (xcp-a2l post-build) are built with CMake ou
 The remake keeps the vendor's A2L names as exported globals, its CAN identifiers (CRO 0x7E0,
 DTO 0x7E1, 500 kbit/s) and its 10 ms DAQ event, so one probe spec addresses both ELFs.
 
-- [ ] Remake applications/LED_Blink_XCP_MPC5744P as LED_Blink_XCP_MPC5744P_coder.
+- [x] Remake applications/LED_Blink_XCP_MPC5744P as LED_Blink_XCP_MPC5744P_coder.
 - [ ] Verify and report LED_Blink_XCP_MPC5744P (XCP DAQ, XCP calibration with SIL and GDB checks).
 - [ ] Remake, verify and report FreeRTOS_XCP_MPC5744P.
 - [ ] Remake, verify and report Turn_Signal_MPC5744P.
