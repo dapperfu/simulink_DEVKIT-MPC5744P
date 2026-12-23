@@ -256,6 +256,13 @@
       "action": "Change one block's parameters."
     },
     {
+      "id": "devkit_MPC5744P:runtime:make",
+      "severity": "error",
+      "paths": "both",
+      "condition": "Building the FreeRTOS runtime or link step after code generation failed.",
+      "action": "Read the make output in the message; check the LLVM PowerPC VLE toolchain is installed and on the path."
+    },
+    {
       "id": "devkit_MPC5744P:target:setting",
       "severity": "warning",
       "paths": "both",
