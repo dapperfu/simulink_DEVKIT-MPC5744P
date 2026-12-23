@@ -78,3 +78,4 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule);
 .badge.plan { background: #e3eefb; color: #0b4f96; }
 .badge.na { background: #eceef2; color: #5b6475; }
 h1 .badge { font-size: 0.8rem; margin-left: 0.5rem; }
+td .badge { white-space: normal; }
