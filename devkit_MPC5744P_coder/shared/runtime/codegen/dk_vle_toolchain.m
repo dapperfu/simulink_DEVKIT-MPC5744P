@@ -70,8 +70,9 @@ ar.setFileExtension('Static Library', '.a');
 % Reference: Req: XCP-009, XCP-010
 a2l = coder.make.BuildTool('XCP A2L generator');
 a2l.setName('xcp-a2l');
-tc.addMacro('XCP_A2L_ARGS', '-q --elf $(PRODUCT) -o $(basename $(PRODUCT)).a2l');
-a2l.setCommand('$(DK_XCP_TOOLS)/bin/xcp-a2l $(XCP_A2L_ARGS)');
+% A named BuildItem makes the makefile define XCP_A2L; a plain command string
+% is not written to the postbuild recipe.
+a2l.setCommand(coder.make.BuildItem('XCP_A2L', '$(DK_XCP_TOOLS)/bin/xcp-a2l'));
 a2l.OptionsRegistry = {'XCP A2L generator', 'XCP_A2L_FLAGS'};
 a2l.SupportedOutputs = {coder.make.enum.BuildOutput.EXECUTABLE};
 a2l.CommandPattern = '|>TOOL<| |>TOOL_OPTIONS<|';
@@ -79,7 +80,7 @@ tc.addPostbuildTool('XCP A2L generator', a2l);
 % The build configurations need an option entry for the tool, or makefile
 % generation fails looking it up (same pattern as MATLAB's tiCCS toolchain).
 tc.addBuildConfigurationOption('XCP A2L generator', a2l);
-tc.setBuildConfigurationOption('all', 'XCP A2L generator', '');
+tc.setBuildConfigurationOption('all', 'XCP A2L generator', '-q --elf $(PRODUCT) -o $(basename $(PRODUCT)).a2l');
 
 tc.setBuildConfigurationOption('all', 'C Compiler', '-c -Os -g');
 % The CPU flags come from runtime.mk through the DK_RUNTIME compile group
