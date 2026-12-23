@@ -142,6 +142,18 @@ classdef tSil < matlab.unittest.TestCase
             add_block('devkit_MPC5744P_tlc/FlexCAN Config', [m '/CanCfg2']);
             tc.verifyError(@() dkConfigEmit(m), 'devkit_MPC5744P:config:duplicate');
             delete_block([m '/CanCfg2']);
+            % Pin interlock (HW-01-4): FlexCAN_0 routes PB0, so a GPIO there stops the build check.
+            h = add_block('devkit_MPC5744P_tlc/SIUL2 Digital Output', [m '/OnCanPin']);
+            dk_set_params(h, 'pad', '16');
+            tc.verifyError(@() dkConfigEmit(m), 'devkit_MPC5744P:resource:conflict');
+            try
+                dk_resource_report(m);
+            catch err
+                tc.verifySubstring(err.message, 'pad PB0');
+                tc.verifySubstring(err.message, 'FlexCAN_0 TX');
+                tc.verifySubstring(err.message, 'OnCanPin');
+            end
+            delete_block(h);
         end
 
         function outOfRangeParameterRaisesDiagnosticId(tc)

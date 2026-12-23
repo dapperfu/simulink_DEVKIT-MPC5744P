@@ -12,6 +12,9 @@ function cfg = dkConfigEmit(model, buildInfo)
 %   names the entry for the instance in question.
 % Reference: Req: HW-01-6, plans/20261223_003204_hal-peripheral-audit-fixes.md
 % Reference: Req: HW-01-5, plans/20261223_003204_hal-peripheral-audit-fixes.md
+% Reference: Req: HW-01-4, plans/20261223_003204_hal-peripheral-audit-fixes.md
+% Pins and resources first (HW-01-4): two blocks on one pad stop the build before any config check.
+dkResourceCheck(model);
 spec = dkConfigSpec();
 cblocks = spec.cfg;
 ioById = spec.io;
@@ -21,7 +24,7 @@ for c = cblocks
     for blk = reshape(findTagged(model, b.id), 1, [])
         vals = struct();
         for q = asCell(b.params)
-            vals.(q{1}.name) = paramValue(blk{1}, q{1});
+            vals.(q{1}.name) = dkParamValue(blk{1}, q{1});
         end
         inst = vals.(b.instance);
         dup = cfg(strcmp({cfg.cname}, b.cname) & [cfg.instance] == inst);
@@ -50,7 +53,7 @@ for blk = reshape(find_system(model, 'LookUnderMasks', 'all', 'FollowLinks', 'on
             if isempty(tok)
                 continue
             end
-            inst = paramValue(blk{1}, ioParam(io, tok{1}));
+            inst = dkParamValue(blk{1}, ioParam(io, tok{1}));
             b = owner(cblocks, u{1}, inst);
             hit = cfg(strcmp({cfg.cname}, b.cname) & [cfg.instance] == inst);
             if isempty(hit)
@@ -86,26 +89,6 @@ fprintf(fid, '#endif\n');
 buildInfo.addDefines('DK_CFG_MODEL', 'DK_RUNTIME');
 end
 
-function v = paramValue(blk, q)
-% Numeric value of parameter q on block blk: a popup's <name>_v mask variable, a dropdown label
-% (MATLAB System blocks), or an evaluated edit field.
-ws = get_param(blk, 'MaskWSVariables');
-if ~isempty(ws) && any(strcmp({ws.Name}, [q.name '_v']))
-    v = ws(strcmp({ws.Name}, [q.name '_v'])).Value;
-    return
-end
-raw = get_param(blk, q.name);
-if isfield(q, 'options')
-    o = asCell(q.options);
-    hit = cellfun(@(x) strcmp(x.label, raw), o);
-    if any(hit)
-        v = o{hit}.value;
-        return
-    end
-end
-v = slResolve(raw, blk);
-end
-
 function checkNeeded(blk, io, b, hit)
 % A config setting with needed_by must not be at its first option ("Not used") when the I/O block
 % selects the matching value, e.g. eTimer_0 Config channel 3 pin when an eTimer Capture uses channel 3.
@@ -114,7 +97,7 @@ for q = asCell(b.params)
     if ~isfield(p, 'needed_by') || isempty(p.needed_by)
         continue
     end
-    if paramValue(blk, ioParam(io, p.needed_by.param)) ~= p.needed_by.value
+    if dkParamValue(blk, ioParam(io, p.needed_by.param)) ~= p.needed_by.value
         continue
     end
     o = asCell(p.options);
