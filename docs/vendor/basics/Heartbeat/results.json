@@ -1,0 +1,1051 @@
+{
+ "example": "basics/Heartbeat",
+ "spec": {
+  "example": "basics/Heartbeat",
+  "vendor_elf": "$VENDOR/examples/basics/Heartbeat/Heartbeat.elf",
+  "model_elf": "examples/vendor/basics/Heartbeat_coder/Heartbeat_coder.elf",
+  "can": true,
+  "summary": "Four CAN heartbeat counters on FlexCAN_0 (0x101 u32 10 ms, 0x102 u16 100 ms, 0x104 u8 1000 ms, 0x105 u8 down 2000 ms, most significant byte first) and the RGB LED colours toggling every 500, 250 and 125 ms.",
+  "timing": {
+   "ms": 2500,
+   "tol_ms": 2.0,
+   "settle_ms": 5.0,
+   "can_compare": true,
+   "nets": [
+    "net:LED_RED",
+    "net:LED_GREEN",
+    "net:LED_BLUE"
+   ],
+   "about": "No input is read by this example, so the stimulus is bus traffic the firmware must ignore: a handled-looking frame, an unknown identifier, an extended identifier, a zero length frame that spoofs the firmware's own 0x101 and a burst. Output must be unchanged and equal on both ELFs.",
+   "steps": [
+    {
+     "t_ms": 400,
+     "can": {
+      "id": "123",
+      "data": "0102030405060708"
+     }
+    },
+    {
+     "t_ms": 600,
+     "can": {
+      "id": "7FF",
+      "data": "FF"
+     }
+    },
+    {
+     "t_ms": 800,
+     "can": {
+      "id": "18DAF110",
+      "data": "0211223344",
+      "ext": true
+     }
+    },
+    {
+     "t_ms": 1000,
+     "can": {
+      "id": "101",
+      "data": ""
+     }
+    },
+    {
+     "t_ms": 1200,
+     "can": {
+      "id": "100",
+      "data": "00"
+     }
+    },
+    {
+     "t_ms": 1201,
+     "can": {
+      "id": "100",
+      "data": "01"
+     }
+    },
+    {
+     "t_ms": 1202,
+     "can": {
+      "id": "100",
+      "data": "02"
+     }
+    },
+    {
+     "t_ms": 1203,
+     "can": {
+      "id": "100",
+      "data": "03"
+     }
+    }
+   ]
+  },
+  "probes": [
+   {
+    "id": "gdb-counter-to-can",
+    "t_ms": 300,
+    "same": true,
+    "method": "GDB write, candump verify",
+    "what": "A U32 counter value written with the debugger (vendor: at the task's increment, as X-1; model: at step entry, as X, because the optimized step holds the counter in a register) comes out as X in 0x101 after at most one already queued frame, and the counter continues from it",
+    "ops": [
+     {
+      "op": "lldb",
+      "expect": [
+       "stop reason = breakpoint"
+      ],
+      "vendor": {
+       "commands": [
+        "breakpoint set -f heartbeat_tasks.c -l 76",
+        "process continue",
+        "expression counter = 0x11223343",
+        "frame variable counter",
+        "breakpoint delete -f"
+       ]
+      },
+      "model": {
+       "commands": [
+        "breakpoint set -n Heartbeat_coder_step1",
+        "process continue",
+        "expression Heartbeat_coder_DW.c = 0x11223344",
+        "target variable Heartbeat_coder_DW.c",
+        "breakpoint delete -f"
+       ]
+      }
+     },
+     {
+      "op": "can_expect",
+      "can_id": "101",
+      "data": "11223344",
+      "within_ms": 60,
+      "search": true,
+      "max_stale": 1
+     },
+     {
+      "op": "can_expect",
+      "can_id": "101",
+      "data": "11223345",
+      "within_ms": 30
+     }
+    ]
+   },
+   {
+    "id": "gdb-gpio-to-sil",
+    "t_ms": 1100,
+    "same": true,
+    "method": "GDB write, SIL verify",
+    "what": "Writing the SIUL2 GPDO byte of PC11 (red LED) with the debugger moves the LED_RED pad as the SIL harness samples it, both levels",
+    "ops": [
+     {
+      "op": "lldb",
+      "commands": [
+       "memory write -s 1 0xFFFC132B 1",
+       "memory read -s 1 -c 1 -f x 0xFFFC132B"
+      ],
+      "expect": [
+       "0xfffc132b: 0x01"
+      ]
+     },
+     {
+      "op": "sample",
+      "id": "net:LED_RED",
+      "expect": "high"
+     },
+     {
+      "op": "lldb",
+      "commands": [
+       "memory write -s 1 0xFFFC132B 0",
+       "memory read -s 1 -c 1 -f x 0xFFFC132B"
+      ],
+      "expect": [
+       "0xfffc132b: 0x00"
+      ]
+     },
+     {
+      "op": "sample",
+      "id": "net:LED_RED",
+      "expect": "low"
+     }
+    ]
+   },
+   {
+    "id": "sil-and-gdb-agree",
+    "t_ms": 1700,
+    "same": true,
+    "method": "SIL read, GDB read",
+    "what": "The LED_GREEN pad level the SIL harness samples equals the PC12 GPDO byte the debugger reads, and is the same on both ELFs",
+    "ops": [
+     {
+      "op": "sample",
+      "id": "net:LED_GREEN"
+     },
+     {
+      "op": "lldb",
+      "commands": [
+       "memory read -s 1 -c 1 -f x 0xFFFC132C"
+      ],
+      "capture": "0xfffc132c: (0x0[01])"
+     }
+    ]
+   }
+  ],
+  "not_verifiable": [
+   {
+    "item": "XCP measurement and calibration",
+    "reason": "Neither the vendor C ELF nor the model ELF contains an XCP slave, and the model A2L has no CHARACTERISTIC (plan decision 13)."
+   },
+   {
+    "item": "CAN bit timing at 500 kbit/s",
+    "reason": "QEMU's FlexCAN passes frames to SocketCAN without bit timing; only frame content and time are observable."
+   }
+  ]
+ },
+ "elfs": {
+  "vendor": "/projects/DEVKIT-MPC5744P-Examples/examples/basics/Heartbeat/Heartbeat.elf",
+  "model": "/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Heartbeat_coder/Heartbeat_coder.elf"
+ },
+ "checks": [
+  {
+   "id": "edges:net:LED_RED",
+   "what": "Firmware edges on net:LED_RED match within 2.0 ms",
+   "method": "SIL",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      500.749808,
+      "high"
+     ],
+     [
+      1000.751456,
+      "low"
+     ],
+     [
+      1500.749616,
+      "high"
+     ],
+     [
+      2000.75288,
+      "low"
+     ]
+    ],
+    "model": [
+     [
+      501.88936,
+      "high"
+     ],
+     [
+      1001.890112,
+      "low"
+     ],
+     [
+      1501.889472,
+      "high"
+     ],
+     [
+      2001.890752,
+      "low"
+     ]
+    ],
+    "counts": [
+     4,
+     4
+    ]
+   }
+  },
+  {
+   "id": "edges:net:LED_GREEN",
+   "what": "Firmware edges on net:LED_GREEN match within 2.0 ms",
+   "method": "SIL",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      250.697648,
+      "high"
+     ],
+     [
+      500.760576,
+      "low"
+     ],
+     [
+      750.697552,
+      "high"
+     ],
+     [
+      1000.762064,
+      "low"
+     ],
+     [
+      1250.697504,
+      "high"
+     ],
+     [
+      1500.760448,
+      "low"
+     ],
+     [
+      1750.697456,
+      "high"
+     ],
+     [
+      2000.763488,
+      "low"
+     ],
+     [
+      2250.697504,
+      "high"
+     ]
+    ],
+    "model": [
+     [
+      251.761904,
+      "high"
+     ],
+     [
+      501.88856,
+      "low"
+     ],
+     [
+      751.761904,
+      "high"
+     ],
+     [
+      1001.889312,
+      "low"
+     ],
+     [
+      1251.761904,
+      "high"
+     ],
+     [
+      1501.888672,
+      "low"
+     ],
+     [
+      1751.761904,
+      "high"
+     ],
+     [
+      2001.889952,
+      "low"
+     ],
+     [
+      2251.761904,
+      "high"
+     ]
+    ],
+    "counts": [
+     9,
+     9
+    ]
+   }
+  },
+  {
+   "id": "edges:net:LED_BLUE",
+   "what": "Firmware edges on net:LED_BLUE match within 2.0 ms",
+   "method": "SIL",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      125.644832,
+      "high"
+     ],
+     [
+      250.708368,
+      "low"
+     ],
+     [
+      375.644688,
+      "high"
+     ],
+     [
+      500.771184,
+      "low"
+     ],
+     [
+      625.644736,
+      "high"
+     ],
+     [
+      750.708384,
+      "low"
+     ],
+     [
+      875.644688,
+      "high"
+     ],
+     [
+      1000.772672,
+      "low"
+     ],
+     [
+      1125.644736,
+      "high"
+     ],
+     [
+      1250.708176,
+      "low"
+     ],
+     [
+      1375.644688,
+      "high"
+     ],
+     [
+      1500.77096,
+      "low"
+     ],
+     [
+      1625.644688,
+      "high"
+     ],
+     [
+      1750.708448,
+      "low"
+     ],
+     [
+      1875.644688,
+      "high"
+     ],
+     [
+      2000.774096,
+      "low"
+     ],
+     [
+      2125.644736,
+      "high"
+     ],
+     [
+      2250.708176,
+      "low"
+     ],
+     [
+      2375.644688,
+      "high"
+     ]
+    ],
+    "model": [
+     [
+      126.63328,
+      "high"
+     ],
+     [
+      251.761104,
+      "low"
+     ],
+     [
+      376.63328,
+      "high"
+     ],
+     [
+      501.88776,
+      "low"
+     ],
+     [
+      626.63328,
+      "high"
+     ],
+     [
+      751.761104,
+      "low"
+     ],
+     [
+      876.63328,
+      "high"
+     ],
+     [
+      1001.888512,
+      "low"
+     ],
+     [
+      1126.63328,
+      "high"
+     ],
+     [
+      1251.761104,
+      "low"
+     ],
+     [
+      1376.63328,
+      "high"
+     ],
+     [
+      1501.887872,
+      "low"
+     ],
+     [
+      1626.63328,
+      "high"
+     ],
+     [
+      1751.761104,
+      "low"
+     ],
+     [
+      1876.63328,
+      "high"
+     ],
+     [
+      2001.889152,
+      "low"
+     ],
+     [
+      2126.63328,
+      "high"
+     ],
+     [
+      2251.761104,
+      "low"
+     ],
+     [
+      2376.63328,
+      "high"
+     ]
+    ],
+    "counts": [
+     19,
+     19
+    ]
+   }
+  },
+  {
+   "id": "can:frames",
+   "what": "Firmware CAN frames match per identifier: length, data, order and time",
+   "method": "candump",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      11.0,
+      [
+       "0x101",
+       4,
+       "00000001"
+      ]
+     ],
+     [
+      21.0,
+      [
+       "0x101",
+       4,
+       "00000002"
+      ]
+     ],
+     [
+      31.0,
+      [
+       "0x101",
+       4,
+       "00000003"
+      ]
+     ],
+     [
+      41.0,
+      [
+       "0x101",
+       4,
+       "00000004"
+      ]
+     ],
+     [
+      51.0,
+      [
+       "0x101",
+       4,
+       "00000005"
+      ]
+     ],
+     [
+      61.0,
+      [
+       "0x101",
+       4,
+       "00000006"
+      ]
+     ],
+     [
+      71.0,
+      [
+       "0x101",
+       4,
+       "00000007"
+      ]
+     ],
+     [
+      81.0,
+      [
+       "0x101",
+       4,
+       "00000008"
+      ]
+     ],
+     [
+      91.0,
+      [
+       "0x101",
+       4,
+       "00000009"
+      ]
+     ],
+     [
+      101.0,
+      [
+       "0x101",
+       4,
+       "0000000a"
+      ]
+     ],
+     [
+      101.0,
+      [
+       "0x102",
+       2,
+       "0001"
+      ]
+     ],
+     [
+      111.0,
+      [
+       "0x101",
+       4,
+       "0000000b"
+      ]
+     ]
+    ],
+    "model": [
+     [
+      12.0,
+      [
+       "0x101",
+       4,
+       "00000001"
+      ]
+     ],
+     [
+      22.0,
+      [
+       "0x101",
+       4,
+       "00000002"
+      ]
+     ],
+     [
+      32.0,
+      [
+       "0x101",
+       4,
+       "00000003"
+      ]
+     ],
+     [
+      42.0,
+      [
+       "0x101",
+       4,
+       "00000004"
+      ]
+     ],
+     [
+      52.0,
+      [
+       "0x101",
+       4,
+       "00000005"
+      ]
+     ],
+     [
+      62.0,
+      [
+       "0x101",
+       4,
+       "00000006"
+      ]
+     ],
+     [
+      72.0,
+      [
+       "0x101",
+       4,
+       "00000007"
+      ]
+     ],
+     [
+      82.0,
+      [
+       "0x101",
+       4,
+       "00000008"
+      ]
+     ],
+     [
+      92.0,
+      [
+       "0x101",
+       4,
+       "00000009"
+      ]
+     ],
+     [
+      102.0,
+      [
+       "0x101",
+       4,
+       "0000000a"
+      ]
+     ],
+     [
+      102.0,
+      [
+       "0x102",
+       2,
+       "0001"
+      ]
+     ],
+     [
+      112.0,
+      [
+       "0x101",
+       4,
+       "0000000b"
+      ]
+     ]
+    ],
+    "counts": [
+     276,
+     276
+    ]
+   }
+  },
+  {
+   "id": "probe:gdb-counter-to-can",
+   "what": "A U32 counter value written with the debugger (vendor: at the task's increment, as X-1; model: at step entry, as X, because the optimized step holds the counter in a register) comes out as X in 0x101 after at most one already queued frame, and the counter continues from it",
+   "method": "GDB write, candump verify",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "lldb",
+       "expect": [
+        "stop reason = breakpoint"
+       ],
+       "commands": [
+        "breakpoint set -f heartbeat_tasks.c -l 76",
+        "process continue",
+        "expression counter = 0x11223343",
+        "frame variable counter",
+        "breakpoint delete -f"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Heartbeat/Heartbeat.elf\nno target \u2502 Parsing symbol table: Heartbeat.elf                                 no target                                                                       no target \u2502 Locating external symbol file: Heartbeat.elf                        no target                                                                       no target \u2502 Locating external symbol file: Heartbeat.elf                        no target                                                                       no target \u2502 Locating external symbol file: Heartbeat.elf                        no target                                                                       no target \u2502 [0/48] Manually indexing DWARF: Heartbeat.elf                       no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Heartbeat/Heartbeat.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:59073\n(lldb) breakpoint set -f heartbeat_tasks.c -l 76\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01004c54 Heartbeat.elf`prvTaskCheckFreeStackSpace(pucStackByte=\"\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5@\") at tasks.c:6370:26\n   6367\t\n   6368\t        while( *pucStackByte == ( uint8_t ) tskSTACK_FILL_BYTE )\n   6369\t        {\n-> 6370\t            pucStackByte -= portSTACK_GROWTH;\n    \t                         ^\n   6371\t            uxCount++;\n   6372\t        }\n   6373\t\nHeartbeat.elf \u2502 tasks.c:6370:26 \u2502 signal SIGTRAP                                Heartbeat.elf \u2502 tasks.c:6370:26 \u2502 signal SIGTRAP                                Breakpoint 1: where = Heartbeat.elf`HeartbeatU32Task + 60 at heartbeat_tasks.c:76:31, address = 0x01002f54\n(lldb) process continue\nHeartbeat.elf \u2502 tasks.c:6370:26 \u2502 signal SIGTRAP                                Heartbeat.elf                                                                   Process 1 resuming\n(lldb) expression counter = 0x11223343\nProcess 1 stopped\n* thread #1, stop reason = breakpoint 1.1\n       frame #0: 0x01002f54 Heartbeat.elf`HeartbeatU32Task(arg=0x00000000) at heartbeat_tasks.c:76:31\n   73  \t    for (;;) {\n   74  \t        heartbeat_release(HB_TASK_U32_INC, HB_MSG_U32_INC, HB_U32_INC_CAN_ID,\n   75  \t                          HB_U32_INC_DLC, counter, HB_U32_INC_PERIOD_MS, delayed);\n-> 76  \t        counter = hb_u32_next(counter);\n    \t                              ^\n   77  \t        delayed = xTaskDelayUntil(&last_wake, pdMS_TO_TICKS(HB_U32_INC_PERIOD_MS));\n   78  \t    }\n   79  \t}\nHeartbeat.elf \u2502 heartbeat_tasks.c:76:31 \u2502 breakpoint 1.1                        (uint32_t) $0 = 287454019\n(lldb) frame variable counter\nHeartbeat.elf \u2502 heartbeat_tasks.c:76:31 \u2502 breakpoint 1.1 \u2502 Running expression: cHeartbeat.elf \u2502 heartbeat_tasks.c:76:31 \u2502 breakpoint 1.1                        (uint32_t) counter = 287454019\n(lldb) breakpoint delete -f\nAll breakpoints removed. (1 breakpoint)\n",
+      "t_ms": 300.0
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "101",
+       "data": "11223344",
+       "within_ms": 60,
+       "search": true,
+       "max_stale": 1
+      },
+      "pass": true,
+      "value": "11223344",
+      "evidence": "0x101 11223344 at 801.7 ms after 50 queued frame(s) ['0000001e', '11223345', '11223346', '11223347', '11223348', '11223349', '1122334a', '1122334b', '1122334c', '1122334d', '1122334e', '1122334f', '11223350', '11223351', '11223352', '11223353', '11223354', '11223355', '11223356', '11223357', '11223358', '11223359', '1122335a', '1122335b', '1122335c', '1122335d', '1122335e', '1122335f', '11223360', '11223361', '11223362', '11223363', '11223364', '11223365', '11223366', '11223367', '11223368', '11223369', '1122336a', '1122336b', '1122336c', '1122336d', '1122336e', '1122336f', '11223370', '11223371', '11223372', '11223373', '11223374', '11223375']",
+      "t_ms": 801.693728
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "101",
+       "data": "11223345",
+       "within_ms": 30
+      },
+      "pass": true,
+      "value": "11223345",
+      "evidence": "first 0x101 frame at 801.7 ms: 11223345",
+      "t_ms": 801.693728
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "lldb",
+       "expect": [
+        "stop reason = breakpoint"
+       ],
+       "commands": [
+        "breakpoint set -n Heartbeat_coder_step1",
+        "process continue",
+        "expression Heartbeat_coder_DW.c = 0x11223344",
+        "target variable Heartbeat_coder_DW.c",
+        "breakpoint delete -f"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Heartbeat_coder/Heartbeat_coder.elf\nno target \u2502 Parsing symbol table: Heartbeat_coder.elf                           no target                                                                       no target \u2502 Locating external symbol file: Heartbeat_coder.elf                  no target                                                                       no target \u2502 Locating external symbol file: Heartbeat_coder.elf                  no target                                                                       no target \u2502 Locating external symbol file: Heartbeat_coder.elf                  no target                                                                       no target \u2502 [0/74] Manually indexing DWARF: Heartbeat_coder.elf                 no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Heartbeat_coder/Heartbeat_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:47469\n(lldb) breakpoint set -n Heartbeat_coder_step1\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01005210 Heartbeat_coder.elf`prvIdleTask(pvParameters=<unavailable>) at tasks.c:5850:87 [opt]\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                                                                                      ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nHeartbeat_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP                          warning: Heartbeat_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHeartbeat_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP                          Heartbeat_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP                          Heartbeat_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP                          Breakpoint 1: where = Heartbeat_coder.elf`Heartbeat_coder_step1 + 8 at Heartbeat_coder.c:54:48, address = 0x010042c0\n(lldb) process continue\nProcess 1 resuming\n(lldb) expression Heartbeat_coder_DW.c = 0x11223344\nHeartbeat_coder.elf                                                             Process 1 stopped\n* thread #1, stop reason = breakpoint 1.1\n       frame #0: 0x010042c0 Heartbeat_coder.elf`Heartbeat_coder_step1 at Heartbeat_coder.c:54:48 [opt]\n   51  \t    rtb_data_g[i] = 0U;\n   52  \t  }\n   53  \t\n-> 54  \t  rtb_data_g[0] = (uint8_T)(Heartbeat_coder_DW.c >> 24);\n    \t                                               ^\n   55  \t  rtb_data_g[1] = (uint8_T)(Heartbeat_coder_DW.c >> 16 & 255U);\n   56  \t  rtb_data_g[2] = (uint8_T)(Heartbeat_coder_DW.c >> 8 & 255U);\n   57  \t  rtb_data_g[3] = (uint8_T)(Heartbeat_coder_DW.c & 255U);\nHeartbeat_coder.elf \u2502 Heartbeat_coder.c:54:48 \u2502 breakpoint 1.1                  (uint32_T) $0 = 287454020\n(lldb) target variable Heartbeat_coder_DW.c\nHeartbeat_coder.elf \u2502 Heartbeat_coder.c:54:48 \u2502 breakpoint 1.1 \u2502 Running expressHeartbeat_coder.elf \u2502 Heartbeat_coder.c:54:48 \u2502 breakpoint 1.1                  (uint32_T) Heartbeat_coder_DW.c = 287454020\n(lldb) breakpoint delete -f\nAll breakpoints removed. (1 breakpoint)\n",
+      "t_ms": 300.0
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "101",
+       "data": "11223344",
+       "within_ms": 60,
+       "search": true,
+       "max_stale": 1
+      },
+      "pass": true,
+      "value": "11223344",
+      "evidence": "0x101 11223344 at 453.5 ms after 15 queued frame(s) ['11223345', '11223346', '11223347', '11223348', '11223349', '1122334a', '1122334b', '1122334c', '1122334d', '1122334e', '1122334f', '11223350', '11223351', '11223352', '11223353']",
+      "t_ms": 453.510832
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "101",
+       "data": "11223345",
+       "within_ms": 30
+      },
+      "pass": true,
+      "value": "11223345",
+      "evidence": "first 0x101 frame at 453.5 ms: 11223345",
+      "t_ms": 453.510832
+     }
+    ]
+   }
+  },
+  {
+   "id": "probe:gdb-gpio-to-sil",
+   "what": "Writing the SIUL2 GPDO byte of PC11 (red LED) with the debugger moves the LED_RED pad as the SIL harness samples it, both levels",
+   "method": "GDB write, SIL verify",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory write -s 1 0xFFFC132B 1",
+        "memory read -s 1 -c 1 -f x 0xFFFC132B"
+       ],
+       "expect": [
+        "0xfffc132b: 0x01"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\n(lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Heartbeat/Heartbeat.elf\nno target \u2502 Parsing symbol table: Heartbeat.elf                                 no target                                                                       no target \u2502 Locating external symbol file: Heartbeat.elf                        no target                                                                       no target \u2502 Locating external symbol file: Heartbeat.elf                        no target                                                                       no target \u2502 Locating external symbol file: Heartbeat.elf                        no target                                                                       no target \u2502 [0/48] Manually indexing DWARF: Heartbeat.elf                       no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Heartbeat/Heartbeat.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:59073\n(lldb) memory write -s 1 0xFFFC132B 1\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01002c10 Heartbeat.elf`timing_now at timing.c:34:12\n   31  \tuint32_t timing_now(void)\n   32  \t{\n   33  \t    /* PIT_CVAL counts down; its complement counts up */\n-> 34  \t    return ~PIT_0.TIMER[PIT_TS_CHANNEL].CVAL.R;\n    \t           ^\n   35  \t}\n   36  \t\n   37  \t/* ------------------------------------------------------------------------\nHeartbeat.elf \u2502 timing.c:34:12 \u2502 signal SIGTRAP                                 (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x01\n",
+      "t_ms": 1100.693728
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_RED",
+       "expect": "high"
+      },
+      "pass": true,
+      "value": "high",
+      "evidence": "sample net:LED_RED = high (uv 3300000)",
+      "t_ms": 1100.693728
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory write -s 1 0xFFFC132B 0",
+        "memory read -s 1 -c 1 -f x 0xFFFC132B"
+       ],
+       "expect": [
+        "0xfffc132b: 0x00"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) memory write -s 1 0xFFFC132B 0\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x00\n",
+      "t_ms": 1100.693728
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_RED",
+       "expect": "low"
+      },
+      "pass": true,
+      "value": "low",
+      "evidence": "sample net:LED_RED = low (uv 0)",
+      "t_ms": 1100.693728
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory write -s 1 0xFFFC132B 1",
+        "memory read -s 1 -c 1 -f x 0xFFFC132B"
+       ],
+       "expect": [
+        "0xfffc132b: 0x01"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Heartbeat_coder/Heartbeat_coder.elf\nno target \u2502 Parsing symbol table: Heartbeat_coder.elf                           no target                                                                       no target \u2502 Locating external symbol file: Heartbeat_coder.elf                  no target                                                                       no target \u2502 Locating external symbol file: Heartbeat_coder.elf                  no target                                                                       no target \u2502 Locating external symbol file: Heartbeat_coder.elf                  no target                                                                       no target \u2502 [0/74] Manually indexing DWARF: Heartbeat_coder.elf                 Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Heartbeat_coder/Heartbeat_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:47469\nno target                                                                       (lldb) memory write -s 1 0xFFFC132B 1\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x010049c8 Heartbeat_coder.elf`dk_rt_prof_step(idx=<unavailable>, start=43967600) at dk_rt_board.c:116:33 [opt]\n   113 \t\n   114 \tvoid dk_rt_prof_step(uint32_t idx, uint32_t start)\n   115 \t{\n-> 116 \t    volatile dk_rt_prof_t *p = &dk_rt_prof[idx];\n    \t                                ^\n   117 \t    uint32_t t = dk_rt_time() - start;  /* unsigned: correct across a wrap */\n   118 \t    p->time_last = t;\n   119 \t    if (t > p->time_max) { p->time_max = t; }\nHeartbeat_coder.elf \u2502 dk_rt_board.c:116:33 \u2502 signal SIGTRAP                     warning: Heartbeat_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHeartbeat_coder.elf \u2502 dk_rt_board.c:116:33 \u2502 signal SIGTRAP                     (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x01\n",
+      "t_ms": 1100.510832
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_RED",
+       "expect": "high"
+      },
+      "pass": true,
+      "value": "high",
+      "evidence": "sample net:LED_RED = high (uv 3300000)",
+      "t_ms": 1100.510832
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory write -s 1 0xFFFC132B 0",
+        "memory read -s 1 -c 1 -f x 0xFFFC132B"
+       ],
+       "expect": [
+        "0xfffc132b: 0x00"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) memory write -s 1 0xFFFC132B 0\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x00\n",
+      "t_ms": 1100.510832
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_RED",
+       "expect": "low"
+      },
+      "pass": true,
+      "value": "low",
+      "evidence": "sample net:LED_RED = low (uv 0)",
+      "t_ms": 1100.510832
+     }
+    ]
+   }
+  },
+  {
+   "id": "probe:sil-and-gdb-agree",
+   "what": "The LED_GREEN pad level the SIL harness samples equals the PC12 GPDO byte the debugger reads, and is the same on both ELFs",
+   "method": "SIL read, GDB read",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_GREEN"
+      },
+      "pass": true,
+      "value": "low",
+      "evidence": "sample net:LED_GREEN = low (uv 0)",
+      "t_ms": 1711.663856
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory read -s 1 -c 1 -f x 0xFFFC132C"
+       ],
+       "capture": "0xfffc132c: (0x0[01])"
+      },
+      "pass": true,
+      "value": "0x00",
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Heartbeat/Heartbeat.elf\nno target \u2502 Parsing symbol table: Heartbeat.elf                                 no target                                                                       no target \u2502 Locating external symbol file: Heartbeat.elf                        no target                                                                       no target \u2502 Locating external symbol file: Heartbeat.elf                        no target                                                                       no target \u2502 Locating external symbol file: Heartbeat.elf                        no target                                                                       no target \u2502 [0/48] Manually indexing DWARF: Heartbeat.elf                       no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Heartbeat/Heartbeat.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:59073\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132C\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01004c4a Heartbeat.elf`prvTaskCheckFreeStackSpace(pucStackByte=\"\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5\\xa5@\") at tasks.c:6368:17\n   6365\t    {\n   6366\t        configSTACK_DEPTH_TYPE uxCount = 0U;\n   6367\t\n-> 6368\t        while( *pucStackByte == ( uint8_t ) tskSTACK_FILL_BYTE )\n    \t                ^\n   6369\t        {\n   6370\t            pucStackByte -= portSTACK_GROWTH;\n   6371\t            uxCount++;\nHeartbeat.elf \u2502 tasks.c:6368:17 \u2502 signal SIGTRAP                                0xfffc132c: 0x00\n",
+      "t_ms": 1711.663856
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_GREEN"
+      },
+      "pass": true,
+      "value": "low",
+      "evidence": "sample net:LED_GREEN = low (uv 0)",
+      "t_ms": 1700.510832
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "memory read -s 1 -c 1 -f x 0xFFFC132C"
+       ],
+       "capture": "0xfffc132c: (0x0[01])"
+      },
+      "pass": true,
+      "value": "0x00",
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\n(lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Heartbeat_coder/Heartbeat_coder.elf\nno target \u2502 Parsing symbol table: Heartbeat_coder.elf                           no target                                                                       no target \u2502 Locating external symbol file: Heartbeat_coder.elf                  no target                                                                       no target \u2502 Locating external symbol file: Heartbeat_coder.elf                  no target                                                                       no target \u2502 Locating external symbol file: Heartbeat_coder.elf                  no target                                                                       no target \u2502 [0/74] Manually indexing DWARF: Heartbeat_coder.elf                 no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Heartbeat_coder/Heartbeat_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:47469\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132C\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x010049c8 Heartbeat_coder.elf`dk_rt_prof_step(idx=<unavailable>, start=67967600) at dk_rt_board.c:116:33 [opt]\n   113 \t\n   114 \tvoid dk_rt_prof_step(uint32_t idx, uint32_t start)\n   115 \t{\n-> 116 \t    volatile dk_rt_prof_t *p = &dk_rt_prof[idx];\n    \t                                ^\n   117 \t    uint32_t t = dk_rt_time() - start;  /* unsigned: correct across a wrap */\n   118 \t    p->time_last = t;\n   119 \t    if (t > p->time_max) { p->time_max = t; }\nHeartbeat_coder.elf \u2502 dk_rt_board.c:116:33 \u2502 signal SIGTRAP                     warning: Heartbeat_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHeartbeat_coder.elf \u2502 dk_rt_board.c:116:33 \u2502 signal SIGTRAP                     0xfffc132c: 0x00\n",
+      "t_ms": 1700.510832
+     }
+    ]
+   }
+  }
+ ],
+ "can_stats": {
+  "vendor": {
+   "0x101": {
+    "count": 250,
+    "period_ms": 10.0,
+    "jitter_ms": 0.0
+   },
+   "0x102": {
+    "count": 25,
+    "period_ms": 100.0,
+    "jitter_ms": 0.0
+   },
+   "0x104": {
+    "count": 3,
+    "period_ms": 1000.0,
+    "jitter_ms": 0.0
+   },
+   "0x105": {
+    "count": 2,
+    "period_ms": 2000.0,
+    "jitter_ms": null
+   }
+  },
+  "model": {
+   "0x101": {
+    "count": 250,
+    "period_ms": 10.0,
+    "jitter_ms": 0.0
+   },
+   "0x102": {
+    "count": 25,
+    "period_ms": 100.0,
+    "jitter_ms": 0.0
+   },
+   "0x104": {
+    "count": 3,
+    "period_ms": 1000.0,
+    "jitter_ms": 0.0
+   },
+   "0x105": {
+    "count": 2,
+    "period_ms": 2000.0,
+    "jitter_ms": null
+   }
+  }
+ },
+ "pass": true
+}
