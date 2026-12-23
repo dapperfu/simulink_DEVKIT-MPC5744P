@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>hal-peripheral-audit-fixes</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<div class="site-nav"><a href="../index.html">&larr; simulink_DEVKIT-MPC5744P docs</a></div>
+<header id="title-block-header">
+<h1 class="title">hal-peripheral-audit-fixes</h1>
+</header>
+<h1 id="hal-peripheral-fixes-from-the-vendor-example-audit">HAL
+peripheral fixes from the vendor-example audit</h1>
+<h2 id="goal">Goal</h2>
+<p>Make the shared MPC5744P HAL
+(<code>devkit_MPC5744P_tlc/shared/drivers/target/</code>) set up each
+peripheral correctly, checked against the MPC5744P Reference Manual Rev
+6.1 and <code>MPC5744P.h</code>, not only the vendor examples. Both
+<code>_tlc</code> and <code>_coder</code> use the same
+<code>shared/</code>, so each fix lands once in
+<code>devkit_MPC5744P_tlc/shared</code> and is then copied to
+<code>devkit_MPC5744P_coder/shared</code> (refresh
+<code>PINNED_REVISION</code>).</p>
+<p>Source: the five-part audit of 2026-12-23 (clocks/GPIO/safety,
+analog, CAN, serial, timers/DMA). “Confirmed” findings were re-checked
+against the header or RM; the rest are re-checked as the first step of
+their TODO before any edit.</p>
+<h2 id="approach">Approach</h2>
+<ol type="1">
+<li>Stop hand-typed addresses. A host test compiles
+<code>dk_mpc5744p_regs.h</code> together with <code>MPC5744P.h</code>
+and checks every <code>DK_*_BASE*</code> and register offset against the
+header’s module instance and <code>offsetof()</code> on its struct. The
+test fails first, then each peripheral fix makes its part pass (test and
+fix share a commit, Exception 1a).</li>
+<li>Fix one peripheral per group of commits, in order of what breaks the
+most blocks.</li>
+<li>Requirement changes (<code>reqs/</code>) are committed before the
+code that implements them.</li>
+<li>Each edit is its own commit and push; the TODO checkoff rides in the
+commit that finishes it.</li>
+</ol>
+<h2 id="open-questions-answers-recorded-here-before-build">Open
+questions (answers recorded here before Build)</h2>
+<ol type="1">
+<li><strong>Pin ownership:</strong> should each HAL <code>*_init</code>
+route its own pins (as <code>dk_can_init</code> does), or should one
+board-level pin table in <code>dk_rt_board.c</code> route all DEVKIT
+pins at start?</li>
+<li><strong>Which LINFlexD is the PC serial link?</strong> The vendor
+examples use LINFlexD_1 (PD9/PD12) for OpenSDA; PIL defaults to instance
+0. Change the PIL/XCP UART default to 1, and is LINFlexD_0 (PB2/PB3) the
+LIN PHY on your board?</li>
+<li><strong>Auxiliary clock 0 rates:</strong> vendor examples use
+MOTC_CLK = 160 MHz (PLL0/1) and ADC_CLK = 32 MHz (/5) or 80 MHz (/2).
+Which ADC_CLK do you want, and should FlexPWM assume 160 MHz (changes
+<code>DK_PWM_CLK_HZ</code> and lowers the minimum PWM frequency only if
+the prescaler is also added)?</li>
+<li><strong>FlexPWM prescaler:</strong> add PRSC so the block covers ~1
+Hz to 1 MHz (which would let HelloWorld2’s green LED use hardware PWM
+later), or keep the current range and tighten the mask to what the HAL
+accepts?</li>
+<li><strong>PWM pin table:</strong> which FlexPWM
+module/submodule/channel A pads should the block offer on the DEVKIT
+headers? Without a table the block cannot route its output.</li>
+<li><strong>CAN 1 Mbit/s:</strong> fix the bit timing (e.g. 10 tq with
+PRESDIV=3, or 20 tq with PRESDIV=1) and keep 1 Mbit/s, or remove it from
+both masks?</li>
+<li><strong>CAN extended-ID receive:</strong> add an
+<code>extended</code> parameter to <code>dk_can_rx</code> and to the CAN
+Receive block (both flavours), which changes the block’s parameters and
+the coverage matrix?</li>
+<li><strong>CAN receive filters:</strong> set every RXIMR inside Freeze
+in <code>dk_can_init</code> (needs all filters known at init, so the
+block registers its filter at init), or briefly re-enter Freeze when a
+new filter is added at run time (drops bus traffic for a few bit
+times)?</li>
+<li><strong>External interrupt:</strong> replace the free “pad” + “EIRQ
+line” pair with one list of valid pad→REQ pairs from RM Table 2-5
+(breaks saved models that use an invalid pair), or keep both fields and
+reject invalid pairs at build time?</li>
+<li><strong>Temperature sensor:</strong> implement the RM 7.8.1
+ratiometric formula (bandgap ADC0 ch10 plus factory K1..K4 from test
+flash), or mark the block “planned” until it can be checked on
+hardware?</li>
+<li><strong>PitCounter channel 0:</strong> forbid it (range 1..3) since
+it is the base-rate tick, or keep 0 available for FreeRTOS builds if the
+FreeRTOS tick moves elsewhere?</li>
+<li><strong>Watchdog reset:</strong> configure FCCU NCF[14] as a
+functional reset in the Watchdog block init, which means writing FCCU
+configuration (its own unlock/config sequence)?</li>
+<li><strong>SENT:</strong> fix the SRX register map, prescaler and pin
+now, or mark the block “planned” until there is a SENT source to test
+against?</li>
+<li><strong>Safety blocks (FCCU, XBIC, ECC injection, register
+protection):</strong> out of scope for this plan, or add HAL code for
+them here?</li>
+<li><strong>Hardware checks:</strong> can you run each fixed peripheral
+on the board (LED/scope/CAN analyser/terminal) after its TODO, or should
+the plan stop at host tests and SIL?</li>
+</ol>
+<h2 id="todos">TODOs</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Save this plan to
+<code>plans/</code> and commit it.</label></li>
+<li><label><input type="checkbox" />Record the answers to the open
+questions in this file.</label></li>
+<li><label><input type="checkbox" />Amend the affected
+<code>reqs/</code> items (CAN extended RX, PWM range, EIRQ pad pairs,
+PIT channel range, TSENS method, as decided) before any code
+change.</label></li>
+<li><label><input type="checkbox" />Add the host register-map test
+(<code>shared/tests/test_regs_map.c</code> + Makefile target) that
+checks <code>dk_mpc5744p_regs.h</code> against <code>MPC5744P.h</code>;
+expected to fail.</label></li>
+<li><label><input type="checkbox" /><strong>Clocks:</strong> enable
+MC_CGM AC0_SC = PLL0, AC0_DC0 (MOTC_CLK) and AC0_DC2 (ADC_CLK) in board
+init; fix the <code>mode_entry.c</code> SC_DC0 comment.</label></li>
+<li><label><input type="checkbox" /><strong>GPIO:</strong> swap
+<code>DK_MSCR_PUE</code>/<code>DK_MSCR_PUS</code>; add a host test for
+pull-down.</label></li>
+<li><label><input type="checkbox" /><strong>External interrupt:</strong>
+write IMCR[173+n] with the pad’s SSS; validate pad/line pairs in the HAL
+and both block masks; keep the pad’s pull setting.</label></li>
+<li><label><input type="checkbox" /><strong>Reset cause:</strong> keep
+the F_VOR and F_TSR bits in the reported cause.</label></li>
+<li><label><input type="checkbox" /><strong>Watchdog:</strong> configure
+FCCU NCF[14] reaction (if answered yes).</label></li>
+<li><label><input type="checkbox" /><strong>ADC:</strong> set
+<code>MSCR.APC</code> on the selected pad (pad table per
+module/channel), run calibration, set ADCLKSEL and CTR timing; restrict
+channels to those that exist.</label></li>
+<li><label><input type="checkbox" /><strong>Temperature sensor:</strong>
+implement the RM formula, or mark planned (per answer).</label></li>
+<li><label><input type="checkbox" /><strong>FlexPWM:</strong> correct
+bases (0xFBC00000/0xFFC04000), OUTEN 0x140, MCTRL 0x148, CTRL2 INDEP,
+DTCNT0/1 = 0, DISMAP = 0, clock rate, prescaler, pin table; reject NaN
+duty; match mask ranges to the HAL.</label></li>
+<li><label><input type="checkbox" /><strong>eTimer capture:</strong>
+correct bases (0xFBC20000/0xFFC24000/0xFBC28000 — check ETIMER_1 in the
+RM memory map), CAPT1 0x04, CCCTRL 0x1C, ENBL 0x10C, CTRL1 PRISRC = IP
+bus with SECSRC = channel input, CCCTRL CPT1 rising + ARM, input pin
+routing, disable channel before reconfiguring.</label></li>
+<li><label><input type="checkbox" /><strong>eDMA:</strong> SSRT 0x1E,
+CDNE 0x1F; clear errors through CERR; clear CSR before writing the TCD;
+check D-cache state.</label></li>
+<li><label><input type="checkbox" /><strong>PIT:</strong> forbid channel
+0 (per answer); read-modify-write PIT MCR so FRZ stays set.</label></li>
+<li><label><input type="checkbox" /><strong>FlexCAN:</strong> RXIMR
+inside Freeze (per answer); wait for FRZACK/NOTRDY to clear on exit;
+check BUSY on RX; fix or drop 1 Mbit/s; extended-ID RX (per answer);
+reject a second bit rate on a running module; detect shared (id, mask)
+between blocks.</label></li>
+<li><label><input type="checkbox" /><strong>XCP on CAN:</strong> treat
+DK_E_OVERFLOW as data in <code>dk_xcp.c</code> CRO poll.</label></li>
+<li><label><input type="checkbox" /><strong>LINFlexD:</strong> correct
+bases (0xFBE84000/0xFFE90000); route TX/RX pins; UART and PIL default
+instance (per answer); one baud per instance enforced.</label></li>
+<li><label><input type="checkbox" /><strong>LIN master:</strong> wait
+for INIT state; 13-bit break (MBL=3); release RMB after each frame;
+abort (ABRQ) on timeout.</label></li>
+<li><label><input type="checkbox" /><strong>DSPI:</strong> correct
+DSPI_2/3 bases (0xFBE70000/0xFBE74000); <code>DK_CLK_SPI_HZ</code> = 40
+MHz; route SIN/SOUT/SCK/CS pins; CLR_TXF/CLR_RXF on init; limit CS to 4
+on DSPI_2/3.</label></li>
+<li><label><input type="checkbox" /><strong>SENT:</strong> fix the SRX
+map, prescaler, F_RDY clear and pin, or mark planned.</label></li>
+<li><label><input type="checkbox" />Align <code>_tlc</code> and
+<code>_coder</code> mask ranges and option lists (UART/SPI/LIN baud, CAN
+bitrate, PWM frequency, channels).</label></li>
+<li><label><input type="checkbox" />Remove the stale “UNVERIFIED”
+comments as each section is fixed.</label></li>
+<li><label><input type="checkbox" />Copy
+<code>devkit_MPC5744P_tlc/shared</code> to
+<code>devkit_MPC5744P_coder/shared</code> and update
+<code>PINNED_REVISION</code>.</label></li>
+<li><label><input type="checkbox" />Run the host tests, rebuild the
+S-functions, regenerate the coder classes, and build
+HelloWorld/HelloWorld2 in SIL to show nothing regressed.</label></li>
+<li><label><input type="checkbox" />Hardware check of each fixed
+peripheral (if answered yes).</label></li>
+</ul>
+<h2 id="not-in-scope">Not in scope</h2>
+<ul>
+<li>New safety peripherals (FCCU/XBIC/ECC/register protection) unless
+question 14 says so.</li>
+<li>The DEVKIT schematic check and the CAN transceiver (SBC) setup,
+which need the board documents.</li>
+</ul>
+</body>
+</html>
