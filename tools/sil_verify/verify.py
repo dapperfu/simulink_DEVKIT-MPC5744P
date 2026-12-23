@@ -181,13 +181,15 @@ def xcp_op(s: Session, op: dict[str, Any]) -> tuple[bool, Any, str]:
         return True, None, f"DOWNLOAD {op['name']} = {op['value']}"
     if kind == "xcp_daq":
         samples = s.xcp.daq(op["ms"])
-        changes = [[k, smp[k]] for prev, smp in zip(samples, samples[1:])
+        changes = [[smp["t_ms"], k, smp[k]] for prev, smp in zip(samples, samples[1:])
                    for k in sorted(smp) if k != "t_ms" and smp[k] != prev[k]]
         ok = bool(samples)
         for name, want in op.get("expect_changes", {}).items():
-            n = sum(1 for c in changes if c[0] == name)
+            n = sum(1 for c in changes if c[1] == name)
             ok = ok and n == want
-        return ok, changes, json.dumps({"samples": samples})
+        val = {"daq": True, "start": samples[0]["t_ms"] if samples else 0,
+               "end": samples[-1]["t_ms"] if samples else 0, "changes": changes}
+        return ok, val, json.dumps({"samples": samples})
     raise ValueError(f"unknown op {kind!r}")
 
 
@@ -287,6 +289,26 @@ def probe_run(elf: Path, out: Path, spec: dict[str, Any], side: str) -> list[dic
     return res
 
 
+# Purpose: Compare two DAQ captures in the machine time both cover.
+# Rationale: Each side's DAQ list starts when its XCP server has answered the setup commands, which
+#   the model does at its 10 ms step; the same behaviour then shows as the same changes at the
+#   same machine times, within one DAQ sample, over the common window.
+# Reference: plans/20261223_141016_vendor-example-full-verification-reports.md
+def daq_match(a: dict[str, Any], b: dict[str, Any], tol: float) -> list[str]:
+    """Mismatches of the signal changes of two DAQ captures over their common window."""
+    lo, hi = max(a["start"], b["start"]) + tol, min(a["end"], b["end"]) - tol
+    if hi - lo < 50:
+        return [f"DAQ windows overlap only {hi - lo:.0f} ms ({a['start']}-{a['end']} vendor, "
+                f"{b['start']}-{b['end']} model)"]
+    errs: list[str] = []
+    names = sorted({c[1] for c in a["changes"] + b["changes"]})
+    for n in names:
+        sa = [(t, v) for t, k, v in a["changes"] if k == n and lo <= t <= hi]
+        sb = [(t, v) for t, k, v in b["changes"] if k == n and lo <= t <= hi]
+        errs += sil_diff.match_seq(f"DAQ {n} in {lo:.0f}-{hi:.0f} ms", sa, sb, tol)
+    return errs
+
+
 def compare_probes(spec: dict[str, Any], ven: list[dict[str, Any]], mod: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """One check per probe: every expectation on both sides, equal captures when 'same'."""
     checks = []
@@ -297,10 +319,16 @@ def compare_probes(spec: dict[str, Any], ven: list[dict[str, Any]], mod: list[di
                 if not o["pass"]:
                     errs.append(f"{side}: {o['op']['op']} failed: {str(o['evidence'])[-300:]}")
         if p.get("same"):
-            va = [o["value"] for o in a["ops"] if o["value"] is not None]
-            vb = [o["value"] for o in b["ops"] if o["value"] is not None]
+            def plain(r: dict[str, Any]) -> list[Any]:
+                return [o["value"] for o in r["ops"]
+                        if o["value"] is not None and not isinstance(o["value"], dict)]
+            va, vb = plain(a), plain(b)
             if va != vb:
                 errs.append(f"captured values differ: vendor {va}, model {vb}")
+            daqs = zip([o for o in a["ops"] if isinstance(o["value"], dict)],
+                       [o for o in b["ops"] if isinstance(o["value"], dict)])
+            for oa, ob in daqs:
+                errs += daq_match(oa["value"], ob["value"], oa["op"].get("tol_ms", 3.0))
         checks.append({"id": f"probe:{p['id']}", "what": p["what"], "method": p.get("method", "SIL+GDB"),
                        "pass": not errs, "detail": errs, "evidence": {"vendor": a["ops"], "model": b["ops"]}})
     return checks
