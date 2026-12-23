@@ -16,7 +16,7 @@
   "resource_rules": {
     "exclusive": "<kind>:<instance> may have one owner",
     "shared": "<kind>:<instance>=<value> may have many owners only when every value is equal; the module is initialized once",
-    "xcp": "xcp:<transport> is exclusive, so a model has at most one XCP server per transport (XCP-012-1). XCP blocks claim canbitrate/uartbaud with the value xcp, so any other block on the same FlexCAN or LINFlexD instance is a conflict (XCP-012-2)."
+    "xcp": "xcp:<transport> is exclusive, so a model has at most one XCP server per transport (XCP-012-1). The UART XCP block claims uartbaud with the value xcp, so any other block on that LINFlexD instance is a conflict. The CAN XCP block claims canbitrate with its bit rate, so it shares a FlexCAN instance with CAN blocks at the same bit rate; its CRO/DTO canid claims stay exclusive (XCP-012-2)."
   },
   "status_type": "uint8",
   "status_doc": "0 OK, 1 parameter, 2 direction, 3 timeout, 4 busy, 5 overflow, 6 bus-off, 7 device (dk_status_t)",
@@ -2279,7 +2279,7 @@
       "outputs": [],
       "resources": [
         "xcp:can",
-        "canbitrate:{module}=xcp",
+        "canbitrate:{module}={bitrate}",
         "canid:{module}.{cro_id}.{extended}",
         "canid:{module}.{dto_id}.{extended}"
       ]

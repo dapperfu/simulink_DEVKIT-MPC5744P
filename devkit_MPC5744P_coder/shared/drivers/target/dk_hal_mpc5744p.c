@@ -18,7 +18,8 @@
 #include "dk_mpc5744p_regs.h"
 
 #define DK_SPIN_MAX 100000UL
-#define DK_CAN_TX_MB 8U
+#define DK_CAN_TX_MB0 8U
+#define DK_CAN_TX_MBS 8U
 #define DK_CAN_RX_MB0 16U
 #define DK_CAN_RX_MBS 16U
 
@@ -179,6 +180,32 @@ static uint32_t can_id_word(uint32_t id, uint8_t ext)
     return (ext != 0U) ? (id & 0x1FFFFFFFUL) : ((id & 0x7FFUL) << 18);
 }
 
+/*
+ * Purpose: Claim a free FlexCAN TX mailbox (MB 8..15) for one frame.
+ * Rationale: Several blocks, and the XCP server's DTO, transmit on one module in the same step;
+ *            with a single mailbox every frame after the first was rejected as busy.
+ * Constraints: Rate tasks can preempt each other, so the scan and the claim run with external
+ *              interrupts masked (MSR[EE]); the window is a few register accesses.
+ * Reference: Req: XCP-012-2, plans/20261222_202657_helloworld2-coder-freertos-can-xcp.md
+ */
+static uint32_t can_tx_claim(uint32_t b)
+{
+    uint32_t msr;
+    uint32_t i;
+    uint32_t mb = 0UL;
+    __asm__ volatile ("mfmsr %0" : "=r" (msr));
+    __asm__ volatile ("wrteei 0" ::: "memory");
+    for (i = 0UL; (i < DK_CAN_TX_MBS) && (mb == 0UL); i++) {
+        uint32_t m = b + DK_CAN_MB_OFF(DK_CAN_TX_MB0 + i);
+        if (((DK_REG32(m) >> 24) & 0xFUL) != 0xCUL) {                  /* not TX DATA (pending) */
+            DK_REG32(m) = 0x08UL << 24;                                /* TX INACTIVE: claimed */
+            mb = m;
+        }
+    }
+    __asm__ volatile ("wrtee %0" :: "r" (msr) : "memory");
+    return mb;
+}
+
 dk_status_t dk_can_tx(uint8_t module, uint32_t id, uint8_t extended, uint8_t dlc, const uint8_t data[8])
 {
     uint32_t b;
@@ -190,9 +217,8 @@ dk_status_t dk_can_tx(uint8_t module, uint32_t id, uint8_t extended, uint8_t dlc
     if (g_can_on[module] == 0U) { return DK_E_DEVICE; }
     b = k_can[module];
     if ((DK_REG32(b + DK_CAN_ESR1_OFF) & DK_CAN_ESR1_BOFF) != 0UL) { return DK_E_BUSOFF; }
-    mb = b + DK_CAN_MB_OFF(DK_CAN_TX_MB);
-    if (((DK_REG32(mb) >> 24) & 0xFUL) == 0xCUL) { return DK_E_BUSY; } /* previous frame pending */
-    DK_REG32(mb) = 0x08UL << 24;                                       /* TX INACTIVE */
+    mb = can_tx_claim(b);
+    if (mb == 0UL) { return DK_E_BUSY; }                               /* all TX mailboxes pending */
     DK_REG32(mb + 4UL) = can_id_word(id, extended);
     DK_REG32(mb + 8UL) = ((uint32_t)data[0] << 24) | ((uint32_t)data[1] << 16) | ((uint32_t)data[2] << 8) | data[3];
     DK_REG32(mb + 12UL) = ((uint32_t)data[4] << 24) | ((uint32_t)data[5] << 16) | ((uint32_t)data[6] << 8) | data[7];
