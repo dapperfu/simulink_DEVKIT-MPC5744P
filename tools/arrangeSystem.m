@@ -11,11 +11,17 @@ function arrangeSystem(sys, opts)
 %   keeping their signal names. Blocks with no lines at all are set out in
 %   a near-square grid below the connected blocks, in name order.
 %
+%   Each Unit Delay is drawn reversed (facing left) directly below the
+%   block that drives it, with its right edge on that block's right edge,
+%   so the delayed signal visibly returns from where it came out.
+%
 %   arrangeSystem(SYS, OPTS) takes name-value fields:
 %     ColumnGap  horizontal space between columns (default 80)
 %     RowGap     vertical space between blocks (default 30)
 %     Sweeps     barycenter sweep pairs (default 12)
 %     Style      apply styleBlocks first (default true)
+%     ReverseDelays  place Unit Delays reversed under their driver
+%                    (default true)
 %
 %   The model is changed but not saved.
 %
@@ -29,6 +35,7 @@ arguments
     opts.RowGap (1,1) double = 30
     opts.Sweeps (1,1) double = 12
     opts.Style (1,1) logical = true
+    opts.ReverseDelays (1,1) logical = true
 end
 
 blocks = find_system(sys, 'SearchDepth', 1, 'LookUnderMasks', 'all', ...
@@ -48,11 +55,16 @@ end
 kind = classifyBlocks(handles);
 rank = assignColumns(n, edges, kind);
 order = orderColumns(rank, edges, opts.Sweeps);
+driver = zeros(1, n);
+if opts.ReverseDelays
+    [rank, order, driver] = tuckDelays(handles, rank, order, edges);
+end
 linked = false(1, n);
 linked(edges(:, 1)) = true;
 linked(edges(:, 2)) = true;
 bottom = placeBlocks(handles, rank, order, linked, opts);
-alignEnds(handles, rank, edges, conns, opts);
+alignEnds(handles, rank, edges, conns, driver > 0, opts);
+alignDelays(handles, driver);
 placeGrid(handles(~linked), bottom, opts);
 redrawLines(sys, conns);
 end
@@ -277,19 +289,50 @@ end
 bottom = bottom + 2 * opts.RowGap;
 end
 
-function alignEnds(handles, rank, edges, conns, opts)
+function [rank, order, driver] = tuckDelays(handles, rank, order, edges)
+%TUCKDELAYS Put each Unit Delay in its driver's column, just below it.
+%   DRIVER(k) is the index of the block driving Unit Delay k, or 0 for
+%   blocks that are not tucked. The delay is set to face left.
+driver = zeros(1, numel(handles));
+for k = 1:numel(handles)
+    if ~strcmp(get_param(handles(k), 'BlockType'), 'UnitDelay')
+        continue
+    end
+    src = edges(edges(:, 2) == k, 1);
+    if isempty(src) || src(1) == k
+        continue
+    end
+    driver(k) = src(1);
+    rank(k) = rank(src(1));
+    order(k) = order(src(1)) + 0.5;
+    set_param(handles(k), 'Orientation', 'left');
+end
+end
+
+function alignDelays(handles, driver)
+%ALIGNDELAYS Put each tucked Unit Delay's right edge on its driver's.
+for k = find(driver > 0)
+    p = get_param(handles(k), 'Position');
+    s = get_param(handles(driver(k)), 'Position');
+    w = p(3) - p(1);
+    set_param(handles(k), 'Position', [s(3) - w, p(2), s(3), p(4)]);
+end
+end
+
+function alignEnds(handles, rank, edges, conns, skip, opts)
 %ALIGNENDS Line up the first and last columns with the ports they meet.
 %   Each block in the first column moves level with the input port it
 %   drives, each in the last column level with the output port that drives
 %   it, so their lines run straight. Blocks are then pushed apart, keeping
-%   that order, until no two are closer than RowGap.
+%   that order, until no two are closer than RowGap. Blocks marked in
+%   SKIP keep their place.
 first = min(rank);
 last = max(rank);
 if first == last
     return
 end
 for c = [first, last]
-    members = find(rank == c);
+    members = find(rank == c & ~skip);
     target = nan(size(members));
     for m = 1:numel(members)
         if c == first
