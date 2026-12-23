@@ -1,0 +1,281 @@
+#!/usr/bin/env python3
+"""Verify one vendor example against its Path B model ELF from the example's verify.json.
+
+Reference: plans/20261223_141016_vendor-example-full-verification-reports.md
+
+Usage::
+
+    verify.py examples/vendor/basics/Heartbeat_coder/verify.json --out-dir build/verify/Heartbeat
+
+Each ELF runs twice through session.Session:
+
+* timing run: the spec's stimulus steps (SIL drives, analog levels, cansend frames, including
+  edge-case frames the firmware must ignore) with no debugger attached. Firmware edges on the
+  listed nets and the CAN frames the firmware sends must match between vendor and model, event
+  for event within tol_ms. Frame counts and period jitter per identifier are reported only.
+* probe run: the spec's probes, each a list of ops (drive, sample, lldb, cansend, can_expect, wait). Every op
+  with an expectation must hold on both ELFs; a probe marked "same" also needs equal captured values
+  from vendor and model. A probe edits a value one way (SIL or the debugger) and verifies it the
+  other way.
+
+The out dir receives vendor/ and model/ artifacts (candump.log, qemu.log, serial*.bin, the full
+trace) and results.json, which report.py renders. Exit status: 0 every check passes, 1 a check
+fails, 2 the spec or a run failed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import statistics
+import sys
+from pathlib import Path
+from typing import Any
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "sil_pair"))
+from session import Session  # noqa: E402  pylint: disable=wrong-import-position
+import sil_diff  # noqa: E402  pylint: disable=wrong-import-position
+
+VENDOR_ROOT = Path(os.environ.get("DK_VENDOR_EXAMPLES", "/projects/DEVKIT-MPC5744P-Examples"))
+
+
+def elf_path(text: str) -> Path:
+    """Resolve an ELF path from the spec: $VENDOR/... or relative to this repository."""
+    if text.startswith("$VENDOR/"):
+        return VENDOR_ROOT / text[len("$VENDOR/"):]
+    return ROOT / text
+
+
+def run_steps(s: Session, steps: list[dict[str, Any]], ms: float) -> None:
+    """Apply timed stimulus steps, then run to ms."""
+    for st in sorted(steps, key=lambda x: x["t_ms"]):
+        s.step_to(st["t_ms"])
+        if "drive" in st:
+            s.drive(st["drive"], st.get("value"), st.get("mv"))
+        elif "can" in st:
+            s.cansend(int(st["can"]["id"], 16), st["can"]["data"], st["can"].get("ext", False))
+    s.step_to(ms)
+
+
+def firmware_frames(s: Session) -> list[dict[str, Any]]:
+    """CAN frames on the bus that the stimulus did not send."""
+    sent = [(e["id"], e["data"].lower()) for e in s.log if e["kind"] == "cansend"]
+    out = []
+    for f in s.frames:
+        key = (f["id"], f["data"])
+        if key in sent:
+            sent.remove(key)
+            continue
+        out.append(f)
+    return out
+
+
+def can_stats(frames: list[dict[str, Any]]) -> dict[str, Any]:
+    """Count, mean period and period jitter per identifier (reported, not judged)."""
+    per: dict[str, list[float]] = {}
+    for f in frames:
+        per.setdefault(f"0x{f['id']:x}", []).append(f["t_ms"])
+    out = {}
+    for k, ts in sorted(per.items()):
+        d = [b - a for a, b in zip(ts, ts[1:])]
+        out[k] = {"count": len(ts),
+                  "period_ms": round(statistics.mean(d), 3) if d else None,
+                  "jitter_ms": round(max(d) - min(d), 3) if len(d) > 1 else None}
+    return out
+
+
+# Purpose: Record one ELF under the timing stimulus with no debugger attached.
+# Rationale: A gdbstub resume releases QEMU lockstep, so edge and frame times are only comparable
+#   from runs without probes; probes get their own run.
+# Assumptions: The stimulus steps are the same for vendor and model.
+# Reference: plans/20261223_141016_vendor-example-full-verification-reports.md
+def timing_run(elf: Path, out: Path, spec: dict[str, Any]) -> dict[str, Any]:
+    """Record one ELF's edges and CAN frames under the timing stimulus."""
+    t = spec["timing"]
+    with Session(elf, out, can_if="" if not spec.get("can") else os.environ.get("DK_CAN_IF", "vcan7")) as s:
+        run_steps(s, t.get("steps", []), t["ms"])
+        rec = {"elf": str(elf), "edges": dict(s.edges), "frames": firmware_frames(s), "log": s.log}
+    if spec.get("can"):
+        rec["can_stats"] = can_stats(rec["frames"])
+    (out / "timing.json").write_text(json.dumps(rec, indent=1))
+    return rec
+
+
+def compare_timing(ven: dict[str, Any], mod: dict[str, Any], t: dict[str, Any]) -> list[dict[str, Any]]:
+    """One check per listed net, and one for the CAN frames (identifier, length, data, order)."""
+    checks = []
+    tol, settle = t.get("tol_ms", 1.0), t.get("settle_ms", 0.0)
+    for net in t["nets"]:
+        def fw(rec: dict[str, Any], n: str = net) -> list[tuple[float, Any]]:
+            return sil_diff.settle([(x[0], x[1]) for x in rec["edges"].get(n, [])
+                                    if x[2] not in sil_diff.STIMULUS_CAUSES], settle)
+        a, b = fw(ven), fw(mod)
+        errs = sil_diff.match_seq(f"net {net}", a, b, tol)
+        if not a and not b:
+            errs.append(f"net {net}: no firmware edge in either run")
+        checks.append({"id": f"edges:{net}", "what": f"Firmware edges on {net} match within {tol} ms",
+                       "method": "SIL", "pass": not errs, "detail": errs,
+                       "evidence": {"vendor": a[:16], "model": b[:16], "counts": [len(a), len(b)]}})
+    if t.get("can_compare", False):
+        # Purpose: Put each burst of frames in bus order before comparing.
+        # Rationale: Frames queued in one burst leave a real bus in identifier order (arbitration);
+        #   QEMU sends them in write order, which only reflects task scheduling (as sil_diff does).
+        def seq(rec: dict[str, Any]) -> list[tuple[float, Any]]:
+            fr = [(f["t_ms"], (hex(f["id"]), f["dlc"], f["data"])) for f in rec["frames"]
+                  if f["t_ms"] >= settle]
+            out, start = [], 0
+            for i in range(1, len(fr) + 1):
+                if i == len(fr) or fr[i][0] - fr[start][0] >= sil_diff.BURST_MS:
+                    out += sorted(fr[start:i], key=lambda f: int(f[1][0], 16))
+                    start = i
+            return out
+        a, b = seq(ven), seq(mod)
+        errs = sil_diff.match_seq("CAN", a, b, tol)
+        checks.append({"id": "can:frames", "what": "Firmware CAN frames match: identifier, length, data, order",
+                       "method": "candump", "pass": not errs and bool(a), "detail": errs or ([] if a else ["no frames"]),
+                       "evidence": {"vendor": a[:12], "model": b[:12], "counts": [len(a), len(b)]}})
+    return checks
+
+
+def pick(op: dict[str, Any], side: str) -> dict[str, Any]:
+    """An op with its vendor or model override applied."""
+    merged = {k: v for k, v in op.items() if k not in ("vendor", "model")}
+    merged.update(op.get(side, {}))
+    return merged
+
+
+# Purpose: Do one probe op: a SIL drive or sample, debugger commands, a cansend or a CAN expectation.
+# Rationale: Each probe edits a value one way and verifies it another way, so every op records its
+#   evidence for the report.
+# Constraints: Frames already queued before a debugger write may carry the old value; can_expect
+#   with search allows max_stale of them and records them.
+# Reference: plans/20261223_141016_vendor-example-full-verification-reports.md
+def run_op(s: Session, op: dict[str, Any]) -> tuple[bool, Any, str]:
+    """Do one op; return (expectation held, captured value, evidence text)."""
+    kind = op["op"]
+    if kind == "wait":
+        s.step_to(s.now_ms + op["ms"])
+        return True, None, f"ran to {s.now_ms:.1f} ms"
+    if kind == "drive":
+        s.drive(op["id"], op.get("value"), op.get("mv"))
+        return True, None, f"drive {op['id']} = {op.get('value', op.get('mv'))}"
+    if kind == "cansend":
+        s.cansend(int(op["can_id"], 16), op["data"], op.get("ext", False))
+        return True, None, f"cansend {op['can_id']}#{op['data']}"
+    if kind == "can_expect":
+        start, want = getattr(s, "can_cursor", len(s.frames)), int(op["can_id"], 16)
+        if s.dbg is not None:
+            s.step_to(s.now_ms + 1)  # detach first: the window starts where the machine resumes
+        end = s.now_ms + op.get("within_ms", 50)
+        while s.now_ms <= end:
+            hit = [f for f in s.frames[start:] if f["id"] == want]
+            if op.get("search") and "data" in op:
+                # frames already queued before a debugger write may still carry the old value
+                skipped = [f["data"] for f in hit if f["data"] != op["data"].lower()]
+                hit = [f for f in hit if f["data"] == op["data"].lower()]
+                if hit:
+                    s.can_cursor = s.frames.index(hit[0]) + 1
+                    return True, hit[0]["data"], (f"0x{want:x} {hit[0]['data']} at {hit[0]['t_ms']:.1f} ms"
+                                                  f" after {len(skipped)} queued frame(s) {skipped}")
+                if len(skipped) > op.get("max_stale", 1):
+                    return False, None, f"0x{want:x} frames {skipped} never carried {op['data']}"
+            elif hit:
+                s.can_cursor = s.frames.index(hit[0]) + 1
+                val = hit[0]["data"]
+                ok = "data" not in op or val == op["data"].lower()
+                return ok, val, f"first 0x{want:x} frame at {hit[0]['t_ms']:.1f} ms: {val}"
+            s.step_to(s.now_ms + 1)
+        return False, None, f"no 0x{want:x} frame within {op.get('within_ms', 50)} ms"
+    if kind == "sample":
+        r = s.sample(op["id"])
+        val = r.get("value")
+        ok = "expect" not in op or val == op["expect"]
+        return ok, val, f"sample {op['id']} = {val} (uv {r.get('uv')})"
+    if kind == "lldb":
+        s.can_cursor = len(s.frames)
+        text = s.lldb(op["commands"])
+        ok, val = True, None
+        for pat in op.get("expect", []):
+            if not re.search(pat, text):
+                ok = False
+        if "capture" in op:
+            m = re.search(op["capture"], text)
+            val = m.group(1) if m else None
+            ok = ok and m is not None
+        return ok, val, text
+    raise ValueError(f"unknown op {kind!r}")
+
+
+def probe_run(elf: Path, out: Path, spec: dict[str, Any], side: str) -> list[dict[str, Any]]:
+    """Run every probe on one ELF; return per op results."""
+    res = []
+    with Session(elf, out, can_if="" if not spec.get("can") else os.environ.get("DK_CAN_IF", "vcan7")) as s:
+        for p in spec.get("probes", []):
+            s.step_to(p.get("t_ms", s.now_ms))
+            ops = []
+            for op in p["ops"]:
+                o = pick(op, side)
+                ok, val, ev = run_op(s, o)
+                ops.append({"op": o, "pass": ok, "value": val, "evidence": ev, "t_ms": s.now_ms})
+            res.append({"id": p["id"], "ops": ops})
+    (out / "probes.json").write_text(json.dumps(res, indent=1))
+    return res
+
+
+def compare_probes(spec: dict[str, Any], ven: list[dict[str, Any]], mod: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One check per probe: every expectation on both sides, equal captures when 'same'."""
+    checks = []
+    for p, a, b in zip(spec.get("probes", []), ven, mod):
+        errs = []
+        for side, r in (("vendor", a), ("model", b)):
+            for o in r["ops"]:
+                if not o["pass"]:
+                    errs.append(f"{side}: {o['op']['op']} failed: {str(o['evidence'])[-300:]}")
+        if p.get("same"):
+            va = [o["value"] for o in a["ops"] if o["value"] is not None]
+            vb = [o["value"] for o in b["ops"] if o["value"] is not None]
+            if va != vb:
+                errs.append(f"captured values differ: vendor {va}, model {vb}")
+        checks.append({"id": f"probe:{p['id']}", "what": p["what"], "method": p.get("method", "SIL+GDB"),
+                       "pass": not errs, "detail": errs, "evidence": {"vendor": a["ops"], "model": b["ops"]}})
+    return checks
+
+
+def main() -> int:
+    """Command line entry."""
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("spec", type=Path)
+    ap.add_argument("--out-dir", type=Path, required=True)
+    args = ap.parse_args()
+    try:
+        spec = json.loads(args.spec.read_text())
+        elfs = {"vendor": elf_path(spec["vendor_elf"]), "model": elf_path(spec["model_elf"])}
+        for e in elfs.values():
+            if not e.is_file():
+                raise FileNotFoundError(f"{e} not found")
+        tim = {k: timing_run(e, args.out_dir / k / "timing", spec) for k, e in elfs.items()}
+        prb = {k: probe_run(e, args.out_dir / k / "probes", spec, k) for k, e in elfs.items()}
+    except (OSError, RuntimeError, ValueError, KeyError) as err:
+        print(f"verify: {err}", file=sys.stderr)
+        return 2
+    checks = compare_timing(tim["vendor"], tim["model"], spec["timing"])
+    checks += compare_probes(spec, prb["vendor"], prb["model"])
+    result = {"example": spec["example"], "spec": spec, "elfs": {k: str(v) for k, v in elfs.items()},
+              "checks": checks, "can_stats": {k: tim[k].get("can_stats") for k in tim},
+              "pass": all(c["pass"] for c in checks)}
+    (args.out_dir / "results.json").write_text(json.dumps(result, indent=1, default=str))
+    for c in checks:
+        print(("PASS " if c["pass"] else "FAIL ") + c["id"])
+        for line in c["detail"]:
+            print("    " + str(line)[:200])
+    print("PASS" if result["pass"] else "FAIL")
+    return 0 if result["pass"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
