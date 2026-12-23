@@ -42,6 +42,9 @@ static uint8_t g_gpio_out[DK_GPIO_PAD_MAX + 1U];
 static uint8_t g_adc_on[DK_ADC_MODULES];
 static uint8_t g_can_on[DK_CAN_MODULES];
 static uint32_t g_uart_baud;
+static uint8_t g_uart_fmt;
+static uint32_t g_lin_baud;
+static uint8_t g_lin_ccs;
 #define DK_HOST_CAN_FILTERS 16U   /* DK_CAN_RX_MBS on the target */
 static uint8_t g_can_run[DK_CAN_MODULES];
 static uint32_t g_can_rate[DK_CAN_MODULES];
@@ -210,6 +213,9 @@ void dk_host_reset(void)
     memset(g_can_nfilt, 0, sizeof(g_can_nfilt));
     memset(g_uart_on, 0, sizeof(g_uart_on));
     g_uart_baud = 0U;
+    g_uart_fmt = 0U;
+    g_lin_baud = 0U;
+    g_lin_ccs = 0U;
     memset(g_pit_period, 0, sizeof(g_pit_period));
     memset(g_pit_elapsed, 0, sizeof(g_pit_elapsed));
     g_stm = 0U;
@@ -439,12 +445,14 @@ dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t extend
     return DK_OK;
 }
 
-dk_status_t dk_uart_init(uint8_t instance, uint32_t baud)
+dk_status_t dk_uart_init(uint8_t instance, uint32_t baud, uint8_t format)
 {
-    /* Same rules as the target: LINFlexD_1 only, one baud rate per instance (HW-07-1). */
-    if ((instance != DK_UART_INSTANCE) || (baud < 1200U) || (baud > 2000000U)) { return DK_E_PARAM; }
-    if (g_uart_on[instance] != 0U) { return (g_uart_baud == baud) ? DK_OK : DK_E_PARAM; }
+    /* Same rules as the target: LINFlexD_1 only, one baud and format per instance (HW-07-1). */
+    if ((instance != DK_UART_INSTANCE) || (baud < 1200U) || (baud > 2000000U) ||
+        ((format & 3U) > DK_UART_PARITY_ODD) || ((format & 0xF8U) != 0U)) { return DK_E_PARAM; }
+    if (g_uart_on[instance] != 0U) { return ((g_uart_baud == baud) && (g_uart_fmt == format)) ? DK_OK : DK_E_PARAM; }
     g_uart_baud = baud;
+    g_uart_fmt = format;
     g_uart_on[instance] = 1U;
     return DK_OK;
 }
@@ -802,10 +810,14 @@ dk_status_t dk_can_status(uint8_t module, uint8_t *tec, uint8_t *rec, uint8_t *b
  *            is a timeout, as when no slave answers (DP-011).
  * Reference: Req: HW-07, plans/20261222_125834_path-a-sfunction-tlc-target.md
  */
-dk_status_t dk_lin_init(uint8_t instance, uint32_t baud)
+dk_status_t dk_lin_init(uint8_t instance, uint32_t baud, uint8_t classic)
 {
-    /* LINFlexD_0 only, as on the target (HW-07-1). */
+    /* LINFlexD_0 only, one baud and checksum type, as on the target (HW-07-1). */
+    uint8_t ccs = (classic != 0U) ? 1U : 0U;
     if ((instance != DK_LIN_INSTANCE) || (baud < 1000U) || (baud > 20000U)) { return DK_E_PARAM; }
+    if (g_lin_on[instance] != 0U) { return ((g_lin_baud == baud) && (g_lin_ccs == ccs)) ? DK_OK : DK_E_PARAM; }
+    g_lin_baud = baud;
+    g_lin_ccs = ccs;
     g_lin_on[instance] = 1U;
     return DK_OK;
 }

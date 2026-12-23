@@ -163,10 +163,7 @@ int main(void)
     OFF(DK_LIN_BIDR_OFF, LINFlexD_tag, BIDR);
     OFF(DK_LIN_BDRL_OFF, LINFlexD_tag, BDRL);
     OFF(DK_LIN_BDRM_OFF, LINFlexD_tag, BDRM);
-    OFF(DK_LIN_LINCR2_OFF, LINFlexD_tag, LINCR2);
-    OFF(DK_LIN_BIDR_OFF, LINFlexD_tag, BIDR);
-    OFF(DK_LIN_BDRL_OFF, LINFlexD_tag, BDRL);
-    OFF(DK_LIN_BDRM_OFF, LINFlexD_tag, BDRM);
+    OFF(DK_LIN_GCR_OFF, LINFlexD_tag, GCR);
 
     printf("%s: %d register map mismatch(es)\n", (g_fail == 0) ? "PASS" : "FAIL", g_fail);
     return (g_fail == 0) ? 0 : 1;

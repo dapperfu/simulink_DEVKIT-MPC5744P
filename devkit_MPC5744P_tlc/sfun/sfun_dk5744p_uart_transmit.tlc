@@ -9,10 +9,10 @@
 
 %function Start(block, system) Output
   /* DK-0011 LINFlexD UART Transmit: initialize before the first output (DP-010) */
-  (void)dk_blk_uart_transmit_init((uint8_t)%<CAST("Number", SFcnParamSettings.instance)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.baud)>U);
+  (void)dk_blk_uart_transmit_init((uint8_t)%<CAST("Number", SFcnParamSettings.instance)>U);
 %endfunction
 
 %function Outputs(block, system) Output
   /* DK-0011 LINFlexD UART Transmit */
-  dk_blk_uart_transmit_step((uint8_t)%<CAST("Number", SFcnParamSettings.instance)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.baud)>U, (const uint8_t *)%<LibBlockInputSignalAddr(0, "", "", 0)>, (uint8_t)%<LibBlockInputSignal(1, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(0, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(1, "", "", 0)>);
+  dk_blk_uart_transmit_step((uint8_t)%<CAST("Number", SFcnParamSettings.instance)>U, (const uint8_t *)%<LibBlockInputSignalAddr(0, "", "", 0)>, (uint8_t)%<LibBlockInputSignal(1, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(0, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(1, "", "", 0)>);
 %endfunction

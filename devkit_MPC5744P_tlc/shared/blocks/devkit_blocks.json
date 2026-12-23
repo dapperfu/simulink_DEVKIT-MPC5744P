@@ -16,7 +16,7 @@
   "resource_rules": {
     "exclusive": "<kind>:<instance> may have one owner",
     "shared": "<kind>:<instance>=<value> may have many owners only when every value is equal; the module is initialized once",
-    "xcp": "xcp:<transport> is exclusive, so a model has at most one XCP server per transport (XCP-012-1). The UART XCP block claims uartbaud with the value xcp, so any other block on that LINFlexD instance is a conflict. The CAN XCP block claims canbitrate with its bit rate, so it shares a FlexCAN instance with CAN blocks at the same bit rate; its CRO/DTO canid claims stay exclusive (XCP-012-2)."
+    "xcp": "xcp:<transport> is exclusive, so a model has at most one XCP server per transport (XCP-012-1). The UART XCP block claims uartmod with the value xcp, so any other block on that LINFlexD instance is a conflict. The CAN XCP block claims canmod like the CAN blocks, so it shares a FlexCAN module with them at the module's configured bit rate; its CRO/DTO canid claims stay exclusive (XCP-012-2)."
   },
   "status_type": "uint8",
   "status_doc": "0 OK, 1 parameter, 2 direction, 3 timeout, 4 busy, 5 overflow, 6 bus-off, 7 device (dk_status_t)",
@@ -705,62 +705,15 @@
         {
           "name": "instance",
           "type": "uint8",
-          "default": 0,
-          "min": 0,
+          "default": 1,
+          "min": 1,
           "max": 1,
           "unit": "",
           "label": "LINFlexD instance",
           "options": [
             {
-              "value": 0,
-              "label": "LINFlexD_0"
-            },
-            {
               "value": 1,
               "label": "LINFlexD_1"
-            }
-          ]
-        },
-        {
-          "name": "baud",
-          "type": "uint32",
-          "default": 115200,
-          "min": 1200,
-          "max": 2000000,
-          "unit": "bit/s",
-          "label": "Baud rate",
-          "options": [
-            {
-              "value": 9600,
-              "label": "9600 bit/s"
-            },
-            {
-              "value": 19200,
-              "label": "19200 bit/s"
-            },
-            {
-              "value": 38400,
-              "label": "38400 bit/s"
-            },
-            {
-              "value": 57600,
-              "label": "57600 bit/s"
-            },
-            {
-              "value": 115200,
-              "label": "115200 bit/s"
-            },
-            {
-              "value": 230400,
-              "label": "230400 bit/s"
-            },
-            {
-              "value": 460800,
-              "label": "460800 bit/s"
-            },
-            {
-              "value": 921600,
-              "label": "921600 bit/s"
             }
           ]
         }
@@ -795,7 +748,7 @@
       ],
       "resources": [
         "uarttx:{instance}",
-        "uartbaud:{instance}={baud}"
+        "uartmod:{instance}=used"
       ]
     },
     {
@@ -807,62 +760,15 @@
         {
           "name": "instance",
           "type": "uint8",
-          "default": 0,
-          "min": 0,
+          "default": 1,
+          "min": 1,
           "max": 1,
           "unit": "",
           "label": "LINFlexD instance",
           "options": [
             {
-              "value": 0,
-              "label": "LINFlexD_0"
-            },
-            {
               "value": 1,
               "label": "LINFlexD_1"
-            }
-          ]
-        },
-        {
-          "name": "baud",
-          "type": "uint32",
-          "default": 115200,
-          "min": 1200,
-          "max": 2000000,
-          "unit": "bit/s",
-          "label": "Baud rate",
-          "options": [
-            {
-              "value": 9600,
-              "label": "9600 bit/s"
-            },
-            {
-              "value": 19200,
-              "label": "19200 bit/s"
-            },
-            {
-              "value": 38400,
-              "label": "38400 bit/s"
-            },
-            {
-              "value": 57600,
-              "label": "57600 bit/s"
-            },
-            {
-              "value": 115200,
-              "label": "115200 bit/s"
-            },
-            {
-              "value": 230400,
-              "label": "230400 bit/s"
-            },
-            {
-              "value": 460800,
-              "label": "460800 bit/s"
-            },
-            {
-              "value": 921600,
-              "label": "921600 bit/s"
             }
           ]
         }
@@ -890,7 +796,7 @@
       ],
       "resources": [
         "uartrx:{instance}",
-        "uartbaud:{instance}={baud}"
+        "uartmod:{instance}=used"
       ]
     },
     {
@@ -1595,44 +1501,13 @@
           "type": "uint8",
           "default": 0,
           "min": 0,
-          "max": 1,
+          "max": 0,
           "unit": "",
           "label": "LINFlexD instance",
           "options": [
             {
               "value": 0,
               "label": "LINFlexD_0"
-            },
-            {
-              "value": 1,
-              "label": "LINFlexD_1"
-            }
-          ]
-        },
-        {
-          "name": "baud",
-          "type": "uint32",
-          "default": 19200,
-          "min": 1000,
-          "max": 20000,
-          "unit": "bit/s",
-          "label": "LIN baud rate",
-          "options": [
-            {
-              "value": 2400,
-              "label": "2400 bit/s"
-            },
-            {
-              "value": 9600,
-              "label": "9600 bit/s"
-            },
-            {
-              "value": 10417,
-              "label": "10417 bit/s"
-            },
-            {
-              "value": 19200,
-              "label": "19200 bit/s"
             }
           ]
         },
@@ -1948,7 +1823,7 @@
       "resources": [
         "uarttx:{instance}",
         "uartrx:{instance}",
-        "linbaud:{instance}={baud}"
+        "linmod:{instance}=used"
       ]
     },
     {
@@ -2267,62 +2142,15 @@
         {
           "name": "instance",
           "type": "uint8",
-          "default": 0,
-          "min": 0,
+          "default": 1,
+          "min": 1,
           "max": 1,
           "unit": "",
           "label": "LINFlexD instance",
           "options": [
             {
-              "value": 0,
-              "label": "LINFlexD_0"
-            },
-            {
               "value": 1,
               "label": "LINFlexD_1"
-            }
-          ]
-        },
-        {
-          "name": "baud",
-          "type": "uint32",
-          "default": 115200,
-          "min": 1200,
-          "max": 2000000,
-          "unit": "bit/s",
-          "label": "Baud rate",
-          "options": [
-            {
-              "value": 9600,
-              "label": "9600 bit/s"
-            },
-            {
-              "value": 19200,
-              "label": "19200 bit/s"
-            },
-            {
-              "value": 38400,
-              "label": "38400 bit/s"
-            },
-            {
-              "value": 57600,
-              "label": "57600 bit/s"
-            },
-            {
-              "value": 115200,
-              "label": "115200 bit/s"
-            },
-            {
-              "value": 230400,
-              "label": "230400 bit/s"
-            },
-            {
-              "value": 460800,
-              "label": "460800 bit/s"
-            },
-            {
-              "value": 921600,
-              "label": "921600 bit/s"
             }
           ]
         },
@@ -2378,7 +2206,7 @@
         "xcp:uart",
         "uarttx:{instance}",
         "uartrx:{instance}",
-        "uartbaud:{instance}=xcp"
+        "uartmod:{instance}=xcp"
       ]
     },
     {
@@ -3217,6 +3045,189 @@
             {
               "value": 1000000,
               "label": "1 Mbit/s"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DK-0102",
+      "name": "uart_config",
+      "title": "UART Config",
+      "hw_row": "HW-07-1",
+      "cname": "UART",
+      "uses": "uartmod",
+      "instance": "instance",
+      "params": [
+        {
+          "name": "instance",
+          "type": "uint8",
+          "default": 1,
+          "min": 1,
+          "max": 1,
+          "unit": "",
+          "label": "LINFlexD instance",
+          "options": [
+            {
+              "value": 1,
+              "label": "LINFlexD_1 (OpenSDA: PD9 TX, PD12 RX)"
+            }
+          ]
+        },
+        {
+          "name": "baud",
+          "type": "uint32",
+          "default": 115200,
+          "min": 9600,
+          "max": 921600,
+          "unit": "bit/s",
+          "label": "Baud rate",
+          "options": [
+            {
+              "value": 9600,
+              "label": "9600 bit/s"
+            },
+            {
+              "value": 19200,
+              "label": "19200 bit/s"
+            },
+            {
+              "value": 38400,
+              "label": "38400 bit/s"
+            },
+            {
+              "value": 57600,
+              "label": "57600 bit/s"
+            },
+            {
+              "value": 115200,
+              "label": "115200 bit/s"
+            },
+            {
+              "value": 230400,
+              "label": "230400 bit/s"
+            },
+            {
+              "value": 460800,
+              "label": "460800 bit/s"
+            },
+            {
+              "value": 921600,
+              "label": "921600 bit/s"
+            }
+          ]
+        },
+        {
+          "name": "parity",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 2,
+          "unit": "",
+          "label": "Parity (8 data bits)",
+          "options": [
+            {
+              "value": 0,
+              "label": "None"
+            },
+            {
+              "value": 1,
+              "label": "Even"
+            },
+            {
+              "value": 2,
+              "label": "Odd"
+            }
+          ]
+        },
+        {
+          "name": "stop_bits",
+          "type": "uint8",
+          "default": 1,
+          "min": 1,
+          "max": 2,
+          "unit": "",
+          "label": "Stop bits",
+          "options": [
+            {
+              "value": 1,
+              "label": "1 stop bit"
+            },
+            {
+              "value": 2,
+              "label": "2 stop bits"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DK-0103",
+      "name": "lin_config",
+      "title": "LIN Config",
+      "hw_row": "HW-07-1",
+      "cname": "LIN",
+      "uses": "linmod",
+      "instance": "instance",
+      "params": [
+        {
+          "name": "instance",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 0,
+          "unit": "",
+          "label": "LINFlexD instance",
+          "options": [
+            {
+              "value": 0,
+              "label": "LINFlexD_0 (LIN transceiver: PB2 TX, PB3 RX)"
+            }
+          ]
+        },
+        {
+          "name": "baud",
+          "type": "uint32",
+          "default": 19200,
+          "min": 2400,
+          "max": 19200,
+          "unit": "bit/s",
+          "label": "Baud rate",
+          "options": [
+            {
+              "value": 2400,
+              "label": "2400 bit/s"
+            },
+            {
+              "value": 9600,
+              "label": "9600 bit/s"
+            },
+            {
+              "value": 10417,
+              "label": "10417 bit/s"
+            },
+            {
+              "value": 19200,
+              "label": "19200 bit/s"
+            }
+          ]
+        },
+        {
+          "name": "checksum",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Checksum",
+          "options": [
+            {
+              "value": 0,
+              "label": "Enhanced (LIN 2.x)"
+            },
+            {
+              "value": 1,
+              "label": "Classic (LIN 1.3)"
             }
           ]
         }

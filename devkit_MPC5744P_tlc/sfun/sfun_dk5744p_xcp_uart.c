@@ -10,13 +10,13 @@
 #include "dk_blocks.h"
 #include "dk_hal_host.h"
 
-#define NPARAMS 8
-static const double k_min[NPARAMS] = { 0, 1200, 8, 8, 1, 1, 1, -1 };
-static const double k_max[NPARAMS] = { 1, 2000000, 248, 248, 8, 256, 31, 1000000 };
-static const int k_int[NPARAMS] = { 1, 1, 1, 1, 1, 1, 0, 0 };
-static const char *k_name[NPARAMS] = { "instance", "baud", "max_cto", "max_dto", "max_daq", "max_odt_entries", "station_id", "sample_time" };
+#define NPARAMS 7
+static const double k_min[NPARAMS] = { 1, 8, 8, 1, 1, 1, -1 };
+static const double k_max[NPARAMS] = { 1, 248, 248, 8, 256, 31, 1000000 };
+static const int k_int[NPARAMS] = { 1, 1, 1, 1, 1, 0, 0 };
+static const char *k_name[NPARAMS] = { "instance", "max_cto", "max_dto", "max_daq", "max_odt_entries", "station_id", "sample_time" };
 #define P(i) (mxGetScalar(ssGetSFcnParam(S, (i))))
-static const int k_str[NPARAMS] = { 0, 0, 0, 0, 0, 0, 1, 0 };
+static const int k_str[NPARAMS] = { 0, 0, 0, 0, 0, 1, 0 };
 #define DK_STR_MAX 64
 static char k_sbuf[NPARAMS][DK_STR_MAX];
 /* String parameter i as a C string; the mask check has bounded its length. */
@@ -94,7 +94,7 @@ static void mdlInitializeSampleTimes(SimStruct *S)
 static void mdlStart(SimStruct *S)
 {
     static char msg[256];
-    uint8_t st = dk_blk_xcp_uart_init((uint8_t)P(0), (uint32_t)P(1), (uint16_t)P(2), (uint16_t)P(3), (uint16_t)P(4), (uint16_t)P(5), PS(S, 6));
+    uint8_t st = dk_blk_xcp_uart_init((uint8_t)P(0), (uint16_t)P(1), (uint16_t)P(2), (uint16_t)P(3), (uint16_t)P(4), PS(S, 5));
     if (st != 0U) {
         sprintf(msg, "devkit_MPC5744P:init:driver: %s failed driver initialization with status %u. Check the block parameters and the host stimulus.", ssGetPath(S), (unsigned)st);
         ssSetErrorStatus(S, msg);
@@ -104,7 +104,7 @@ static void mdlStart(SimStruct *S)
 static void mdlOutputs(SimStruct *S, int_T tid)
 {
     (void)tid;
-    dk_blk_xcp_uart_step((uint8_t)P(0), (uint32_t)P(1), (uint16_t)P(2), (uint16_t)P(3), (uint16_t)P(4), (uint16_t)P(5), PS(S, 6));
+    dk_blk_xcp_uart_step((uint8_t)P(0), (uint16_t)P(1), (uint16_t)P(2), (uint16_t)P(3), (uint16_t)P(4), PS(S, 5));
 }
 
 /* Host driver state is per MEX; clearing it at terminate makes every simulation start from reset (DP-011). */
@@ -118,9 +118,8 @@ static void mdlRTW(SimStruct *S)
     real_T p2 = P(2);
     real_T p3 = P(3);
     real_T p4 = P(4);
-    real_T p5 = P(5);
-    const char *p6 = PS(S, 6);
-    if (!ssWriteRTWParamSettings(S, 7, SSWRITE_VALUE_NUM, "instance", p0, SSWRITE_VALUE_NUM, "baud", p1, SSWRITE_VALUE_NUM, "max_cto", p2, SSWRITE_VALUE_NUM, "max_dto", p3, SSWRITE_VALUE_NUM, "max_daq", p4, SSWRITE_VALUE_NUM, "max_odt_entries", p5, SSWRITE_VALUE_QSTR, "station_id", p6)) { return; }
+    const char *p5 = PS(S, 5);
+    if (!ssWriteRTWParamSettings(S, 6, SSWRITE_VALUE_NUM, "instance", p0, SSWRITE_VALUE_NUM, "max_cto", p1, SSWRITE_VALUE_NUM, "max_dto", p2, SSWRITE_VALUE_NUM, "max_daq", p3, SSWRITE_VALUE_NUM, "max_odt_entries", p4, SSWRITE_VALUE_QSTR, "station_id", p5)) { return; }
 }
 
 #ifdef MATLAB_MEX_FILE

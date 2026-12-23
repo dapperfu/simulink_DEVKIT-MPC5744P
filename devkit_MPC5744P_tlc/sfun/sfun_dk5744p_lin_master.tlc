@@ -9,10 +9,10 @@
 
 %function Start(block, system) Output
   /* DK-0018 LINFlexD LIN Master: initialize before the first output (DP-010) */
-  (void)dk_blk_lin_master_init((uint8_t)%<CAST("Number", SFcnParamSettings.instance)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.baud)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.frame_id)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.publish)>U);
+  (void)dk_blk_lin_master_init((uint8_t)%<CAST("Number", SFcnParamSettings.instance)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.frame_id)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.publish)>U);
 %endfunction
 
 %function Outputs(block, system) Output
   /* DK-0018 LINFlexD LIN Master */
-  dk_blk_lin_master_step((uint8_t)%<CAST("Number", SFcnParamSettings.instance)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.baud)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.frame_id)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.publish)>U, (const uint8_t *)%<LibBlockInputSignalAddr(0, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(0, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(1, "", "", 0)>);
+  dk_blk_lin_master_step((uint8_t)%<CAST("Number", SFcnParamSettings.instance)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.frame_id)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.publish)>U, (const uint8_t *)%<LibBlockInputSignalAddr(0, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(0, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(1, "", "", 0)>);
 %endfunction

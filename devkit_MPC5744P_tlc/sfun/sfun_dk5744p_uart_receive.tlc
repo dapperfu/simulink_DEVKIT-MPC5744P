@@ -9,10 +9,10 @@
 
 %function Start(block, system) Output
   /* DK-0012 LINFlexD UART Receive: initialize before the first output (DP-010) */
-  (void)dk_blk_uart_receive_init((uint8_t)%<CAST("Number", SFcnParamSettings.instance)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.baud)>U);
+  (void)dk_blk_uart_receive_init((uint8_t)%<CAST("Number", SFcnParamSettings.instance)>U);
 %endfunction
 
 %function Outputs(block, system) Output
   /* DK-0012 LINFlexD UART Receive */
-  dk_blk_uart_receive_step((uint8_t)%<CAST("Number", SFcnParamSettings.instance)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.baud)>U, (uint8_t *)%<LibBlockOutputSignalAddr(0, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(1, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(2, "", "", 0)>);
+  dk_blk_uart_receive_step((uint8_t)%<CAST("Number", SFcnParamSettings.instance)>U, (uint8_t *)%<LibBlockOutputSignalAddr(0, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(1, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(2, "", "", 0)>);
 %endfunction

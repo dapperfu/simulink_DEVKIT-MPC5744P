@@ -18,9 +18,10 @@ CTYPE = {"uint8": "uint8_t", "uint16": "uint16_t", "uint32": "uint32_t"}
 
 def block_lines(b):
     inst = next(p for p in b["params"] if p["name"] == b["instance"])
-    n = len(inst["options"])
-    if [o["value"] for o in inst["options"]] != list(range(n)):
-        sys.exit(f"{b['id']}: instance options must be 0..{n - 1}")
+    values = [o["value"] for o in inst["options"]]
+    if len(set(values)) != len(values) or min(values) < 0:
+        sys.exit(f"{b['id']}: instance options must be distinct non-negative numbers")
+    n = max(values) + 1   # tables are indexed by instance number; unlisted instances keep defaults
     out = [f"/* {b['id']} {b['title']} ({b['hw_row']}): {n} instance(s) */"]
     for i in range(n):
         out.append(f"#ifndef DK_CFG_{b['cname']}{i}_USED")

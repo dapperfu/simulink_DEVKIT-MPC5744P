@@ -145,7 +145,7 @@ static int link_recv(void *ctx, dk_pil_frame_t *f, uint32_t timeout_ms)
 static dk_status_t link_open(void)
 {
     dk_pil_rx_init(&g_rx);
-    return dk_uart_init(DK_PIL_UART_INSTANCE, DK_PIL_BAUD);
+    return dk_uart_init(DK_PIL_UART_INSTANCE, DK_PIL_BAUD, DK_UART_8N1);
 }
 #endif
 

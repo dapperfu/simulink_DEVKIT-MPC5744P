@@ -9,10 +9,10 @@
 
 %function Start(block, system) Output
   /* DK-0028 XCP Server on UART: initialize before the first output (DP-010) */
-  (void)dk_blk_xcp_uart_init((uint8_t)%<CAST("Number", SFcnParamSettings.instance)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.baud)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_cto)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_dto)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_daq)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_odt_entries)>U, "%<SFcnParamSettings.station_id>");
+  (void)dk_blk_xcp_uart_init((uint8_t)%<CAST("Number", SFcnParamSettings.instance)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_cto)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_dto)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_daq)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_odt_entries)>U, "%<SFcnParamSettings.station_id>");
 %endfunction
 
 %function Outputs(block, system) Output
   /* DK-0028 XCP Server on UART */
-  dk_blk_xcp_uart_step((uint8_t)%<CAST("Number", SFcnParamSettings.instance)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.baud)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_cto)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_dto)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_daq)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_odt_entries)>U, "%<SFcnParamSettings.station_id>");
+  dk_blk_xcp_uart_step((uint8_t)%<CAST("Number", SFcnParamSettings.instance)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_cto)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_dto)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_daq)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_odt_entries)>U, "%<SFcnParamSettings.station_id>");
 %endfunction
