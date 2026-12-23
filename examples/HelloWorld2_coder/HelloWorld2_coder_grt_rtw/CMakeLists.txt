@@ -14,6 +14,7 @@ add_executable(HelloWorld2_coder
   "/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c/xcp-c/xcp_symbols.c"
   "/projects/simulink_DEVKIT-MPC5744P-2/examples/HelloWorld2_coder/HelloWorld2_coder_grt_rtw/HelloWorld2_coder.c"
   "/projects/simulink_DEVKIT-MPC5744P-2/examples/HelloWorld2_coder/HelloWorld2_coder_grt_rtw/HelloWorld2_coder_data.c"
+  "/projects/simulink_DEVKIT-MPC5744P-2/examples/HelloWorld2_coder/HelloWorld2_coder_grt_rtw/HelloWorld2_coder_xcp.c"
   "/projects/simulink_DEVKIT-MPC5744P-2/examples/HelloWorld2_coder/HelloWorld2_coder_grt_rtw/rtmodel.c"
   "/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/flashrchw.c"
   "/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.c"
@@ -86,8 +87,8 @@ target_compile_options(HelloWorld2_coder PRIVATE
   "-ffunction-sections"
   "-fdata-sections"
   "-nostdinc"
-  "-include"
-  "lib_c99.prefix"
+  "SHELL:-include /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/dk_ewl_fp.h"
+  "SHELL:-include lib_c99.prefix"
 )
 # Link flags keep their makefile order and, as in the makefile, go before
 # the objects, so both builds lay out the same image.
