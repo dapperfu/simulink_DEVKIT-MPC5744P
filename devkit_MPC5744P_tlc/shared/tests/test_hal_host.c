@@ -62,7 +62,9 @@ int main(int argc, char **argv)
     CHECK(dk_can_rx(0U, 0x123U, 0x7FFU, 0U, d, &dlc, &fresh) == DK_OK && fresh == 1U && dlc == 2U && d[1] == 2U);
     CHECK(dk_can_rx(0U, 0x123U, 0x7FFU, 0U, d, &dlc, &fresh) == DK_OK && fresh == 0U);
     CHECK(dk_can_tx(0U, 0x800U, 0U, 1U, d) == DK_E_PARAM); /* 11-bit range */
+    CHECK(dk_uart_init(0U, 115200U) == DK_E_PARAM);     /* LINFlexD_0 is LIN only */
     CHECK(dk_uart_init(1U, 115200U) == DK_OK);
+    CHECK(dk_uart_init(1U, 9600U) == DK_E_PARAM);       /* second rate on one instance */
     CHECK(dk_uart_rx(1U, ub, 4U, &n) == DK_E_OVERFLOW && n == 4U);
     CHECK(dk_gpio_init(7U, DK_DIR_OUT, DK_PULL_NONE, 1U) == DK_OK);
     CHECK(dk_gpio_write(7U, 0U) == DK_OK);
@@ -157,7 +159,7 @@ int main(int argc, char **argv)
         CHECK(dk_lin_init(1U, 19200U) == DK_E_BUSY);            /* instance 1 is a UART above */
         CHECK(dk_lin_init(0U, 50000U) == DK_E_PARAM);
         CHECK(dk_lin_init(0U, 19200U) == DK_OK);
-        CHECK(dk_uart_init(0U, 115200U) == DK_E_BUSY);
+        CHECK(dk_uart_init(0U, 115200U) == DK_E_PARAM);
         CHECK(dk_lin_frame(0U, 17U, 0U, ld, lr) == DK_E_TIMEOUT);
         CHECK(dk_lin_frame(0U, 17U, 0U, ld, lr) == DK_OK && lr[0] == 1U && lr[7] == 8U);
         CHECK(dk_lin_frame(0U, 5U, 1U, ld, lr) == DK_OK);

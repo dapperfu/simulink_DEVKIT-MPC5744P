@@ -41,6 +41,7 @@ static uint8_t g_gpio_init[DK_GPIO_PAD_MAX + 1U];
 static uint8_t g_gpio_out[DK_GPIO_PAD_MAX + 1U];
 static uint8_t g_adc_on[DK_ADC_MODULES];
 static uint8_t g_can_on[DK_CAN_MODULES];
+static uint32_t g_uart_baud;
 #define DK_HOST_CAN_FILTERS 16U   /* DK_CAN_RX_MBS on the target */
 static uint8_t g_can_run[DK_CAN_MODULES];
 static uint32_t g_can_rate[DK_CAN_MODULES];
@@ -208,6 +209,7 @@ void dk_host_reset(void)
     memset(g_can_run, 0, sizeof(g_can_run));
     memset(g_can_nfilt, 0, sizeof(g_can_nfilt));
     memset(g_uart_on, 0, sizeof(g_uart_on));
+    g_uart_baud = 0U;
     memset(g_pit_period, 0, sizeof(g_pit_period));
     memset(g_pit_elapsed, 0, sizeof(g_pit_elapsed));
     g_stm = 0U;
@@ -439,8 +441,10 @@ dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t extend
 
 dk_status_t dk_uart_init(uint8_t instance, uint32_t baud)
 {
-    if ((instance < DK_UART_INSTANCES) && (g_lin_on[instance] != 0U)) { return DK_E_BUSY; }
-    if ((instance >= DK_UART_INSTANCES) || (baud < 1200U) || (baud > 2000000U)) { return DK_E_PARAM; }
+    /* Same rules as the target: LINFlexD_1 only, one baud rate per instance (HW-07-1). */
+    if ((instance != DK_UART_INSTANCE) || (baud < 1200U) || (baud > 2000000U)) { return DK_E_PARAM; }
+    if (g_uart_on[instance] != 0U) { return (g_uart_baud == baud) ? DK_OK : DK_E_PARAM; }
+    g_uart_baud = baud;
     g_uart_on[instance] = 1U;
     return DK_OK;
 }

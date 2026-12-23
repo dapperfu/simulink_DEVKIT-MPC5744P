@@ -138,7 +138,7 @@ are re-checked as the first step of their TODO before any edit.
       exit; check BUSY on RX; fix or drop 1 Mbit/s; extended-ID RX (per answer); reject a
       second bit rate on a running module; detect shared (id, mask) between blocks.
 - [x] **XCP on CAN:** treat DK_E_OVERFLOW as data in `dk_xcp.c` CRO poll.
-- [ ] **LINFlexD:** correct bases (0xFBE84000/0xFFE90000); route TX/RX pins; UART and
+- [x] **LINFlexD:** correct bases (0xFBE84000/0xFFE90000); route TX/RX pins; UART and
       PIL default instance (per answer); one baud per instance enforced.
 - [ ] **LIN master:** wait for INIT state; 13-bit break (MBL=3); release RMB after each
       frame; abort (ABRQ) on timeout.

@@ -36,6 +36,8 @@ typedef enum { DK_PULL_NONE = 0, DK_PULL_UP = 1, DK_PULL_DOWN = 2 } dk_pull_t;
 #define DK_STM_CHANNELS 4U
 #define DK_CAN_MODULES 3U
 #define DK_UART_INSTANCES 2U
+#define DK_LIN_INSTANCE  0U   /* LINFlexD_0: LIN transceiver, LIN only (HW-07-1) */
+#define DK_UART_INSTANCE 1U   /* LINFlexD_1: OpenSDA serial link to the PC, UART only */
 #define DK_UART_BUF 64U
 #define DK_EIRQ_MAX 31U
 #define DK_PWM_MODULES 2U

@@ -53,6 +53,20 @@ static const dk_can_pins_t k_can_pins[DK_CAN_MODULES] = {
     { 0xFFFFU, 0U, 0xFFFFU, 0U, 0U }
 };
 static const uint32_t k_lin[DK_UART_INSTANCES] = { DK_LIN_BASE0, DK_LIN_BASE1 };
+static uint32_t g_lin_baud[DK_UART_INSTANCES];
+/* LINFlexD pins (RM pin table, blocks/pins.json): LIN0 TXD PB2 (MSCR18 SSS1), RXD PB3 (IMCR165
+ * SSS1) to the LIN transceiver; LIN1 TXD PD9 (MSCR57 SSS2), RXD PD12 (IMCR166 SSS2) to OpenSDA. */
+typedef struct { uint16_t tx_pad; uint8_t tx_sss; uint16_t rx_pad; uint16_t rx_imcr; uint8_t rx_sss; } dk_lin_pins_t;
+static const dk_lin_pins_t k_lin_pins[DK_UART_INSTANCES] = { { 18U, 1U, 19U, 165U, 1U }, { 57U, 2U, 60U, 166U, 2U } };
+
+/* Route one LINFlexD instance's TXD/RXD pads (HW-01-2). */
+static void lin_route(uint8_t instance)
+{
+    const dk_lin_pins_t *p = &k_lin_pins[instance];
+    DK_SIUL2_MSCR(p->tx_pad) = DK_MSCR_SRC_FULL | DK_MSCR_OBE | p->tx_sss;
+    DK_SIUL2_MSCR(p->rx_pad) = DK_MSCR_IBE;
+    DK_SIUL2_IMCR(p->rx_imcr) = p->rx_sss;
+}
 
 dk_status_t dk_gpio_init(uint16_t pad, dk_dir_t dir, dk_pull_t pull, uint8_t init_level)
 {
@@ -402,14 +416,24 @@ dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t extend
     return (((cs >> 24) & 0xFUL) == 0x6UL) ? DK_E_OVERFLOW : DK_OK;
 }
 
+/*
+ * Purpose: LINFlexD_1 as an 8N1 UART to the PC (OpenSDA).
+ * Rationale: LINFlexD_0 drives the LIN transceiver and is LIN only; the vendor examples use
+ *            LINFlexD_1 on PD9/PD12 for the PC link. One baud rate per instance: a second block
+ *            asking for another rate is refused instead of silently retiming the first.
+ * Assumptions: Baud clock HALFSYS_CLK = 80 MHz (RM Figure 2-8 with the 160 MHz system clock);
+ *              UARTCR/UARTSR bits as MPC5744P.h LINFlexD_UARTCR/UARTSR.
+ * Reference: Req: HW-07-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: MPC5744PRM Rev 6.1, chapter 48 (LINFlexD), UART mode
+ */
 dk_status_t dk_uart_init(uint8_t instance, uint32_t baud)
 {
-    if ((instance < DK_UART_INSTANCES) && (g_lin_on[instance] != 0U)) { return DK_E_BUSY; }
     uint32_t b;
     uint32_t div16;
     uint32_t spin = 0UL;
-    if ((instance >= DK_UART_INSTANCES) || (baud < 1200U) || (baud > 2000000U)) { return DK_E_PARAM; }
-    if (g_uart_on[instance] != 0U) { return DK_OK; }
+    if ((instance != DK_UART_INSTANCE) || (baud < 1200U) || (baud > 2000000U)) { return DK_E_PARAM; }
+    if (g_uart_on[instance] != 0U) { return (g_lin_baud[instance] == baud) ? DK_OK : DK_E_PARAM; }
+    lin_route(instance);
     b = k_lin[instance];
     DK_REG32(b + DK_LIN_LINCR1_OFF) = 0x00000001UL;                  /* INIT */
     while ((((DK_REG32(b + DK_LIN_LINSR_OFF) >> 12) & 0xFUL) != 1UL) && (spin < DK_SPIN_MAX)) { spin++; }
@@ -421,6 +445,7 @@ dk_status_t dk_uart_init(uint8_t instance, uint32_t baud)
     DK_REG32(b + DK_LIN_LINFBRR_OFF) = div16 % 16UL;
     DK_REG32(b + DK_LIN_LINCR1_OFF) = 0UL;                            /* leave INIT */
     g_uart_on[instance] = 1U;
+    g_lin_baud[instance] = baud;
     return DK_OK;
 }
 

@@ -33,7 +33,7 @@
 #define DK_PIL_CAN_RSP_ID 0x7F1U
 #endif
 #ifndef DK_PIL_UART_INSTANCE
-#define DK_PIL_UART_INSTANCE 0U
+#define DK_PIL_UART_INSTANCE DK_UART_INSTANCE   /* LINFlexD_1, OpenSDA (HW-07-1) */
 #endif
 #ifndef DK_PIL_BAUD
 #define DK_PIL_BAUD 115200U
