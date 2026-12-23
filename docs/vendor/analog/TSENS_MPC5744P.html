@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>analog/TSENS_MPC5744P · simulink_DEVKIT-MPC5744P</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body class="wide">
+<nav class="topbar">
+  <a class="brand" href="../../index.html">simulink_DEVKIT-MPC5744P</a>
+  <a href="../../reqs/index.html">Requirements</a>
+  <a href="../../plans/index.html">Plans</a>
+  <a class="active" href="../../vendor/index.html">Vendor examples</a>
+</nav>
+<div class="layout">
+<aside class="sidenav">
+<a class="" href="../../vendor/index.html">Overview</a>
+<h4>basics</h4><ul>
+<li><a href="../../vendor/basics/Blink5.html">Blink5</a></li>
+<li><a href="../../vendor/basics/Heartbeat.html">Heartbeat</a></li>
+<li><a href="../../vendor/basics/HeartBeatCAN.html">HeartBeatCAN</a></li>
+<li><a href="../../vendor/basics/Heartbeats-cursor.html">Heartbeats-cursor</a></li>
+<li><a href="../../vendor/basics/Hello_World.html">Hello_World</a></li>
+<li><a href="../../vendor/basics/Hello_World_FreeRTOS.html">Hello_World_FreeRTOS</a></li>
+<li><a href="../../vendor/basics/Hello_World_PLL.html">Hello_World_PLL</a></li>
+<li><a href="../../vendor/basics/Hello_World_PLL_Interrupt.html">Hello_World_PLL_Interrupt</a></li>
+<li><a href="../../vendor/basics/TickBench.html">TickBench</a></li>
+</ul>
+<h4>timers</h4><ul>
+<li><a href="../../vendor/timers/eTimer_Freq_Measurement_MPC5744P.html">eTimer_Freq_Measurement_MPC5744P</a></li>
+<li><a href="../../vendor/timers/eTimer_MPC5744P.html">eTimer_MPC5744P</a></li>
+</ul>
+<h4>analog</h4><ul>
+<li><a href="../../vendor/analog/ADC_MPC5744P.html">ADC_MPC5744P</a></li>
+<li><a href="../../vendor/analog/SGEN_FlexPWM_MPC5744P.html">SGEN_FlexPWM_MPC5744P</a></li>
+<li><a class="active" href="../../vendor/analog/TSENS_MPC5744P.html">TSENS_MPC5744P</a></li>
+</ul>
+<h4>communication</h4><ul>
+<li><a href="../../vendor/communication/FlexCAN_MPC5744P.html">FlexCAN_MPC5744P</a></li>
+<li><a href="../../vendor/communication/LINFlexD_LIN_Master_MPC5744P.html">LINFlexD_LIN_Master_MPC5744P</a></li>
+<li><a href="../../vendor/communication/LINFlexD_LIN_Slave_MPC5744P.html">LINFlexD_LIN_Slave_MPC5744P</a></li>
+<li><a href="../../vendor/communication/LINFlexD_UART_MPC5744P.html">LINFlexD_UART_MPC5744P</a></li>
+<li><a href="../../vendor/communication/SPI_DMA_MPC5744P.html">SPI_DMA_MPC5744P</a></li>
+<li><a href="../../vendor/communication/SPI_MPC5744P.html">SPI_MPC5744P</a></li>
+</ul>
+<h4>applications</h4><ul>
+<li><a href="../../vendor/applications/20Square.html">20Square</a></li>
+<li><a href="../../vendor/applications/Benchmark_EWL_MPC5744P.html">Benchmark_EWL_MPC5744P</a></li>
+<li><a href="../../vendor/applications/Benchmark_MPC5744P.html">Benchmark_MPC5744P</a></li>
+<li><a href="../../vendor/applications/Buttons_Pot_CAN_MPC5744P.html">Buttons_Pot_CAN_MPC5744P</a></li>
+<li><a href="../../vendor/applications/Fault_Manager_MPC5744P.html">Fault_Manager_MPC5744P</a></li>
+<li><a href="../../vendor/applications/FreeRTOS_XCP_MPC5744P.html">FreeRTOS_XCP_MPC5744P</a></li>
+<li><a href="../../vendor/applications/LED_Blink_XCP_MPC5744P.html">LED_Blink_XCP_MPC5744P</a></li>
+<li><a href="../../vendor/applications/Turn_Signal_MPC5744P.html">Turn_Signal_MPC5744P</a></li>
+</ul>
+<h4>system</h4><ul>
+<li><a href="../../vendor/system/eDMA_MPC5744P.html">eDMA_MPC5744P</a></li>
+<li><a href="../../vendor/system/LP_STOP_MPC5744P.html">LP_STOP_MPC5744P</a></li>
+</ul>
+<h4>safety</h4><ul>
+<li><a href="../../vendor/safety/FCCU_MPC5744P.html">FCCU_MPC5744P</a></li>
+<li><a href="../../vendor/safety/FLASH_ECC_Error_Injection_MPC5744P.html">FLASH_ECC_Error_Injection_MPC5744P</a></li>
+<li><a href="../../vendor/safety/SIUL_RegisterProtection_MPC5744P.html">SIUL_RegisterProtection_MPC5744P</a></li>
+<li><a href="../../vendor/safety/XBIC_DMA_MPC5744P.html">XBIC_DMA_MPC5744P</a></li>
+</ul>
+</aside>
+<main>
+<p class="crumbs"><a href="../index.html">Vendor examples</a> / analog</p>
+<h1>TSENS_MPC5744P <span class="badge plan">Planned, wave 2</span></h1>
+<table class="facts"><tr><th>Peripherals</th><td>ADC_0/1 TSENS, band gap, test-flash constants, UART</td></tr>
+<tr><th>Vendor SIL verdict (2026-12-09)</th><td>BLOCKED (B11)</td></tr>
+<tr><th>Existing blocks</th><td>0021, 0011</td></tr>
+<tr><th>Missing on Path B</th><td>band-gap reading, calibration constants (check 0021)</td></tr>
+<tr><th>QEMU gap (survey)</th><td>TSENS + test flash stub</td></tr>
+<tr><th>Vendor source</th><td><code>/projects/DEVKIT-MPC5744P-Examples/examples/analog/TSENS_MPC5744P</code></td></tr>
+<tr><th>Vendor ELF</th><td>present</td></tr>
+<tr><th>Model</th><td>not built yet (<code>examples/vendor/analog/TSENS_MPC5744P_coder/</code>)</td></tr></table>
+<h2>SIL pair test</h2>
+<p>The NXP C ELF and the Simulink (Path B) model ELF each run for 3000 ms of virtual time on the
+e200 QEMU <code>devkit-mpc5744p</code> machine in strict lockstep, under the same stimulus. The
+traces are compared event for event; an edge passes when the model's edge is within 1.0 ms of
+the vendor's. Stimulus edges are dropped; board reactions (switches, LEDs behind pads) are kept.</p>
+<h3>Compared</h3>
+<ul><li>UART temperature lines</li></ul>
+
+<h3>Limits</h3>
+<p>QEMU TSENS and test-flash constants are stubs (B11): the text matches only if both ELFs read the same stub values.</p>
+<h3>Shared stimulus</h3>
+<table><tr><th>Time</th><th>Action</th></tr>
+<tr><td>0 ms</td><td>drive part:RV1 = 0</td></tr>
+<tr><td>1000 ms</td><td>drive part:SW1 = 1</td></tr>
+<tr><td>1200 ms</td><td>drive part:SW1 = 0</td></tr>
+<tr><td>1400 ms</td><td>drive part:SW2 = 1</td></tr>
+<tr><td>1600 ms</td><td>drive part:SW2 = 0</td></tr>
+<tr><td>1800 ms</td><td>drive part:RV1 = 4095</td></tr>
+<tr><td>2000 ms</td><td>CAN frame 0x123 0102030405060708 on vcan0</td></tr>
+<tr><td>2200 ms</td><td>drive part:RV1 = 2048</td></tr></table>
+<h3>Run</h3>
+<pre>python3 tools/sil_pair/sil_pair.py \
+  --vendor /projects/DEVKIT-MPC5744P-Examples/examples/analog/TSENS_MPC5744P/TSENS_MPC5744P.elf \
+  --model examples/vendor/analog/TSENS_MPC5744P_coder/TSENS_MPC5744P_coder.elf \
+  --ms 3000 --tol-ms 1.0 --out-dir build/sil_pair/TSENS_MPC5744P</pre>
+<p class="muted">Pass: exit 0. Mismatch: exit 1, with each differing net, CAN frame or UART byte
+listed. A run that crashed or ended outside the image: exit 2, not comparable.</p>
+
+</main>
+</div>
+<footer class="muted">Generated by <code>scripts/gen_vendor_docs.py</code> from <code>examples/vendor/COVERAGE.md</code> and <code>examples/vendor/sil_tests.json</code>.</footer>
+</body>
+</html>
