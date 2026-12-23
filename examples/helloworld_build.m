@@ -129,9 +129,9 @@ term(s, 'LED/1');
 end
 
 function buildPot(m, L, xy)
-% 10 ms pot read; 10-step software PWM at 1 ms drives the green LED; raw value on 0x1D0.
+% 100 ms pot read; 10-step software PWM at 1 ms drives the green LED; raw value on 0x1D0.
 s = newSub(m, 'Potentiometer', xy);
-blk(s, [L 'Board Potentiometer'], 'Pot', 'sample_time', '0.01');
+blk(s, [L 'Board Potentiometer'], 'Pot', 'sample_time', '0.1');
 term(s, 'Pot/2');
 blk(s, 'simulink/Signal Attributes/Data Type Conversion', 'ToDouble', 'OutDataTypeStr', 'double');
 blk(s, 'simulink/Math Operations/Gain', 'Scale', 'Gain', '10/4096');
@@ -151,7 +151,7 @@ add_line(s, 'Compare/1', 'Green/1');
 term(s, 'Green/1');
 testPoint(s, 'Pot', 1, 'potRaw');
 testPoint(s, 'Duty', 1, 'greenDuty');
-canTx(s, L, 'Pot/1', hex2dec('1D0'), 2, 0.01);
+canTx(s, L, 'Pot/1', hex2dec('1D0'), 2, 0.1);
 end
 
 function buildHeartbeat(m, L, name, period, limit, id, nbytes, xy)
