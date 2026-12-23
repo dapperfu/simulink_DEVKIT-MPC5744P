@@ -411,10 +411,41 @@ dk_status_t dk_tsens_read(float *degc)
 }
 
 /*
+ * Purpose: Make a SWT_0 timeout reset the device.
+ * Rationale: On the MPC5744P a SWT timeout only raises FCCU NCF[14]; FCCU_NCFS_CFG0 resets to
+ *            "no reset reaction", so without this the watchdog never resets the chip.
+ * Assumptions: Sequence from MPC5744PRM Addendum Rev 2, 3.5.4/3.5.5/3.6.3: TRANS_LOCK unlock,
+ *              OP1 to CONFIG, set the reaction, OP2 back to NORMAL; NCF[14] is enabled at reset.
+ * Constraints: Must finish inside the 4 ms CONFIG timeout (FCCU_CFG_TO reset value).
+ * Reference: Req: HW-13-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: MPC5744PRM Rev 6.1, section 7.9.2
+ */
+static dk_status_t fccu_op(uint32_t key, uint32_t op)
+{
+    uint32_t spin = 0UL;
+    DK_FCCU_CTRLK = key;                                   /* key and op on consecutive writes */
+    DK_FCCU_CTRL = op;
+    while (((DK_FCCU_CTRL & DK_FCCU_OPS_MASK) != DK_FCCU_OPS_OK) && (spin < DK_SPIN_MAX)) { spin++; }
+    return (spin < DK_SPIN_MAX) ? DK_OK : DK_E_TIMEOUT;
+}
+
+static dk_status_t fccu_swt_reset(void)
+{
+    dk_status_t st;
+    DK_FCCU_TRANS_LOCK = DK_FCCU_UNLOCK;
+    st = fccu_op(DK_FCCU_KEY_OP1, 1UL);
+    if (st != DK_OK) { return st; }
+    DK_FCCU_NCFS_CFG0 = (DK_FCCU_NCFS_CFG0 & ~(3UL << (2U * DK_FCCU_NCF_SWT)))
+                      | (DK_FCCU_NCFS_SHORT << (2U * DK_FCCU_NCF_SWT));
+    return fccu_op(DK_FCCU_KEY_OP2, 2UL);
+}
+
+/*
  * Purpose: SWT_0 watchdog: set the timeout, enable and soft-lock, then service by key sequence.
- * Assumptions: Clocked from the 16 MHz IRC; base, keys and bits UNVERIFIED.
+ * Assumptions: Clocked from the 16 MHz IRC; startup.S leaves it unlocked and disabled.
  * Constraints: Started once; later init calls return DK_E_BUSY rather than reprogram it.
  * Reference: Req: HW-13, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-13-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
  */
 static uint8_t g_swt_on;
 
@@ -422,6 +453,7 @@ dk_status_t dk_swt_init(uint32_t timeout_ms)
 {
     if ((timeout_ms < 1UL) || (timeout_ms > 10000UL)) { return DK_E_PARAM; }
     if (g_swt_on != 0U) { return DK_E_BUSY; }
+    if (fccu_swt_reset() != DK_OK) { return DK_E_DEVICE; }
     DK_SWT0_SR = DK_SWT_KEY1;                       /* clear soft lock */
     DK_SWT0_SR = DK_SWT_KEY2;
     DK_SWT0_TO = timeout_ms * DK_SWT_CLK_PER_MS;

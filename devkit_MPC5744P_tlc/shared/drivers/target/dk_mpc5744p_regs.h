@@ -37,7 +37,7 @@
 #define DK_TSENS_ADC_CH     15U
 #define DK_TSENS_C_PER_LSB  0.1f
 #define DK_TSENS_OFFSET_C   (-273.0f)
-/* SWT_0 (base and keys UNVERIFIED against the reference manual) */
+/* SWT_0 (MPC5744PRM Rev 6.1, chapter 43) */
 #define DK_SWT0_BASE       0xFC050000UL
 #define DK_SWT0_CR         DK_REG32(DK_SWT0_BASE + 0x00UL)
 #define DK_SWT0_TO         DK_REG32(DK_SWT0_BASE + 0x08UL)
@@ -49,6 +49,19 @@
 #define DK_SWT_SVC1        0x0000A602UL
 #define DK_SWT_SVC2        0x0000B480UL
 #define DK_SWT_CLK_PER_MS  16000UL   /* 16 MHz IRC */
+/* FCCU (MPC5744PRM Addendum Rev 2, chapter 3) */
+#define DK_FCCU_BASE       0xFBF58000UL
+#define DK_FCCU_CTRL       DK_REG32(DK_FCCU_BASE + 0x00UL)
+#define DK_FCCU_CTRLK      DK_REG32(DK_FCCU_BASE + 0x04UL)
+#define DK_FCCU_NCFS_CFG0  DK_REG32(DK_FCCU_BASE + 0x4CUL)
+#define DK_FCCU_TRANS_LOCK DK_REG32(DK_FCCU_BASE + 0xF0UL)
+#define DK_FCCU_KEY_OP1    0x913756AFUL   /* CTRLK: unlock OP1 (enter CONFIG) */
+#define DK_FCCU_KEY_OP2    0x825A132BUL   /* CTRLK: unlock OP2 (enter NORMAL) */
+#define DK_FCCU_UNLOCK     0x000000BCUL   /* TRANS_LOCK: unlock configuration */
+#define DK_FCCU_OPS_MASK   0x000000C0UL   /* CTRL OPS */
+#define DK_FCCU_OPS_OK     0x000000C0UL   /* OPS = 11: operation successful */
+#define DK_FCCU_NCF_SWT    14U            /* SWT_0 timeout is NCF[14] (RM 7.9.2) */
+#define DK_FCCU_NCFS_SHORT 1UL            /* NCFSCx = 01: short functional reset */
 /* MC_RGM (base and offsets UNVERIFIED against the reference manual) */
 #define DK_RGM_BASE        0xFFFA8000UL
 #define DK_RGM_DES         DK_REG32(DK_RGM_BASE + 0x000UL)
