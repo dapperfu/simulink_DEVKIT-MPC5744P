@@ -44,3 +44,37 @@ pre { background: var(--panel); padding: 0.75rem; overflow-x: auto; }
   padding: 0.4rem 1rem;
 }
 .site-nav a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+/* Top navigation bar shared by the generated section pages (vendor examples). */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem;
+  margin: -2rem -1.25rem 1.5rem; padding: 0.7rem 1.25rem;
+  background: #10233f; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+}
+.topbar a { color: #d6e2f3; text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+.topbar a:hover, .topbar a.active { color: #ffffff; }
+.topbar a.active { border-bottom: 2px solid #5aa2ee; padding-bottom: 0.1rem; }
+.topbar .brand { color: #ffffff; font-weight: 700; margin-right: auto; letter-spacing: 0.01em; }
+
+/* Wide two-column layout: side navigation and content. */
+body.wide { max-width: 78rem; }
+.layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2.5rem; }
+.sidenav { font-size: 0.9rem; position: sticky; top: 4rem; align-self: start; max-height: calc(100vh - 5rem); overflow-y: auto; }
+.sidenav h4 { margin: 1.1rem 0 0.3rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.sidenav ul { list-style: none; margin: 0; padding: 0; }
+.sidenav a { display: block; padding: 0.18rem 0.5rem; border-radius: 4px; text-decoration: none; color: var(--fg); }
+.sidenav a:hover { background: var(--panel); }
+.sidenav a.active { background: #e3eefb; color: var(--accent); font-weight: 600; }
+@media (max-width: 52rem) { .layout { grid-template-columns: 1fr; } .sidenav { position: static; max-height: none; } }
+
+.crumbs { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.facts th { width: 14rem; }
+footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 0.85rem; }
+
+/* Pair status badges. */
+.badge { display: inline-block; vertical-align: middle; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.badge.ok { background: #dff3e4; color: #17652d; }
+.badge.plan { background: #e3eefb; color: #0b4f96; }
+.badge.na { background: #eceef2; color: #5b6475; }
+h1 .badge { font-size: 0.8rem; margin-left: 0.5rem; }
