@@ -2460,6 +2460,115 @@
       "resources": [
         "swi:{channel}"
       ]
+    },
+    {
+      "id": "DK-0031",
+      "name": "etimer_pwm",
+      "title": "eTimer PWM Output",
+      "hw_row": "HW-05",
+      "params": [
+        {
+          "name": "output",
+          "type": "uint8",
+          "default": 6,
+          "min": 0,
+          "max": 255,
+          "unit": "",
+          "label": "eTimer channel and output pin",
+          "options_ref": "etimer_out"
+        },
+        {
+          "name": "frequency_hz",
+          "type": "uint32",
+          "default": 20000,
+          "min": 50,
+          "max": 100000,
+          "unit": "Hz",
+          "label": "PWM frequency",
+          "options": [
+            {
+              "value": 50,
+              "label": "50 Hz (50000 duty steps)"
+            },
+            {
+              "value": 100,
+              "label": "100 Hz (50000 duty steps)"
+            },
+            {
+              "value": 200,
+              "label": "200 Hz (50000 duty steps)"
+            },
+            {
+              "value": 500,
+              "label": "500 Hz (40000 duty steps)"
+            },
+            {
+              "value": 1000,
+              "label": "1 kHz (40000 duty steps)"
+            },
+            {
+              "value": 2000,
+              "label": "2 kHz (40000 duty steps)"
+            },
+            {
+              "value": 5000,
+              "label": "5 kHz (32000 duty steps)"
+            },
+            {
+              "value": 10000,
+              "label": "10 kHz (16000 duty steps)"
+            },
+            {
+              "value": 20000,
+              "label": "20 kHz (8000 duty steps)"
+            },
+            {
+              "value": 50000,
+              "label": "50 kHz (3200 duty steps)"
+            },
+            {
+              "value": 100000,
+              "label": "100 kHz (1600 duty steps)"
+            }
+          ]
+        },
+        {
+          "name": "active_low",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Polarity",
+          "options": [
+            {
+              "value": 0,
+              "label": "Active high (pin high for the duty)"
+            },
+            {
+              "value": 1,
+              "label": "Active low (pin low for the duty, e.g. board LEDs)"
+            }
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "name": "duty",
+          "type": "single",
+          "dims": 1,
+          "unit": "fraction"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "status",
+          "type": "uint8",
+          "dims": 1,
+          "unit": ""
+        }
+      ],
+      "resources": []
     }
   ],
   "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",
