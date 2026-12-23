@@ -78,10 +78,20 @@ def match_seq(name: str, a: list[tuple[float, Any]], b: list[tuple[float, Any]],
 # Assumptions: Both records come from sil_survey.py --full with the same stimulus and run length.
 # Constraints: UART output is compared as bytes only; the file chardev carries no timestamps.
 # Reference: plans/20261223_025308_vendor-example-coder-remakes.md
+def settle(evs: list[tuple[float, Any]], settle_ms: float) -> list[tuple[float, Any]]:
+    """Drop the edges before settle_ms. A different settled level still shows: the first later
+    edge then has the other value."""
+    return [e for e in evs if e[0] >= settle_ms]
+
+
 def compare(ven: dict[str, Any], mod: dict[str, Any], tol: float,
-            only: set[str], ignore: set[str]) -> dict[str, Any]:
-    """Build the verdict of one pair."""
+            only: set[str], ignore: set[str], settle_ms: float = 0.0) -> dict[str, Any]:
+    """Build the verdict of one pair. With settle_ms, start-up edges before it (pins written in a
+    different order during initialization) are not compared."""
     ev, em = edges(ven), edges(mod)
+    if settle_ms > 0:
+        ev = {k: settle(v, settle_ms) for k, v in ev.items()}
+        em = {k: settle(v, settle_ms) for k, v in em.items()}
     nets = sorted((set(ev) | set(em)) - ignore)
     if only:
         nets = [n for n in nets if n in only]
@@ -112,7 +122,7 @@ def compare(ven: dict[str, Any], mod: dict[str, Any], tol: float,
             n = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
             errs.append(f"{port}: streams differ from byte {n // 2} "
                         f"({len(a) // 2} vendor, {len(b) // 2} model bytes)")
-    return {"pass": not errs, "tol_ms": tol, "nets": nets, "mismatches": errs,
+    return {"pass": not errs, "tol_ms": tol, "settle_ms": settle_ms, "nets": nets, "mismatches": errs,
             "vendor": ven["elf"], "model": mod["elf"]}
 
 
@@ -124,11 +134,12 @@ def main() -> int:
     ap.add_argument("--tol-ms", type=float, default=1.0)
     ap.add_argument("--only", nargs="*", default=[])
     ap.add_argument("--ignore", nargs="*", default=[])
+    ap.add_argument("--settle-ms", type=float, default=0.0)
     ap.add_argument("--out", type=Path)
     args = ap.parse_args()
     try:
         verdict = compare(load(args.vendor), load(args.model), args.tol_ms,
-                          set(args.only), set(args.ignore))
+                          set(args.only), set(args.ignore), args.settle_ms)
     except (OSError, ValueError, KeyError) as err:
         print(f"sil_diff: {err}", file=sys.stderr)
         return 2

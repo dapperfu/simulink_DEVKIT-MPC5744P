@@ -10,7 +10,7 @@ with the same stimulus and run length. ``sil_diff.py`` then decides the pair.
 Usage::
 
     sil_pair.py --vendor VENDOR.elf --model MODEL.elf --out-dir DIR [--ms 3000]
-        [--stimulus FILE] [--tol-ms 1] [--only NET ...] [--ignore NET ...] [--can-if vcan0]
+        [--stimulus FILE] [--tol-ms 1] [--settle-ms 0] [--only NET ...] [--ignore NET ...] [--can-if vcan0]
 
 Tools are found from the environment, else the defaults of this workstation:
 ``DK_VENDOR_EXAMPLES`` (vendor repository), ``DK_QEMU`` (qemu-system-ppc), ``DK_QEMU_SRC``
@@ -76,6 +76,8 @@ def main() -> int:
     ap.add_argument("--ms", type=int, default=3000)
     ap.add_argument("--stimulus", type=Path, default=HERE / "stimulus_default.json")
     ap.add_argument("--tol-ms", type=float, default=1.0)
+    ap.add_argument("--settle-ms", type=float, default=0.0,
+                    help="collapse start-up edges before this time to their settled level")
     ap.add_argument("--only", nargs="*", default=[])
     ap.add_argument("--ignore", nargs="*", default=[])
     ap.add_argument("--can-if", default="vcan0")
@@ -89,7 +91,7 @@ def main() -> int:
         survey(args.vendor, ven, args)
         survey(args.model, mod, args)
         verdict = sil_diff.compare(sil_diff.load(ven), sil_diff.load(mod), args.tol_ms,
-                                   set(args.only), set(args.ignore))
+                                   set(args.only), set(args.ignore), args.settle_ms)
     except (OSError, RuntimeError, ValueError, KeyError) as err:
         print(f"sil_pair: {err}", file=sys.stderr)
         return 2
