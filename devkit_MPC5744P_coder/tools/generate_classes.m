@@ -85,7 +85,9 @@ if ~isempty(params)
         % The comment after the name is the dialog prompt.
         L{end + 1} = sprintf('        %% %s %s', p.name, p.label); %#ok<*AGROW>
         o = opts{i};
-        if isempty(o)
+        if strcmp(p.type, 'string')
+            L{end + 1} = sprintf('        %s = ''%s''', p.name, p.default);
+        elseif isempty(o)
             L{end + 1} = sprintf('        %s = %s', p.name, num2str(p.default, 17));
         else
             L{end + 1} = sprintf('        %s = ''%s''', p.name, o([o.value] == p.default).label);
@@ -140,8 +142,13 @@ L{end + 1} = '            validateSampleTime(obj);';
 L{end + 1} = '            if coder.target(''MATLAB'')';
 for i = find(cellfun(@isempty, opts))
     p = params{i};
-    L{end + 1} = sprintf('                devkit_MPC5744P_coder.DriverBlock.checkRange(''%s'', obj.%s, %s, %s);', ...
-        p.name, p.name, num2str(p.min, 17), num2str(p.max, 17));
+    % A string parameter's min and max bound its length.
+    value = sprintf('obj.%s', p.name);
+    if strcmp(p.type, 'string')
+        value = sprintf('numel(obj.%s)', p.name);
+    end
+    L{end + 1} = sprintf('                devkit_MPC5744P_coder.DriverBlock.checkRange(''%s'', %s, %s, %s);', ...
+        p.name, value, num2str(p.min, 17), num2str(p.max, 17));
 end
 L{end + 1} = '            end';
 L{end + 1} = '        end';
@@ -238,7 +245,7 @@ end
 function s = outList(names)
 if isempty(names)
     s = '';
-elseif numel(names) == 1
+elseif isscalar(names)
     s = [names{1} ' = '];
 else
     s = ['[' strjoin(names, ', ') '] = '];
@@ -254,7 +261,10 @@ end
 
 function a = paramArg(p, o)
 % Dropdown parameters pass the numeric value of the selected label to C.
-if isempty(o)
+% String parameters pass a NUL-terminated char array (const char * in C).
+if strcmp(p.type, 'string')
+    a = sprintf('coder.rref([obj.%s char(0)])', p.name);
+elseif isempty(o)
     a = sprintf('%s(obj.%s)', p.type, p.name);
 else
     a = sprintf('%sValue(obj)', p.name);

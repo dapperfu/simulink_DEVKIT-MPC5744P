@@ -13,6 +13,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if !defined(DK_XCP_TARGET_LINK) && !defined(DK_XCP_HOST_LINK)
+#define DK_XCP_HOST_LINK
+#endif
 #if defined(DK_XCP_HOST_LINK)
 #include <arpa/inet.h>
 #include <netinet/in.h>
@@ -111,6 +114,9 @@ int main(void)
     CHECK(n >= 12 && resp[0] == 8U && resp[4] == 0xFFU && resp[7] == 64U);      /* MAX_CTO 64 */
     close(fd);
 
+    setenv("DK_XCP_CAN_IF", "dk_no_such_if", 1);                                   /* link fails: still starts */
+    CHECK(dk_xcp_can_init(1U, 500000U, 0x7E0U, 0x7E1U, 0U, 4U, 64U, "dk_sil") == DK_OK);
+    CHECK(dk_xcp_service(DK_XCP_CAN) == DK_OK && dk_xcp_connected(DK_XCP_CAN) == 0U);
     setenv("DK_XCP_HOST_LINK", "off", 1);                                          /* no link: still starts */
     CHECK(dk_xcp_can_init(1U, 500000U, 0x7E0U, 0x7E1U, 0U, 4U, 64U, "dk_sil") == DK_OK);
     CHECK(dk_xcp_service(DK_XCP_CAN) == DK_OK);

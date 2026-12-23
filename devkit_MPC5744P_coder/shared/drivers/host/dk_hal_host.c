@@ -44,6 +44,7 @@ static uint32_t g_stm;
 static uint8_t g_tsens_on;
 static uint32_t g_swt_timeout;
 static uint8_t g_rgm_on;
+static uint8_t g_edma_on[DK_EDMA_CHANNELS];
 static uint8_t g_sent_on[DK_SENT_CHANNELS];
 static uint8_t g_sent_nib[DK_SENT_CHANNELS][6];
 static uint32_t g_spi_baud[DK_SPI_MODULES];
@@ -177,6 +178,7 @@ void dk_host_reset(void)
     g_tsens_on = 0U;
     g_swt_timeout = 0U;
     g_rgm_on = 0U;
+    memset(g_edma_on, 0, sizeof(g_edma_on));
     memset(g_sent_on, 0, sizeof(g_sent_on));
     memset(g_sent_nib, 0, sizeof(g_sent_nib));
     memset(g_spi_baud, 0, sizeof(g_spi_baud));
@@ -807,4 +809,36 @@ dk_status_t dk_sent_read(uint8_t channel, uint8_t nibbles[6], uint8_t *fresh)
     }
     memcpy(nibbles, g_sent_nib[channel], 6U);
     return f;
+}
+
+/*
+ * Purpose: Host model of an eDMA 8-byte copy.
+ * Rationale: The copy completes within the step, as the polled target driver does; started copies
+ *            are traced as w:edma.<ch> and fault.edma.<ch> injects a transfer error (DP-011).
+ * Reference: Req: HW-11, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ */
+dk_status_t dk_edma_init(uint8_t channel)
+{
+    if (channel >= DK_EDMA_CHANNELS) { return DK_E_PARAM; }
+    g_edma_on[channel] = 1U;
+    return DK_OK;
+}
+
+dk_status_t dk_edma_copy8(uint8_t channel, uint8_t start, const uint8_t src[8], uint8_t dst[8], uint8_t *done)
+{
+    char key[KEY_LEN];
+    char val[24];
+    dk_status_t f;
+    if ((channel >= DK_EDMA_CHANNELS) || (src == NULL) || (dst == NULL) || (done == NULL)) { return DK_E_PARAM; }
+    if (g_edma_on[channel] == 0U) { return DK_E_DEVICE; }
+    *done = 0U;
+    if (start == 0U) { return DK_OK; }
+    (void)snprintf(key, sizeof(key), "edma.%u", (unsigned)channel);
+    (void)take(key, &f);
+    if (f != DK_OK) { return f; }
+    memcpy(dst, src, 8U);
+    *done = 1U;
+    hex(dst, 8U, val, sizeof(val));
+    trace("w", key, val);
+    return DK_OK;
 }

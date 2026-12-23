@@ -94,6 +94,16 @@ classdef (Abstract) DriverBlock < matlab.System & coder.ExternalDependency
                 buildInfo.addIncludePaths(fullfile(shared, 'drivers', 'host'));
                 buildInfo.addSourceFiles('dk_hal_host.c', fullfile(shared, 'drivers', 'host'));
             end
+            % XCP Server blocks (XCP-012): dk_blocks.c calls dk_xcp, so its server and the vendored
+            % xcp-c core are always built; the host build adds the SocketCAN/TCP link, as Path A does.
+            xcp = fullfile(shared, 'xcp', 'c');
+            xcpc = fullfile(xcp, 'xcp-c');
+            buildInfo.addIncludePaths({xcp, xcpc});
+            buildInfo.addSourceFiles('dk_xcp.c', xcp);
+            buildInfo.addSourceFiles({'xcp_core.c', 'xcp_symbols.c'}, xcpc);
+            if ~strcmp(impl, 'target')
+                buildInfo.addSourceFiles({'xcp_posix.c', 'xcp_socketcan.c'}, xcpc);
+            end
             buildInfo.addDefines(['DK_DRIVER_IMPL_' upper(impl)]);
         end
 

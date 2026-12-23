@@ -61,8 +61,8 @@ Calibration parameters: `tauFast` (1 s), `tauSlow` (10 s), `greenFreqLowHz` (0.5
 ## TODO
 
 - [x] Save this plan to `plans/` (own commit)
-- [ ] Refresh `devkit_MPC5744P_coder/shared` from `devkit_MPC5744P_tlc/shared` and record the pin
-- [ ] Generate `XcpCan` and `XcpUart` System object classes and add them to the _coder library
+- [x] Refresh `devkit_MPC5744P_coder/shared` from `devkit_MPC5744P_tlc/shared` and record the pin
+- [x] Generate `XcpCan` and `XcpUart` System object classes and add them to the _coder library
 - [x] `examples/HelloWorld2_coder/HelloWorld2_init.m`: parameters and Simulink.Signal test points
 - [x] `examples/HelloWorld2_coder/HelloWorld2.dbc`: the CAN layout above
 - [x] `examples/HelloWorld2_coder/buildHelloWorld2Coder.m`: model generator (lowerCamelCase name per the MATLAB naming rule)

@@ -2,15 +2,19 @@
  * Purpose: Bind one xcp-c server per transport to the dk_hal FlexCAN/LINFlexD drivers or, on the host,
  *          to SocketCAN and TCP so an XCP tool can connect to a simulation.
  * Rationale: The server and its checks are the same C on host and target; only the link differs,
- *            selected by DK_XCP_HOST_LINK at compile time.
+ *            selected at compile time: a Linux/macOS build uses the host link unless DK_XCP_TARGET_LINK is
+ *            defined (host unit test of the target link); other builds use the dk_hal link.
  * Assumptions: dk_can_init/dk_uart_init own the peripheral; the build has already rejected a
  *              second block on the same FlexCAN or LINFlexD instance.
- * Constraints: No heap; service drains at most DK_XCP_MAX_RX packets per call to bound the step time.
+ * Constraints: A host link that cannot open is a warning, not an init failure. No heap; service drains at most DK_XCP_MAX_RX packets per call to bound the step time.
  * Reference: Req: XCP-012, plans/20261222_154813_xcp-server-config-blocks.md
  * Reference: Req: XCP-012-2, plans/20261222_154813_xcp-server-config-blocks.md
  * Reference: Req: XCP-012-3, plans/20261222_154813_xcp-server-config-blocks.md
  * Reference: Req: XCP-012-4, plans/20261222_154813_xcp-server-config-blocks.md
  */
+#if !defined(DK_XCP_HOST_LINK) && !defined(DK_XCP_TARGET_LINK) && (defined(__linux__) || defined(__APPLE__))
+#  define DK_XCP_HOST_LINK
+#endif
 #if defined(DK_XCP_HOST_LINK) && !defined(_DEFAULT_SOURCE)
 #  define _DEFAULT_SOURCE
 #endif
@@ -102,7 +106,18 @@ static int dk_xcp_uart_tx(void *ctx, uint8_t *pkt, uint16_t len)
     return 0;
 }
 #else
-/* Host link on/off: DK_XCP_HOST_LINK=off keeps simulations that have no vcan or free port running. */
+/*
+ * Purpose: Tell the user why no XCP tool can connect, without stopping the simulation.
+ * Rationale: Machines without vcan0 or with the port in use (CI, a second simulation) must still simulate;
+ *            the warning names the link and the variable that changes it.
+ */
+static void dk_xcp_no_link(const char *transport, const char *where)
+{
+    fprintf(stderr, "devkit_MPC5744P: XCP on %s has no host link (%s); the server runs without one. "
+            "Set DK_XCP_CAN_IF / DK_XCP_TCP_PORT, or DK_XCP_HOST_LINK=off to silence this.\n", transport, where);
+}
+
+/* Host link on/off: DK_XCP_HOST_LINK=off skips the link and its warning. */
 static int dk_xcp_host_link_wanted(void)
 {
     const char *v = getenv("DK_XCP_HOST_LINK");
@@ -137,11 +152,13 @@ dk_status_t dk_xcp_can_init(uint8_t module, uint32_t bitrate, uint32_t cro_id, u
         (void)snprintf(ifname, sizeof(ifname), "%s", (env != NULL) ? env : "vcan0");
         x->linked = 0U;
         if (dk_xcp_host_link_wanted() != 0) {
-            if (xcp_socketcan_open(&x->can_link, &x->srv, ifname, cro_id | flag, dto_id | flag, x->station) != 0) {
-                return DK_E_DEVICE;
+            if (xcp_socketcan_open(&x->can_link, &x->srv, ifname, cro_id | flag, dto_id | flag, x->station) == 0) {
+                x->linked = 1U;
+            } else {
+                dk_xcp_no_link("CAN", ifname);
             }
-            x->linked = 1U;
-        } else if (xcp_server_init(&x->srv, NULL, NULL, 8U, 8U, x->station) != 0) {
+        }
+        if ((x->linked == 0U) && (xcp_server_init(&x->srv, NULL, NULL, 8U, 8U, x->station) != 0)) {
             return DK_E_DEVICE;
         }
     }
@@ -175,11 +192,15 @@ dk_status_t dk_xcp_uart_init(uint8_t instance, uint32_t baud, uint16_t max_cto, 
         x->linked = 0U;
         if ((port <= 0L) || (port > 65535L)) { return DK_E_PARAM; }
         if (dk_xcp_host_link_wanted() != 0) {
-            if (xcp_posix_open(&x->tcp_link, &x->srv, (uint16_t)port, (uint8_t)max_cto, max_dto, x->station) != 0) {
-                return DK_E_DEVICE;
+            char where[16];
+            (void)snprintf(where, sizeof(where), "TCP %ld", port);
+            if (xcp_posix_open(&x->tcp_link, &x->srv, (uint16_t)port, (uint8_t)max_cto, max_dto, x->station) == 0) {
+                x->linked = 1U;
+            } else {
+                dk_xcp_no_link("UART", where);
             }
-            x->linked = 1U;
-        } else if (xcp_server_init(&x->srv, NULL, NULL, (uint8_t)max_cto, max_dto, x->station) != 0) {
+        }
+        if ((x->linked == 0U) && (xcp_server_init(&x->srv, NULL, NULL, (uint8_t)max_cto, max_dto, x->station) != 0)) {
             return DK_E_DEVICE;
         }
     }

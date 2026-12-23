@@ -165,6 +165,13 @@
       "action": "Select a listed value."
     },
     {
+      "id": "devkit_MPC5744P:param:identifier",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A text parameter used as an A2L identifier has characters other than letters, digits and _ or does not start with a letter or _.",
+      "action": "Rename it to a valid A2L identifier."
+    },
+    {
       "id": "devkit_MPC5744P:param:notScalar",
       "severity": "error",
       "paths": "both",
@@ -184,6 +191,13 @@
       "paths": "both",
       "condition": "Sample time is neither -1 nor positive.",
       "action": "Set a discrete period."
+    },
+    {
+      "id": "devkit_MPC5744P:param:string",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A text parameter is not text or its length is outside its limits.",
+      "action": "Enter a quoted name within the stated length."
     },
     {
       "id": "devkit_MPC5744P:pil:aborted",
@@ -240,6 +254,13 @@
       "paths": "both",
       "condition": "Two blocks claim the same exclusive resource or a shared resource with different values.",
       "action": "Change one block's parameters."
+    },
+    {
+      "id": "devkit_MPC5744P:runtime:make",
+      "severity": "error",
+      "paths": "both",
+      "condition": "Building the FreeRTOS runtime or link step after code generation failed.",
+      "action": "Read the make output in the message; check the LLVM PowerPC VLE toolchain is installed and on the path."
     },
     {
       "id": "devkit_MPC5744P:target:setting",
