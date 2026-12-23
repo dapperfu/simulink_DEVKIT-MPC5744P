@@ -10,17 +10,19 @@ time budget runs out. DAQ samples are stamped with the machine time at which the
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import re
 import struct
 import sys
 import threading
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 
-from pyxcp import Master
-from pyxcp.config import create_application_from_config
-from pyxcp.daq_stim import DaqList, DaqOnlinePolicy
+import pyxcp.config  # noqa: E402
+from pyxcp import Master  # noqa: E402
+from pyxcp.config import create_application_from_config  # noqa: E402
+from pyxcp.daq_stim import DaqList, DaqOnlinePolicy  # noqa: E402
 
 logging.getLogger("pyxcp").setLevel(logging.ERROR)
 
@@ -44,6 +46,16 @@ def a2l_objects(path: Path) -> dict[str, tuple[int, str]]:
     return out
 
 
+@contextlib.contextmanager
+def own_argv() -> Iterator[None]:
+    """Hide the caller's command line: pyxcp parses sys.argv when it configures and connects."""
+    argv, sys.argv = sys.argv, sys.argv[:1]
+    try:
+        yield
+    finally:
+        sys.argv = argv
+
+
 class _Collector(DaqOnlinePolicy):
     """Keeps every DAQ packet with the machine time it arrived at."""
 
@@ -64,14 +76,13 @@ class XcpLink:
         self.cro, self.dto = cro, dto
         self.master: Master | None = None
         self.collector: _Collector | None = None
-        # pyxcp's configuration parses sys.argv; the caller's own arguments are not for it
-        argv, sys.argv = sys.argv, sys.argv[:1]
-        try:
+        with own_argv():
             self.app = create_application_from_config({"Transport": {"CAN": {
                 "interface": "socketcan", "channel": session.can_if,
                 "can_id_master": cro, "can_id_slave": dto}}}, log_level=logging.WARNING)
-        finally:
-            sys.argv = argv
+        # pyxcp builds a global application from sys.argv when none is set (also from worker
+        # threads, outside own_argv); make this configuration the global one
+        pyxcp.config.application = self.app
 
     def run(self, fn: Callable[[], Any], budget_ms: float | None = None) -> Any:
         """Call fn on a worker thread while the machine steps; return its result or raise."""
@@ -103,7 +114,8 @@ class XcpLink:
             daq = DaqList(name="verify", event_num=0, stim=False, enable_timestamps=False,
                           measurements=meas, priority=0, prescaler=1)
             self.collector = policy = _Collector([daq], lambda: self.s.now_ms)
-        self.master = Master("can", config=self.app, policy=policy)
+        with own_argv():
+            self.master = Master("can", config=self.app, policy=policy)
         self.master.__enter__()
         resp = self.run(self.master.connect)
         return {"max_cto": resp.maxCto, "max_dto": resp.maxDto,
