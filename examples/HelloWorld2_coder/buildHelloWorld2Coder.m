@@ -260,6 +260,10 @@ add_block([lib 'UART Config'], [m '/UartConfig'], 'Position', [xy + [0 300] xy +
 add_block([lib 'XCP Server on UART'], [m '/XcpUart'], 'Position', [xy + [0 100] xy + [140 160]], ...
     'instance', 'LINFlexD_1', 'station_id', 'HelloWorld2', ...
     'sample_time', '0.001');
+% ADC_1 settings for the GreenLed potentiometer (HW-03-2): fastest clock, longest
+% sample phase for the high-impedance wiper, 0..4095.
+add_block([lib 'ADC Config'], [m '/AdcConfig'], 'Position', [xy + [0 400] xy + [140 460]], ...
+    'module', 'ADC_1', 'clock', '80 MHz (fastest)', 'align', 'Right, 12 bits (0 to 4095)');
 end
 
 function buildBlueLed(m, lib, xy)
