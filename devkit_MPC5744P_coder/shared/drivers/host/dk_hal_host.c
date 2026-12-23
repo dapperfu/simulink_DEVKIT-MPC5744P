@@ -41,6 +41,7 @@ static uint8_t g_gpio_dir[DK_GPIO_PAD_MAX + 1U];
 static uint8_t g_gpio_init[DK_GPIO_PAD_MAX + 1U];
 static uint8_t g_gpio_out[DK_GPIO_PAD_MAX + 1U];
 static uint8_t g_adc_on[DK_ADC_MODULES];
+static uint8_t g_adc_left[DK_ADC_MODULES];
 static uint8_t g_can_on[DK_CAN_MODULES];
 static uint32_t g_uart_baud;
 static uint8_t g_uart_fmt;
@@ -216,6 +217,7 @@ void dk_host_reset(void)
     memset(g_gpio_init, 0, sizeof(g_gpio_init));
     memset(g_gpio_out, 0, sizeof(g_gpio_out));
     memset(g_adc_on, 0, sizeof(g_adc_on));
+    memset(g_adc_left, 0, sizeof(g_adc_left));
     memset(g_can_on, 0, sizeof(g_can_on));
     memset(g_can_run, 0, sizeof(g_can_run));
     memset(g_can_nfilt, 0, sizeof(g_can_nfilt));
@@ -299,11 +301,27 @@ dk_status_t dk_gpio_read(uint16_t pad, uint8_t *level)
     return DK_OK;
 }
 
-dk_status_t dk_adc_init(uint8_t module)
+/*
+ * Purpose: Host model of ADC setup with the ADC Config block's settings.
+ * Rationale: The target's checks apply, so a configuration that simulates also builds; clock and
+ *            sample phase change only timing, which the host does not model, and left alignment
+ *            shifts the 12-bit stimulus code into bits 15:4 as the target's WLSIDE does (HW-03-2).
+ * Reference: Req: HW-03-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ */
+dk_status_t dk_adc_init(uint8_t module, const dk_adc_cfg_t *cfg)
 {
-    if (module >= DK_ADC_MODULES) { return DK_E_PARAM; }
+    if ((module >= DK_ADC_MODULES) || (cfg == NULL)) { return DK_E_PARAM; }
+    if ((cfg->clock > DK_ADC_CLK_40MHZ) || (cfg->sample < DK_ADC_SAMPLE_MIN) || (cfg->align > DK_ADC_ALIGN_LEFT)) { return DK_E_PARAM; }
+    if (g_adc_on[module] != 0U) { return DK_OK; }
+    g_adc_left[module] = (uint8_t)(cfg->align == DK_ADC_ALIGN_LEFT);
     g_adc_on[module] = 1U;
     return DK_OK;
+}
+
+static uint16_t adc_aligned(uint8_t module, unsigned long x)
+{
+    uint16_t code = (uint16_t)((x > 4095UL) ? 4095UL : x);
+    return (g_adc_left[module] != 0U) ? (uint16_t)(code << 4) : code;
 }
 
 /* Same channel rule as the target (RM Table 35-1 via dk_adc_gen.h); there is no pad to switch. */
@@ -326,7 +344,7 @@ dk_status_t dk_adc_read(uint8_t module, uint8_t channel, uint16_t *raw)
     v = take(key, &f);
     if (f != DK_OK) { return f; }
     x = (v == NULL) ? 0UL : strtoul(v, NULL, 10);
-    *raw = (uint16_t)((x > 4095UL) ? 4095UL : x);
+    *raw = adc_aligned(module, x);
     (void)snprintf(val, sizeof(val), "%u", (unsigned)*raw);
     trace("r", key, val);
     return DK_OK;
@@ -577,8 +595,10 @@ dk_status_t dk_eirq_read(uint8_t eirq, uint32_t *count)
  *            stimulus the model reads 25.0. The value is clamped to the sensor range -40..150.
  * Reference: Req: HW-10, plans/20261222_125834_path-a-sfunction-tlc-target.md
  */
-dk_status_t dk_tsens_init(void)
+dk_status_t dk_tsens_init(const dk_adc_cfg_t *adc0)
 {
+    dk_status_t s = dk_adc_init(0U, adc0);   /* ADC_0 checks as on the target */
+    if (s != DK_OK) { return s; }
     g_tsens_on = 1U;
     return DK_OK;
 }
@@ -676,7 +696,7 @@ dk_status_t dk_adc_inject(uint8_t module, uint8_t channel, uint8_t trigger, uint
         v = take(key, &f);
         if (f != DK_OK) { *raw = g_adc_inj[module][channel]; return f; }
         x = (v == NULL) ? 0UL : strtoul(v, NULL, 10);
-        g_adc_inj[module][channel] = (uint16_t)((x > 4095UL) ? 4095UL : x);
+        g_adc_inj[module][channel] = adc_aligned(module, x);
         *fresh = 1U;
         (void)snprintf(val, sizeof(val), "%u", (unsigned)g_adc_inj[module][channel]);
         trace("r", key, val);

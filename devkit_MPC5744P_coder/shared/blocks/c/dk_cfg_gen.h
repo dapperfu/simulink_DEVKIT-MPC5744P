@@ -326,4 +326,58 @@ static const uint8_t dk_cfg_snt_pause_ch1[2] = { DK_CFG_SNT0_PAUSE_CH1, DK_CFG_S
 #endif
 static const uint8_t dk_cfg_snt_calrng_ch1[2] = { DK_CFG_SNT0_CALRNG_CH1, DK_CFG_SNT1_CALRNG_CH1 };   /* Channel 1 calibration tolerance */
 
+/* DK-0110 ADC Config: ADC, 4 instance(s) */
+#ifndef DK_CFG_ADC0_USED
+#define DK_CFG_ADC0_USED 0U   /* 1 when the model has this config block */
+#endif
+#ifndef DK_CFG_ADC1_USED
+#define DK_CFG_ADC1_USED 0U   /* 1 when the model has this config block */
+#endif
+#ifndef DK_CFG_ADC2_USED
+#define DK_CFG_ADC2_USED 0U   /* 1 when the model has this config block */
+#endif
+#ifndef DK_CFG_ADC3_USED
+#define DK_CFG_ADC3_USED 0U   /* 1 when the model has this config block */
+#endif
+static const uint8_t dk_cfg_adc_used[4] = { DK_CFG_ADC0_USED, DK_CFG_ADC1_USED, DK_CFG_ADC2_USED, DK_CFG_ADC3_USED };
+#ifndef DK_CFG_ADC0_CLOCK
+#define DK_CFG_ADC0_CLOCK 0U
+#endif
+#ifndef DK_CFG_ADC1_CLOCK
+#define DK_CFG_ADC1_CLOCK 0U
+#endif
+#ifndef DK_CFG_ADC2_CLOCK
+#define DK_CFG_ADC2_CLOCK 0U
+#endif
+#ifndef DK_CFG_ADC3_CLOCK
+#define DK_CFG_ADC3_CLOCK 0U
+#endif
+static const uint8_t dk_cfg_adc_clock[4] = { DK_CFG_ADC0_CLOCK, DK_CFG_ADC1_CLOCK, DK_CFG_ADC2_CLOCK, DK_CFG_ADC3_CLOCK };   /* Conversion clock (AD_clk) */
+#ifndef DK_CFG_ADC0_SAMPLE
+#define DK_CFG_ADC0_SAMPLE 255U
+#endif
+#ifndef DK_CFG_ADC1_SAMPLE
+#define DK_CFG_ADC1_SAMPLE 255U
+#endif
+#ifndef DK_CFG_ADC2_SAMPLE
+#define DK_CFG_ADC2_SAMPLE 255U
+#endif
+#ifndef DK_CFG_ADC3_SAMPLE
+#define DK_CFG_ADC3_SAMPLE 255U
+#endif
+static const uint8_t dk_cfg_adc_sample[4] = { DK_CFG_ADC0_SAMPLE, DK_CFG_ADC1_SAMPLE, DK_CFG_ADC2_SAMPLE, DK_CFG_ADC3_SAMPLE };   /* Sample phase */
+#ifndef DK_CFG_ADC0_ALIGN
+#define DK_CFG_ADC0_ALIGN 0U
+#endif
+#ifndef DK_CFG_ADC1_ALIGN
+#define DK_CFG_ADC1_ALIGN 0U
+#endif
+#ifndef DK_CFG_ADC2_ALIGN
+#define DK_CFG_ADC2_ALIGN 0U
+#endif
+#ifndef DK_CFG_ADC3_ALIGN
+#define DK_CFG_ADC3_ALIGN 0U
+#endif
+static const uint8_t dk_cfg_adc_align[4] = { DK_CFG_ADC0_ALIGN, DK_CFG_ADC1_ALIGN, DK_CFG_ADC2_ALIGN, DK_CFG_ADC3_ALIGN };   /* Result alignment */
+
 #endif /* DK_CFG_GEN_H */
