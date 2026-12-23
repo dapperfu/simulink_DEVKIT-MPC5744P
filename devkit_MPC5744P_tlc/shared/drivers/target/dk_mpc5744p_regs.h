@@ -31,12 +31,11 @@
 #define DK_MSCR_SRC_FULL   0x30000000UL   /* SRC = 3: full drive, no slew control */
 #define DK_MSCR_PUE        0x00010000UL   /* bit 15 (RM SIUL2_MSCRn), Pull Enable */
 #define DK_MSCR_PUS        0x00020000UL   /* bit 14, Pull Select: 1 = up, 0 = down */
-/* Temperature sensor on ADC0 (channel and linear calibration UNVERIFIED; replace from the TSENS
- * section of the reference manual and the device calibration words before board use) */
+/* Temperature sensor TSENS0 on ADC0 (MPC5744PRM Rev 6.1 Table 35-1 and chapter 37) */
 #define DK_TSENS_ADC_MODULE 0U
-#define DK_TSENS_ADC_CH     15U
-#define DK_TSENS_C_PER_LSB  0.1f
-#define DK_TSENS_OFFSET_C   (-273.0f)
+#define DK_TSENS_ADC_CH     15U            /* TSENS0 */
+#define DK_TSENS_BG_CH      10U            /* bandgap reference (PMC) */
+#define DK_TSENS_K_ADDR     0x004000C0UL   /* UTEST flash: K1..K4, int16 each (RM Table 5-x) */
 /* SWT_0 (MPC5744PRM Rev 6.1, chapter 43) */
 #define DK_SWT0_BASE       0xFC050000UL
 #define DK_SWT0_CR         DK_REG32(DK_SWT0_BASE + 0x00UL)

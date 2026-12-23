@@ -429,23 +429,40 @@ dk_status_t dk_eirq_read(uint8_t eirq, uint32_t *count)
 }
 
 /*
- * Purpose: On-chip temperature sensor read through ADC0 with a linear conversion.
- * Assumptions: Channel and calibration constants in dk_mpc5744p_regs.h are UNVERIFIED.
- * Reference: Req: HW-10, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Purpose: Junction temperature of TSENS0 by the reference-manual method.
+ * Rationale: RM 37.3/37.4 (Figure 37-2): T[K] * 4 = (K1*VBG/2 + K2*VTS*8) / ((K3*VBG*4 + K4*VTS) / 1024),
+ *            with VBG and VTS the 12-bit ADC0 codes of the bandgap (ch10) and TSENS0 (ch15) taken
+ *            against the same reference, so the result does not depend on Vref. K1..K4 are the
+ *            factory constants. Check: the vendor TSENS example's K1..K4 = 429, -5785, -12800, 45 with
+ *            VBG = 1502 and VTS = 2002 give 34.6 degC, as the example states.
+ * Assumptions: Numerator and denominator fit int32 for 12-bit codes and int16 constants (RM note).
+ * Reference: Req: HW-10-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: MPC5744PRM Rev 6.1, sections 37.3 and 37.4; UTEST map at 0x004000C0
  */
 dk_status_t dk_tsens_init(void)
 {
+    dk_status_t s = dk_adc_channel_init(DK_TSENS_ADC_MODULE, DK_TSENS_ADC_CH);
+    if (s == DK_OK) { s = dk_adc_channel_init(DK_TSENS_ADC_MODULE, DK_TSENS_BG_CH); }
+    if (s != DK_OK) { return s; }
     return dk_adc_init(DK_TSENS_ADC_MODULE);
 }
 
 dk_status_t dk_tsens_read(float *degc)
 {
-    uint16_t raw = 0U;
+    const volatile int16_t *k = (const volatile int16_t *)DK_TSENS_K_ADDR;
+    uint16_t vts = 0U;
+    uint16_t vbg = 0U;
+    int32_t num;
+    int32_t den;
     dk_status_t s;
     if (degc == 0) { return DK_E_PARAM; }
-    s = dk_adc_read(DK_TSENS_ADC_MODULE, DK_TSENS_ADC_CH, &raw);
+    s = dk_adc_read(DK_TSENS_ADC_MODULE, DK_TSENS_BG_CH, &vbg);
+    if (s == DK_OK) { s = dk_adc_read(DK_TSENS_ADC_MODULE, DK_TSENS_ADC_CH, &vts); }
     if (s != DK_OK) { return s; }
-    *degc = ((float)raw * DK_TSENS_C_PER_LSB) + DK_TSENS_OFFSET_C;
+    num = (((int32_t)k[0] * (int32_t)vbg) / 2) + ((int32_t)k[1] * (int32_t)vts * 8);
+    den = ((int32_t)k[2] * (int32_t)vbg * 4) + ((int32_t)k[3] * (int32_t)vts);
+    if (den == 0) { return DK_E_DEVICE; }                  /* blank UTEST constants */
+    *degc = (((float)num * 1024.0f) / (float)den) / 4.0f - 273.15f;
     return DK_OK;
 }
 
