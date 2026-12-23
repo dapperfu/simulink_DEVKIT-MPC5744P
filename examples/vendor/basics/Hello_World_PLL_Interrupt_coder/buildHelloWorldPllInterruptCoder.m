@@ -18,11 +18,9 @@ vendorToggle(m, 'PIT1 handler 500 ms', [40 140], 0.5, {'Green'}, false);
 vendorToggle(m, 'PIT2 handler 250 ms', [40 240], 0.25, {'Blue'}, false);
 
 % PIT0: raise software interrupt 1 when its handler count reaches 4, 8, 12, ...
-s = [m '/PIT0 raises SWI 1 every 4th'];
-newRate(s, [300 40], '1');
+s = vendorRate(m, 'PIT0 raises SWI 1 every 4th', [300 40], '1');
 f = [s '/Every 4th'];
-add_block('simulink/User-Defined Functions/MATLAB Function', f, 'Position', [40 40 140 90]);
-setScript(f, sprintf([ ...
+vendorScript(f, sprintf([ ...
     'function raise = every4th()\n' ...
     '%% True on the 4th, 8th, ... PIT0 period; the step at t = 0 is period 0.\n' ...
     'persistent n\n' ...
@@ -43,8 +41,7 @@ add_block('simulink/Sinks/Terminator', [s '/Raise status'], 'Position', [380 55 
 add_line(s, 'Raise SWI 1/1', 'Raise status/1');
 
 % SW_INT_1: toggle PA0 (vendor LED4), which starts high, once per interrupt taken.
-h = [m '/SW_INT_1 handler'];
-newRate(h, [300 160], '0.001');
+h = vendorRate(m, 'SW_INT_1 handler', [300 160], '0.001');
 add_block([lib 'Software Interrupt'], [h '/SWI 1'], 'Position', [40 40 180 90]);
 vendorPopup([h '/SWI 1'], 'channel', 'SWI 1 ');
 vendorPopup([h '/SWI 1'], 'prio', '15');
@@ -72,28 +69,11 @@ vendorPin(t, 'PA[0]', [260 40], 'PA[0]', true);
 add_line(t, 'Level/1', 'PA[0]/1');
 add_line(h, 'Taken/1', 'Toggle PA0/Enable', 'autorouting', 'on');
 % The vendor also makes PC10 and PC14 outputs, low, and leaves them there.
-u = [m '/PC10 and PC14 low'];
-newRate(u, [300 280], '1');
+u = vendorRate(m, 'PC10 and PC14 low', [300 280], '1');
 add_block('simulink/Sources/Constant', [u '/Low'], 'Value', 'false', 'Position', [40 50 70 80]);
 for p = {'PC[10]', 'PC[14]'}
     vendorPin(u, p{1}, [140 40 + 90 * strcmp(p{1}, 'PC[14]')], p{1});
     add_line(u, 'Low/1', [p{1} '/1'], 'autorouting', 'on');
 end
 file = vendorSave(m, here);
-end
-
-function newRate(s, xy, ts)
-% An empty atomic subsystem running at rate ts.
-add_block('simulink/Ports & Subsystems/Subsystem', s, 'Position', [xy xy + [200 60]]);
-delete_line(s, 'In1/1', 'Out1/1');
-delete_block([s '/In1']);
-delete_block([s '/Out1']);
-set_param(s, 'TreatAsAtomicUnit', 'on', 'SystemSampleTime', ts);
-end
-
-function setScript(f, code)
-% Set the code of a MATLAB Function block.
-rt = sfroot;
-chart = rt.find('-isa', 'Stateflow.EMChart', 'Path', f);
-chart.Script = code;
 end
