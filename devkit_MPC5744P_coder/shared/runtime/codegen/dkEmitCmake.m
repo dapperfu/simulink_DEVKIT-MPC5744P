@@ -17,7 +17,7 @@ if nargin < 2
 end
 model = buildInfo.ModelName;
 
-srcs = expand(buildInfo, buildInfo.getFullFileList('source'));
+srcs = resolve(buildInfo, expand(buildInfo, buildInfo.getFullFileList('source')));
 % The makefile links the main object last (MAIN_SRC); keep that order so
 % both builds lay out the same image.
 [~, names] = fileparts(srcs);
@@ -114,10 +114,41 @@ if ~isempty([left{:}])
 end
 end
 
+function out = resolve(buildInfo, srcs)
+% Give bare file names (as rtwmakecfg adds them) the full path the makefile
+% finds through its source search paths.
+dirs = [{buildInfo.getLocalBuildDir()}, expand(buildInfo, buildInfo.getSourcePaths(true))];
+out = srcs;
+for k = find(~cellfun(@isAbsolute, srcs))
+    hits = fullfile(dirs, srcs{k});
+    hits = hits(isfile(hits));
+    if isempty(hits)
+        error('devkit_MPC5744P:cmake:source', 'Source %s is not on any source path', srcs{k});
+    end
+    out{k} = hits{1};
+end
+end
+
+function tf = isAbsolute(path)
+% True for an absolute POSIX path.
+tf = startsWith(path, '/');
+end
+
 function f = splitFlags(in)
-% Flags as a cellstr; '-include X' stays one argument pair kept in order.
+% Flags as a cellstr. A flag that takes a separate argument (-include X)
+% becomes one "SHELL:" item, because CMake drops repeated options and would
+% otherwise leave X behind alone.
 f = strsplit(strtrim(strjoin(cellstr(in), ' ')));
 f = f(~cellfun(@isempty, f));
+paired = {'-include', '-imacros', '-isystem', '-Xlinker'};
+k = 1;
+while k < numel(f)
+    if ismember(f{k}, paired)
+        f{k} = sprintf('SHELL:%s %s', f{k}, f{k + 1});
+        f(k + 1) = [];
+    end
+    k = k + 1;
+end
 end
 
 function writeText(path, text)
