@@ -118,7 +118,7 @@ are re-checked as the first step of their TODO before any edit.
       a host test cannot check big-endian bitfields, and the host HAL has its own pull model).
 - [ ] **External interrupt:** write IMCR[173+n] with the pad's SSS; validate pad/line
       pairs in the HAL and both block masks; keep the pad's pull setting.
-- [ ] **Reset cause:** keep the F_VOR and F_TSR bits in the reported cause.
+- [x] **Reset cause:** keep the F_VOR and F_TSR bits in the reported cause.
 - [ ] **Watchdog:** configure FCCU NCF[14] reaction (if answered yes).
 - [ ] **ADC:** set `MSCR.APC` on the selected pad (pad table per module/channel), run
       calibration, set ADCLKSEL and CTR timing; restrict channels to those that exist.

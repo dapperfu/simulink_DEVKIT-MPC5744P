@@ -89,6 +89,8 @@ dk_status_t dk_swt_service(uint8_t kick);
 /* Reset cause from MC_RGM (HW-12, DK-0023): destructive flags in bits 31..16, functional in 15..0,
  * captured once at init and then cleared in hardware. */
 dk_status_t dk_rgm_init(void);
+/* cause: bits 31..16 = MC_RGM_DES, 15..0 = MC_RGM_FES; in each half bits 11..0 are the register
+ * bits 11..0, bit 12 = temperature reset (register bit 23), bit 13 = voltage out of range (bit 24). */
 dk_status_t dk_rgm_cause(uint32_t *cause);
 
 /* ADC injected conversion (HW-03, DK-0014): when trigger != 0 converts channel ahead of the normal

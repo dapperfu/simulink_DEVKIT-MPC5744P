@@ -442,11 +442,19 @@ dk_status_t dk_swt_service(uint8_t kick)
 
 /*
  * Purpose: Capture and clear the MC_RGM destructive and functional reset flags once at init.
- * Assumptions: Flags are write-1-to-clear; offsets UNVERIFIED.
+ * Rationale: Each 16-bit half keeps register bits 11..0 and moves the voltage-out-of-range (bit
+ *            24) and temperature (bit 23) flags down to bits 13 and 12, so no flag is lost.
+ * Assumptions: Flags are write-1-to-clear (MPC5744PRM Rev 6.1, MC_RGM_DES and MC_RGM_FES).
  * Reference: Req: HW-12, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: plans/20261223_003204_hal-peripheral-audit-fixes.md
  */
 static uint8_t g_rgm_on;
 static uint32_t g_rgm_cause;
+
+static uint32_t rgm_pack(uint32_t r)
+{
+    return (r & 0x0FFFUL) | ((r >> 11) & 0x1000UL) | ((r >> 11) & 0x2000UL);
+}
 
 dk_status_t dk_rgm_init(void)
 {
@@ -455,7 +463,7 @@ dk_status_t dk_rgm_init(void)
     if (g_rgm_on != 0U) { return DK_OK; }
     des = DK_RGM_DES;
     fes = DK_RGM_FES;
-    g_rgm_cause = ((des & 0xFFFFUL) << 16) | (fes & 0xFFFFUL);
+    g_rgm_cause = (rgm_pack(des) << 16) | rgm_pack(fes);   /* DES high, FES low */
     DK_RGM_DES = des;
     DK_RGM_FES = fes;
     g_rgm_on = 1U;
