@@ -36,6 +36,15 @@ static uint8_t g_can_rx_used[DK_CAN_MODULES];
 
 static const uint32_t k_adc[DK_ADC_MODULES] = { DK_ADC_BASE0, DK_ADC_BASE1, DK_ADC_BASE2, DK_ADC_BASE3 };
 static const uint32_t k_can[DK_CAN_MODULES] = { DK_CAN_BASE0, DK_CAN_BASE1, DK_CAN_BASE2 };
+/* FlexCAN pins: TX pad and its MSCR source, RX pad, its IMCR and source. CAN0 on PB0/PB1 (to the
+ * SBC transceiver through J174) and CAN1 on PA14/PA15, as the DEVKIT FlexCAN_MPC5744P example
+ * routes them. CAN2 has no pins chosen (tx_pad 0xFFFF): it is left unrouted. */
+typedef struct { uint16_t tx_pad; uint8_t tx_sss; uint16_t rx_pad; uint16_t rx_imcr; uint8_t rx_sss; } dk_can_pins_t;
+static const dk_can_pins_t k_can_pins[DK_CAN_MODULES] = {
+    { 16U, 1U, 17U, 32U, 2U },
+    { 14U, 1U, 15U, 33U, 1U },
+    { 0xFFFFU, 0U, 0xFFFFU, 0U, 0U }
+};
 static const uint32_t k_lin[DK_UART_INSTANCES] = { DK_LIN_BASE0, DK_LIN_BASE1 };
 
 dk_status_t dk_gpio_init(uint16_t pad, dk_dir_t dir, dk_pull_t pull, uint8_t init_level)
@@ -169,6 +178,11 @@ dk_status_t dk_can_init(uint8_t module, uint32_t bitrate)
         DK_REG32(b + DK_CAN_MB_OFF(i) + 4UL) = 0UL;
     }
     DK_REG32(b + DK_CAN_MCR_OFF) = (DK_REG32(b + DK_CAN_MCR_OFF) & ~DK_CAN_MCR_MAXMB) | DK_CAN_MCR_IRMQ | DK_CAN_MCR_SRXDIS | 31UL;
+    if (k_can_pins[module].tx_pad != 0xFFFFU) {                        /* route TX/RX to the pads */
+        DK_SIUL2_MSCR(k_can_pins[module].tx_pad) = DK_MSCR_SRC_FULL | DK_MSCR_OBE | k_can_pins[module].tx_sss;
+        DK_SIUL2_MSCR(k_can_pins[module].rx_pad) = DK_MSCR_IBE;
+        DK_SIUL2_IMCR(k_can_pins[module].rx_imcr) = k_can_pins[module].rx_sss;
+    }
     DK_REG32(b + DK_CAN_MCR_OFF) &= ~(DK_CAN_MCR_FRZ | DK_CAN_MCR_HALT);
     g_can_on[module] = 1U;
     g_can_rx_used[module] = 0U;
