@@ -107,6 +107,6 @@ Calibrations: `sineFreqHz`, `sineAmp`, `redLedOn`, `greenLedOn`, `blueLedOn`, `p
 xcp-client hard-codes CRO 0x7E0 / DTO 0x7E1 and cannot connect on 0x6E0/0x6E1. The user chose
 to move XCPTest to 0x7E0/0x7E1 (supersedes decision 9's CAN IDs).
 
-- [ ] Generator, model and harness on 0x7E0/0x7E1
+- [x] Generator, model and harness on 0x7E0/0x7E1 (plus UART Config block from fcd529a)
 - [ ] DBC and test plan on 0x7E0/0x7E1
 - [ ] Rebuild ELF and XCP files; xcp_tools CONNECT on 0x7E0 in QEMU

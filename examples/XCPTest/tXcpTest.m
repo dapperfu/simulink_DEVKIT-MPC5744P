@@ -115,11 +115,11 @@ classdef tXcpTest < matlab.unittest.TestCase
             cfg = [tc.MODEL '/FlexCanConfig'];
             tc.verifyEqual(get_param(cfg, 'module'), 'FlexCAN_0 (PB0 TX, PB1 RX)');
             tc.verifyEqual(get_param(cfg, 'bitrate'), '500 kbit/s');
-            tc.verifyEqual(str2double(get_param(can, 'cro_id')), hex2dec('6E0'));
-            tc.verifyEqual(str2double(get_param(can, 'dto_id')), hex2dec('6E1'));
+            tc.verifyEqual(str2double(get_param(can, 'cro_id')), hex2dec('7E0'));
+            tc.verifyEqual(str2double(get_param(can, 'dto_id')), hex2dec('7E1'));
             uart = [tc.MODEL '/XcpUart'];
             tc.verifyEqual(get_param(uart, 'instance'), 'LINFlexD_1');
-            tc.verifyEqual(get_param(uart, 'baud'), '115200 bit/s');
+            tc.verifyEqual(get_param([tc.MODEL '/UartConfig'], 'baud'), '115200 bit/s');
         end
 
         function ledWiring(tc)
