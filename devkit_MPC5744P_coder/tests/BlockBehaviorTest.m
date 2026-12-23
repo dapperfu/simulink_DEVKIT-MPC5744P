@@ -49,7 +49,7 @@ classdef BlockBehaviorTest < matlab.unittest.TestCase
 
         function potentiometerUsesAlias(tc)
             r = run_block_harness('devkit_MPC5744P_coder.Potentiometer', struct(), {}, ...
-                'Steps', 2, 'Vectors', "0,adc.1.0,2048");
+                'Steps', 2, 'Vectors', "0,adc.1.6,2048");   % RV1 on ADC_1 AN6 (dk_board.h)
             tc.verifyEqual(r.outputs{1}, uint16([2048 2048]));
         end
 
@@ -82,7 +82,7 @@ classdef BlockBehaviorTest < matlab.unittest.TestCase
             b = zeros(8, 2, 'uint8');
             b(1:3, :) = 72;
             r = run_block_harness('devkit_MPC5744P_coder.UartTransmit', struct(), {b, uint8([3 0])}, 'Steps', 2);
-            tc.verifySubstring(r.trace, 'w:uart.0.tx,484848');
+            tc.verifySubstring(r.trace, 'w:uart.1.tx,484848');   % LINFlexD_1, the only UART (HW-07-1)
             tc.verifyEqual(r.outputs{1}, uint8([3 0]));
         end
 
@@ -109,7 +109,7 @@ classdef BlockBehaviorTest < matlab.unittest.TestCase
         end
 
         function externalInterruptCountsRisingEdges(tc)
-            r = run_block_harness('devkit_MPC5744P_coder.ExternalInterrupt', struct('eirq', '2', 'edge', '1'), {}, ...
+            r = run_block_harness('devkit_MPC5744P_coder.ExternalInterrupt', struct('pad', '2', 'eirq', '2', 'edge', '1'), {}, ...   % REQ2 is on PA2
                 'Steps', 5, 'Vectors', ["1,eirq.2,1"; "2,eirq.2,0"; "3,eirq.2,1"]);
             tc.verifyEqual(r.outputs{1}, uint32([0 1 1 2 2]));
             tc.verifyEqual(r.outputs{2}, uint8([0 0 0 0 0]));

@@ -12,7 +12,7 @@ classdef ExternalInterrupt < devkit_MPC5744P_coder.DriverBlock
         % pad Pad (SIUL2 MSCR)
         pad = 'PF[12] (92)'
         % eirq EIRQ line
-        eirq = 'EIRQ[0]'
+        eirq = 'EIRQ[30]'
         % edge Trigger edge
         edge = 'Rising'
     end
@@ -392,7 +392,7 @@ classdef ExternalInterrupt < devkit_MPC5744P_coder.DriverBlock
                 case 'EIRQ[31]'
                     v = uint8(31);
                 otherwise
-                    v = uint8(0);
+                    v = uint8(30);
             end
         end
 

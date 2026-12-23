@@ -10,13 +10,13 @@ classdef PitCounter < devkit_MPC5744P_coder.DriverBlock
 
     properties (Nontunable)
         % channel PIT channel
-        channel = 'PIT channel 0'
+        channel = 'PIT channel 1'
         % period_ticks Period (ticks, 1..4294967295)
         period_ticks = 1000
     end
 
     properties (Constant, Hidden)
-        channelSet = matlab.system.StringSet({'PIT channel 0', 'PIT channel 1', 'PIT channel 2', 'PIT channel 3'})
+        channelSet = matlab.system.StringSet({'PIT channel 1', 'PIT channel 2', 'PIT channel 3'})
     end
 
     methods
@@ -28,8 +28,6 @@ classdef PitCounter < devkit_MPC5744P_coder.DriverBlock
     methods (Hidden)
         function v = channelValue(obj)
             switch obj.channel
-                case 'PIT channel 0'
-                    v = uint8(0);
                 case 'PIT channel 1'
                     v = uint8(1);
                 case 'PIT channel 2'
@@ -37,7 +35,7 @@ classdef PitCounter < devkit_MPC5744P_coder.DriverBlock
                 case 'PIT channel 3'
                     v = uint8(3);
                 otherwise
-                    v = uint8(0);
+                    v = uint8(1);
             end
         end
     end

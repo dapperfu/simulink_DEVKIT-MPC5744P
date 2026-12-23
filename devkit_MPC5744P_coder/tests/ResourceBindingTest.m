@@ -12,6 +12,7 @@ classdef ResourceBindingTest < matlab.unittest.TestCase
             root = fileparts(fileparts(mfilename('fullpath')));
             tc.applyFixture(matlab.unittest.fixtures.PathFixture(root));
             tc.applyFixture(matlab.unittest.fixtures.PathFixture(fullfile(root, 'tools')));
+            tc.applyFixture(matlab.unittest.fixtures.PathFixture(fullfile(root, 'shared', 'runtime', 'codegen')));
             tc.applyFixture(matlab.unittest.fixtures.WorkingFolderFixture);
         end
     end
@@ -46,25 +47,26 @@ classdef ResourceBindingTest < matlab.unittest.TestCase
             tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit_MPC5744P:resource:conflict');
         end
 
-        function linAndUartOnOneInstanceConflict(tc)
-            % LIN master claims uarttx/uartrx of its LINFlexD instance (DK-0018).
-            tc.add('LINFlexD LIN Master', 'lin', 'instance', '0');
-            tc.add('LINFlexD UART Transmit', 'uart', 'instance', '0');
+        function xcpOwnsItsUartInstance(tc)
+            % XCP on UART claims uartmod=xcp, so no other block may use LINFlexD_1 (XCP-012-1).
+            tc.add('LINFlexD UART Transmit', 'uart');
+            devkit_MPC5744P_coder.resources.check(tc.Model);
+            tc.add('XCP Server on UART', 'xcp');
             tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit_MPC5744P:resource:conflict');
         end
 
-        function spiBaudMustAgreePerModule(tc)
-            % DK-0019: chip selects are exclusive, the module baud is shared.
-            tc.add('DSPI Transfer', 's1', 'module', '0', 'cs', '0', 'baud', '1000000');
-            tc.add('DSPI Transfer', 's2', 'module', '0', 'cs', '1', 'baud', '1000000');
+        function spiChipSelectsAreExclusive(tc)
+            % DK-0019: chip selects are exclusive; the module's rate and mode live in DSPI Config.
+            tc.add('DSPI Transfer', 's1', 'module', '0', 'cs', '0');
+            tc.add('DSPI Transfer', 's2', 'module', '0', 'cs', '1');
             devkit_MPC5744P_coder.resources.check(tc.Model);
-            set_param([tc.Model '/s2'], 'baud', '2000000');
+            tc.add('DSPI Transfer', 's3', 'module', '0', 'cs', '1');
             tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit_MPC5744P:resource:conflict');
         end
 
         function potAndAdcChannelConflict(tc)
             tc.add('Board Potentiometer', 'pot');
-            tc.add('ADC Single Conversion', 'adc', 'module', '1', 'channel', '0');
+            tc.add('ADC Single Conversion', 'adc', 'module', '1', 'channel', '6');   % RV1 on ADC_1 AN6
             tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit_MPC5744P:resource:conflict');
         end
 
@@ -76,10 +78,15 @@ classdef ResourceBindingTest < matlab.unittest.TestCase
             tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit_MPC5744P:resource:conflict');
         end
 
-        function canBitRateMustAgree(tc)
-            tc.add('FlexCAN Transmit', 'tx', 'bitrate', '500000');
-            tc.add('FlexCAN Receive', 'rx', 'bitrate', '250000');
-            tc.verifyError(@() devkit_MPC5744P_coder.resources.check(tc.Model), 'devkit_MPC5744P:resource:conflict');
+        function canModuleNeedsOneConfigBlock(tc)
+            % HW-01-6: the bit rate lives in exactly one FlexCAN Config block per module used.
+            tc.add('FlexCAN Transmit', 'tx');
+            tc.add('FlexCAN Receive', 'rx');
+            tc.verifyError(@() dkConfigEmit(tc.Model), 'devkit_MPC5744P:config:missing');
+            add_block('devkit_MPC5744P_coder/FlexCAN Config', [tc.Model '/cfg']);
+            dkConfigEmit(tc.Model);
+            add_block('devkit_MPC5744P_coder/FlexCAN Config', [tc.Model '/cfg2']);
+            tc.verifyError(@() dkConfigEmit(tc.Model), 'devkit_MPC5744P:config:duplicate');
         end
 
         function reportListsClaimsWithIds(tc)
