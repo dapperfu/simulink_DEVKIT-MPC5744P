@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>vendor-example-full-verification-reports</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<div class="site-nav"><a href="../index.html">&larr; simulink_DEVKIT-MPC5744P docs</a></div>
+<header id="title-block-header">
+<h1 class="title">vendor-example-full-verification-reports</h1>
+</header>
+<h1 id="vendor-example-full-verification-reports">Vendor example full
+verification reports</h1>
+<p>Each vendor example comparison (NXP C ELF against the Path B Simulink
+model ELF) gets a detailed HTML report served from GitHub Pages. A
+report shows real round trip verification, not one shared stimulus that
+only moves the user switches, potentiometer and LEDs.</p>
+<h2 id="decisions-user-answers-2026-12-23">Decisions (user answers,
+2026-12-23)</h2>
+<ol type="1">
+<li>Report format: HTML under
+<code>docs/vendor/&lt;group&gt;/&lt;Example&gt;/report.html</code>,
+served by GitHub Pages, with screenshots or data snippets (plots as
+inline SVG, candump and XCP excerpts).</li>
+<li>Content: stimulus script, run length, tolerances, per-check
+pass/fail table, plots, raw artifacts (candump logs, XCP CSV, SIL JSON,
+GDB transcripts), known differences.</li>
+<li>Each example has its own stimulus aimed at its peripheral; the
+shared default is a fallback.</li>
+<li>CAN frame counts and jitter are reported; IDs, DLC, payload and
+order are pass/fail.</li>
+<li>CAN inputs include the handled frames and edge cases (unknown IDs,
+wrong DLC, extended IDs, bursts). Vendor and model must reject them the
+same way.</li>
+<li>XCP measurement uses the signals the A2L defines.</li>
+<li>XCP calibration is covered, with full traceability. GDB server (QEMU
+gdbstub, driven by <code>powerpc-unknown-eabi-lldb</code> since the
+system gdb has no PowerPC) steps the code and closes the round trip:
+write through XCP, read through GDB, and write through GDB, read through
+XCP.</li>
+<li>Peripherals QEMU cannot model are marked NOT VERIFIABLE IN SIL with
+the reason.</li>
+<li>Redo the 7 basics reports first. Every value is edited and verified
+two independent ways (devkit SIL harness <code>e200_sil.py</code>, and
+GDB/XCP).</li>
+<li>Skip non-vendor entries: applications/20Square, Benchmark*,
+basics/Heartbeats-cursor, basics/TickBench, applications/XCP.</li>
+<li>An example passes only when every check passes. A failing example
+gets a DFMEA table: what went wrong, why, and what must change to test
+it.</li>
+<li>No MATLAB tests. MATLAB only generates code. Make/CMake, the devkit
+SIL, pyxcp, candump and cansend all run outside MATLAB, from Python and
+the shell.</li>
+</ol>
+<h2 id="design">Design</h2>
+<ul>
+<li><code>tools/sil_verify/</code> (Python, outside MATLAB):
+<ul>
+<li><code>qemu_run.py</code>: start one QEMU (SIL socket, gdbstub
+socket, SocketCAN) for one ELF.</li>
+<li><code>can_io.py</code>: candump capture to a log file and cansend of
+the stimulus frames.</li>
+<li><code>gdb_probe.py</code>: lldb gdb-remote session: breakpoints,
+step, read and write symbols.</li>
+<li><code>xcp_probe.py</code>: pyxcp session from the A2L: connect, DAQ,
+upload, download.</li>
+<li><code>verify.py</code>: run one example’s <code>verify.json</code>
+(stimulus, checks, signal map) on both ELFs.</li>
+<li><code>report.py</code>: HTML report and DFMEA from the run
+directory.</li>
+</ul></li>
+<li>Per example
+<code>examples/vendor/&lt;group&gt;/&lt;Example&gt;_coder/verify.json</code>
+holds the stimulus, checks, signal map (vendor symbol to model A2L name)
+and the NOT VERIFIABLE reasons.</li>
+</ul>
+<h2 id="todos">TODOs</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />Save this plan to
+<code>plans/</code> and commit it.</label></li>
+<li><label><input type="checkbox" />Add <code>qemu_run.py</code> (QEMU
+with SIL, gdbstub and CAN).</label></li>
+<li><label><input type="checkbox" />Add <code>can_io.py</code> (candump
+capture, cansend stimulus, frame compare and statistics).</label></li>
+<li><label><input type="checkbox" />Add <code>gdb_probe.py</code> (lldb
+gdb-remote read, write, break, step).</label></li>
+<li><label><input type="checkbox" />Add <code>xcp_probe.py</code> (pyxcp
+connect, DAQ, upload, download from the A2L).</label></li>
+<li><label><input type="checkbox" />Add <code>verify.py</code> (run
+verify.json on both ELFs, write results.json).</label></li>
+<li><label><input type="checkbox" />Add <code>report.py</code> (HTML
+report with plots, snippets and DFMEA).</label></li>
+<li><label><input type="checkbox" />Write verify.json for each of the 7
+basics examples.</label></li>
+<li><label><input type="checkbox" />Run the 7 basics, commit reports
+under <code>docs/vendor/basics/</code>, link them from the
+index.</label></li>
+<li><label><input type="checkbox" />Record the DFMEA items that need
+model changes (for example no CHARACTERISTIC in any basics A2L, so XCP
+calibration has nothing to tune yet).</label></li>
+</ul>
+</body>
+</html>
