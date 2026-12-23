@@ -419,6 +419,18 @@ RELATIONS:
   VALUE: HW-07
 
 [REQUIREMENT]
+UID: HW-07-2
+STATUS: Draft
+TAGS: derived
+TITLE: UART receive without byte loss
+STATEMENT: >>>
+UART receive on each LINFlexD instance shall be interrupt driven: the LINFlexD RX interrupt shall copy received bytes (buffer mode, RX depth 4 bytes) into a ring buffer per instance, so that no byte is lost at 115200 baud or above when the reading block steps every 1 ms. dk_uart_rx shall drain that ring buffer. When the ring buffer overflowed, dk_uart_rx shall report DK_E_OVERFLOW and still return the bytes it holds, and XCP on UART shall feed those bytes to its deframer before acting on the status.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-07
+
+[REQUIREMENT]
 UID: HW-09-1
 STATUS: Draft
 TAGS: derived
