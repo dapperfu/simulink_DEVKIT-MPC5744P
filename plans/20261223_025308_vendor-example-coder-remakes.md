@@ -50,7 +50,7 @@ Spec: `plans/20261222_125823_path-b-system-object-target.md`. Requirements: `req
 ## TODO
 
 - [x] 1. Save this plan to `plans/` and commit it alone.
-- [ ] 2. Survey each in-scope vendor example: peripherals, registers touched, SIL.md verdict, QEMU gaps, Path B block coverage. Write `examples/vendor/COVERAGE.md`.
+- [x] 2. Survey each in-scope vendor example: peripherals, registers touched, SIL.md verdict, QEMU gaps, Path B block coverage. Write `examples/vendor/COVERAGE.md`.
 - [ ] 3. Pair harness: trace-diff script (vendor ELF vs model ELF, tolerance per example) and a MATLAB wrapper test; prove it on the existing HelloWorld pair.
 - [ ] 4. Wave 1 requirements (TP cases, any new HW rows), then basics + timers blocks, models, SIL pairs; merge to `dev/mcp`.
 - [ ] 5. Wave 2 requirements, then analog, communication, applications blocks, models, SIL pairs; merge to `dev/mcp`.
