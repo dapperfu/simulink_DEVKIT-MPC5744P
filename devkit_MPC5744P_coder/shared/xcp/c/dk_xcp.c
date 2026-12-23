@@ -21,6 +21,7 @@
 #include <string.h>
 #include "dk_xcp.h"
 #include "xcp.h"
+#include "dk_echo.h"
 
 #if defined(DK_XCP_HOST_LINK)
 #include <stdio.h>
@@ -45,10 +46,14 @@ typedef struct {
     xcp_can_t can;
     xcp_deframer_t rx;
     uint16_t tx_ctr;
+    dk_echo_t echo;     /* HW-07-2: LIN transceiver echo of our UART frames */
 #endif
 } dk_xcp_t;
 
 static dk_xcp_t g_xcp[DK_XCP_TRANSPORTS];
+#if !defined(DK_XCP_HOST_LINK)
+static uint8_t g_xcp_rx_clean[DK_ECHO_MAX + DK_UART_BUF];   /* UART bytes left after dk_echo_filter */
+#endif
 
 uint16_t dk_xcp_limit_daq(void) { return (uint16_t)XCP_MAX_DAQ; }
 uint16_t dk_xcp_limit_odt_entry(void) { return (uint16_t)XCP_MAX_ODT_ENTRY; }
@@ -99,7 +104,9 @@ static int dk_xcp_uart_tx(void *ctx, uint8_t *pkt, uint16_t len)
     uint16_t sent = 0U;
     while (n > 0U) {
         uint16_t chunk = (n > (uint16_t)DK_UART_BUF) ? (uint16_t)DK_UART_BUF : n;
-        if ((dk_uart_tx(x->inst, f, chunk, &sent) != DK_OK) || (sent == 0U)) { return -1; }
+        dk_status_t st = dk_uart_tx(x->inst, f, chunk, &sent);
+        dk_echo_sent(&x->echo, f, sent);
+        if ((st != DK_OK) || (sent == 0U)) { return -1; }
         f += sent;
         n = (uint16_t)(n - sent);
     }
@@ -253,7 +260,10 @@ dk_status_t dk_xcp_service(uint8_t transport)
                  * Rationale: OVERFLOW still returns the held bytes; the lost ones fail one frame and the master retries.
                  * Reference: Req: HW-07-2, reqs/srs/SRS-002_hardware_capability.sdoc
                  */
-                if (n != 0U) { xcp_deframer_feed(&x->rx, buf, n); }
+                if (n != 0U) {
+                    uint16_t m = dk_echo_filter(&x->echo, buf, n, g_xcp_rx_clean);
+                    if (m != 0U) { xcp_deframer_feed(&x->rx, g_xcp_rx_clean, m); }
+                }
                 if ((st != DK_OK) && (st != DK_E_OVERFLOW)) { return st; }
                 if (n == 0U) { break; }
             }
