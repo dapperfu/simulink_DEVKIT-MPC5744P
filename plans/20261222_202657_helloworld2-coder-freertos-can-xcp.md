@@ -29,6 +29,11 @@ measurement and calibration over CAN and UART.
    (XCP Server on CAN) and DK-0028 (XCP Server on UART) are first ported to _coder by
    refreshing its vendored `shared/` from `devkit_MPC5744P_tlc/shared` and regenerating
    the System object classes.
+9a. (2026-12-22, user chose option b) XCP on CAN shares FlexCAN0 with the application
+   frames. XCP-012-2 was amended first: sharing is allowed at an equal bit rate, and CRO/DTO
+   IDs stay exclusive. The FlexCAN driver got a pool of eight TX mailboxes (MB 8-15),
+   claimed with interrupts masked, so app frames and XCP DTOs sent in the same step are
+   not dropped.
 10. Each rate runs as its own FreeRTOS task (EnableMultiTasking on): 1 ms, 10 ms, 50 ms.
 
 ## CAN message layout (FlexCAN0, 500 kbit/s, standard IDs, big-endian / Motorola)
@@ -55,6 +60,9 @@ Calibration parameters: `tauFast` (1 s), `tauSlow` (10 s), `greenFreqLowHz` (0.5
 
 ## Open issues
 
+- OI-2: No MATLAB instance here has an Embedded Coder license, so code generation, the
+  FreeRTOS build and the generated-code check of exported test points are not run. The
+  TX mailbox fix cross-compiles for e200 but has not run on hardware.
 - OI-1: The on-target PowerPC build depends on the registered LLVM VLE toolchain. If it
   is missing, code generation is verified and the ELF-based A2L addresses stay PENDING.
 
@@ -69,4 +77,4 @@ Calibration parameters: `tauFast` (1 s), `tauSlow` (10 s), `greenFreqLowHz` (0.5
 - [x] XCP setup files: manifest plus CAN and UART connection settings (`writeHelloWorld2XcpSetup.m`, `xcp/`)
 - [x] `examples/HelloWorld2_coder/TEST_PLAN.md`
 - [x] `examples/HelloWorld2_coder/tHelloWorld2.m`: simulation test harness
-- [ ] Generate the model, generate code, run the harness and record results
+- [ ] Generate the model, generate code, run the harness and record results. Done except code generation (OI-2): tHelloWorld2 12/12 pass; Path B suites 106 passed, 1 failed (known spiBaudMustAgreePerModule), 7 incomplete (Embedded Coder)
