@@ -96,6 +96,13 @@ are re-checked as the first step of their TODO before any edit.
 12. (2026-12-23, user) A pin interlock fails the build when two blocks route one pad to
     different functions, and every pin and peripheral selection is validated before code
     generation, in both flavours (HW-01-4, HW-01-5).
+13. (2026-12-23, user) Each peripheral module gets a top-level configuration block
+    (FlexCAN, LINFlexD, DSPI, ADC, FlexPWM, eTimer, SRX) holding its settings; I/O blocks
+    pick the module and read the settings from it. No module setting is hard-coded in the
+    HAL. Every fixed-choice setting, including FlexPWM frequency/alignment/prescaler/pad,
+    is a dropdown with readable labels ("500 kbit/s", "20 kHz") (HW-01-6, HW-01-7).
+    Settings flow: config block mask -> `devkit_blocks.json` -> generated S-function/
+    System object -> one `dk_<periph>_config_t` passed to `dk_<periph>_init`.
 
 ## TODOs
 
@@ -103,7 +110,7 @@ are re-checked as the first step of their TODO before any edit.
 - [x] Record the answers to the open questions in this file.
 - [x] Amend the affected `reqs/` items (CAN extended RX, PWM range, EIRQ pad pairs,
       PIT channel range, TSENS method, as decided) before any code change.
-- [ ] Add the host register-map test (`shared/tests/test_regs_map.c` + Makefile target)
+- [x] Add the host register-map test (`shared/tests/test_regs_map.c` + Makefile target)
       that checks `dk_mpc5744p_regs.h` against `MPC5744P.h`; expected to fail.
 - [ ] **Clocks:** enable MC_CGM AC0_SC = PLL0, AC0_DC0 (MOTC_CLK) and AC0_DC2 (ADC_CLK)
       in board init; fix the `mode_entry.c` SC_DC0 comment.
@@ -136,6 +143,11 @@ are re-checked as the first step of their TODO before any edit.
 - [ ] **DSPI:** correct DSPI_2/3 bases (0xFBE70000/0xFBE74000); `DK_CLK_SPI_HZ` = 40 MHz;
       route SIN/SOUT/SCK/CS pins; CLR_TXF/CLR_RXF on init; limit CS to 4 on DSPI_2/3.
 - [ ] **SENT:** fix the SRX map, prescaler, F_RDY clear and pin, or mark planned.
+- [ ] **Configuration blocks:** add one config block per module to `devkit_blocks.json`
+      (both generators), a `dk_<periph>_config_t` per HAL init, readable dropdown option
+      sets, and the build checks "module used without config block" / "module configured
+      twice"; move bit rate, baud, frame format and PWM settings out of the I/O blocks
+      (HW-01-6, HW-01-7).
 - [ ] **Pin interlock and validation:** one shared pad/function table (generated from
       RM Table 2-5 data) used by a build-time check in both flavours; fail on a pad routed
       twice to different functions and on any invalid pad, channel, setting or reserved

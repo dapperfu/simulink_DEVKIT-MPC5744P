@@ -159,6 +159,16 @@ the user.</li>
 route one pad to different functions, and every pin and peripheral
 selection is validated before code generation, in both flavours
 (HW-01-4, HW-01-5).</li>
+<li>(2026-12-23, user) Each peripheral module gets a top-level
+configuration block (FlexCAN, LINFlexD, DSPI, ADC, FlexPWM, eTimer, SRX)
+holding its settings; I/O blocks pick the module and read the settings
+from it. No module setting is hard-coded in the HAL. Every fixed-choice
+setting, including FlexPWM frequency/alignment/prescaler/pad, is a
+dropdown with readable labels (“500 kbit/s”, “20 kHz”) (HW-01-6,
+HW-01-7). Settings flow: config block mask -&gt;
+<code>devkit_blocks.json</code> -&gt; generated S-function/ System
+object -&gt; one <code>dk_&lt;periph&gt;_config_t</code> passed to
+<code>dk_&lt;periph&gt;_init</code>.</li>
 </ol>
 <h2 id="todos">TODOs</h2>
 <ul class="task-list">
@@ -170,8 +180,8 @@ open questions in this file.</label></li>
 <code>reqs/</code> items (CAN extended RX, PWM range, EIRQ pad pairs,
 PIT channel range, TSENS method, as decided) before any code
 change.</label></li>
-<li><label><input type="checkbox" />Add the host register-map test
-(<code>shared/tests/test_regs_map.c</code> + Makefile target) that
+<li><label><input type="checkbox" checked="" />Add the host register-map
+test (<code>shared/tests/test_regs_map.c</code> + Makefile target) that
 checks <code>dk_mpc5744p_regs.h</code> against <code>MPC5744P.h</code>;
 expected to fail.</label></li>
 <li><label><input type="checkbox" /><strong>Clocks:</strong> enable
@@ -226,6 +236,13 @@ MHz; route SIN/SOUT/SCK/CS pins; CLR_TXF/CLR_RXF on init; limit CS to 4
 on DSPI_2/3.</label></li>
 <li><label><input type="checkbox" /><strong>SENT:</strong> fix the SRX
 map, prescaler, F_RDY clear and pin, or mark planned.</label></li>
+<li><label><input type="checkbox" /><strong>Configuration
+blocks:</strong> add one config block per module to
+<code>devkit_blocks.json</code> (both generators), a
+<code>dk_&lt;periph&gt;_config_t</code> per HAL init, readable dropdown
+option sets, and the build checks “module used without config block” /
+“module configured twice”; move bit rate, baud, frame format and PWM
+settings out of the I/O blocks (HW-01-6, HW-01-7).</label></li>
 <li><label><input type="checkbox" /><strong>Pin interlock and
 validation:</strong> one shared pad/function table (generated from RM
 Table 2-5 data) used by a build-time check in both flavours; fail on a
