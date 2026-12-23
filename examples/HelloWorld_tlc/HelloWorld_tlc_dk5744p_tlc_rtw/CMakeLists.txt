@@ -84,6 +84,21 @@ target_compile_options(HelloWorld_tlc PRIVATE
   "-nostdinc"
   "SHELL:-include /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/dk_ewl_fp.h"
   "SHELL:-include lib_c99.prefix"
+  "--target=powerpc-unknown-eabi"
+  "-mcpu=e200z4251n3"
+  "-mbig-endian"
+  "-mvle"
+  "-mregnames"
+  "-mhard-float"
+  "-std=c99"
+  "-fsigned-char"
+  "-ffunction-sections"
+  "-fdata-sections"
+  "-nostdinc"
+  "SHELL:-include /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/dk_ewl_fp.h"
+  "SHELL:-include lib_c99.prefix"
+  "-fno-builtin-fmaxf"
+  "-fno-builtin-fminf"
 )
 # Link flags keep their makefile order and, as in the makefile, go before
 # the objects, so both builds lay out the same image.

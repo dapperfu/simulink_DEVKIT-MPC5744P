@@ -2,7 +2,7 @@
 ## Makefile generated for component 'HelloWorld_tlc'. 
 ## 
 ## Makefile     : HelloWorld_tlc.mk
-## Generated on : Tue Dec 22 23:12:45 2026
+## Generated on : Wed Dec 23 00:27:38 2026
 ## Final product: $(RELATIVE_PATH_TO_ANCHOR)/HelloWorld_tlc.elf
 ## Product type : executable
 ## 
@@ -223,7 +223,7 @@ SYSTEM_LIBS =
 # C Compiler
 #---------------
 
-CFLAGS_DK_RUNTIME = --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -std=c99 -fsigned-char -ffunction-sections -fdata-sections -nostdinc -include /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/dk_ewl_fp.h -include lib_c99.prefix
+CFLAGS_DK_RUNTIME = --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -std=c99 -fsigned-char -ffunction-sections -fdata-sections -nostdinc -include /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/dk_ewl_fp.h -include lib_c99.prefix --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -std=c99 -fsigned-char -ffunction-sections -fdata-sections -nostdinc -include /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/dk_ewl_fp.h -include lib_c99.prefix -fno-builtin-fmaxf -fno-builtin-fminf
 CFLAGS_BASIC = $(DEFINES) $(INCLUDES)
 
 CFLAGS += $(CFLAGS_DK_RUNTIME) $(CFLAGS_BASIC)
