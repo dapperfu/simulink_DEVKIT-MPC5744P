@@ -17,7 +17,7 @@ if bdIsLoaded(m)
     close_system(m, 0);
 end
 load_system('devkit_MPC5744P_coder');
-addpath(outDir);
+addpath(fileparts(mfilename('fullpath')));
 HelloWorld2_init();
 new_system(m);
 closer = onCleanup(@() close_system(m, 0));
@@ -35,7 +35,7 @@ buildGreenLed(m, lib, [40 480]);
 buildBlueLed(m, lib, [40 580]);
 
 file = fullfile(outDir, [m '.slx']);
-addpath(fullfile(fileparts(fileparts(outDir)), 'devkit_MPC5744P_coder', 'tools'));
+addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'devkit_MPC5744P_coder', 'tools'));
 save_for_release(m, file);
 end
 

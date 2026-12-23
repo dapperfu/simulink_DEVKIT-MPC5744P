@@ -68,5 +68,5 @@ Calibration parameters: `tauFast` (1 s), `tauSlow` (10 s), `greenFreqLowHz` (0.5
 - [x] `examples/HelloWorld2_coder/buildHelloWorld2Coder.m`: model generator (lowerCamelCase name per the MATLAB naming rule)
 - [ ] XCP setup files: manifest plus CAN and UART connection settings
 - [x] `examples/HelloWorld2_coder/TEST_PLAN.md`
-- [ ] `examples/HelloWorld2_coder/tHelloWorld2.m`: simulation test harness
+- [x] `examples/HelloWorld2_coder/tHelloWorld2.m`: simulation test harness
 - [ ] Generate the model, generate code, run the harness and record results
