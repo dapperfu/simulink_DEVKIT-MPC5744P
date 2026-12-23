@@ -30,10 +30,11 @@ classdef StmCounter < devkit_MPC5744P_coder.DriverBlock
         end
 
         function [count, status] = stepImpl(obj)
-            c_count = zeros(1, 1, 'uint32');
+            c_count = coder.opaque('uint32_t', '0');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_stm_counter_step', coder.wref(c_count(1)), coder.wref(c_status(1)));
-            count = c_count;
+            coder.ceval('dk_blk_stm_counter_step', coder.wref(c_count), coder.wref(c_status(1)));
+            count = uint32(0);
+            count = coder.ceval('(uint32_T)', c_count);
             status = c_status;
             if obj.InitStatus ~= 0
                 status = obj.InitStatus;

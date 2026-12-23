@@ -30,10 +30,11 @@ classdef ResetCause < devkit_MPC5744P_coder.DriverBlock
         end
 
         function [cause, status] = stepImpl(obj)
-            c_cause = zeros(1, 1, 'uint32');
+            c_cause = coder.opaque('uint32_t', '0');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_reset_cause_step', coder.wref(c_cause(1)), coder.wref(c_status(1)));
-            cause = c_cause;
+            coder.ceval('dk_blk_reset_cause_step', coder.wref(c_cause), coder.wref(c_status(1)));
+            cause = uint32(0);
+            cause = coder.ceval('(uint32_T)', c_cause);
             status = c_status;
             if obj.InitStatus ~= 0
                 status = obj.InitStatus;

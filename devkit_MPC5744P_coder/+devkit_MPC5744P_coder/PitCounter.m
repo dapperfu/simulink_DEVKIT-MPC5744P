@@ -57,10 +57,11 @@ classdef PitCounter < devkit_MPC5744P_coder.DriverBlock
         end
 
         function [elapsed, status] = stepImpl(obj)
-            c_elapsed = zeros(1, 1, 'uint32');
+            c_elapsed = coder.opaque('uint32_t', '0');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_pit_counter_step', channelValue(obj), uint32(obj.period_ticks), coder.wref(c_elapsed(1)), coder.wref(c_status(1)));
-            elapsed = c_elapsed;
+            coder.ceval('dk_blk_pit_counter_step', channelValue(obj), uint32(obj.period_ticks), coder.wref(c_elapsed), coder.wref(c_status(1)));
+            elapsed = uint32(0);
+            elapsed = coder.ceval('(uint32_T)', c_elapsed);
             status = c_status;
             if obj.InitStatus ~= 0
                 status = obj.InitStatus;

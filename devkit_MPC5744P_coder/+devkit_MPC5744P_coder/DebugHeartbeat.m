@@ -32,10 +32,11 @@ classdef DebugHeartbeat < devkit_MPC5744P_coder.DriverBlock
         end
 
         function [ticks, status] = stepImpl(obj)
-            c_ticks = zeros(1, 1, 'uint32');
+            c_ticks = coder.opaque('uint32_t', '0');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_debug_heartbeat_step', coder.wref(c_ticks(1)), coder.wref(c_status(1)));
-            ticks = c_ticks;
+            coder.ceval('dk_blk_debug_heartbeat_step', coder.wref(c_ticks), coder.wref(c_status(1)));
+            ticks = uint32(0);
+            ticks = coder.ceval('(uint32_T)', c_ticks);
             status = c_status;
             if obj.InitStatus ~= 0
                 status = obj.InitStatus;

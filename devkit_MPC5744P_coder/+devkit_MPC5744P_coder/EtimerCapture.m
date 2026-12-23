@@ -76,11 +76,12 @@ classdef EtimerCapture < devkit_MPC5744P_coder.DriverBlock
         end
 
         function [period, fresh, status] = stepImpl(obj)
-            c_period = zeros(1, 1, 'uint32');
+            c_period = coder.opaque('uint32_t', '0');
             c_fresh = zeros(1, 1, 'uint8');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_etimer_capture_step', moduleValue(obj), channelValue(obj), coder.wref(c_period(1)), coder.wref(c_fresh(1)), coder.wref(c_status(1)));
-            period = c_period;
+            coder.ceval('dk_blk_etimer_capture_step', moduleValue(obj), channelValue(obj), coder.wref(c_period), coder.wref(c_fresh(1)), coder.wref(c_status(1)));
+            period = uint32(0);
+            period = coder.ceval('(uint32_T)', c_period);
             fresh = c_fresh ~= 0;
             status = c_status;
             if obj.InitStatus ~= 0

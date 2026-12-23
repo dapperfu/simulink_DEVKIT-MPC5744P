@@ -182,6 +182,13 @@ for i = 1:numel(outs)
     if strcmp(ctype, 'boolean')
         ctype = 'uint8';
     end
+    if p.dims == 1 && any(strcmp(ctype, {'uint32', 'int32'}))
+        % The toolchain's stdint uint32_t is unsigned long, rtwtypes' uint32_T unsigned int: pass
+        % a <stdint> temporary so the pointer types match, and cast the result back below.
+        L{end + 1} = sprintf('            c_%s = coder.opaque(''%s_t'', ''0'');', p.name, ctype);
+        cargs{end + 1} = sprintf('coder.wref(c_%s)', p.name);
+        continue
+    end
     L{end + 1} = sprintf('            c_%s = zeros(%d, 1, ''%s'');', p.name, p.dims, ctype);
     if p.dims > 1
         cargs{end + 1} = sprintf('coder.wref(c_%s)', p.name);
@@ -200,6 +207,9 @@ for i = 1:numel(outs)
         L{end + 1} = '            if obj.InitStatus ~= 0';
         L{end + 1} = '                status = obj.InitStatus;';
         L{end + 1} = '            end';
+    elseif p.dims == 1 && any(strcmp(p.type, {'uint32', 'int32'}))
+        L{end + 1} = sprintf('            %s = %s(0);', p.name, p.type);
+        L{end + 1} = sprintf('            %s = coder.ceval(''(%s_T)'', c_%s);', p.name, p.type, p.name);
     else
         L{end + 1} = sprintf('            %s = c_%s;', p.name, p.name);
     end
