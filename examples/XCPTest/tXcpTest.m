@@ -129,6 +129,18 @@ classdef tXcpTest < matlab.unittest.TestCase
                 tc.verifyEqual(get_param([tc.MODEL '/Leds/' c 'Led'], 'color'), c);
             end
         end
+
+        function greenBlink(tc)
+            % XT-TC-10: enabled gives a 1 Hz, 50 % square wave; disabled stays off.
+            y = tc.runAlgorithm('Leds/GreenBlink', 3, {true}, {'boolean'});
+            v = double(y{1}.Data(:));
+            t = y{1}.Time(:);
+            edges = t(find(diff(v) ~= 0) + 1);
+            tc.verifyEqual(diff(edges), 0.5 * ones(numel(edges) - 1, 1), 'AbsTol', 1e-9);
+            tc.verifyEqual(mean(v(t < 3 - 1e-9)), 0.5, 'AbsTol', 1e-9);
+            y = tc.runAlgorithm('Leds/GreenBlink', 3, {false}, {'boolean'});
+            tc.verifyFalse(any(y{1}.Data(:)));
+        end
     end
 
     methods (Access = private)
@@ -166,7 +178,7 @@ classdef tXcpTest < matlab.unittest.TestCase
             for k = 1:numel(ph.Inport)
                 name = sprintf('in%d', k);
                 add_block('simulink/Sources/Constant', [h '/' name], ...
-                    'Value', num2str(values{k}), 'OutDataTypeStr', types{k}, ...
+                    'Value', mat2str(values{k}), 'OutDataTypeStr', types{k}, ...
                     'SampleTime', num2str(tc.TS));
                 add_line(h, [name '/1'], sprintf('Dut/%d', k));
             end
