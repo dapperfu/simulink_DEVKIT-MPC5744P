@@ -96,7 +96,7 @@ int main(void)
     setenv("DK_XCP_TCP_PORT", "25555", 1);
     dk_host_reset();
     dk_xcp_reset();
-    CHECK(dk_xcp_uart_init(0U, 115200U, 64U, 64U, 4U, 64U, "dk_sil") == DK_OK);
+    CHECK(dk_xcp_uart_init(1U, 115200U, 64U, 64U, 4U, 64U, "dk_sil") == DK_OK);
     fd = socket(AF_INET, SOCK_STREAM, 0);
     memset(&a, 0, sizeof a);
     a.sin_family = AF_INET;

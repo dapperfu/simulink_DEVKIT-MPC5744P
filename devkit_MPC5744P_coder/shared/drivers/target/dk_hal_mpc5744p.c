@@ -19,6 +19,7 @@
 #include "dk_pins_gen.h"
 #include "dk_adc_gen.h"
 #include "dk_periph_gen.h"
+#include "dk_can_timing.h"
 
 #define DK_SPIN_MAX 100000UL
 #define DK_CAN_TX_MB0 8U
@@ -35,7 +36,10 @@ static uint8_t g_lin_on[DK_UART_INSTANCES];
 static uint32_t g_pit_period[DK_PIT_CHANNELS];
 static uint32_t g_can_rx_id[DK_CAN_MODULES][DK_CAN_RX_MBS];
 static uint32_t g_can_rx_mask[DK_CAN_MODULES][DK_CAN_RX_MBS];
+static uint8_t g_can_rx_ext[DK_CAN_MODULES][DK_CAN_RX_MBS];
 static uint8_t g_can_rx_used[DK_CAN_MODULES];
+static uint8_t g_can_run[DK_CAN_MODULES];
+static uint32_t g_can_rate[DK_CAN_MODULES];
 
 static const uint32_t k_adc[DK_ADC_MODULES] = { DK_ADC_BASE0, DK_ADC_BASE1, DK_ADC_BASE2, DK_ADC_BASE3 };
 static const uint32_t k_can[DK_CAN_MODULES] = { DK_CAN_BASE0, DK_CAN_BASE1, DK_CAN_BASE2 };
@@ -49,6 +53,20 @@ static const dk_can_pins_t k_can_pins[DK_CAN_MODULES] = {
     { 0xFFFFU, 0U, 0xFFFFU, 0U, 0U }
 };
 static const uint32_t k_lin[DK_UART_INSTANCES] = { DK_LIN_BASE0, DK_LIN_BASE1 };
+static uint32_t g_lin_baud[DK_UART_INSTANCES];
+/* LINFlexD pins (RM pin table, blocks/pins.json): LIN0 TXD PB2 (MSCR18 SSS1), RXD PB3 (IMCR165
+ * SSS1) to the LIN transceiver; LIN1 TXD PD9 (MSCR57 SSS2), RXD PD12 (IMCR166 SSS2) to OpenSDA. */
+typedef struct { uint16_t tx_pad; uint8_t tx_sss; uint16_t rx_pad; uint16_t rx_imcr; uint8_t rx_sss; } dk_lin_pins_t;
+static const dk_lin_pins_t k_lin_pins[DK_UART_INSTANCES] = { { 18U, 1U, 19U, 165U, 1U }, { 57U, 2U, 60U, 166U, 2U } };
+
+/* Route one LINFlexD instance's TXD/RXD pads (HW-01-2). */
+static void lin_route(uint8_t instance)
+{
+    const dk_lin_pins_t *p = &k_lin_pins[instance];
+    DK_SIUL2_MSCR(p->tx_pad) = DK_MSCR_SRC_FULL | DK_MSCR_OBE | p->tx_sss;
+    DK_SIUL2_MSCR(p->rx_pad) = DK_MSCR_IBE;
+    DK_SIUL2_IMCR(p->rx_imcr) = p->rx_sss;
+}
 
 dk_status_t dk_gpio_init(uint16_t pad, dk_dir_t dir, dk_pull_t pull, uint8_t init_level)
 {
@@ -155,10 +173,17 @@ dk_status_t dk_adc_read(uint8_t module, uint8_t channel, uint16_t *raw)
     return DK_OK;
 }
 
+/*
+ * Purpose: Free-running PIT_0 channel for the PIT Counter block.
+ * Rationale: Channel 0 drives the base-rate tick (dk_rt_baremetal.c, FreeRTOS port), so it is
+ *            refused; PIT_MCR is changed read-modify-write so the runtime's FRZ (stop in debug)
+ *            stays set.
+ * Reference: Req: HW-05-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ */
 dk_status_t dk_pit_init(uint8_t channel, uint32_t period_ticks)
 {
-    if ((channel >= DK_PIT_CHANNELS) || (period_ticks == 0U)) { return DK_E_PARAM; }
-    DK_PIT_MCR = 0UL;                                       /* module enabled, runs in debug */
+    if ((channel == DK_PIT_CH_TICK) || (channel >= DK_PIT_CHANNELS) || (period_ticks == 0U)) { return DK_E_PARAM; }
+    DK_PIT_MCR &= ~DK_PIT_MCR_MDIS;                         /* module on; keep FRZ */
     DK_PIT_TCTRL(channel) = 0UL;
     DK_PIT_LDVAL(channel) = period_ticks - 1UL;
     DK_PIT_TCTRL(channel) = 1UL;                            /* TEN */
@@ -168,7 +193,7 @@ dk_status_t dk_pit_init(uint8_t channel, uint32_t period_ticks)
 
 dk_status_t dk_pit_read(uint8_t channel, uint32_t *elapsed)
 {
-    if ((channel >= DK_PIT_CHANNELS) || (elapsed == 0)) { return DK_E_PARAM; }
+    if ((channel == DK_PIT_CH_TICK) || (channel >= DK_PIT_CHANNELS) || (elapsed == 0)) { return DK_E_PARAM; }
     if (g_pit_period[channel] == 0U) { return DK_E_DEVICE; }
     *elapsed = (g_pit_period[channel] - 1UL) - DK_PIT_CVAL(channel); /* down counter */
     return DK_OK;
@@ -187,18 +212,26 @@ dk_status_t dk_stm_read(uint32_t *count)
     return DK_OK;
 }
 
-/* Bit timing for 40 MHz CAN clock: 16 time quanta per bit, sample point 75 %. */
-static dk_status_t can_timing(uint32_t bitrate, uint32_t *ctrl1)
+static uint32_t can_id_word(uint32_t id, uint8_t ext)
 {
-    uint32_t presdiv;
-    if ((bitrate == 0UL) || ((DK_CLK_CAN_HZ % (bitrate * 16UL)) != 0UL)) { return DK_E_PARAM; }
-    presdiv = (DK_CLK_CAN_HZ / (bitrate * 16UL)) - 1UL;
-    if (presdiv > 255UL) { return DK_E_PARAM; }
-    /* PRESDIV | RJW=3 | PSEG1=3 | PSEG2=3 | PROPSEG=6 => 1+7+4+4 = 16 tq */
-    *ctrl1 = (presdiv << 24) | (3UL << 22) | (3UL << 19) | (3UL << 16) | 6UL;
-    return DK_OK;
+    return (ext != 0U) ? (id & 0x1FFFFFFFUL) : ((id & 0x7FFUL) << 18);
 }
 
+static uint32_t can_id_mask(uint32_t mask, uint8_t ext)
+{
+    return (ext != 0U) ? (mask & 0x1FFFFFFFUL) : ((mask & 0x7FFUL) << 18);
+}
+
+/*
+ * Purpose: Configure a FlexCAN module and leave it in Freeze until its first transfer.
+ * Rationale: RXIMR and RX mailbox filters may only be written in Freeze (RM 45.3.19), so every
+ *            block registers its filter in its init step (dk_can_rx_filter) and the module leaves
+ *            Freeze on the first dk_can_tx/dk_can_rx, after all init steps have run. A second
+ *            block asking for a different bit rate on the same module is refused.
+ * Assumptions: CTRL1.CLKSRC = 0 (40 MHz oscillator) is written while the module is still disabled.
+ * Reference: Req: HW-06-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: MPC5744PRM Rev 6.1, chapter 45 (FlexCAN): MCR, RXIMRn and Freeze mode
+ */
 dk_status_t dk_can_init(uint8_t module, uint32_t bitrate)
 {
     uint32_t b;
@@ -206,9 +239,10 @@ dk_status_t dk_can_init(uint8_t module, uint32_t bitrate)
     uint32_t spin = 0UL;
     uint32_t i;
     if (module >= DK_CAN_MODULES) { return DK_E_PARAM; }
-    if (can_timing(bitrate, &ctrl1) != DK_OK) { return DK_E_PARAM; }
-    if (g_can_on[module] != 0U) { return DK_OK; }
+    if (dk_can_bit_timing(bitrate, &ctrl1) != 0) { return DK_E_PARAM; }
+    if (g_can_on[module] != 0U) { return (g_can_rate[module] == bitrate) ? DK_OK : DK_E_PARAM; }
     b = k_can[module];
+    DK_REG32(b + DK_CAN_CTRL1_OFF) &= ~DK_CAN_CTRL1_CLKSRC;          /* MDIS=1 at reset */
     DK_REG32(b + DK_CAN_MCR_OFF) &= ~DK_CAN_MCR_MDIS;
     DK_REG32(b + DK_CAN_MCR_OFF) |= DK_CAN_MCR_FRZ | DK_CAN_MCR_HALT;
     while (((DK_REG32(b + DK_CAN_MCR_OFF) & DK_CAN_MCR_FRZACK) == 0UL) && (spin < DK_SPIN_MAX)) { spin++; }
@@ -217,6 +251,7 @@ dk_status_t dk_can_init(uint8_t module, uint32_t bitrate)
     for (i = 0UL; i < 32UL; i++) {
         DK_REG32(b + DK_CAN_MB_OFF(i)) = 0UL;
         DK_REG32(b + DK_CAN_MB_OFF(i) + 4UL) = 0UL;
+        DK_REG32(b + DK_CAN_RXIMR_OFF(i)) = 0xFFFFFFFFUL;
     }
     DK_REG32(b + DK_CAN_MCR_OFF) = (DK_REG32(b + DK_CAN_MCR_OFF) & ~DK_CAN_MCR_MAXMB) | DK_CAN_MCR_IRMQ | DK_CAN_MCR_SRXDIS | 31UL;
     if (k_can_pins[module].tx_pad != 0xFFFFU) {                        /* route TX/RX to the pads */
@@ -224,16 +259,65 @@ dk_status_t dk_can_init(uint8_t module, uint32_t bitrate)
         DK_SIUL2_MSCR(k_can_pins[module].rx_pad) = DK_MSCR_IBE;
         DK_SIUL2_IMCR(k_can_pins[module].rx_imcr) = k_can_pins[module].rx_sss;
     }
-    DK_REG32(b + DK_CAN_MCR_OFF) &= ~(DK_CAN_MCR_FRZ | DK_CAN_MCR_HALT);
     g_can_on[module] = 1U;
+    g_can_run[module] = 0U;
+    g_can_rate[module] = bitrate;
     g_can_rx_used[module] = 0U;
     return DK_OK;
 }
 
-static uint32_t can_id_word(uint32_t id, uint8_t ext)
+/* Leave Freeze; FRZACK and NOTRDY clear once the module has synchronized to the bus. */
+static dk_status_t can_start(uint8_t module)
 {
-    return (ext != 0U) ? (id & 0x1FFFFFFFUL) : ((id & 0x7FFUL) << 18);
+    uint32_t b = k_can[module];
+    uint32_t spin = 0UL;
+    if (g_can_run[module] != 0U) { return DK_OK; }
+    DK_REG32(b + DK_CAN_MCR_OFF) &= ~(DK_CAN_MCR_FRZ | DK_CAN_MCR_HALT);
+    while (((DK_REG32(b + DK_CAN_MCR_OFF) & (DK_CAN_MCR_FRZACK | DK_CAN_MCR_NOTRDY)) != 0UL) && (spin < DK_SPIN_MAX)) { spin++; }
+    if (spin >= DK_SPIN_MAX) { return DK_E_TIMEOUT; }
+    g_can_run[module] = 1U;
+    return DK_OK;
 }
+
+/*
+ * Purpose: Register one RX mailbox filter (id, mask, standard or extended) while in Freeze.
+ * Rationale: Blocks with the same (id, mask, ext) share one mailbox; a new filter after the module
+ *            has started returns DK_E_BUSY instead of writing RXIMR outside Freeze.
+ * Reference: Req: HW-06-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ */
+static uint8_t can_slot(uint8_t module, uint32_t id, uint32_t mask, uint8_t ext)
+{
+    uint8_t i;
+    for (i = 0U; i < g_can_rx_used[module]; i++) {
+        if ((g_can_rx_id[module][i] == id) && (g_can_rx_mask[module][i] == mask) && (g_can_rx_ext[module][i] == ext)) { return i; }
+    }
+    return 0xFFU;
+}
+
+dk_status_t dk_can_rx_filter(uint8_t module, uint32_t id, uint32_t mask, uint8_t extended)
+{
+    uint32_t b;
+    uint32_t mb;
+    uint8_t slot;
+    uint32_t idmax = (extended != 0U) ? 0x1FFFFFFFUL : 0x7FFUL;
+    if ((module >= DK_CAN_MODULES) || (id > idmax) || (mask > idmax)) { return DK_E_PARAM; }
+    if (g_can_on[module] == 0U) { return DK_E_DEVICE; }
+    if (can_slot(module, id, mask, extended) != 0xFFU) { return DK_OK; }
+    if (g_can_run[module] != 0U) { return DK_E_BUSY; }                 /* RXIMR only in Freeze */
+    if (g_can_rx_used[module] >= DK_CAN_RX_MBS) { return DK_E_BUSY; }
+    b = k_can[module];
+    slot = g_can_rx_used[module]++;
+    g_can_rx_id[module][slot] = id;
+    g_can_rx_mask[module][slot] = mask;
+    g_can_rx_ext[module][slot] = extended;
+    mb = b + DK_CAN_MB_OFF(DK_CAN_RX_MB0 + slot);
+    /* RXIMR covers the ID bits; with CTRL2.EACEN = 0 (reset) IDE is always compared (RM 45.4.10) */
+    DK_REG32(b + DK_CAN_RXIMR_OFF(DK_CAN_RX_MB0 + slot)) = can_id_mask(mask, extended);
+    DK_REG32(mb + 4UL) = can_id_word(id, extended);
+    DK_REG32(mb) = (0x04UL << 24) | ((extended != 0U) ? DK_CAN_CS_IDE : 0UL);   /* RX EMPTY */
+    return DK_OK;
+}
+
 
 /*
  * Purpose: Claim a free FlexCAN TX mailbox (MB 8..15) for one frame.
@@ -270,6 +354,7 @@ dk_status_t dk_can_tx(uint8_t module, uint32_t id, uint8_t extended, uint8_t dlc
         return DK_E_PARAM;
     }
     if (g_can_on[module] == 0U) { return DK_E_DEVICE; }
+    if (can_start(module) != DK_OK) { return DK_E_TIMEOUT; }
     b = k_can[module];
     if ((DK_REG32(b + DK_CAN_ESR1_OFF) & DK_CAN_ESR1_BOFF) != 0UL) { return DK_E_BUSOFF; }
     mb = can_tx_claim(b);
@@ -283,37 +368,40 @@ dk_status_t dk_can_tx(uint8_t module, uint32_t id, uint8_t extended, uint8_t dlc
     return DK_OK;
 }
 
-/* One RX mailbox per (id, mask) filter, allocated on first use. */
-dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t data[8], uint8_t *dlc, uint8_t *fresh)
+/*
+ * Purpose: Read the newest frame of one RX filter.
+ * Rationale: A filter not registered yet is registered here while the module is still in Freeze
+ *            (first step, PIL and XCP); afterwards it must have been registered at init. The
+ *            mailbox is read only when its CODE is not BUSY, and the TIMER read releases the lock.
+ * Reference: Req: HW-06-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: MPC5744PRM Rev 6.1, chapter 45 (FlexCAN): receive process and RX mailbox codes
+ */
+dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t extended, uint8_t data[8], uint8_t *dlc, uint8_t *fresh)
 {
     uint32_t b;
     uint32_t mb;
     uint32_t cs;
-    uint8_t i;
-    uint8_t slot = 0xFFU;
+    uint32_t spin = 0UL;
+    uint8_t slot;
+    dk_status_t s;
     if ((module >= DK_CAN_MODULES) || (data == 0) || (dlc == 0) || (fresh == 0)) { return DK_E_PARAM; }
     if (g_can_on[module] == 0U) { return DK_E_DEVICE; }
-    b = k_can[module];
     *fresh = 0U;
-    for (i = 0U; i < g_can_rx_used[module]; i++) {
-        if ((g_can_rx_id[module][i] == id) && (g_can_rx_mask[module][i] == mask)) { slot = i; }
-    }
+    slot = can_slot(module, id, mask, extended);
     if (slot == 0xFFU) {
-        if (g_can_rx_used[module] >= DK_CAN_RX_MBS) { return DK_E_BUSY; }
-        slot = g_can_rx_used[module]++;
-        g_can_rx_id[module][slot] = id;
-        g_can_rx_mask[module][slot] = mask;
-        mb = b + DK_CAN_MB_OFF(DK_CAN_RX_MB0 + slot);
-        DK_REG32(b + DK_CAN_RXIMR_OFF(DK_CAN_RX_MB0 + slot)) = (mask & 0x7FFUL) << 18;
-        DK_REG32(mb + 4UL) = can_id_word(id, 0U);
-        DK_REG32(mb) = 0x04UL << 24;                                   /* RX EMPTY */
-        return DK_OK;
+        s = dk_can_rx_filter(module, id, mask, extended);
+        if (s != DK_OK) { return s; }
+        slot = can_slot(module, id, mask, extended);
     }
+    if (can_start(module) != DK_OK) { return DK_E_TIMEOUT; }
+    b = k_can[module];
     mb = b + DK_CAN_MB_OFF(DK_CAN_RX_MB0 + slot);
     if ((DK_REG32(b + DK_CAN_IFLAG1_OFF) & (1UL << (DK_CAN_RX_MB0 + slot))) == 0UL) {
         return ((DK_REG32(b + DK_CAN_ESR1_OFF) & DK_CAN_ESR1_BOFF) != 0UL) ? DK_E_BUSOFF : DK_OK;
     }
     cs = DK_REG32(mb);
+    while (((cs & DK_CAN_CS_BUSY) != 0UL) && (spin < DK_SPIN_MAX)) { cs = DK_REG32(mb); spin++; }  /* being filled */
+    if (spin >= DK_SPIN_MAX) { return DK_E_TIMEOUT; }
     *dlc = (uint8_t)((cs >> 16) & 0xFUL);
     if (*dlc > 8U) { *dlc = 8U; }
     {
@@ -328,14 +416,24 @@ dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t data[8
     return (((cs >> 24) & 0xFUL) == 0x6UL) ? DK_E_OVERFLOW : DK_OK;
 }
 
+/*
+ * Purpose: LINFlexD_1 as an 8N1 UART to the PC (OpenSDA).
+ * Rationale: LINFlexD_0 drives the LIN transceiver and is LIN only; the vendor examples use
+ *            LINFlexD_1 on PD9/PD12 for the PC link. One baud rate per instance: a second block
+ *            asking for another rate is refused instead of silently retiming the first.
+ * Assumptions: Baud clock HALFSYS_CLK = 80 MHz (RM Figure 2-8 with the 160 MHz system clock);
+ *              UARTCR/UARTSR bits as MPC5744P.h LINFlexD_UARTCR/UARTSR.
+ * Reference: Req: HW-07-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: MPC5744PRM Rev 6.1, chapter 48 (LINFlexD), UART mode
+ */
 dk_status_t dk_uart_init(uint8_t instance, uint32_t baud)
 {
-    if ((instance < DK_UART_INSTANCES) && (g_lin_on[instance] != 0U)) { return DK_E_BUSY; }
     uint32_t b;
     uint32_t div16;
     uint32_t spin = 0UL;
-    if ((instance >= DK_UART_INSTANCES) || (baud < 1200U) || (baud > 2000000U)) { return DK_E_PARAM; }
-    if (g_uart_on[instance] != 0U) { return DK_OK; }
+    if ((instance != DK_UART_INSTANCE) || (baud < 1200U) || (baud > 2000000U)) { return DK_E_PARAM; }
+    if (g_uart_on[instance] != 0U) { return (g_lin_baud[instance] == baud) ? DK_OK : DK_E_PARAM; }
+    lin_route(instance);
     b = k_lin[instance];
     DK_REG32(b + DK_LIN_LINCR1_OFF) = 0x00000001UL;                  /* INIT */
     while ((((DK_REG32(b + DK_LIN_LINSR_OFF) >> 12) & 0xFUL) != 1UL) && (spin < DK_SPIN_MAX)) { spin++; }
@@ -347,6 +445,7 @@ dk_status_t dk_uart_init(uint8_t instance, uint32_t baud)
     DK_REG32(b + DK_LIN_LINFBRR_OFF) = div16 % 16UL;
     DK_REG32(b + DK_LIN_LINCR1_OFF) = 0UL;                            /* leave INIT */
     g_uart_on[instance] = 1U;
+    g_lin_baud[instance] = baud;
     return DK_OK;
 }
 
@@ -786,7 +885,7 @@ dk_status_t dk_etimer_capture_read(uint8_t module, uint8_t channel, uint32_t *pe
 
 /*
  * Purpose: Read the FlexCAN error counters and fault confinement state.
- * Assumptions: ECR and ESR1 FLTCONF layout UNVERIFIED.
+ * Assumptions: ECR TXERRCNT 7..0, RXERRCNT 15..8; ESR1 FLTCONF 5..4, bus off = 1x (MPC5744P.h).
  * Reference: Req: HW-06, plans/20261222_125834_path-a-sfunction-tlc-target.md
  */
 dk_status_t dk_can_status(uint8_t module, uint8_t *tec, uint8_t *rec, uint8_t *bus_off)
@@ -804,22 +903,35 @@ dk_status_t dk_can_status(uint8_t module, uint8_t *tec, uint8_t *rec, uint8_t *b
 /*
  * Purpose: LINFlexD in LIN master mode: one header plus 8-byte response per call, enhanced checksum,
  *          polled with bounded waits.
- * Assumptions: Offsets and bits of the LIN-mode registers UNVERIFIED; LIN clock DK_CLK_LIN_HZ.
+ * Rationale: LINFlexD_0 is the LIN transceiver's instance and LIN only. The break is 13 bits
+ *            (LINCR1.MBL = 3; the LIN 2.x minimum, the reset value gives 10). The divider is written
+ *            only once LINSR reports INIT state. After a subscribe the receive buffer is released
+ *            (LINSR.RMB), else every later frame reports an error; a frame that times out is
+ *            aborted (LINCR2.ABRQ) so the next header can start.
+ * Assumptions: Baud clock HALFSYS_CLK = 80 MHz; bit layout from MPC5744P.h (checked offsets in
+ *              tests/test_regs_map.c).
  * Reference: Req: HW-07, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-07-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: MPC5744PRM Rev 6.1, chapter 48 (LINFlexD), LIN master mode
  */
 dk_status_t dk_lin_init(uint8_t instance, uint32_t baud)
 {
     uint32_t b;
     uint32_t div;
-    if ((instance >= DK_UART_INSTANCES) || (baud < 1000UL) || (baud > 20000UL)) { return DK_E_PARAM; }
-    if (g_uart_on[instance] != 0U) { return DK_E_BUSY; }
+    uint32_t spin = 0UL;
+    if ((instance != DK_LIN_INSTANCE) || (baud < 1000UL) || (baud > 20000UL)) { return DK_E_PARAM; }
+    if (g_lin_on[instance] != 0U) { return (g_lin_baud[instance] == baud) ? DK_OK : DK_E_PARAM; }
+    lin_route(instance);
     b = k_lin[instance];
     div = (DK_CLK_LIN_HZ * 4UL) / baud;                     /* 16x oversampling, 4-bit fraction */
-    DK_REG32(b + DK_LIN_LINCR1_OFF) = DK_LIN_LINCR1_INIT | DK_LIN_LINCR1_MME;
+    DK_REG32(b + DK_LIN_LINCR1_OFF) = DK_LIN_LINCR1_INIT | DK_LIN_LINCR1_MME | DK_LIN_LINCR1_MBL13;
+    while (((DK_REG32(b + DK_LIN_LINSR_OFF) & DK_LIN_LINSR_LINS) != DK_LIN_LINS_INIT) && (spin < DK_SPIN_MAX)) { spin++; }
+    if (spin >= DK_SPIN_MAX) { return DK_E_TIMEOUT; }
     DK_REG32(b + DK_LIN_LINIBRR_OFF) = div >> 6;
     DK_REG32(b + DK_LIN_LINFBRR_OFF) = (div >> 2) & 0xFUL;
-    DK_REG32(b + DK_LIN_LINCR1_OFF) = DK_LIN_LINCR1_MME;    /* leave init mode */
+    DK_REG32(b + DK_LIN_LINCR1_OFF) = DK_LIN_LINCR1_MME | DK_LIN_LINCR1_MBL13;   /* leave INIT */
     g_lin_on[instance] = 1U;
+    g_lin_baud[instance] = baud;
     return DK_OK;
 }
 
@@ -831,10 +943,10 @@ dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, co
     uint32_t done;
     uint32_t spin = 0UL;
     uint8_t i;
-    if ((instance >= DK_UART_INSTANCES) || (frame_id > 63U) || (data == 0) || (resp == 0)) { return DK_E_PARAM; }
+    if ((instance != DK_LIN_INSTANCE) || (frame_id > 63U) || (data == 0) || (resp == 0)) { return DK_E_PARAM; }
     if (g_lin_on[instance] == 0U) { return DK_E_DEVICE; }
     b = k_lin[instance];
-    DK_REG32(b + DK_LIN_LINSR_OFF) = DK_LIN_LINSR_DTF | DK_LIN_LINSR_DRF;
+    DK_REG32(b + DK_LIN_LINSR_OFF) = DK_LIN_LINSR_DTF | DK_LIN_LINSR_DRF | DK_LIN_LINSR_RMB;
     DK_REG32(b + DK_LIN_BIDR_OFF) = DK_LIN_BIDR_DFL8 | ((publish != 0U) ? DK_LIN_BIDR_DIR : 0UL) | (uint32_t)frame_id;
     if (publish != 0U) {
         lo = 0UL; hi = 0UL;
@@ -848,8 +960,12 @@ dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, co
     DK_REG32(b + DK_LIN_LINCR2_OFF) |= DK_LIN_LINCR2_HTRQ;
     done = (publish != 0U) ? DK_LIN_LINSR_DTF : DK_LIN_LINSR_DRF;
     while (((DK_REG32(b + DK_LIN_LINSR_OFF) & done) == 0UL) && (spin < DK_SPIN_MAX)) { spin++; }
-    if (spin >= DK_SPIN_MAX) { return DK_E_TIMEOUT; }
+    if (spin >= DK_SPIN_MAX) {
+        DK_REG32(b + DK_LIN_LINCR2_OFF) |= DK_LIN_LINCR2_ABRQ;      /* no slave answered: abort */
+        return DK_E_TIMEOUT;
+    }
     if (DK_REG32(b + DK_LIN_LINESR_OFF) != 0UL) {
+        DK_REG32(b + DK_LIN_LINSR_OFF) = DK_LIN_LINSR_DRF | DK_LIN_LINSR_RMB;
         DK_REG32(b + DK_LIN_LINESR_OFF) = 0xFFFFFFFFUL;
         return DK_E_DEVICE;                                 /* checksum, framing or bit error */
     }
@@ -860,6 +976,7 @@ dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, co
             resp[i] = (uint8_t)(lo >> (8U * i));
             resp[i + 4U] = (uint8_t)(hi >> (8U * i));
         }
+        DK_REG32(b + DK_LIN_LINSR_OFF) = DK_LIN_LINSR_DRF | DK_LIN_LINSR_RMB;   /* release buffer */
     }
     return DK_OK;
 }
@@ -867,23 +984,51 @@ dk_status_t dk_lin_frame(uint8_t instance, uint8_t frame_id, uint8_t publish, co
 /*
  * Purpose: DSPI master transfer of up to 8 bytes, one PUSHR/POPR pair per byte, chip select held
  *          between bytes (CONT) and released after the last.
- * Assumptions: Baud prescaler from DK_CLK_SPI_HZ / (2 * BR scaler); offsets UNVERIFIED.
+ * Rationale: SCK = PBRIDGEx_CLK (40 MHz) / (PBR 2 * BR scaler), rounded down to the next rate at or
+ *            below the request, so the block's 10 MHz upper limit is reachable. The driver routes
+ *            SCK, SOUT, SIN and each chip select it is asked for (default pads from the RM pin table,
+ *            k_spi_pins); DSPI_2/3 have only CS0..CS3. The FIFOs are cleared while halted.
+ * Assumptions: CTAR0: FMSZ = 7 (8-bit), CPOL = CPHA = 0, minimum delays (MPC5744P.h SPI_CTAR).
  * Reference: Req: HW-08, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-01-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: MPC5744PRM Rev 6.1, chapter 49 (DSPI) and Table 2-27 (clocks)
  */
 static const uint32_t k_spi[DK_SPI_MODULES] = { DK_SPI_BASE0, DK_SPI_BASE1, DK_SPI_BASE2, DK_SPI_BASE3 };
 static uint32_t g_spi_baud[DK_SPI_MODULES];
+static uint8_t g_spi_cs_routed[DK_SPI_MODULES];
+
+static void spi_route_out(dk_in_route_t r)
+{
+    DK_SIUL2_MSCR(r.pad) = DK_MSCR_SRC_FULL | DK_MSCR_OBE | r.sss;
+}
 static const uint16_t k_spi_br[16] = { 2U, 4U, 6U, 8U, 16U, 32U, 64U, 128U, 256U, 512U, 1024U, 2048U, 4096U, 8192U, 16384U, 32768U };
 
 dk_status_t dk_spi_init(uint8_t module, uint8_t cs, uint32_t baud)
 {
     uint32_t br = 0UL;
-    if ((module >= DK_SPI_MODULES) || (cs >= DK_SPI_CS) || (baud < 1000UL) || (baud > 10000000UL)) { return DK_E_PARAM; }
-    if (g_spi_baud[module] != 0UL) { return (g_spi_baud[module] == baud) ? DK_OK : DK_E_BUSY; }
-    while ((br < 15UL) && ((DK_CLK_SPI_HZ / (2UL * (uint32_t)k_spi_br[br])) > baud)) { br++; }
-    DK_REG32(k_spi[module] + DK_SPI_MCR_OFF) = DK_SPI_MCR_MSTR | DK_SPI_MCR_PCSIS | DK_SPI_MCR_HALT;
-    DK_REG32(k_spi[module] + DK_SPI_CTAR0_OFF) = DK_SPI_CTAR_FMSZ8 | br;
-    DK_REG32(k_spi[module] + DK_SPI_MCR_OFF) = DK_SPI_MCR_MSTR | DK_SPI_MCR_PCSIS;
-    g_spi_baud[module] = baud;
+    const dk_spi_pins_t *p;
+    if ((module >= DK_SPI_MODULES) || (baud < 1000UL) || (baud > 10000000UL)) { return DK_E_PARAM; }
+    p = &k_spi_pins[module];
+    if (cs >= p->ncs) { return DK_E_PARAM; }                           /* DSPI_2/3: CS0..CS3 only */
+    if (g_spi_baud[module] != 0UL) {
+        if (g_spi_baud[module] != baud) { return DK_E_BUSY; }
+    } else {
+        while ((br < 15UL) && ((DK_CLK_SPI_HZ / (2UL * (uint32_t)k_spi_br[br])) > baud)) { br++; }
+        spi_route_out(p->sck);
+        spi_route_out(p->sout);
+        DK_SIUL2_MSCR(p->sin.pad) = DK_MSCR_IBE;
+        DK_SIUL2_IMCR(p->sin_imcr) = p->sin.sss;
+        DK_REG32(k_spi[module] + DK_SPI_MCR_OFF) = DK_SPI_MCR_MSTR | DK_SPI_MCR_PCSIS | DK_SPI_MCR_HALT;
+        DK_REG32(k_spi[module] + DK_SPI_CTAR0_OFF) = DK_SPI_CTAR_FMSZ8 | br;
+        DK_REG32(k_spi[module] + DK_SPI_MCR_OFF) = DK_SPI_MCR_MSTR | DK_SPI_MCR_PCSIS | DK_SPI_MCR_HALT |
+                                                   DK_SPI_MCR_CLR_TXF | DK_SPI_MCR_CLR_RXF;
+        DK_REG32(k_spi[module] + DK_SPI_MCR_OFF) = DK_SPI_MCR_MSTR | DK_SPI_MCR_PCSIS;
+        g_spi_baud[module] = baud;
+    }
+    if ((g_spi_cs_routed[module] & (1U << cs)) == 0U) {
+        spi_route_out(p->cs[cs]);
+        g_spi_cs_routed[module] |= (uint8_t)(1U << cs);
+    }
     return DK_OK;
 }
 
@@ -892,8 +1037,8 @@ dk_status_t dk_spi_xfer(uint8_t module, uint8_t cs, const uint8_t tx[8], uint8_t
     uint32_t b;
     uint32_t spin;
     uint8_t i;
-    if ((module >= DK_SPI_MODULES) || (cs >= DK_SPI_CS) || (tx == 0) || (rx == 0) || (len > 8U)) { return DK_E_PARAM; }
-    if (g_spi_baud[module] == 0UL) { return DK_E_DEVICE; }
+    if ((module >= DK_SPI_MODULES) || (cs >= k_spi_pins[module].ncs) || (tx == 0) || (rx == 0) || (len > 8U)) { return DK_E_PARAM; }
+    if ((g_spi_baud[module] == 0UL) || ((g_spi_cs_routed[module] & (1U << cs)) == 0U)) { return DK_E_DEVICE; }
     b = k_spi[module];
     for (i = 0U; i < 8U; i++) { rx[i] = 0U; }
     for (i = 0U; i < len; i++) {
@@ -909,19 +1054,38 @@ dk_status_t dk_spi_xfer(uint8_t module, uint8_t cs, const uint8_t tx[8], uint8_t
 }
 
 /*
- * Purpose: SENT fast-channel receive through the SRX module, polled.
- * Assumptions: Clock tick and pad routing preconfigured; the SRX map is UNVERIFIED and the module
- *              may not exist on this device, in which case the block must be dropped.
- * Reference: Req: HW-09, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Purpose: SENT (SAE J2716) fast-message receive on SRX_0 channel 0 or 1, polled.
+ * Rationale: Channel n is set up before it is enabled, as the RM requires: input pad routed
+ *            (IMCR 205+n), 6 data nibbles (DATA_CTRL1), receive tick prescaler = 3 us * SENT_CLK
+ *            with clock compensation on, so a sensor clock within the J2716 +/-25 % still decodes.
+ *            Fast clear: reading DATA, CRC and TS releases the message. Errors are taken from
+ *            CH_STATUS and cleared (w1c); F_RDY is only set for error-free messages.
+ * Assumptions: SENT_CLK = 80 MHz (AC1_DC1, dk_rt_board.c). Default pads PD5 (ch0, IMCR205 SSS1) and
+ *              PA9 (ch1, IMCR206 SSS3), the lowest-MSCR 144 LQFP pads in blocks/pins.json, until the
+ *              SENT configuration block selects pad and tick (HW-01-6). Recommended CRC (reset).
+ * Reference: Req: HW-09-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: MPC5744PRM Rev 6.1, chapter 51 (SRX): GBL_CTRL, DATA_CTRL1, CHn_CLK_CTRL, FMSG_RDY
  */
+#define DK_SENT_TICK_NS 3000UL
+static const dk_in_route_t k_sent_pad[DK_SENT_CHANNELS] = { { 53U, 1U }, { 9U, 3U } };
 static uint8_t g_sent_on[DK_SENT_CHANNELS];
 static uint8_t g_sent_nib[DK_SENT_CHANNELS][6];
 
 dk_status_t dk_sent_init(uint8_t channel)
 {
+    uint32_t bit;
     if (channel >= DK_SENT_CHANNELS) { return DK_E_PARAM; }
-    DK_SRX_CHNL_EN |= (1UL << channel);
-    DK_SRX_GBL_CTRL |= 1UL;
+    if (g_sent_on[channel] != 0U) { return DK_OK; }
+    bit = 1UL << channel;
+    DK_SRX_CHNL_EN &= ~bit;                                          /* PRSC writable only while off */
+    DK_SIUL2_MSCR(k_sent_pad[channel].pad) = DK_MSCR_IBE;
+    DK_SIUL2_IMCR(205U + channel) = k_sent_pad[channel].sss;
+    DK_SRX_GBL_CTRL = DK_SRX_TSPRSC_1US | DK_SRX_GBL_FAST_CLR | DK_SRX_GBL_DBG_FRZ | DK_SRX_GBL_SENT_EN;
+    DK_SRX_DATA_CTRL1 = (DK_SRX_DATA_CTRL1 & ~(0x7UL << (28U - (4U * channel)))) | (6UL << (28U - (4U * channel)));
+    DK_SRX_CLK_CTRL(channel) = (DK_CLK_SENT_HZ / 1000000UL) * DK_SENT_TICK_NS / 1000UL;   /* PRSC = 240 */
+    DK_SRX_CLK_CTRL(channel) |= DK_SRX_COMP_EN;                       /* after PRSC (RM) */
+    DK_SRX_STATUS(channel) = 0xFFFFFFFFUL;
+    DK_SRX_CHNL_EN |= bit;
     g_sent_on[channel] = 1U;
     return DK_OK;
 }
@@ -929,20 +1093,23 @@ dk_status_t dk_sent_init(uint8_t channel)
 dk_status_t dk_sent_read(uint8_t channel, uint8_t nibbles[6], uint8_t *fresh)
 {
     uint32_t data;
+    uint32_t st;
     uint8_t i;
     dk_status_t s = DK_OK;
     if ((channel >= DK_SENT_CHANNELS) || (nibbles == 0) || (fresh == 0)) { return DK_E_PARAM; }
     if (g_sent_on[channel] == 0U) { return DK_E_DEVICE; }
     *fresh = 0U;
-    if ((DK_SRX_FDMI & (1UL << channel)) != 0UL) {
-        uint32_t cs = DK_SRX_CS(channel);
-        data = DK_SRX_DATA(channel);                        /* reading DATA clears the ready flag */
-        if ((cs & DK_SRX_CS_CRC_ERR) != 0UL) {
-            s = DK_E_DEVICE;
-        } else {
-            for (i = 0U; i < 6U; i++) { g_sent_nib[channel][i] = (uint8_t)((data >> (20U - (4U * i))) & 0xFUL); }
-            *fresh = 1U;
-        }
+    st = DK_SRX_STATUS(channel) & DK_SRX_ST_FMSG_ERR;
+    if (st != 0UL) {
+        DK_SRX_STATUS(channel) = st;                                /* w1c */
+        s = DK_E_DEVICE;                                            /* CRC, nibble, pulse or overflow */
+    }
+    if ((DK_SRX_FMSG_RDY & (1UL << channel)) != 0UL) {
+        data = DK_SRX_DATA(channel);
+        (void)DK_SRX_CRC(channel);
+        (void)DK_SRX_TS(channel);                                   /* third read releases (FAST_CLR) */
+        for (i = 0U; i < 6U; i++) { g_sent_nib[channel][i] = (uint8_t)((data >> (20U - (4U * i))) & 0xFUL); }
+        *fresh = 1U;
     }
     for (i = 0U; i < 6U; i++) { nibbles[i] = g_sent_nib[channel][i]; }
     return s;

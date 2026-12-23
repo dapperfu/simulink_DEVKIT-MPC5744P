@@ -42,6 +42,7 @@ static void dk_rt_aux_clocks(void)
     MC_CGM.AC0_SC.R  = 0x02000000UL;    /* SELCTL = PLL0 PHI (160 MHz) */
     MC_CGM.AC0_DC0.R = 0x80000000UL;    /* MOTC_CLK: DE, /1 = 160 MHz */
     MC_CGM.AC0_DC2.R = 0x80010000UL;    /* ADC_CLK:  DE, /2 = 80 MHz */
+    MC_CGM.AC1_DC1.R = 0x80010000UL;    /* SENT_CLK: DE, PLL0 PHI /2 = 80 MHz (HW-09-1, RM 2.16.9) */
 }
 
 void dk_rt_board_init(void)

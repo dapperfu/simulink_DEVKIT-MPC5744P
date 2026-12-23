@@ -99,7 +99,7 @@
 #define DK_ETM_CTRL1_CAPTURE 0x3800U /* CNTMODE 001, PRISRC 11000 (IP bus /1); add prescale<<8, SECSRC */
 #define DK_ETM_CCCTRL_CPT1 0x0021U   /* CPT1MODE = 10 (rising edges, bits 5:4), ARM (bit 0); RM 39.3.15 */
 #define DK_ETM_STS_ICF1    0x0040U
-/* DSPI_0..3 (bases, offsets and bits UNVERIFIED against the reference manual) */
+/* DSPI_0..3 (MPC5744PRM Rev 6.1 chapter 49; offsets checked by tests/test_regs_map.c) */
 #define DK_SPI_BASE0       0xFFE70000UL
 #define DK_SPI_BASE1       0xFFE74000UL
 #define DK_SPI_BASE2       0xFBE70000UL
@@ -112,18 +112,31 @@
 #define DK_SPI_MCR_MSTR    0x80000000UL
 #define DK_SPI_MCR_PCSIS   0x00FF0000UL   /* all chip selects idle high */
 #define DK_SPI_MCR_HALT    0x00000001UL
+#define DK_SPI_MCR_CLR_TXF 0x00000800UL
+#define DK_SPI_MCR_CLR_RXF 0x00000400UL
 #define DK_SPI_SR_TCF      0x80000000UL
 #define DK_SPI_SR_RFDF     0x00020000UL
 #define DK_SPI_CTAR_FMSZ8  0x38000000UL
-#define DK_CLK_SPI_HZ      80000000UL
-/* SRX (SENT receiver): presence on this device, base, offsets and bits all UNVERIFIED */
+#define DK_CLK_SPI_HZ      40000000UL   /* PBRIDGEx_CLK = 160 MHz / 4 (mode_entry.c); DSPI has no own clock */
+/* SRX_0 SENT receiver (MPC5744PRM Rev 6.1 chapter 51; offsets checked by tests/test_regs_map.c) */
 #define DK_SRX_BASE        0xFFE5C000UL
 #define DK_SRX_GBL_CTRL    DK_REG32(DK_SRX_BASE + 0x00UL)
 #define DK_SRX_CHNL_EN     DK_REG32(DK_SRX_BASE + 0x04UL)
-#define DK_SRX_FDMI        DK_REG32(DK_SRX_BASE + 0x0CUL)   /* fast message ready flags */
+#define DK_SRX_FMSG_RDY    DK_REG32(DK_SRX_BASE + 0x0CUL)   /* F_RDY bit n = channel n */
+#define DK_SRX_DATA_CTRL1  DK_REG32(DK_SRX_BASE + 0x18UL)
+#define DK_SRX_CLK_CTRL(n) DK_REG32(DK_SRX_BASE + 0x60UL + (0x10UL * (uint32_t)(n)))
+#define DK_SRX_STATUS(n)   DK_REG32(DK_SRX_BASE + 0x64UL + (0x10UL * (uint32_t)(n)))
 #define DK_SRX_DATA(n)     DK_REG32(DK_SRX_BASE + 0x160UL + (0x18UL * (uint32_t)(n)))
-#define DK_SRX_CS(n)       DK_REG32(DK_SRX_BASE + 0x164UL + (0x18UL * (uint32_t)(n)))
-#define DK_SRX_CS_CRC_ERR  0x00008000UL
+#define DK_SRX_CRC(n)      DK_REG32(DK_SRX_BASE + 0x164UL + (0x18UL * (uint32_t)(n)))
+#define DK_SRX_TS(n)       DK_REG32(DK_SRX_BASE + 0x168UL + (0x18UL * (uint32_t)(n)))
+#define DK_SRX_GBL_SENT_EN 0x00000001UL
+#define DK_SRX_GBL_DBG_FRZ 0x00000004UL
+#define DK_SRX_GBL_FAST_CLR 0x00000010UL
+#define DK_SRX_TSPRSC_1US  (79UL << 24)      /* 80 MHz / (79 + 1) = 1 MHz time stamp */
+#define DK_SRX_COMP_EN     0x00008000UL
+/* CH_STATUS fast-message errors: FMSG_OFLW, PP_DIAG, CAL_LEN, CAL_DIAG, NIB_VAL, FMSG_CRC, NUM_EDGES */
+#define DK_SRX_ST_FMSG_ERR 0x017B0000UL
+#define DK_CLK_SENT_HZ     80000000UL
 /* eDMA (MPC5744PRM Rev 6.1, chapter 22; layout checked by tests/test_regs_map.c) */
 #define DK_EDMA_BASE       0xFC0A0000UL
 #define DK_EDMA_ERR        DK_REG32(DK_EDMA_BASE + 0x2CUL)
@@ -148,6 +161,7 @@
 /* PIT */
 #define DK_PIT_BASE        0xFFF84000UL
 #define DK_PIT_MCR         DK_REG32(DK_PIT_BASE + 0x000UL)
+#define DK_PIT_MCR_MDIS    0x00000002UL   /* module disable; FRZ is 0x1 */
 #define DK_PIT_LDVAL(c)    DK_REG32(DK_PIT_BASE + 0x100UL + (0x10UL * (uint32_t)(c)))
 #define DK_PIT_CVAL(c)     DK_REG32(DK_PIT_BASE + 0x104UL + (0x10UL * (uint32_t)(c)))
 #define DK_PIT_TCTRL(c)    DK_REG32(DK_PIT_BASE + 0x108UL + (0x10UL * (uint32_t)(c)))
@@ -193,9 +207,9 @@
 #define DK_CAN_BASE2       0xFFEC8000UL
 #define DK_CAN_MCR_OFF     0x000UL
 #define DK_CAN_CTRL1_OFF   0x004UL
-#define DK_CAN_ECR_OFF     0x01CUL   /* TXERRCNT 7..0, RXERRCNT 15..8; UNVERIFIED */
+#define DK_CAN_ECR_OFF     0x01CUL   /* TXERRCNT 7..0, RXERRCNT 15..8 */
 #define DK_CAN_ESR1_OFF    0x020UL
-#define DK_CAN_ESR1_FLTCONF_BUSOFF 0x00000020UL   /* FLTCONF = 1x; UNVERIFIED */
+#define DK_CAN_ESR1_FLTCONF_BUSOFF 0x00000020UL   /* FLTCONF = 1x */
 #define DK_CAN_IFLAG1_OFF  0x030UL
 #define DK_CAN_RXIMR_OFF(n) (0x880UL + (4UL * (uint32_t)(n)))
 #define DK_CAN_MB_OFF(n)   (0x080UL + (16UL * (uint32_t)(n)))
@@ -203,6 +217,10 @@
 #define DK_CAN_MCR_FRZ     0x40000000UL
 #define DK_CAN_MCR_HALT    0x10000000UL
 #define DK_CAN_MCR_FRZACK  0x01000000UL
+#define DK_CAN_MCR_NOTRDY  0x08000000UL
+#define DK_CAN_CTRL1_CLKSRC 0x00002000UL   /* 0 = oscillator */
+#define DK_CAN_CS_IDE      0x00200000UL
+#define DK_CAN_CS_BUSY     0x01000000UL   /* CODE bit 0: mailbox being updated */
 #define DK_CAN_MCR_SRXDIS  0x00020000UL
 #define DK_CAN_MCR_IRMQ    0x00010000UL
 #define DK_CAN_MCR_MAXMB   0x0000007FUL
@@ -218,12 +236,17 @@
 #define DK_LIN_LINIBRR_OFF 0x28UL
 #define DK_LIN_LINFBRR_OFF 0x24UL
 #define DK_LIN_BDRL_OFF    0x38UL
-#define DK_LIN_LINCR2_OFF  0x30UL        /* LIN mode registers: UNVERIFIED */
+#define DK_LIN_LINCR2_OFF  0x30UL        /* LIN-mode bits as MPC5744P.h LINFlexD_LINCR1/LINCR2/LINSR/BIDR */
 #define DK_LIN_BIDR_OFF    0x34UL
 #define DK_LIN_LINESR_OFF  0x0CUL
 #define DK_LIN_LINCR1_INIT 0x00000001UL
 #define DK_LIN_LINCR1_MME  0x00000010UL
 #define DK_LIN_LINCR2_HTRQ 0x00000100UL
+#define DK_LIN_LINCR2_ABRQ 0x00000200UL
+#define DK_LIN_LINCR1_MBL13 0x00000300UL  /* master break 13 bits */
+#define DK_LIN_LINSR_RMB   0x00000200UL
+#define DK_LIN_LINSR_LINS  0x0000F000UL
+#define DK_LIN_LINS_INIT   0x00001000UL
 #define DK_LIN_LINSR_HRF   0x00000001UL
 #define DK_LIN_LINSR_DTF   0x00000002UL
 #define DK_LIN_LINSR_DRF   0x00000004UL
@@ -237,7 +260,6 @@
 
 /* Clock assumed by the reference configuration: peripheral clocks below (OI-04). */
 #define DK_CLK_PERIPH_HZ   50000000UL
-#define DK_CLK_CAN_HZ      40000000UL
 #define DK_CLK_LIN_HZ      80000000UL
 
 #endif /* DK_MPC5744P_REGS_H */

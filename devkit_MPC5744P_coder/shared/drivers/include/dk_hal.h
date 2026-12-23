@@ -32,9 +32,12 @@ typedef enum { DK_PULL_NONE = 0, DK_PULL_UP = 1, DK_PULL_DOWN = 2 } dk_pull_t;
 #define DK_ADC_MODULES 4U
 #define DK_ADC_CHANNELS 16U
 #define DK_PIT_CHANNELS 4U
+#define DK_PIT_CH_TICK  0U   /* PIT_0 channel 0 is the base-rate tick (HW-05-1): not for blocks */
 #define DK_STM_CHANNELS 4U
 #define DK_CAN_MODULES 3U
 #define DK_UART_INSTANCES 2U
+#define DK_LIN_INSTANCE  0U   /* LINFlexD_0: LIN transceiver, LIN only (HW-07-1) */
+#define DK_UART_INSTANCE 1U   /* LINFlexD_1: OpenSDA serial link to the PC, UART only */
 #define DK_UART_BUF 64U
 #define DK_EIRQ_MAX 31U
 #define DK_PWM_MODULES 2U
@@ -68,7 +71,10 @@ dk_status_t dk_stm_read(uint32_t *count);
 /* FlexCAN (HW-06) */
 dk_status_t dk_can_init(uint8_t module, uint32_t bitrate);
 dk_status_t dk_can_tx(uint8_t module, uint32_t id, uint8_t extended, uint8_t dlc, const uint8_t data[8]);
-dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t data[8], uint8_t *dlc, uint8_t *fresh);
+/* Filters are registered at init (module in Freeze); the module starts on the first tx/rx. A new
+ * filter after start returns DK_E_BUSY; a second bit rate on one module returns DK_E_PARAM. */
+dk_status_t dk_can_rx_filter(uint8_t module, uint32_t id, uint32_t mask, uint8_t extended);
+dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t extended, uint8_t data[8], uint8_t *dlc, uint8_t *fresh);
 
 /* LINFlexD UART (HW-07) */
 dk_status_t dk_uart_init(uint8_t instance, uint32_t baud);

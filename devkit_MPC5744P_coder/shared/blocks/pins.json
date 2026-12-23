@@ -1482,6 +1482,32 @@
      "sss": 4,
      "signal": "CS0",
      "module": "DSPI3"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 52,
+     "sss": 1,
+     "signal": "CS0",
+     "module": "DSPI3"
+    },
+    {
+     "imcr": 63,
+     "sss": 4,
+     "signal": "ETC4",
+     "module": "eTimer_0"
+    }
+   ]
+  },
+  {
+   "name": "PC12",
+   "mscr": 44,
+   "lqfp144": 82,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[44]",
+     "module": "SIUL2-"
     },
     {
      "sss": 1,
@@ -1505,18 +1531,6 @@
     }
    ],
    "in": [
-    {
-     "imcr": 52,
-     "sss": 1,
-     "signal": "CS0",
-     "module": "DSPI3"
-    },
-    {
-     "imcr": 63,
-     "sss": 4,
-     "signal": "ETC4",
-     "module": "eTimer_0"
-    },
     {
      "imcr": 213,
      "sss": 4,
@@ -3193,6 +3207,26 @@
      "sss": 1,
      "signal": "A3",
      "module": "FlexPWM_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 97,
+     "sss": 4,
+     "signal": "A3",
+     "module": "FlexPWM_0"
+    }
+   ]
+  },
+  {
+   "name": "PG7",
+   "mscr": 103,
+   "lqfp144": 83,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[103]",
+     "module": "SIUL2-"
     },
     {
      "sss": 1,
@@ -3211,12 +3245,6 @@
     }
    ],
    "in": [
-    {
-     "imcr": 97,
-     "sss": 4,
-     "signal": "A3",
-     "module": "FlexPWM_0"
-    },
     {
      "imcr": 98,
      "sss": 4,
@@ -3953,6 +3981,32 @@
      "sss": 2,
      "signal": "NEX_RDY_",
      "module": "NPC_WRAP"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 74,
+     "sss": 3,
+     "signal": "ETC3",
+     "module": "eTimer_2"
+    },
+    {
+     "imcr": 103,
+     "sss": 1,
+     "signal": "FAULT3",
+     "module": "FlexPWM_1"
+    }
+   ]
+  },
+  {
+   "name": "PI5",
+   "mscr": 133,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[133]",
+     "module": "SIUL2-"
     },
     {
      "sss": 1,
@@ -3968,6 +4022,19 @@
      "sss": 3,
      "signal": "LFAST_TXN",
      "module": "LFAST"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PI6",
+   "mscr": 134,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[134]",
+     "module": "SIUL2-"
     },
     {
      "sss": 1,
@@ -3986,18 +4053,6 @@
     }
    ],
    "in": [
-    {
-     "imcr": 74,
-     "sss": 3,
-     "signal": "ETC3",
-     "module": "eTimer_2"
-    },
-    {
-     "imcr": 103,
-     "sss": 1,
-     "signal": "FAULT3",
-     "module": "FlexPWM_1"
-    },
     {
      "imcr": 34,
      "sss": 2,

@@ -44,15 +44,27 @@ int main(int argc, char **argv)
     CHECK(dk_adc_channel_init(0U, 15U) == DK_OK);       /* TSENS0, internal */
     CHECK(dk_adc_channel_init(0U, 9U) == DK_E_PARAM);   /* reserved (RM Table 35-1) */
     CHECK(dk_adc_channel_init(2U, 0U) == DK_E_PARAM);   /* BGA-only pad */
+    CHECK(dk_pit_init(0U, 1000U) == DK_E_PARAM);         /* channel 0 is the base-rate tick */
+    CHECK(dk_pit_init(4U, 1000U) == DK_E_PARAM);
+    CHECK(dk_pit_init(1U, 1000U) == DK_OK);
     CHECK(dk_adc_read(0U, 3U, &raw) == DK_OK && raw == 4095U);   /* clamp to 12 bit */
     CHECK(dk_adc_read(0U, 3U, &raw) == DK_E_TIMEOUT);            /* injected fault */
     CHECK(dk_adc_read(0U, 3U, &raw) == DK_OK && raw == 100U);    /* recovery */
+    CHECK(dk_can_init(0U, 83333U) == DK_E_PARAM);       /* no exact timing from 40 MHz */
+    CHECK(dk_can_init(2U, 1000000U) == DK_OK);          /* 1 Mbit/s: 20 tq, presdiv 2 */
     CHECK(dk_can_init(0U, 500000U) == DK_OK);
-    CHECK(dk_can_rx(0U, 0x123U, 0x7FFU, d, &dlc, &fresh) == DK_OK && fresh == 0U);
-    CHECK(dk_can_rx(0U, 0x123U, 0x7FFU, d, &dlc, &fresh) == DK_OK && fresh == 1U && dlc == 2U && d[1] == 2U);
-    CHECK(dk_can_rx(0U, 0x123U, 0x7FFU, d, &dlc, &fresh) == DK_OK && fresh == 0U);
+    CHECK(dk_can_init(0U, 250000U) == DK_E_PARAM);      /* second rate on one module */
+    CHECK(dk_can_rx_filter(0U, 0x123U, 0x7FFU, 0U) == DK_OK);
+    CHECK(dk_can_rx_filter(0U, 0x800U, 0x7FFU, 0U) == DK_E_PARAM);   /* not a standard ID */
+    CHECK(dk_can_rx_filter(0U, 0x18FF0001U, 0x1FFFFFFFU, 1U) == DK_OK);
+    CHECK(dk_can_rx(0U, 0x123U, 0x7FFU, 0U, d, &dlc, &fresh) == DK_OK && fresh == 0U);
+    CHECK(dk_can_rx_filter(0U, 0x124U, 0x7FFU, 0U) == DK_E_BUSY);    /* module started */
+    CHECK(dk_can_rx(0U, 0x123U, 0x7FFU, 0U, d, &dlc, &fresh) == DK_OK && fresh == 1U && dlc == 2U && d[1] == 2U);
+    CHECK(dk_can_rx(0U, 0x123U, 0x7FFU, 0U, d, &dlc, &fresh) == DK_OK && fresh == 0U);
     CHECK(dk_can_tx(0U, 0x800U, 0U, 1U, d) == DK_E_PARAM); /* 11-bit range */
+    CHECK(dk_uart_init(0U, 115200U) == DK_E_PARAM);     /* LINFlexD_0 is LIN only */
     CHECK(dk_uart_init(1U, 115200U) == DK_OK);
+    CHECK(dk_uart_init(1U, 9600U) == DK_E_PARAM);       /* second rate on one instance */
     CHECK(dk_uart_rx(1U, ub, 4U, &n) == DK_E_OVERFLOW && n == 4U);
     CHECK(dk_gpio_init(7U, DK_DIR_OUT, DK_PULL_NONE, 1U) == DK_OK);
     CHECK(dk_gpio_write(7U, 0U) == DK_OK);
@@ -144,10 +156,10 @@ int main(int argc, char **argv)
     {   /* DK-0018: UART conflict, subscribe timeout and response, publish trace */
         uint8_t ld[8] = { 0xA0U, 1U, 2U, 3U, 4U, 5U, 6U, 7U };
         uint8_t lr[8] = { 0U };
-        CHECK(dk_lin_init(1U, 19200U) == DK_E_BUSY);            /* instance 1 is a UART above */
+        CHECK(dk_lin_init(1U, 19200U) == DK_E_PARAM);           /* LINFlexD_1 is the UART */
         CHECK(dk_lin_init(0U, 50000U) == DK_E_PARAM);
         CHECK(dk_lin_init(0U, 19200U) == DK_OK);
-        CHECK(dk_uart_init(0U, 115200U) == DK_E_BUSY);
+        CHECK(dk_uart_init(0U, 115200U) == DK_E_PARAM);
         CHECK(dk_lin_frame(0U, 17U, 0U, ld, lr) == DK_E_TIMEOUT);
         CHECK(dk_lin_frame(0U, 17U, 0U, ld, lr) == DK_OK && lr[0] == 1U && lr[7] == 8U);
         CHECK(dk_lin_frame(0U, 5U, 1U, ld, lr) == DK_OK);
@@ -159,6 +171,8 @@ int main(int argc, char **argv)
         CHECK(dk_spi_xfer(2U, 1U, st, 3U, sr) == DK_E_DEVICE);
         CHECK(dk_spi_init(2U, 1U, 1000000U) == DK_OK);
         CHECK(dk_spi_init(2U, 2U, 2000000U) == DK_E_BUSY);
+        CHECK(dk_spi_init(2U, 4U, 1000000U) == DK_E_PARAM);     /* DSPI_2 has CS0..CS3 */
+        CHECK(dk_spi_init(0U, 7U, 1000000U) == DK_OK);
         CHECK(dk_spi_xfer(2U, 1U, st, 9U, sr) == DK_E_PARAM);
         CHECK(dk_spi_xfer(2U, 1U, st, 3U, sr) == DK_OK && sr[0] == 0xA5U && sr[1] == 0xFFU && sr[2] == 0xFFU && sr[3] == 0U);
     }
