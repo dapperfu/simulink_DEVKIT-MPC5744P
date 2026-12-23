@@ -22,10 +22,12 @@
 /* SIUL2 */
 #define DK_SIUL2_BASE      0xFFFC0000UL
 #define DK_SIUL2_MSCR(n)   DK_REG32(DK_SIUL2_BASE + 0x240UL + (4UL * (uint32_t)(n)))
+#define DK_SIUL2_IMCR(n)   DK_REG32(DK_SIUL2_BASE + 0xA40UL + (4UL * (uint32_t)(n)))
 #define DK_SIUL2_GPDO(n)   DK_REG8(DK_SIUL2_BASE + 0x1300UL + (uint32_t)(n))
 #define DK_SIUL2_GPDI(n)   DK_REG8(DK_SIUL2_BASE + 0x1500UL + (uint32_t)(n))
 #define DK_MSCR_OBE        0x02000000UL
 #define DK_MSCR_IBE        0x00080000UL
+#define DK_MSCR_SRC_FULL   0x30000000UL   /* SRC = 3: full drive, no slew control */
 #define DK_MSCR_PUE        0x00020000UL
 #define DK_MSCR_PUS        0x00010000UL
 /* Temperature sensor on ADC0 (channel and linear calibration UNVERIFIED; replace from the TSENS
@@ -155,8 +157,8 @@
 
 /* FlexCAN_0..2 */
 #define DK_CAN_BASE0       0xFFEC0000UL
-#define DK_CAN_BASE1       0xFBEC0000UL
-#define DK_CAN_BASE2       0xFFED0000UL
+#define DK_CAN_BASE1       0xFFEC4000UL   /* as NXP MPC5744P.h places them */
+#define DK_CAN_BASE2       0xFFEC8000UL
 #define DK_CAN_MCR_OFF     0x000UL
 #define DK_CAN_CTRL1_OFF   0x004UL
 #define DK_CAN_ECR_OFF     0x01CUL   /* TXERRCNT 7..0, RXERRCNT 15..8; UNVERIFIED */
