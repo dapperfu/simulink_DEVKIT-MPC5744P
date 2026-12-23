@@ -3614,7 +3614,7 @@
           "min": 31250,
           "max": 10000000,
           "unit": "bit/s",
-          "label": "SCK rate (exact, 40 MHz clock)",
+          "label": "SCK rate (exact from the bridge clock: 40 MHz, or 8 MHz at 16 MHz IRC)",
           "options": [
             {
               "value": 31250,

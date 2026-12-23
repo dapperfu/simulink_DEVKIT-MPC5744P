@@ -100,7 +100,7 @@ static const uint8_t dk_cfg_spi_used[4] = { DK_CFG_SPI0_USED, DK_CFG_SPI1_USED, 
 #ifndef DK_CFG_SPI3_BAUD
 #define DK_CFG_SPI3_BAUD 1000000U
 #endif
-static const uint32_t dk_cfg_spi_baud[4] = { DK_CFG_SPI0_BAUD, DK_CFG_SPI1_BAUD, DK_CFG_SPI2_BAUD, DK_CFG_SPI3_BAUD };   /* SCK rate (exact, 40 MHz clock) */
+static const uint32_t dk_cfg_spi_baud[4] = { DK_CFG_SPI0_BAUD, DK_CFG_SPI1_BAUD, DK_CFG_SPI2_BAUD, DK_CFG_SPI3_BAUD };   /* SCK rate (exact from the bridge clock: 40 MHz, or 8 MHz at 16 MHz IRC) */
 #ifndef DK_CFG_SPI0_MODE
 #define DK_CFG_SPI0_MODE 0U
 #endif
