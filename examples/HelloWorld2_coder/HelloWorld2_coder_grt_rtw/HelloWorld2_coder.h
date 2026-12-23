@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Tue Dec 22 23:54:18 2026
+ * C source code generated on : Wed Dec 23 00:24:12 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -149,8 +149,8 @@ struct tag_RTM_HelloWorld2_coder_T {
    */
   struct {
     struct {
-      uint8_T TID[3];
-      uint8_T cLimit[3];
+      uint8_T TID[2];
+      uint8_T cLimit[2];
     } TaskCounters;
 
     struct {
@@ -212,8 +212,7 @@ extern real32_T tauSlow;               /* Variable: tauSlow
 /* Model entry point functions */
 extern void HelloWorld2_coder_initialize(void);
 extern void HelloWorld2_coder_step0(void);/* Sample time: [0.001s, 0.0s] */
-extern void HelloWorld2_coder_step1(void);/* Sample time: [0.01s, 0.0s] */
-extern void HelloWorld2_coder_step2(void);/* Sample time: [0.05s, 0.0s] */
+extern void HelloWorld2_coder_step1(void);/* Sample time: [0.1s, 0.0s] */
 extern void HelloWorld2_coder_terminate(void);
 
 /* Real-time Model object */

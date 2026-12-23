@@ -55,7 +55,7 @@ target_include_directories(HelloWorld2_coder PRIVATE
 target_compile_definitions(HelloWorld2_coder PRIVATE
   "DK_DRIVER_IMPL_TARGET"
   "MODEL=HelloWorld2_coder"
-  "NUMST=3"
+  "NUMST=2"
   "NCSTATES=0"
   "HAVESTDIO"
   "RT"

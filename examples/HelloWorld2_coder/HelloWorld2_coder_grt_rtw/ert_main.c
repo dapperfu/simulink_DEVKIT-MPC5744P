@@ -5,18 +5,16 @@
 #endif
 
 /* Model rates, fastest first: the step function and its period in runtime ticks. */
-static const dk_rt_rate_t dk_rates[3] = {
+static const dk_rt_rate_t dk_rates[2] = {
   { HelloWorld2_coder_step0, 1U },
 
-  { HelloWorld2_coder_step1, 10U },
-
-  { HelloWorld2_coder_step2, 50U }
+  { HelloWorld2_coder_step1, 100U }
 };
 
 int main(void)
 {
   dk_rt_board_init();
   HelloWorld2_coder_initialize();
-  dk_rt_run(dk_rates, 3U);             /* does not return */
+  dk_rt_run(dk_rates, 2U);             /* does not return */
   return 0;
 }
