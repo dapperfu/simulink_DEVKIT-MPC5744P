@@ -66,19 +66,27 @@
 #define DK_RGM_BASE        0xFFFA8000UL
 #define DK_RGM_DES         DK_REG32(DK_RGM_BASE + 0x000UL)
 #define DK_RGM_FES         DK_REG32(DK_RGM_BASE + 0x300UL)
-/* FlexPWM (bases, offsets and clock UNVERIFIED against the reference manual) */
+/* FlexPWM (offsets from MPC5744P.h FlexPWM_SUB_tag; clock per HW-04-2) */
 #define DK_PWM_BASE0       0xFBC00000UL
 #define DK_PWM_BASE1       0xFFC04000UL
 #define DK_PWM_SUB_STRIDE  0x50UL
 #define DK_PWM_INIT_OFF    0x02UL
+#define DK_PWM_CTRL2_OFF   0x04UL
 #define DK_PWM_CTRL1_OFF   0x06UL
 #define DK_PWM_VAL1_OFF    0x0AUL
 #define DK_PWM_VAL2_OFF    0x0CUL
 #define DK_PWM_VAL3_OFF    0x0EUL
+#define DK_PWM_VAL4_OFF    0x10UL
+#define DK_PWM_VAL5_OFF    0x12UL
+#define DK_PWM_DISMAP_OFF  0x22UL
+#define DK_PWM_DTCNT0_OFF  0x24UL
+#define DK_PWM_DTCNT1_OFF  0x26UL
 #define DK_PWM_OUTEN_OFF   0x140UL
 #define DK_PWM_MCTRL_OFF   0x148UL
 #define DK_PWM_CTRL1_FULL  0x0400U
-#define DK_PWM_CLK_HZ      80000000UL
+#define DK_PWM_CTRL1_PRSC_SHIFT 4U
+#define DK_PWM_CTRL2_INDEP 0x2000U
+#define DK_PWM_CLK_HZ      160000000UL
 /* eTimer (bases, offsets and bits UNVERIFIED against the reference manual) */
 #define DK_ETM_BASE0       0xFBC20000UL
 #define DK_ETM_BASE1       0xFFC24000UL
@@ -165,9 +173,19 @@
 #define DK_ADC_ISR_ECH     0x00000001UL
 #define DK_ADC_CDR_VALID   0x00080000UL
 #define DK_ADC_CDR_DATA    0x00000FFFUL
-#define DK_ADC_JCMR0_OFF   0x0B4UL        /* injected chain mask, UNVERIFIED */
-#define DK_ADC_MCR_JSTART  0x00100000UL   /* UNVERIFIED */
-#define DK_ADC_ISR_JECH    0x00000004UL   /* UNVERIFIED */
+#define DK_ADC_JCMR0_OFF   0x0B4UL        /* injected chain mask */
+#define DK_ADC_MCR_JSTART  0x00100000UL
+#define DK_ADC_ISR_JECH    0x00000004UL
+#define DK_ADC_CTR0_OFF    0x094UL        /* conversion timing, channels 0..31 (RM 36.4.14) */
+#define DK_ADC_CALBIST_OFF 0x3A0UL        /* CALBISTREG (RM 36.4.41) */
+#define DK_ADC_MCR_ADCLKSEL 0x00000100UL  /* 1: AD_clk = ADC_CLK, 0: ADC_CLK / 2 */
+#define DK_ADC_MSR_CALIBRTD 0x80000000UL
+#define DK_ADC_CAL_TEST_EN 0x00000001UL
+#define DK_ADC_CAL_TEST_FAIL 0x00000008UL
+#define DK_ADC_CAL_BUSY    0x00008000UL   /* C_T_BUSY */
+#define DK_ADC_INPSAMP     0xFFUL         /* longest sample phase: 255 AD_clk, for the
+                                             high-impedance bandgap and temperature sources */
+#define DK_MSCR_APC        0x00400000UL   /* analog pad switch (RM SIUL2_MSCRn bit 9) */
 
 /* FlexCAN_0..2 */
 #define DK_CAN_BASE0       0xFFEC0000UL

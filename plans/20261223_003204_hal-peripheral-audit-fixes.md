@@ -120,7 +120,7 @@ are re-checked as the first step of their TODO before any edit.
       pairs in the HAL and both block masks; keep the pad's pull setting.
 - [x] **Reset cause:** keep the F_VOR and F_TSR bits in the reported cause.
 - [x] **Watchdog:** configure FCCU NCF[14] reaction (if answered yes).
-- [ ] **ADC:** set `MSCR.APC` on the selected pad (pad table per module/channel), run
+- [x] **ADC:** set `MSCR.APC` on the selected pad (pad table per module/channel), run
       calibration, set ADCLKSEL and CTR timing; restrict channels to those that exist.
 - [ ] **Temperature sensor:** implement the RM formula, or mark planned (per answer).
 - [ ] **FlexPWM (moved):** taken over by `plans/20261223_011024_xcptest-example-tunable-flexpwm.md`

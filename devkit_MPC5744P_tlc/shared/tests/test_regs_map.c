@@ -60,6 +60,14 @@ int main(void)
     OFF(DK_PWM_INIT_OFF, FlexPWM_tag, SUB[0].INIT);
     OFF(DK_PWM_CTRL1_OFF, FlexPWM_tag, SUB[0].CTRL1);
     OFF(DK_PWM_VAL1_OFF, FlexPWM_tag, SUB[0].VAL1);
+    OFF(DK_PWM_CTRL2_OFF, FlexPWM_tag, SUB[0].CTRL2);
+    OFF(DK_PWM_VAL2_OFF, FlexPWM_tag, SUB[0].VAL2);
+    OFF(DK_PWM_VAL3_OFF, FlexPWM_tag, SUB[0].VAL3);
+    OFF(DK_PWM_VAL4_OFF, FlexPWM_tag, SUB[0].VAL4);
+    OFF(DK_PWM_VAL5_OFF, FlexPWM_tag, SUB[0].VAL5);
+    OFF(DK_PWM_DISMAP_OFF, FlexPWM_tag, SUB[0].DISMAP);
+    OFF(DK_PWM_DTCNT0_OFF, FlexPWM_tag, SUB[0].DTCNT0);
+    OFF(DK_PWM_DTCNT1_OFF, FlexPWM_tag, SUB[0].DTCNT1);
     OFF(DK_PWM_VAL2_OFF, FlexPWM_tag, SUB[0].VAL2);
     OFF(DK_PWM_VAL3_OFF, FlexPWM_tag, SUB[0].VAL3);
     OFF(DK_PWM_OUTEN_OFF, FlexPWM_tag, OUTEN);
@@ -119,6 +127,8 @@ int main(void)
     OFF(DK_ADC_ISR_OFF, ADC_tag, ISR);
     OFF(DK_ADC_NCMR0_OFF, ADC_tag, NCMR0);
     OFF(DK_ADC_JCMR0_OFF, ADC_tag, JCMR0);
+    OFF(DK_ADC_CTR0_OFF, ADC_tag, CTR0);
+    OFF(DK_ADC_CALBIST_OFF, ADC_tag, CALBISTREG);
     OFF(DK_ADC_CDR_OFF(0), ADC_tag, CDR[0]);
     OFF(DK_ADC_CDR_OFF(15), ADC_tag, CDR[15]);
     /* FlexCAN */

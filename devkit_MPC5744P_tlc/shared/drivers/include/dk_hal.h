@@ -39,6 +39,8 @@ typedef enum { DK_PULL_NONE = 0, DK_PULL_UP = 1, DK_PULL_DOWN = 2 } dk_pull_t;
 #define DK_EIRQ_MAX 31U
 #define DK_PWM_MODULES 2U
 #define DK_PWM_SUBMODULES 4U
+#define DK_PWM_CHANNELS 2U
+#define DK_PAD_NONE 0xFFFFU
 #define DK_ETIMER_MODULES 3U
 #define DK_ETIMER_CHANNELS 6U
 #define DK_SPI_MODULES 4U
@@ -53,6 +55,8 @@ dk_status_t dk_gpio_read(uint16_t pad, uint8_t *level);
 
 /* ADC (HW-03): one-shot normal conversion, raw 12-bit result */
 dk_status_t dk_adc_init(uint8_t module);
+/* Validates (module, channel) against RM Table 35-1 and switches the channel's pad to analog. */
+dk_status_t dk_adc_channel_init(uint8_t module, uint8_t channel);
 dk_status_t dk_adc_read(uint8_t module, uint8_t channel, uint16_t *raw);
 
 /* PIT and STM (HW-05): free-running counters */
@@ -97,10 +101,14 @@ dk_status_t dk_rgm_cause(uint32_t *cause);
  * chain and sets fresh; otherwise fresh is 0 and raw holds the last result. */
 dk_status_t dk_adc_inject(uint8_t module, uint8_t channel, uint8_t trigger, uint16_t *raw, uint8_t *fresh);
 
-/* FlexPWM edge-aligned output on PWMA of one submodule (HW-04, DK-0015). duty is a fraction,
- * clamped to 0..1 and applied at the next PWM reload. */
-dk_status_t dk_pwm_init(uint8_t module, uint8_t submodule, uint32_t frequency_hz);
-dk_status_t dk_pwm_set(uint8_t module, uint8_t submodule, float duty);
+/* FlexPWM edge-aligned output on channel A (0) or B (1) of one submodule (HW-04-2, DK-0015).
+ * pad is the SIUL2 MSCR index from the pin table, or DK_PAD_NONE to leave the pads alone; a pad
+ * that does not carry the channel is DK_E_PARAM. Both channels of a submodule share its
+ * frequency. duty is a fraction clamped to 0..1, NaN rejected. dk_pwm_set_freq retunes the
+ * submodule, keeping each channel's duty fraction. All writes apply at the next PWM reload. */
+dk_status_t dk_pwm_init(uint8_t module, uint8_t submodule, uint8_t channel, uint16_t pad, uint32_t frequency_hz);
+dk_status_t dk_pwm_set(uint8_t module, uint8_t submodule, uint8_t channel, float duty);
+dk_status_t dk_pwm_set_freq(uint8_t module, uint8_t submodule, uint32_t frequency_hz);
 
 /* eTimer input capture of the rising-edge period in timer ticks (HW-05, DK-0016). fresh is 1 when
  * a new period was captured since the last read; otherwise period holds the last value. */

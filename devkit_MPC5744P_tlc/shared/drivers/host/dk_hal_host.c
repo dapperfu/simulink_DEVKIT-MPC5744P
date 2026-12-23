@@ -12,6 +12,7 @@
  */
 #include "dk_hal.h"
 #include "dk_pins_gen.h"
+#include "dk_adc_gen.h"
 #include "dk_hal_host.h"
 
 #include <stdio.h>
@@ -53,6 +54,7 @@ static uint8_t g_lin_on[DK_UART_INSTANCES];
 static uint8_t g_etm_on[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 static uint32_t g_etm_period[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 static uint32_t g_pwm_freq[DK_PWM_MODULES][DK_PWM_SUBMODULES];
+static uint8_t g_pwm_ch_on[DK_PWM_MODULES][DK_PWM_SUBMODULES];
 static uint16_t g_adc_inj[DK_ADC_MODULES][DK_ADC_CHANNELS];
 static uint32_t g_rgm_cause;
 static uint8_t g_eirq_edge[DK_EIRQ_MAX + 1U];
@@ -187,6 +189,7 @@ void dk_host_reset(void)
     memset(g_etm_on, 0, sizeof(g_etm_on));
     memset(g_etm_period, 0, sizeof(g_etm_period));
     memset(g_pwm_freq, 0, sizeof(g_pwm_freq));
+    memset(g_pwm_ch_on, 0, sizeof(g_pwm_ch_on));
     memset(g_adc_inj, 0, sizeof(g_adc_inj));
     g_rgm_cause = 0U;
     memset(g_eirq_level, 0, sizeof(g_eirq_level));
@@ -274,6 +277,13 @@ dk_status_t dk_adc_init(uint8_t module)
     if (module >= DK_ADC_MODULES) { return DK_E_PARAM; }
     g_adc_on[module] = 1U;
     return DK_OK;
+}
+
+/* Same channel rule as the target (RM Table 35-1 via dk_adc_gen.h); there is no pad to switch. */
+dk_status_t dk_adc_channel_init(uint8_t module, uint8_t channel)
+{
+    if ((module >= DK_ADC_MODULES) || (channel >= DK_ADC_CHANNELS)) { return DK_E_PARAM; }
+    return (k_adc_pad[module][channel] == DK_ADC_PAD_NONE) ? DK_E_PARAM : DK_OK;
 }
 
 dk_status_t dk_adc_read(uint8_t module, uint8_t channel, uint16_t *raw)
@@ -592,37 +602,74 @@ dk_status_t dk_adc_inject(uint8_t module, uint8_t channel, uint8_t trigger, uint
 }
 
 /*
- * Purpose: Host model of a FlexPWM output.
+ * Purpose: Host model of a FlexPWM output, channel A or B, with run-time frequency.
  * Rationale: The observable result is the duty applied each step, so the model traces it as
- *            w:pwm.<m>.<s> after the same clamp and 1/10000 quantization SIL comparison expects;
- *            fault.pwm.<m>.<s> injects a status (DP-011).
- * Reference: Req: HW-04, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ *            w:pwm.<m>.<s> (channel A) or w:pwm.<m>.<s>.b (channel B) after the same clamp and
+ *            1/10000 quantization SIL comparison expects, and a retune as w:pwm.<m>.<s>.freq;
+ *            fault.pwm.<m>.<s> injects a status (DP-011). Pad, range and shared-counter checks
+ *            match the target.
+ * Reference: Req: HW-04-2, plans/20261223_011024_xcptest-example-tunable-flexpwm.md
  */
-dk_status_t dk_pwm_init(uint8_t module, uint8_t submodule, uint32_t frequency_hz)
+static uint8_t pwm_freq_ok(uint32_t frequency_hz)
+{
+    return (uint8_t)((frequency_hz >= 20U) && (frequency_hz <= 1000000U));   /* target: 16-bit period, PRSC <= 7 */
+}
+
+static uint8_t pwm_pad_ok(uint8_t module, uint8_t submodule, uint8_t channel, uint16_t pad)
+{
+    uint32_t i;
+    if (pad == DK_PAD_NONE) { return 1U; }
+    for (i = 0U; i < DK_PWM_ROUTES; i++) {
+        if ((k_pwm_route[i].pad == pad) && (k_pwm_route[i].module == module) &&
+            (k_pwm_route[i].submodule == submodule) && (k_pwm_route[i].channel == channel)) { return 1U; }
+    }
+    return 0U;
+}
+
+dk_status_t dk_pwm_init(uint8_t module, uint8_t submodule, uint8_t channel, uint16_t pad, uint32_t frequency_hz)
 {
     char key[KEY_LEN];
     char val[12];
-    if ((module >= DK_PWM_MODULES) || (submodule >= DK_PWM_SUBMODULES) || (frequency_hz < 1U) || (frequency_hz > 1000000U)) { return DK_E_PARAM; }
+    if ((module >= DK_PWM_MODULES) || (submodule >= DK_PWM_SUBMODULES) || (channel >= DK_PWM_CHANNELS)) { return DK_E_PARAM; }
+    if ((pwm_freq_ok(frequency_hz) == 0U) || (pwm_pad_ok(module, submodule, channel, pad) == 0U)) { return DK_E_PARAM; }
+    if ((g_pwm_freq[module][submodule] != 0U) && (g_pwm_freq[module][submodule] != frequency_hz)) { return DK_E_PARAM; }
     g_pwm_freq[module][submodule] = frequency_hz;
-    (void)snprintf(key, sizeof(key), "pwm.%u.%u.init", (unsigned)module, (unsigned)submodule);
+    g_pwm_ch_on[module][submodule] |= (uint8_t)(1U << channel);
+    (void)snprintf(key, sizeof(key), "pwm.%u.%u%s.init", (unsigned)module, (unsigned)submodule, (channel == 0U) ? "" : ".b");
     (void)snprintf(val, sizeof(val), "%lu", (unsigned long)frequency_hz);
     trace("w", key, val);
     return DK_OK;
 }
 
-dk_status_t dk_pwm_set(uint8_t module, uint8_t submodule, float duty)
+dk_status_t dk_pwm_set(uint8_t module, uint8_t submodule, uint8_t channel, float duty)
 {
     char key[KEY_LEN];
     char val[12];
     dk_status_t f;
     double d = (double)duty;
-    if ((module >= DK_PWM_MODULES) || (submodule >= DK_PWM_SUBMODULES)) { return DK_E_PARAM; }
-    if (g_pwm_freq[module][submodule] == 0U) { return DK_E_DEVICE; }
+    if ((module >= DK_PWM_MODULES) || (submodule >= DK_PWM_SUBMODULES) || (channel >= DK_PWM_CHANNELS) || (d != d)) { return DK_E_PARAM; }
+    if ((g_pwm_ch_on[module][submodule] & (uint8_t)(1U << channel)) == 0U) { return DK_E_DEVICE; }
     (void)snprintf(key, sizeof(key), "pwm.%u.%u", (unsigned)module, (unsigned)submodule);
     (void)take(key, &f);
     if (f != DK_OK) { return f; }
     d = (d < 0.0) ? 0.0 : ((d > 1.0) ? 1.0 : d);
+    (void)snprintf(key, sizeof(key), "pwm.%u.%u%s", (unsigned)module, (unsigned)submodule, (channel == 0U) ? "" : ".b");
     (void)snprintf(val, sizeof(val), "%.4f", d);
+    trace("w", key, val);
+    return DK_OK;
+}
+
+dk_status_t dk_pwm_set_freq(uint8_t module, uint8_t submodule, uint32_t frequency_hz)
+{
+    char key[KEY_LEN];
+    char val[12];
+    if ((module >= DK_PWM_MODULES) || (submodule >= DK_PWM_SUBMODULES)) { return DK_E_PARAM; }
+    if (g_pwm_freq[module][submodule] == 0U) { return DK_E_DEVICE; }
+    if (pwm_freq_ok(frequency_hz) == 0U) { return DK_E_PARAM; }
+    if (g_pwm_freq[module][submodule] == frequency_hz) { return DK_OK; }
+    g_pwm_freq[module][submodule] = frequency_hz;
+    (void)snprintf(key, sizeof(key), "pwm.%u.%u.freq", (unsigned)module, (unsigned)submodule);
+    (void)snprintf(val, sizeof(val), "%lu", (unsigned long)frequency_hz);
     trace("w", key, val);
     return DK_OK;
 }

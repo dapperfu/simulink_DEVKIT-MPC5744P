@@ -80,7 +80,7 @@ void dk_blk_user_switch_step(uint8_t sw, uint8_t *pressed, uint8_t *status)
 
 uint8_t dk_blk_potentiometer_init(void)
 {
-    return (uint8_t)dk_adc_init(DK_BOARD_POT_ADC_MODULE);
+    return dk_blk_adc_read_init(DK_BOARD_POT_ADC_MODULE, DK_BOARD_POT_ADC_CH);
 }
 
 void dk_blk_potentiometer_step(uint16_t *raw, uint8_t *status)
@@ -90,7 +90,8 @@ void dk_blk_potentiometer_step(uint16_t *raw, uint8_t *status)
 
 uint8_t dk_blk_adc_read_init(uint8_t module, uint8_t channel)
 {
-    if (channel >= DK_ADC_CHANNELS) { return (uint8_t)DK_E_PARAM; }
+    dk_status_t s = dk_adc_channel_init(module, channel);   /* HW-03-1: channel exists, pad analog */
+    if (s != DK_OK) { return (uint8_t)s; }
     return (uint8_t)dk_adc_init(module);
 }
 
@@ -260,7 +261,8 @@ void dk_blk_reset_cause_step(uint32_t *cause, uint8_t *status)
  */
 uint8_t dk_blk_adc_injected_init(uint8_t module, uint8_t channel)
 {
-    if (channel >= DK_ADC_CHANNELS) { return (uint8_t)DK_E_PARAM; }
+    dk_status_t s = dk_adc_channel_init(module, channel);   /* HW-03-1: channel exists, pad analog */
+    if (s != DK_OK) { return (uint8_t)s; }
     return (uint8_t)dk_adc_init(module);
 }
 
@@ -273,15 +275,24 @@ void dk_blk_adc_injected_step(uint8_t module, uint8_t channel, uint8_t trigger, 
  * Purpose: DK-0015 FlexPWM Output block.
  * Reference: Req: HW-04, plans/20261222_125834_path-a-sfunction-tlc-target.md
  */
-uint8_t dk_blk_flexpwm_output_init(uint8_t module, uint8_t submodule, uint32_t frequency_hz)
+uint8_t dk_blk_flexpwm_output_init(uint8_t module, uint8_t submodule, uint8_t channel, uint16_t pad, uint32_t frequency_hz)
 {
-    return (uint8_t)dk_pwm_init(module, submodule, frequency_hz);
+    return (uint8_t)dk_pwm_init(module, submodule, channel, pad, frequency_hz);
 }
 
-void dk_blk_flexpwm_output_step(uint8_t module, uint8_t submodule, uint32_t frequency_hz, float duty, uint8_t *status)
+/* Reference: Req: HW-04-2, plans/20261223_011024_xcptest-example-tunable-flexpwm.md */
+void dk_blk_flexpwm_output_step(uint8_t module, uint8_t submodule, uint8_t channel, uint16_t pad, uint32_t frequency_hz, float duty, uint32_t freq_in, uint8_t *status)
 {
+    dk_status_t st = DK_OK;
+    (void)pad;
     (void)frequency_hz;
-    *status = (uint8_t)dk_pwm_set(module, submodule, duty);
+    if (freq_in != 0UL) {                  /* 0 keeps the current frequency */
+        st = dk_pwm_set_freq(module, submodule, freq_in);
+    }
+    if (st == DK_OK) {
+        st = dk_pwm_set(module, submodule, channel, duty);
+    }
+    *status = (uint8_t)st;
 }
 
 /*

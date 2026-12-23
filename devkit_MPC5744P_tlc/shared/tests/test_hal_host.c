@@ -40,6 +40,10 @@ int main(int argc, char **argv)
     CHECK(dk_gpio_init(200U, DK_DIR_OUT, DK_PULL_NONE, 0U) == DK_E_PARAM);
     CHECK(dk_adc_read(0U, 3U, &raw) == DK_E_DEVICE);    /* not initialized */
     CHECK(dk_adc_init(0U) == DK_OK);
+    CHECK(dk_adc_channel_init(1U, 6U) == DK_OK);        /* potentiometer PE12 */
+    CHECK(dk_adc_channel_init(0U, 15U) == DK_OK);       /* TSENS0, internal */
+    CHECK(dk_adc_channel_init(0U, 9U) == DK_E_PARAM);   /* reserved (RM Table 35-1) */
+    CHECK(dk_adc_channel_init(2U, 0U) == DK_E_PARAM);   /* BGA-only pad */
     CHECK(dk_adc_read(0U, 3U, &raw) == DK_OK && raw == 4095U);   /* clamp to 12 bit */
     CHECK(dk_adc_read(0U, 3U, &raw) == DK_E_TIMEOUT);            /* injected fault */
     CHECK(dk_adc_read(0U, 3U, &raw) == DK_OK && raw == 100U);    /* recovery */
@@ -101,12 +105,22 @@ int main(int argc, char **argv)
         CHECK(dk_adc_inject(1U, 3U, 1U, &iv, &fr) == DK_E_DEVICE);
     }
     {   /* DK-0015: range, clamp in trace, fault */
-        CHECK(dk_pwm_set(1U, 2U, 0.5f) == DK_E_DEVICE);
-        CHECK(dk_pwm_init(1U, 4U, 20000U) == DK_E_PARAM);
-        CHECK(dk_pwm_init(1U, 2U, 20000U) == DK_OK);
-        CHECK(dk_pwm_set(1U, 2U, 1.5f) == DK_OK);
-        CHECK(dk_pwm_set(1U, 2U, 0.25f) == DK_E_TIMEOUT);
-        CHECK(dk_pwm_set(1U, 2U, 0.25f) == DK_OK);
+        CHECK(dk_pwm_set(1U, 2U, 0U, 0.5f) == DK_E_DEVICE);
+        CHECK(dk_pwm_init(1U, 4U, 0U, DK_PAD_NONE, 20000U) == DK_E_PARAM);
+        CHECK(dk_pwm_init(1U, 2U, 2U, DK_PAD_NONE, 20000U) == DK_E_PARAM);   /* no X channel */
+        CHECK(dk_pwm_init(1U, 2U, 0U, 3U, 20000U) == DK_E_PARAM);            /* PA3 is PWM0_B3 */
+        CHECK(dk_pwm_init(1U, 2U, 0U, 4U, 10U) == DK_E_PARAM);               /* below PRSC range */
+        CHECK(dk_pwm_init(1U, 2U, 0U, 4U, 20000U) == DK_OK);                 /* PA4 PWM1_A2 */
+        CHECK(dk_pwm_init(1U, 2U, 1U, DK_PAD_NONE, 30000U) == DK_E_PARAM);   /* shared counter */
+        CHECK(dk_pwm_init(0U, 3U, 1U, 3U, 50000U) == DK_OK);                 /* PA3 PWM0_B3 */
+        CHECK(dk_pwm_set(0U, 3U, 0U, 0.5f) == DK_E_DEVICE);                  /* A not enabled */
+        CHECK(dk_pwm_set(0U, 3U, 1U, 0.0f / 0.0f) == DK_E_PARAM);            /* NaN */
+        CHECK(dk_pwm_set_freq(0U, 1U, 50000U) == DK_E_DEVICE);
+        CHECK(dk_pwm_set_freq(0U, 3U, 100000U) == DK_OK);
+        CHECK(dk_pwm_set_freq(0U, 3U, 2000000U) == DK_E_PARAM);
+        CHECK(dk_pwm_set(1U, 2U, 0U, 1.5f) == DK_OK);
+        CHECK(dk_pwm_set(1U, 2U, 0U, 0.25f) == DK_E_TIMEOUT);
+        CHECK(dk_pwm_set(1U, 2U, 0U, 0.25f) == DK_OK);
     }
     {   /* DK-0016: no capture, capture, hold, fault keeps the period */
         uint32_t pe = 7U; uint8_t fr = 9U;

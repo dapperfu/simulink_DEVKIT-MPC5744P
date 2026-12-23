@@ -17,6 +17,7 @@
 #include "dk_hal.h"
 #include "dk_mpc5744p_regs.h"
 #include "dk_pins_gen.h"
+#include "dk_adc_gen.h"
 
 #define DK_SPIN_MAX 100000UL
 #define DK_CAN_TX_MB0 8U
@@ -82,17 +83,55 @@ dk_status_t dk_gpio_read(uint16_t pad, uint8_t *level)
     return DK_OK;
 }
 
+/*
+ * Purpose: Power up one SAR ADC, calibrate it, then set it for 80 MHz one-shot conversions.
+ * Rationale: RM 36.5.10.1: calibrate after every power-up at AD_clk = 40 MHz (ADCLKSEL = 0 halves
+ *            the 80 MHz ADC_CLK), then convert at AD_clk = 80 MHz (ADCLKSEL = 1), the maximum.
+ * Assumptions: ADC_CLK is 80 MHz (dk_rt_board.c). CTR0 times channels 0..31 (RM 36.4.14).
+ * Constraints: A failed calibration returns DK_E_DEVICE and leaves the module off.
+ * Reference: Req: HW-03-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ */
+static dk_status_t adc_wait(uint32_t addr, uint32_t mask)
+{
+    uint32_t spin = 0UL;
+    while (((DK_REG32(addr) & mask) != 0UL) && (spin < DK_SPIN_MAX)) { spin++; }
+    return (spin < DK_SPIN_MAX) ? DK_OK : DK_E_TIMEOUT;
+}
+
 dk_status_t dk_adc_init(uint8_t module)
 {
     uint32_t b;
-    uint32_t spin = 0UL;
     if (module >= DK_ADC_MODULES) { return DK_E_PARAM; }
     if (g_adc_on[module] != 0U) { return DK_OK; }          /* shared module initialized once (DP-009) */
     b = k_adc[module];
+    DK_REG32(b + DK_ADC_MCR_OFF) |= DK_ADC_MCR_PWDN;          /* calibration at 40 MHz */
+    DK_REG32(b + DK_ADC_MCR_OFF) &= ~DK_ADC_MCR_ADCLKSEL;
     DK_REG32(b + DK_ADC_MCR_OFF) &= ~DK_ADC_MCR_PWDN;
-    while (((DK_REG32(b + DK_ADC_MSR_OFF) & 0x7UL) != 0UL) && (spin < DK_SPIN_MAX)) { spin++; }
-    if (spin >= DK_SPIN_MAX) { return DK_E_TIMEOUT; }
+    DK_REG32(b + DK_ADC_CALBIST_OFF) |= DK_ADC_CAL_TEST_EN;
+    if (adc_wait(b + DK_ADC_CALBIST_OFF, DK_ADC_CAL_BUSY) != DK_OK) { return DK_E_TIMEOUT; }
+    if ((DK_REG32(b + DK_ADC_MSR_OFF) & DK_ADC_MSR_CALIBRTD) == 0UL) { return DK_E_DEVICE; }
+    DK_REG32(b + DK_ADC_MCR_OFF) |= DK_ADC_MCR_PWDN;          /* conversions at 80 MHz */
+    DK_REG32(b + DK_ADC_MCR_OFF) |= DK_ADC_MCR_ADCLKSEL;
+    DK_REG32(b + DK_ADC_CTR0_OFF) = DK_ADC_INPSAMP;
+    DK_REG32(b + DK_ADC_MCR_OFF) &= ~DK_ADC_MCR_PWDN;
+    if (adc_wait(b + DK_ADC_MSR_OFF, 0x7UL) != DK_OK) { return DK_E_TIMEOUT; }   /* ADCSTATUS idle */
     g_adc_on[module] = 1U;
+    return DK_OK;
+}
+
+/*
+ * Purpose: Accept only channels that exist on this ADC module and switch their pad to analog.
+ * Rationale: RM Table 35-1 lists the usable channels; an external channel's pad needs MSCR[APC]
+ *            set before it can be sampled. The table is generated from the RM (dk_adc_gen.h).
+ * Reference: Req: HW-03-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ */
+dk_status_t dk_adc_channel_init(uint8_t module, uint8_t channel)
+{
+    uint16_t pad;
+    if ((module >= DK_ADC_MODULES) || (channel >= DK_ADC_CHANNELS)) { return DK_E_PARAM; }
+    pad = k_adc_pad[module][channel];
+    if (pad == DK_ADC_PAD_NONE) { return DK_E_PARAM; }
+    if (pad != DK_ADC_PAD_INTERNAL) { DK_SIUL2_MSCR(pad) = DK_MSCR_APC; }
     return DK_OK;
 }
 
@@ -542,42 +581,125 @@ dk_status_t dk_adc_inject(uint8_t module, uint8_t channel, uint8_t trigger, uint
 }
 
 /*
- * Purpose: FlexPWM edge-aligned PWMA output: period in VAL1, duty edge in VAL3, buffered reload.
- * Assumptions: Pad muxing to PWMA is board configuration; bases, offsets and clock UNVERIFIED.
- * Constraints: Period counts must fit 16 bits, so frequency_hz >= DK_PWM_CLK_HZ / 65535.
- * Reference: Req: HW-04, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Purpose: FlexPWM edge-aligned output on channel A (edge in VAL3) or B (edge in VAL5) of one
+ *          submodule, in independent mode with zero deadtime; period in VAL1, buffered reload.
+ * Rationale: A and B share the submodule counter, so frequency is per submodule and duty is per
+ *            channel. A frequency change rescales both edges to their stored duty, so the duty
+ *            fraction is kept (HW-04-2).
+ * Assumptions: CTRL1.PRSC is a buffered field loaded with VAL1 on LDOK (RM FlexPWM CTRL1), so a
+ *              retune lands at one reload; a one-cycle glitch is accepted.
+ * Constraints: Period counts fit 16 bits with PRSC 0..7, so frequency_hz >= 160 MHz/128/65535
+ *              (about 19 Hz) and <= DK_PWM_CLK_HZ / 2.
+ * Reference: Req: HW-04-2, plans/20261223_011024_xcptest-example-tunable-flexpwm.md
  */
 static const uint32_t k_pwm[DK_PWM_MODULES] = { DK_PWM_BASE0, DK_PWM_BASE1 };
 static uint16_t g_pwm_period[DK_PWM_MODULES][DK_PWM_SUBMODULES];
+static uint16_t g_pwm_prsc[DK_PWM_MODULES][DK_PWM_SUBMODULES];
+static uint8_t g_pwm_ch_on[DK_PWM_MODULES][DK_PWM_SUBMODULES];
+static float g_pwm_duty[DK_PWM_MODULES][DK_PWM_SUBMODULES][DK_PWM_CHANNELS];
 
-dk_status_t dk_pwm_init(uint8_t module, uint8_t submodule, uint32_t frequency_hz)
+static dk_status_t pwm_period(uint32_t frequency_hz, uint16_t *period, uint16_t *prsc)
 {
-    uint32_t sub;
-    uint32_t period;
-    if ((module >= DK_PWM_MODULES) || (submodule >= DK_PWM_SUBMODULES) || (frequency_hz < 1UL) || (frequency_hz > 1000000UL)) { return DK_E_PARAM; }
-    period = DK_PWM_CLK_HZ / frequency_hz;
-    if ((period < 2UL) || (period > 65535UL)) { return DK_E_PARAM; }
-    sub = k_pwm[module] + (DK_PWM_SUB_STRIDE * (uint32_t)submodule);
-    DK_REG16(sub + DK_PWM_CTRL1_OFF) = DK_PWM_CTRL1_FULL;
-    DK_REG16(sub + DK_PWM_INIT_OFF) = 0U;
-    DK_REG16(sub + DK_PWM_VAL1_OFF) = (uint16_t)(period - 1UL);
-    DK_REG16(sub + DK_PWM_VAL2_OFF) = 0U;
-    DK_REG16(sub + DK_PWM_VAL3_OFF) = 0U;
-    DK_REG16(k_pwm[module] + DK_PWM_OUTEN_OFF) |= (uint16_t)(0x100U << submodule);          /* PWMA_EN */
-    DK_REG16(k_pwm[module] + DK_PWM_MCTRL_OFF) |= (uint16_t)((0x100U | 0x1U) << submodule); /* RUN, LDOK */
-    g_pwm_period[module][submodule] = (uint16_t)period;
+    uint32_t ps;
+    uint32_t p = 0UL;
+    if ((frequency_hz < 1UL) || (frequency_hz > 1000000UL)) { return DK_E_PARAM; }
+    for (ps = 0UL; ps < 8UL; ps++) {
+        p = (DK_PWM_CLK_HZ >> ps) / frequency_hz;
+        if (p <= 65535UL) { break; }
+    }
+    if ((ps >= 8UL) || (p < 2UL)) { return DK_E_PARAM; }
+    *period = (uint16_t)p;
+    *prsc = (uint16_t)ps;
     return DK_OK;
 }
 
-dk_status_t dk_pwm_set(uint8_t module, uint8_t submodule, float duty)
+static void pwm_edge(uint8_t module, uint8_t submodule, uint8_t channel)
+{
+    uint32_t sub = k_pwm[module] + (DK_PWM_SUB_STRIDE * (uint32_t)submodule);
+    uint16_t v = (uint16_t)(g_pwm_duty[module][submodule][channel] * (float)g_pwm_period[module][submodule]);
+    DK_REG16(sub + ((channel == 0U) ? DK_PWM_VAL3_OFF : DK_PWM_VAL5_OFF)) = v;
+}
+
+static uint8_t pwm_route(uint8_t module, uint8_t submodule, uint8_t channel, uint16_t pad, uint8_t *sss)
+{
+    uint32_t i;
+    for (i = 0UL; i < DK_PWM_ROUTES; i++) {
+        if ((k_pwm_route[i].pad == pad) && (k_pwm_route[i].module == module) &&
+            (k_pwm_route[i].submodule == submodule) && (k_pwm_route[i].channel == channel)) {
+            *sss = k_pwm_route[i].sss;
+            return 1U;
+        }
+    }
+    return 0U;
+}
+
+dk_status_t dk_pwm_init(uint8_t module, uint8_t submodule, uint8_t channel, uint16_t pad, uint32_t frequency_hz)
 {
     uint32_t sub;
+    uint16_t period;
+    uint16_t prsc;
+    uint8_t sss = 0U;
+    if ((module >= DK_PWM_MODULES) || (submodule >= DK_PWM_SUBMODULES) || (channel >= DK_PWM_CHANNELS)) { return DK_E_PARAM; }
+    if ((pad != DK_PAD_NONE) && (pwm_route(module, submodule, channel, pad, &sss) == 0U)) { return DK_E_PARAM; }
+    if (pwm_period(frequency_hz, &period, &prsc) != DK_OK) { return DK_E_PARAM; }
+    sub = k_pwm[module] + (DK_PWM_SUB_STRIDE * (uint32_t)submodule);
+    if (g_pwm_period[module][submodule] == 0U) {            /* first channel sets up the submodule */
+        DK_REG16(sub + DK_PWM_CTRL2_OFF) = DK_PWM_CTRL2_INDEP;
+        DK_REG16(sub + DK_PWM_CTRL1_OFF) = (uint16_t)(DK_PWM_CTRL1_FULL | ((uint32_t)prsc << DK_PWM_CTRL1_PRSC_SHIFT));
+        DK_REG16(sub + DK_PWM_INIT_OFF) = 0U;
+        DK_REG16(sub + DK_PWM_VAL1_OFF) = (uint16_t)(period - 1U);
+        DK_REG16(sub + DK_PWM_VAL2_OFF) = 0U;
+        DK_REG16(sub + DK_PWM_VAL3_OFF) = 0U;
+        DK_REG16(sub + DK_PWM_VAL4_OFF) = 0U;
+        DK_REG16(sub + DK_PWM_VAL5_OFF) = 0U;
+        DK_REG16(sub + DK_PWM_DISMAP_OFF) = 0U;
+        DK_REG16(sub + DK_PWM_DTCNT0_OFF) = 0U;
+        DK_REG16(sub + DK_PWM_DTCNT1_OFF) = 0U;
+        g_pwm_period[module][submodule] = period;
+        g_pwm_prsc[module][submodule] = prsc;
+        DK_REG16(k_pwm[module] + DK_PWM_MCTRL_OFF) |= (uint16_t)((0x100U | 0x1U) << submodule); /* RUN, LDOK */
+    } else if ((g_pwm_period[module][submodule] != period) || (g_pwm_prsc[module][submodule] != prsc)) {
+        return DK_E_PARAM;                                  /* A and B share one counter */
+    } else {
+        /* submodule already running at this frequency */
+    }
+    g_pwm_duty[module][submodule][channel] = 0.0f;
+    g_pwm_ch_on[module][submodule] |= (uint8_t)(1U << channel);
+    DK_REG16(k_pwm[module] + DK_PWM_OUTEN_OFF) |= (uint16_t)(((channel == 0U) ? 0x100U : 0x10U) << submodule); /* PWMA_EN / PWMB_EN */
+    if (pad != DK_PAD_NONE) {
+        DK_SIUL2_MSCR(pad) = DK_MSCR_SRC_FULL | DK_MSCR_OBE | (uint32_t)sss;
+    }
+    return DK_OK;
+}
+
+dk_status_t dk_pwm_set(uint8_t module, uint8_t submodule, uint8_t channel, float duty)
+{
     float d = duty;
+    if ((module >= DK_PWM_MODULES) || (submodule >= DK_PWM_SUBMODULES) || (channel >= DK_PWM_CHANNELS) || (d != d)) { return DK_E_PARAM; }
+    if ((g_pwm_ch_on[module][submodule] & (uint8_t)(1U << channel)) == 0U) { return DK_E_DEVICE; }
+    d = (d < 0.0f) ? 0.0f : ((d > 1.0f) ? 1.0f : d);
+    g_pwm_duty[module][submodule][channel] = d;
+    pwm_edge(module, submodule, channel);
+    DK_REG16(k_pwm[module] + DK_PWM_MCTRL_OFF) |= (uint16_t)(0x1U << submodule);             /* LDOK */
+    return DK_OK;
+}
+
+dk_status_t dk_pwm_set_freq(uint8_t module, uint8_t submodule, uint32_t frequency_hz)
+{
+    uint32_t sub;
+    uint16_t period;
+    uint16_t prsc;
     if ((module >= DK_PWM_MODULES) || (submodule >= DK_PWM_SUBMODULES)) { return DK_E_PARAM; }
     if (g_pwm_period[module][submodule] == 0U) { return DK_E_DEVICE; }
-    d = (d < 0.0f) ? 0.0f : ((d > 1.0f) ? 1.0f : d);
+    if (pwm_period(frequency_hz, &period, &prsc) != DK_OK) { return DK_E_PARAM; }
+    if ((period == g_pwm_period[module][submodule]) && (prsc == g_pwm_prsc[module][submodule])) { return DK_OK; }
     sub = k_pwm[module] + (DK_PWM_SUB_STRIDE * (uint32_t)submodule);
-    DK_REG16(sub + DK_PWM_VAL3_OFF) = (uint16_t)(d * (float)g_pwm_period[module][submodule]);
+    g_pwm_period[module][submodule] = period;
+    g_pwm_prsc[module][submodule] = prsc;
+    DK_REG16(sub + DK_PWM_CTRL1_OFF) = (uint16_t)(DK_PWM_CTRL1_FULL | ((uint32_t)prsc << DK_PWM_CTRL1_PRSC_SHIFT));
+    DK_REG16(sub + DK_PWM_VAL1_OFF) = (uint16_t)(period - 1U);
+    pwm_edge(module, submodule, 0U);
+    pwm_edge(module, submodule, 1U);
     DK_REG16(k_pwm[module] + DK_PWM_MCTRL_OFF) |= (uint16_t)(0x1U << submodule);             /* LDOK */
     return DK_OK;
 }
