@@ -81,6 +81,7 @@ def build_plans():
         rows.append(f'<tr><td>{stamp}</td><td><a href="{html.escape(out.name)}">'
                     f'{html.escape(name)}</a></td></tr>')
     header.unlink()
+    summary = (Path(__file__).parent / "plans_summary.html").read_text(encoding="utf-8")
     (PLANS_OUT / "index.html").write_text(f"""<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Plans</title><link rel="stylesheet" href="../style.css"></head>
@@ -91,6 +92,7 @@ def build_plans():
 <table><tr><th>Timestamp</th><th>Plan</th></tr>
 {chr(10).join(rows)}
 </table>
+{summary}
 </body>
 </html>
 """, encoding="utf-8")

@@ -1,0 +1,60 @@
+<section id="hackathon-log">
+<h2>Hackathon log: building the dual-path MPC5744P target</h2>
+<p class="muted">A development blog of the first ~34 hours, written from the plans above and the git history (about 700 commits, 22&ndash;23 December 2026). Times are local commit times.</p>
+
+<h3>The starting point: the ChatGPT spec (00_DEVKIT, rev 1.2)</h3>
+<p>The project began from a ChatGPT-written acceptance spec for the NXP DEVKIT-MPC5744P Rev E. Its central demand (DP-001) is unusual: every peripheral must exist <em>twice</em>, as two first-class Simulink implementations that both simulate, generate production C, build and run on the board.</p>
+<ul>
+<li><strong>Path A</strong> &ndash; Level-2 C MEX S-Functions with inlining block TLC, in <code>devkit_MPC5744P_tlc/</code>.</li>
+<li><strong>Path B</strong> &ndash; MATLAB System objects calling C through <code>coder.ceval</code>, in <code>devkit_MPC5744P_coder/</code>.</li>
+</ul>
+<p>The paths must be independent (neither may call the other's implementation), interface-identical (ports, types, sample times, diagnostics), and swappable by rebinding a model through stable block IDs. Both share the drivers, board profile, resource manager, scheduler, toolchain (LLVM/Clang VLE, GNU Make, OpenSDA) and XCP server. Coverage is defined by a machine-readable matrix traced to the reference manual, schematic and errata, with fifteen hardware rows (HW-01 SIUL2 through HW-15 debug). On top sit SIL for every block, PIL over both FlexCAN and LINFlexD UART for both paths, packaging as one <code>.mltbx</code>, and Annex A: XCP calibrations and measurements derived automatically from <code>Simulink.Parameter</code> objects and test-pointed signals, with A2L resolved against the final ELF. The spec explicitly claims nothing is implemented; it is a definition of done.</p>
+
+<h3>Hours 1&ndash;2 (00:28&ndash;01:03): groundwork from the board up</h3>
+<p>The first hour was all foundations: project rules, an index of the ChatGPT scaffold, the FreeRTOS V11.2.0 kernel with an in-house e200z4 VLE port, and a pin-mux extractor that parses the reference manual. That produced the generated Rev E pin map (96 routed pads, 108 header pins, 26 on-board functions), checked against schematic sheet 5. Requirements were moved into StrictDoc (<code>reqs/</code>): target integration, FreeRTOS runtime and verification.</p>
+<p><strong>Stopping point:</strong> a six-hour break after 01:03.</p>
+
+<h3>Hours 7&ndash;12 (07:21&ndash;12:28): platform firmware and the ERT hook</h3>
+<p>A Phase 2 plan added the platform layer: the e200_ewl2 C library, a GCC 4.9.4 VLE makefile, boot header and exception table, a 200 MHz PLL clock driver, ADC HAL and FreeRTOS hooks. The Embedded Coder side appeared as <code>mpc5744p_ert.tlc</code>, <code>rtwTargetInfo.m</code>, a rate-table builder and an app makefile writer. The spec's capability matrix (HW-01..15) and Annex A (XCP-001..011) became StrictDoc requirements, and <code>scripts/build_docs.py</code> began publishing this site.</p>
+
+<h3>Hours 13&ndash;18 (12:28&ndash;18:28): both paths at once</h3>
+<p>This was the busiest stretch (124 commits in the 13:00 hour alone). The Path A and Path B plans were written eleven seconds apart and run as parallel sessions on separate branches, merged back to <code>dev/mcp</code> often.</p>
+<p><strong>Key design decision: generate, don't hand-write.</strong> One file, <code>devkit_blocks.json</code>, describes every block's ports, types, units, ranges and resources. Path A's S-Function C, TLC and library are generated from it; Path B's System object classes and library are generated from the same spec; both call the same <code>dk_blk_*</code> C functions. A <code>shared/</code> folder is vendored into each path at a pinned revision, satisfying LIB-002 without either path depending on its sibling.</p>
+<p>By mid-afternoon there were twelve core blocks in both libraries, a rebind tool that swaps a model between libraries by block ID, a resource collector that rejects pin and mailbox conflicts, a diagnostics catalogue shared by both paths, host behaviour tests (15/15), a PIL protocol with CRC and fragment handling, PIL rtiostream for UART and CAN, and XCP discovery. Planned blocks were then promoted one by one into real pairs: external interrupt, ADC injected conversion, FlexPWM, CAN status, LIN master, DSPI, SENT, and XCP servers on CAN and UART.</p>
+<p><strong>Decisions and corrections:</strong></p>
+<ul>
+<li>Minimum MATLAB release dropped to <strong>R2018a</strong> after testing in a real R2018a; <code>arguments</code> blocks were replaced with <code>nargin</code> defaults throughout. Packaging alone keeps R2023a.</li>
+<li>XCP objects must be fully defined <code>Simulink.Parameter</code> / <code>Simulink.Signal</code> objects.</li>
+<li>The third-party XCP stack was reworked so each server is an instance, allowing CAN and UART servers side by side.</li>
+<li>No Embedded Coder licence was available, so PIL runs were recorded as <strong>PENDING</strong> rather than claimed.</li>
+</ul>
+<p>The HelloWorld examples (one spec generating both backends), readable dropdown masks, and the FreeRTOS runtime wiring (<code>dk_rt</code>, <code>runtime.mk</code>, an <code>ert_main.c</code> file template, Flash/RAM memory option, the LLVM VLE toolchain registration) closed the period, alongside new Simulink modelling rules: line routing, zoom-to-fit, visible block names, one function per file, <code>codeIssues</code> before commit.</p>
+
+<h3>Hours 19&ndash;24 (18:28&ndash;00:28): first real builds and XCP end to end</h3>
+<p>Path A merged into <code>dev/mcp</code> and the landing page was rewritten for the conference story. Development slowed (7 commits at 19:00) and then turned to building actual ELFs. The HelloWorld2 plan produced a script-built FreeRTOS demo with filtered buttons, CAN in/out and XCP on CAN and UART.</p>
+<p><strong>Design decision:</strong> with no Embedded Coder, the builds went through a <strong>GRT-based</strong> path, with the custom file template given by full path because GRT's check does not search the TLC path. Every build now writes a CMake project matching the makefile (DP-012-7), runs an <code>xcp-a2l</code> post-build step to produce the A2L from the linked ELF, and generates <code>&lt;model&gt;_xcp.c</code> with calibration and measurement records. <code>dkCheckXcpRecords</code> fails a build that would silently drop an XCP object (XCP-008/011).</p>
+<p>Real-hardware bugs surfaced and were fixed: a single FlexCAN TX mailbox (now a pool of eight), wrong SARADC base addresses, <code>fminf</code>/<code>fmaxf</code> builtins bypassing the C library, and missing CAN pad routing.</p>
+
+<h3>Hours 25&ndash;30 (00:28&ndash;05:10): hardening against the board and QEMU</h3>
+<p>The HAL peripheral audit plan worked through driver correctness: reset-cause flags, the temperature sensor by the reference-manual method, and a FlexPWM block with run-time frequency. A QEMU investigation note was written for the e200 QEMU developers after their FlexCAN model reported overrun on every second frame.</p>
+<p><strong>Design decisions:</strong></p>
+<ul>
+<li><strong>Module config blocks</strong> (FlexCAN Config first, then UART, ADC, DSPI, Clock): one dropdown-only block per module instance holds its settings, so I/O blocks stop duplicating bit rates.</li>
+<li><strong>Pin tables generated from the reference manual</strong> (<code>rm_pin_table.py</code>, <code>gen_periph_tables.py</code>) instead of hand-copied pads.</li>
+<li>UART receive moved to an interrupt-driven 256-byte ring, with echo cancellation for the single-wire XCP link.</li>
+<li>XCP on CAN moved to CRO 0x7E0 / DTO 0x7E1 to match the client tooling.</li>
+</ul>
+<p>The XCPTest example (sine, LEDs, tunable PWM) got a written test plan. The vendor-example remake plan began pairing NXP's C examples with Path B models, compared by <code>sil_diff.py</code>.</p>
+<p><strong>Stopping points:</strong> 03:25&ndash;04:36 and 05:10&ndash;07:10.</p>
+
+<h3>Hours 31&ndash;34 (07:10&ndash;10:00): readable blocks, clocks and interrupts</h3>
+<p>The pace was slower and more deliberate, with requirement amendments ahead of code. The External Interrupt block got a single readable pin dropdown; ADC Config arrived in Path B; the docs site gained navigation and a vendor-example section covering 34 NXP examples. HW-12-2 added the <strong>Clock Config</strong> block (160 MHz PLL0 or 16 MHz IRC, with build rules rejecting PLL-dependent blocks and bridge rates the slow clock cannot make), built and tested in both paths.</p>
+<p>HW-11-2 (software interrupts) is a good example of the spec being checked against silicon. The first draft offered SSCIR0&ndash;23. The reference manual and device header show only 16, and channel 0 is the FreeRTOS yield, so channels 1&ndash;15 are offered. Path A uses a true ISR with a function-call output (FreeRTOS only); Path B, since System objects cannot emit function calls, outputs an interrupt count for the next step.</p>
+
+<h3>Where things stand</h3>
+<ul>
+<li>Both libraries exist, are generated from one spec, and pass host simulation and host SIL tests.</li>
+<li>ELF, A2L, XCP manifests and CMake are produced for the example models through the GRT-based build.</li>
+<li><strong>Open:</strong> Embedded Coder PIL (PT-01..04) is pending a licence; much of the coverage matrix (FlexRay, Ethernet, SIPI, eDMA, FCCU, flash services) is still planned or interface-only; release packaging evidence (PK-01..03) has not been gathered. Per DP-015, the target is not release-complete.</li>
+</ul>
+</section>
