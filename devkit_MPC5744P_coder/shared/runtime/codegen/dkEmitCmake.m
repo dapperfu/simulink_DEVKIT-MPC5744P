@@ -18,6 +18,11 @@ end
 model = buildInfo.ModelName;
 
 srcs = expand(buildInfo, buildInfo.getFullFileList('source'));
+% The makefile links the main object last (MAIN_SRC); keep that order so
+% both builds lay out the same image.
+[~, names] = fileparts(srcs);
+isMain = ismember(names, {'ert_main', 'rt_main'});
+srcs = [srcs(~isMain), srcs(isMain)];
 incs = expand(buildInfo, buildInfo.getIncludePaths(true));
 defs = regexprep(buildInfo.getDefines(), '^-D', '');
 cflags = splitFlags(buildInfo.getCompileFlags());
@@ -77,8 +82,9 @@ t = strjoin({
     sprintf('target_compile_options(%s PRIVATE', model)
     block(cflags)
     ')'
-    '# Link flags keep their makefile order and go after the objects.'
-    sprintf('target_link_libraries(%s PRIVATE', model)
+    '# Link flags keep their makefile order and, as in the makefile, go before'
+    '# the objects, so both builds lay out the same image.'
+    sprintf('target_link_options(%s PRIVATE', model)
     block(lflags)
     ')'
     sprintf('add_custom_command(TARGET %s POST_BUILD', model)
