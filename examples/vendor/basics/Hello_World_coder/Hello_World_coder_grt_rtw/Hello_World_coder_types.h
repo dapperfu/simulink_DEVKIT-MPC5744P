@@ -1,0 +1,49 @@
+/*
+ * Hello_World_coder_types.h
+ *
+ * Trial License - for use to evaluate programs for possible purchase as
+ * an end-user only.
+ *
+ * Code generation for model "Hello_World_coder".
+ *
+ * Model version              : 1.0
+ * Simulink Coder version : 26.2 (R2026b) 22-May-2026
+ * C source code generated on : Wed Dec 23 12:09:00 2026
+ *
+ * Target selection: grt.tlc
+ * Note: GRT includes extra infrastructure and instrumentation for prototyping
+ * Embedded hardware selection: Freescale->32-bit PowerPC
+ * Code generation objectives: Unspecified
+ * Validation result: Not run
+ */
+
+#ifndef Hello_World_coder_types_h_
+#define Hello_World_coder_types_h_
+#include "rtwtypes.h"
+#ifndef struct_tag_ZyNgIzNLqHPNQ0i6zqUEk
+#define struct_tag_ZyNgIzNLqHPNQ0i6zqUEk
+
+struct tag_ZyNgIzNLqHPNQ0i6zqUEk
+{
+  boolean_T matlabCodegenIsDeleted;
+  int32_T isInitialized;
+  boolean_T isSetupComplete;
+  uint8_T InitStatus;
+};
+
+#endif                                 /* struct_tag_ZyNgIzNLqHPNQ0i6zqUEk */
+
+#ifndef typedef_devkit_MPC5744P_coder_RgbLed__T
+#define typedef_devkit_MPC5744P_coder_RgbLed__T
+
+typedef struct tag_ZyNgIzNLqHPNQ0i6zqUEk devkit_MPC5744P_coder_RgbLed__T;
+
+#endif                             /* typedef_devkit_MPC5744P_coder_RgbLed__T */
+
+/* Parameters (default storage) */
+typedef struct P_Hello_World_coder_T_ P_Hello_World_coder_T;
+
+/* Forward declaration for rtModel */
+typedef struct tag_RTM_Hello_World_coder_T RT_MODEL_Hello_World_coder_T;
+
+#endif                                 /* Hello_World_coder_types_h_ */
