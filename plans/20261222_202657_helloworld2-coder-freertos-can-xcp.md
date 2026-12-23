@@ -74,7 +74,7 @@ Calibration parameters: `tauFast` (1 s), `tauSlow` (10 s), `greenFreqLowHz` (0.5
 - [x] `examples/HelloWorld2_coder/HelloWorld2_init.m`: parameters and Simulink.Signal test points
 - [x] `examples/HelloWorld2_coder/HelloWorld2.dbc`: the CAN layout above
 - [x] `examples/HelloWorld2_coder/buildHelloWorld2Coder.m`: model generator (lowerCamelCase name per the MATLAB naming rule)
-- [x] XCP setup files: manifest plus CAN and UART connection settings (`writeHelloWorld2XcpSetup.m`, `xcp/`)
+- [x] XCP setup files: manifest plus CAN and UART connection settings (library `dkXcpSetup`, output in `xcp/`)
 - [x] `examples/HelloWorld2_coder/TEST_PLAN.md`
 - [x] `examples/HelloWorld2_coder/tHelloWorld2.m`: simulation test harness
 - [ ] Generate the model, generate code, run the harness and record results. Done except code generation (OI-2): tHelloWorld2 12/12 pass; Path B suites 106 passed, 1 failed (known spiBaudMustAgreePerModule), 7 incomplete (Embedded Coder)
