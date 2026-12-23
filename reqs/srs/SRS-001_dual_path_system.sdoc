@@ -325,6 +325,18 @@ RELATIONS:
   VALUE: DP-012
 
 [REQUIREMENT]
+UID: DP-012-7
+STATUS: Draft
+TAGS: derived
+TITLE: CMake project emitted with each build
+STATEMENT: >>>
+Each code generation on either path shall write a CMakeLists.txt and a CMake toolchain file next to the generated makefile. They shall list the same sources, include paths, defines, compile and link flags, linker scripts and post-build A2L step as the GNU Make build, so the generated code links to the same ELF with either Make or CMake.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-012
+
+[REQUIREMENT]
 UID: DP-013
 STATUS: Draft
 TITLE: XCP parity across paths
