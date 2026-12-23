@@ -133,21 +133,21 @@
    "evidence": {
     "vendor": [
      [
-      2001.355168,
+      2001.971168,
       "high"
      ],
      [
-      4001.3636,
+      4001.9796,
       "low"
      ]
     ],
     "model": [
      [
-      2001.694368,
+      2002.3104,
       "high"
      ],
      [
-      4001.695008,
+      4002.31104,
       "low"
      ]
     ],
@@ -166,37 +166,37 @@
    "evidence": {
     "vendor": [
      [
-      1001.353616,
+      1001.969616,
       "high"
      ],
      [
-      2001.362336,
+      2001.978336,
       "low"
      ],
      [
-      3001.353616,
+      3001.969616,
       "high"
      ],
      [
-      4001.370672,
+      4001.986672,
       "low"
      ]
     ],
     "model": [
      [
-      1001.570896,
+      1002.186928,
       "high"
      ],
      [
-      2001.571648,
+      2002.18768,
       "low"
      ],
      [
-      3001.570896,
+      3002.186928,
       "high"
      ],
      [
-      4001.572288,
+      4002.18832,
       "low"
      ]
     ],
@@ -215,13 +215,13 @@
    "evidence": {
     "vendor": [
      [
-      4001.356528,
+      4001.972528,
       "high"
      ]
     ],
     "model": [
      [
-      4001.815952,
+      4002.431984,
       "high"
      ]
     ],
@@ -240,21 +240,21 @@
    "evidence": {
     "vendor": [
      [
-      2001.355216,
+      2001.971216,
       "high"
      ],
      [
-      4001.363648,
+      4001.979648,
       "low"
      ]
     ],
     "model": [
      [
-      2001.693552,
+      2002.309584,
       "high"
      ],
      [
-      4001.694192,
+      4002.310224,
       "low"
      ]
     ],
@@ -273,37 +273,37 @@
    "evidence": {
     "vendor": [
      [
-      1001.353664,
+      1001.969664,
       "high"
      ],
      [
-      2001.362384,
+      2001.978384,
       "low"
      ],
      [
-      3001.353664,
+      3001.969664,
       "high"
      ],
      [
-      4001.37072,
+      4001.98672,
       "low"
      ]
     ],
     "model": [
      [
-      1001.571584,
+      1002.187616,
       "high"
      ],
      [
-      2001.572336,
+      2002.188368,
       "low"
      ],
      [
-      3001.571584,
+      3002.187616,
       "high"
      ],
      [
-      4001.572976,
+      4002.189008,
       "low"
      ]
     ],
@@ -322,13 +322,13 @@
    "evidence": {
     "vendor": [
      [
-      4001.356576,
+      4001.972576,
       "high"
      ]
     ],
     "model": [
      [
-      4001.81664,
+      4002.432672,
       "high"
      ]
     ],
@@ -359,7 +359,7 @@
       },
       "pass": true,
       "value": null,
-      "evidence": "(lldb) settings set target.process.disable-memory-cache true\n(lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_FreeRTOS/Hello_World_FreeRTOS.elf\nno target \u2502 Parsing symbol table: Hello_World_FreeRTOS.elf                      no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS.elf             no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS.elf             no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS.elf             no target                                                                       no target \u2502 [0/38] Manually indexing DWARF: Hello_World_FreeRTOS.elf            no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_FreeRTOS/Hello_World_FreeRTOS.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:32915\n(lldb) memory write -s 1 0xFFFC1301 1\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x010037f2 Hello_World_FreeRTOS.elf`prvIdleTask(pvParameters=0x00000000) at tasks.c:5826:9\n   5823\t    {\n   5824\t        /* See if any tasks have deleted themselves - if so then the idle task\n   5825\t         * is responsible for freeing the deleted task's TCB and stack. */\n-> 5826\t        prvCheckTasksWaitingTermination();\n    \t        ^\n   5827\t\n   5828\t        #if ( configUSE_PREEMPTION == 0 )\n   5829\t        {\nHello_World_FreeRTOS.elf \u2502 tasks.c:5826:9 \u2502 signal SIGTRAP                      (lldb) memory read -s 1 -c 1 -f x 0xFFFC1301\n0xfffc1301: 0x01\n",
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\n\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_FreeRTOS/Hello_World_FreeRTOS.elf\nno target \u2502 Parsing symbol table: Hello_World_FreeRTOS.elf                      no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS.elf             no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS.elf             no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS.elf             no target                                                                       no target \u2502 [0/38] Manually indexing DWARF: Hello_World_FreeRTOS.elf            no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_FreeRTOS/Hello_World_FreeRTOS.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:43145\n(lldb) memory write -s 1 0xFFFC1301 1\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x010037fa Hello_World_FreeRTOS.elf`prvIdleTask(pvParameters=0x00000000) at tasks.c:5850:17\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nHello_World_FreeRTOS.elf \u2502 tasks.c:5850:17 \u2502 signal SIGTRAP                     (lldb) memory read -s 1 -c 1 -f x 0xFFFC1301\n0xfffc1301: 0x01\n",
       "t_ms": 1100.0
      },
      {
@@ -415,7 +415,7 @@
       },
       "pass": true,
       "value": null,
-      "evidence": "(lldb) settings set target.process.disable-memory-cache true\n\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_FreeRTOS_coder/Hello_World_FreeRTOS_coder.elf\nno target \u2502 Parsing symbol table: Hello_World_FreeRTOS_coder.elf                no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS_coder.elf       no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS_coder.elf       no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS_coder.elf       no target                                                                       no target \u2502 [0/70] Manually indexing DWARF: Hello_World_FreeRTOS_coder.elf      no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_FreeRTOS_coder/Hello_World_FreeRTOS_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:38621\n(lldb) memory write -s 1 0xFFFC1301 1\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003c8c Hello_World_FreeRTOS_coder.elf`prvIdleTask(pvParameters=<unavailable>) at tasks.c:5850:87 [opt]\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                                                                                      ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nHello_World_FreeRTOS_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP               warning: Hello_World_FreeRTOS_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHello_World_FreeRTOS_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP               (lldb) memory read -s 1 -c 1 -f x 0xFFFC1301\n0xfffc1301: 0x01\n",
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\n(lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_FreeRTOS_coder/Hello_World_FreeRTOS_coder.elf\nno target \u2502 Parsing symbol table: Hello_World_FreeRTOS_coder.elf                no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS_coder.elf       no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS_coder.elf       no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS_coder.elf       no target                                                                       no target \u2502 [0/70] Manually indexing DWARF: Hello_World_FreeRTOS_coder.elf      no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_FreeRTOS_coder/Hello_World_FreeRTOS_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:54021\n(lldb) memory write -s 1 0xFFFC1301 1\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003c8c Hello_World_FreeRTOS_coder.elf`prvIdleTask(pvParameters=<unavailable>) at tasks.c:5850:87 [opt]\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                                                                                      ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nHello_World_FreeRTOS_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP               warning: Hello_World_FreeRTOS_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHello_World_FreeRTOS_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP               (lldb) memory read -s 1 -c 1 -f x 0xFFFC1301\n0xfffc1301: 0x01\n",
       "t_ms": 1100.0
      },
      {
@@ -475,7 +475,7 @@
       "pass": true,
       "value": "low",
       "evidence": "sample net:LED_GREEN = low (uv 0)",
-      "t_ms": 2100.348
+      "t_ms": 2100.0
      },
      {
       "op": {
@@ -487,8 +487,8 @@
       },
       "pass": true,
       "value": "0x00",
-      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_FreeRTOS/Hello_World_FreeRTOS.elf\nno target \u2502 Parsing symbol table: Hello_World_FreeRTOS.elf                      no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS.elf             no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS.elf             no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS.elf             no target                                                                       no target \u2502 [0/38] Manually indexing DWARF: Hello_World_FreeRTOS.elf            no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_FreeRTOS/Hello_World_FreeRTOS.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:32915\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132C\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x010037f2 Hello_World_FreeRTOS.elf`prvIdleTask(pvParameters=0x00000000) at tasks.c:5826:9\n   5823\t    {\n   5824\t        /* See if any tasks have deleted themselves - if so then the idle task\n   5825\t         * is responsible for freeing the deleted task's TCB and stack. */\n-> 5826\t        prvCheckTasksWaitingTermination();\n    \t        ^\n   5827\t\n   5828\t        #if ( configUSE_PREEMPTION == 0 )\n   5829\t        {\nHello_World_FreeRTOS.elf \u2502 tasks.c:5826:9 \u2502 signal SIGTRAP                      0xfffc132c: 0x00\n",
-      "t_ms": 2100.348
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_FreeRTOS/Hello_World_FreeRTOS.elf\nno target \u2502 Parsing symbol table: Hello_World_FreeRTOS.elf                      no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS.elf             no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS.elf             no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS.elf             no target                                                                       no target \u2502 [0/38] Manually indexing DWARF: Hello_World_FreeRTOS.elf            no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_FreeRTOS/Hello_World_FreeRTOS.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:43145\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132C\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003810 Hello_World_FreeRTOS.elf`prvCheckTasksWaitingTermination at tasks.c:6100\n   6097\t/*-----------------------------------------------------------*/\n   6098\t\n   6099\tstatic void prvCheckTasksWaitingTermination( void )\n-> 6100\t{\n   6101\t    /** THIS FUNCTION IS CALLED FROM THE RTOS IDLE TASK **/\n   6102\t\n   6103\t    #if ( INCLUDE_vTaskDelete == 1 )\nHello_World_FreeRTOS.elf \u2502 signal SIGTRAP                                       0xfffc132c: 0x00\n",
+      "t_ms": 2100.0
      }
     ],
     "model": [
@@ -500,7 +500,7 @@
       "pass": true,
       "value": "low",
       "evidence": "sample net:LED_GREEN = low (uv 0)",
-      "t_ms": 2100.569776
+      "t_ms": 2100.0
      },
      {
       "op": {
@@ -512,8 +512,8 @@
       },
       "pass": true,
       "value": "0x00",
-      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_FreeRTOS_coder/Hello_World_FreeRTOS_coder.elf\nno target \u2502 Parsing symbol table: Hello_World_FreeRTOS_coder.elf                no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS_coder.elf       no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS_coder.elf       no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS_coder.elf       no target                                                                       no target \u2502 [0/70] Manually indexing DWARF: Hello_World_FreeRTOS_coder.elf      no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_FreeRTOS_coder/Hello_World_FreeRTOS_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:38621\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132C\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003444 Hello_World_FreeRTOS_coder.elf`dk_rt_prof_step(idx=<unavailable>, start=83970229) at dk_rt_board.c:116:33 [opt]\n   113 \t\n   114 \tvoid dk_rt_prof_step(uint32_t idx, uint32_t start)\n   115 \t{\n-> 116 \t    volatile dk_rt_prof_t *p = &dk_rt_prof[idx];\n    \t                                ^\n   117 \t    uint32_t t = dk_rt_time() - start;  /* unsigned: correct across a wrap */\n   118 \t    p->time_last = t;\n   119 \t    if (t > p->time_max) { p->time_max = t; }\nHello_World_FreeRTOS_coder.elf \u2502 dk_rt_board.c:116:33 \u2502 signal SIGTRAP          warning: Hello_World_FreeRTOS_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHello_World_FreeRTOS_coder.elf \u2502 dk_rt_board.c:116:33 \u2502 signal SIGTRAP          0xfffc132c: 0x00\n",
-      "t_ms": 2100.569776
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_FreeRTOS_coder/Hello_World_FreeRTOS_coder.elf\nno target \u2502 Parsing symbol table: Hello_World_FreeRTOS_coder.elf                no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS_coder.elf       no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS_coder.elf       no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS_coder.elf       no target                                                                       no target \u2502 [0/70] Manually indexing DWARF: Hello_World_FreeRTOS_coder.elf      no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_FreeRTOS_coder/Hello_World_FreeRTOS_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:54021\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132C\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003c8c Hello_World_FreeRTOS_coder.elf`prvIdleTask(pvParameters=<unavailable>) at tasks.c:5850:87 [opt]\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                                                                                      ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nHello_World_FreeRTOS_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP               warning: Hello_World_FreeRTOS_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHello_World_FreeRTOS_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP               0xfffc132c: 0x00\n",
+      "t_ms": 2100.0
      }
     ]
    }
@@ -550,8 +550,8 @@
        "0x02840000",
        "0x02840000"
       ],
-      "evidence": "(lldb) settings set target.process.disable-memory-cache true\n\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_FreeRTOS/Hello_World_FreeRTOS.elf\nno target \u2502 Parsing symbol table: Hello_World_FreeRTOS.elf                      no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS.elf             no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS.elf             no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS.elf             no target                                                                       no target \u2502 [0/38] Manually indexing DWARF: Hello_World_FreeRTOS.elf            no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_FreeRTOS/Hello_World_FreeRTOS.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:32915\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC0240\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x010037f2 Hello_World_FreeRTOS.elf`prvIdleTask(pvParameters=0x00000000) at tasks.c:5826:9\n   5823\t    {\n   5824\t        /* See if any tasks have deleted themselves - if so then the idle task\n   5825\t         * is responsible for freeing the deleted task's TCB and stack. */\n-> 5826\t        prvCheckTasksWaitingTermination();\n    \t        ^\n   5827\t\n   5828\t        #if ( configUSE_PREEMPTION == 0 )\n   5829\t        {\nHello_World_FreeRTOS.elf \u2502 tasks.c:5826:9 \u2502 signal SIGTRAP                      0xfffc0240: 0x02840000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC0244\n0xfffc0244: 0x02840000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC0248\n0xfffc0248: 0x02840000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC02EC\n0xfffc02ec: 0x02840000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC02F0\n0xfffc02f0: 0x02840000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC02F4\n0xfffc02f4: 0x02840000\n",
-      "t_ms": 3000.348
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\n(lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_FreeRTOS/Hello_World_FreeRTOS.elf\nno target \u2502 Parsing symbol table: Hello_World_FreeRTOS.elf                      no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS.elf             no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS.elf             no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS.elf             no target                                                                       no target \u2502 [0/38] Manually indexing DWARF: Hello_World_FreeRTOS.elf            no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_FreeRTOS/Hello_World_FreeRTOS.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:43145\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC0240\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003810 Hello_World_FreeRTOS.elf`prvCheckTasksWaitingTermination at tasks.c:6100\n   6097\t/*-----------------------------------------------------------*/\n   6098\t\n   6099\tstatic void prvCheckTasksWaitingTermination( void )\n-> 6100\t{\n   6101\t    /** THIS FUNCTION IS CALLED FROM THE RTOS IDLE TASK **/\n   6102\t\n   6103\t    #if ( INCLUDE_vTaskDelete == 1 )\nHello_World_FreeRTOS.elf \u2502 signal SIGTRAP                                       0xfffc0240: 0x02840000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC0244\n0xfffc0244: 0x02840000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC0248\n0xfffc0248: 0x02840000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC02EC\n0xfffc02ec: 0x02840000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC02F0\n0xfffc02f0: 0x02840000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC02F4\n0xfffc02f4: 0x02840000\n",
+      "t_ms": 3000.0
      }
     ],
     "model": [
@@ -577,8 +577,8 @@
        "0x02080000",
        "0x02080000"
       ],
-      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_FreeRTOS_coder/Hello_World_FreeRTOS_coder.elf\nno target \u2502 Parsing symbol table: Hello_World_FreeRTOS_coder.elf                no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS_coder.elf       no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS_coder.elf       no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS_coder.elf       no target                                                                       no target \u2502 [0/70] Manually indexing DWARF: Hello_World_FreeRTOS_coder.elf      no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_FreeRTOS_coder/Hello_World_FreeRTOS_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:38621\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC0240\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003438 Hello_World_FreeRTOS_coder.elf`dk_rt_time at dk_rt_board.c:106:22 [opt] [inlined]\n   103 \t\n   104 \tuint32_t dk_rt_time(void)\n   105 \t{\n-> 106 \t    return STM_0.CNT.R;\n    \t                     ^\n   107 \t}\n   108 \t\n   109 \tuint32_t dk_rt_time_hz(void)\nHello_World_FreeRTOS_coder.elf \u2502 dk_rt_board.c:106:22 \u2502 signal SIGTRAP          warning: Hello_World_FreeRTOS_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHello_World_FreeRTOS_coder.elf \u2502 dk_rt_board.c:106:22 \u2502 signal SIGTRAP          0xfffc0240: 0x02080000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC0244\n0xfffc0244: 0x02080000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC0248\n0xfffc0248: 0x02080000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC02EC\n0xfffc02ec: 0x02080000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC02F0\n0xfffc02f0: 0x02080000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC02F4\n0xfffc02f4: 0x02080000\n",
-      "t_ms": 3000.569776
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_FreeRTOS_coder/Hello_World_FreeRTOS_coder.elf\nno target \u2502 Parsing symbol table: Hello_World_FreeRTOS_coder.elf                no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS_coder.elf       no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS_coder.elf       no target                                                                       no target \u2502 Locating external symbol file: Hello_World_FreeRTOS_coder.elf       no target                                                                       no target \u2502 [0/70] Manually indexing DWARF: Hello_World_FreeRTOS_coder.elf      no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_FreeRTOS_coder/Hello_World_FreeRTOS_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:54021\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC0240\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003c8c Hello_World_FreeRTOS_coder.elf`prvIdleTask(pvParameters=<unavailable>) at tasks.c:5850:87 [opt]\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                                                                                      ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nHello_World_FreeRTOS_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP               warning: Hello_World_FreeRTOS_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHello_World_FreeRTOS_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP               0xfffc0240: 0x02080000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC0244\n0xfffc0244: 0x02080000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC0248\n0xfffc0248: 0x02080000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC02EC\n0xfffc02ec: 0x02080000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC02F0\n0xfffc02f0: 0x02080000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC02F4\n0xfffc02f4: 0x02080000\n",
+      "t_ms": 3000.0
      }
     ]
    }
