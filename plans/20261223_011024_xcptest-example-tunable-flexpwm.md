@@ -67,7 +67,7 @@ Calibrations: `sineFreqHz`, `sineAmp`, `redLedOn`, `greenLedOn`, `blueLedOn`, `p
 - [x] Block spec DK-0015 (`devkit_blocks.json`), `dk_blocks.c/h`, regenerated `_tlc` S-function and `_coder` class
 - [x] Copy `devkit_MPC5744P_tlc/shared` to `devkit_MPC5744P_coder/shared`
 - [x] `examples/XCPTest/XCPTest_init.m`
-- [ ] `examples/XCPTest/XCPTest.dbc`
+- [x] `examples/XCPTest/XCPTest.dbc`
 - [ ] `examples/XCPTest/buildXcpTest.m`
 - [ ] XCP setup files in `examples/XCPTest/xcp/`
 - [ ] `examples/XCPTest/TEST_PLAN.md`

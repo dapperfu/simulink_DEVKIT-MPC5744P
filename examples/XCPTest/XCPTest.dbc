@@ -1,0 +1,21 @@
+VERSION "XCPTest 1.0"
+
+NS_ :
+	SIG_VALTYPE_
+
+BS_:
+
+BU_: DEVKIT_MPC5744P Tester
+
+BO_ 417 XT_Heartbeat: 1 DEVKIT_MPC5744P
+ SG_ heartbeat : 7|8@0+ (1,0) [0|255] "" Tester
+
+BO_ 1760 XCP_CRO: 8 Tester
+ SG_ croData : 7|64@0+ (1,0) [0|0] "" DEVKIT_MPC5744P
+
+BO_ 1761 XCP_DTO: 8 DEVKIT_MPC5744P
+ SG_ dtoData : 7|64@0+ (1,0) [0|0] "" Tester
+
+CM_ BO_ 417 "uint8 heartbeat counter, +1 per second, wraps 255 to 0 (256 s loop), sent every 1 s on FlexCAN0 at 500 kbit/s.";
+CM_ BO_ 1760 "XCP on CAN, master to slave (CRO), ID 0x6E0.";
+CM_ BO_ 1761 "XCP on CAN, slave to master (DTO), ID 0x6E1.";
