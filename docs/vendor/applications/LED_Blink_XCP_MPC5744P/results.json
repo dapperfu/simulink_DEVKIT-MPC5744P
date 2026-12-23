@@ -1,0 +1,1348 @@
+{
+ "example": "applications/LED_Blink_XCP_MPC5744P",
+ "spec": {
+  "example": "applications/LED_Blink_XCP_MPC5744P",
+  "vendor_elf": "$VENDOR/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf",
+  "model_elf": "examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf",
+  "can": true,
+  "summary": "The RGB LED colours blink at red 250, green 500 and blue 1000 ms from six RAM calibrations an XCP master can change (rates and enables); SW1, SW2 (debounced over three 10 ms samples) and the potentiometer are XCP measurements; XCP on FlexCAN_0, CRO 0x7E0, DTO 0x7E1, 500 kbit/s, DAQ event every 10 ms.",
+  "timing": {
+   "ms": 3000,
+   "tol_ms": 2.0,
+   "settle_ms": 5.0,
+   "can_compare": false,
+   "nets": [
+    "net:LED_RED",
+    "net:LED_GREEN",
+    "net:LED_BLUE"
+   ],
+   "about": "No XCP master during the timing run: the default rates must give the same LED edges. SW1/SW2 presses and an RV1 sweep must not disturb them.",
+   "steps": [
+    {
+     "t_ms": 0,
+     "drive": "part:RV1",
+     "value": 0
+    },
+    {
+     "t_ms": 700,
+     "drive": "part:SW1",
+     "value": 1
+    },
+    {
+     "t_ms": 900,
+     "drive": "part:SW1",
+     "value": 0
+    },
+    {
+     "t_ms": 1300,
+     "drive": "part:SW2",
+     "value": 1
+    },
+    {
+     "t_ms": 1320,
+     "drive": "part:SW2",
+     "value": 0
+    },
+    {
+     "t_ms": 1800,
+     "drive": "part:RV1",
+     "value": 4095
+    },
+    {
+     "t_ms": 2300,
+     "drive": "part:RV1",
+     "value": 1500
+    }
+   ]
+  },
+  "probes": [
+   {
+    "id": "xcp-defaults",
+    "t_ms": 200,
+    "same": true,
+    "method": "XCP upload",
+    "what": "XCP CONNECT on 0x7E0/0x7E1 and SHORT_UPLOAD of the six calibrations give the vendor defaults: rates 250, 500, 1000 and all enabled",
+    "ops": [
+     {
+      "op": "xcp_connect",
+      "cro": "7E0",
+      "dto": "7E1",
+      "daq": [
+       "red_led",
+       "green_led",
+       "blue_led",
+       "button1",
+       "button2",
+       "potentiometer"
+      ],
+      "vendor": {
+       "a2l": "$VENDOR/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.a2l"
+      },
+      "model": {
+       "a2l": "examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.a2l"
+      }
+     },
+     {
+      "op": "xcp_upload",
+      "name": "red_rate",
+      "expect": 250
+     },
+     {
+      "op": "xcp_upload",
+      "name": "green_rate",
+      "expect": 500
+     },
+     {
+      "op": "xcp_upload",
+      "name": "blue_rate",
+      "expect": 1000
+     },
+     {
+      "op": "xcp_upload",
+      "name": "red_enabled",
+      "expect": 1
+     },
+     {
+      "op": "xcp_upload",
+      "name": "green_enabled",
+      "expect": 1
+     },
+     {
+      "op": "xcp_upload",
+      "name": "blue_enabled",
+      "expect": 1
+     }
+    ]
+   },
+   {
+    "id": "xcp-daq-inputs",
+    "t_ms": 300,
+    "same": true,
+    "method": "SIL drive, XCP DAQ",
+    "what": "A DAQ list on the 10 ms event records the LEDs, SW1 and SW2 (a 20 ms SW2 glitch must be filtered, a held SW1 press must pass the three-sample debounce) and RV1 at 2000: the same sequence of changes on both ELFs",
+    "ops": [
+     {
+      "op": "drive",
+      "id": "part:RV1",
+      "value": 2000
+     },
+     {
+      "op": "drive",
+      "id": "part:SW1",
+      "value": 1
+     },
+     {
+      "op": "xcp_daq",
+      "ms": 200
+     },
+     {
+      "op": "drive",
+      "id": "part:SW1",
+      "value": 0
+     },
+     {
+      "op": "drive",
+      "id": "part:SW2",
+      "value": 1
+     },
+     {
+      "op": "wait",
+      "ms": 20
+     },
+     {
+      "op": "drive",
+      "id": "part:SW2",
+      "value": 0
+     },
+     {
+      "op": "xcp_daq",
+      "ms": 1100,
+      "expect_changes": {
+       "button2": 0
+      }
+     }
+    ]
+   },
+   {
+    "id": "xcp-cal-red-rate",
+    "t_ms": 1800,
+    "same": true,
+    "method": "XCP write, GDB and SIL verify",
+    "what": "red_rate written as 100 over XCP reads back 100 through XCP and the debugger, and the SIL harness counts a red LED edge every 100 ms (5 to 7 in 600 ms)",
+    "ops": [
+     {
+      "op": "xcp_download",
+      "name": "red_rate",
+      "value": 100
+     },
+     {
+      "op": "xcp_upload",
+      "name": "red_rate",
+      "expect": 100
+     },
+     {
+      "op": "lldb",
+      "commands": [
+       "target variable red_rate"
+      ],
+      "expect": [
+       "red_rate = 100\\b"
+      ]
+     },
+     {
+      "op": "sil_count",
+      "id": "net:LED_RED",
+      "ms": 600,
+      "expect": [
+       5,
+       7
+      ]
+     }
+    ]
+   },
+   {
+    "id": "gdb-cal-green-enable",
+    "t_ms": 2600,
+    "same": true,
+    "method": "GDB write, XCP and SIL verify",
+    "what": "green_enabled cleared with the debugger reads 0 over XCP, the green LED stays off (pad high, no edge in 300 ms), and set again over XCP it reads 1 with the debugger",
+    "ops": [
+     {
+      "op": "lldb",
+      "commands": [
+       "expression green_enabled = 0",
+       "target variable green_enabled"
+      ]
+     },
+     {
+      "op": "xcp_upload",
+      "name": "green_enabled",
+      "expect": 0
+     },
+     {
+      "op": "sil_count",
+      "id": "net:LED_GREEN",
+      "ms": 300,
+      "expect": [
+       0,
+       0
+      ]
+     },
+     {
+      "op": "sample",
+      "id": "net:LED_GREEN",
+      "expect": "high"
+     },
+     {
+      "op": "xcp_download",
+      "name": "green_enabled",
+      "value": 1
+     },
+     {
+      "op": "wait",
+      "ms": 5
+     },
+     {
+      "op": "lldb",
+      "commands": [
+       "target variable green_enabled"
+      ],
+      "expect": [
+       "green_enabled = (true|1|'\\\\x01')"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "xcp-rate-zero",
+    "t_ms": 3200,
+    "same": true,
+    "method": "XCP write, SIL verify",
+    "what": "blue_rate written as 0 is taken as 1: the SIL harness counts a blue LED edge every millisecond (45 to 51 in 50 ms)",
+    "ops": [
+     {
+      "op": "xcp_download",
+      "name": "blue_rate",
+      "value": 0
+     },
+     {
+      "op": "sil_count",
+      "id": "net:LED_BLUE",
+      "ms": 50,
+      "expect": [
+       45,
+       51
+      ]
+     }
+    ]
+   }
+  ],
+  "not_verifiable": [
+   {
+    "item": "CAN bit timing at 500 kbit/s",
+    "reason": "QEMU's FlexCAN passes frames to SocketCAN without bit timing."
+   }
+  ]
+ },
+ "elfs": {
+  "vendor": "/projects/DEVKIT-MPC5744P-Examples/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf",
+  "model": "/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf"
+ },
+ "checks": [
+  {
+   "id": "edges:net:LED_RED",
+   "what": "Firmware edges on net:LED_RED match within 2.0 ms",
+   "method": "SIL",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      251.442976,
+      "low"
+     ],
+     [
+      501.443104,
+      "high"
+     ],
+     [
+      751.442976,
+      "low"
+     ],
+     [
+      1001.443232,
+      "high"
+     ],
+     [
+      1251.442976,
+      "low"
+     ],
+     [
+      1501.443104,
+      "high"
+     ],
+     [
+      1751.442976,
+      "low"
+     ],
+     [
+      2001.443232,
+      "high"
+     ],
+     [
+      2251.442976,
+      "low"
+     ],
+     [
+      2501.443104,
+      "high"
+     ],
+     [
+      2751.442976,
+      "low"
+     ]
+    ],
+    "model": [
+     [
+      251.889792,
+      "low"
+     ],
+     [
+      501.891616,
+      "high"
+     ],
+     [
+      751.893088,
+      "low"
+     ],
+     [
+      1001.893072,
+      "high"
+     ],
+     [
+      1251.894736,
+      "low"
+     ],
+     [
+      1501.894528,
+      "high"
+     ],
+     [
+      1751.893968,
+      "low"
+     ],
+     [
+      2001.894336,
+      "high"
+     ],
+     [
+      2251.894736,
+      "low"
+     ],
+     [
+      2501.894528,
+      "high"
+     ],
+     [
+      2751.893968,
+      "low"
+     ]
+    ],
+    "counts": [
+     11,
+     11
+    ]
+   }
+  },
+  {
+   "id": "edges:net:LED_GREEN",
+   "what": "Firmware edges on net:LED_GREEN match within 2.0 ms",
+   "method": "SIL",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      501.443168,
+      "low"
+     ],
+     [
+      1001.443296,
+      "high"
+     ],
+     [
+      1501.443168,
+      "low"
+     ],
+     [
+      2001.443296,
+      "high"
+     ],
+     [
+      2501.443168,
+      "low"
+     ]
+    ],
+    "model": [
+     [
+      501.890832,
+      "low"
+     ],
+     [
+      1001.892288,
+      "high"
+     ],
+     [
+      1501.893744,
+      "low"
+     ],
+     [
+      2001.893552,
+      "high"
+     ],
+     [
+      2501.893744,
+      "low"
+     ]
+    ],
+    "counts": [
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "id": "edges:net:LED_BLUE",
+   "what": "Firmware edges on net:LED_BLUE match within 2.0 ms",
+   "method": "SIL",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      1001.44336,
+      "low"
+     ],
+     [
+      2001.44336,
+      "high"
+     ]
+    ],
+    "model": [
+     [
+      1001.891504,
+      "low"
+     ],
+     [
+      2001.892768,
+      "high"
+     ]
+    ],
+    "counts": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "id": "probe:xcp-defaults",
+   "what": "XCP CONNECT on 0x7E0/0x7E1 and SHORT_UPLOAD of the six calibrations give the vendor defaults: rates 250, 500, 1000 and all enabled",
+   "method": "XCP upload",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "xcp_connect",
+       "cro": "7E0",
+       "dto": "7E1",
+       "daq": [
+        "red_led",
+        "green_led",
+        "blue_led",
+        "button1",
+        "button2",
+        "potentiometer"
+       ],
+       "a2l": "$VENDOR/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.a2l"
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "CONNECT {'max_cto': 8, 'max_dto': 8, 'byte_order': 'MOTOROLA'}, DAQ list ['red_led', 'green_led', 'blue_led', 'button1', 'button2', 'potentiometer']",
+      "t_ms": 201.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "red_rate",
+       "expect": 250
+      },
+      "pass": true,
+      "value": 250,
+      "evidence": "SHORT_UPLOAD red_rate = 250",
+      "t_ms": 202.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "green_rate",
+       "expect": 500
+      },
+      "pass": true,
+      "value": 500,
+      "evidence": "SHORT_UPLOAD green_rate = 500",
+      "t_ms": 203.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "blue_rate",
+       "expect": 1000
+      },
+      "pass": true,
+      "value": 1000,
+      "evidence": "SHORT_UPLOAD blue_rate = 1000",
+      "t_ms": 204.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "red_enabled",
+       "expect": 1
+      },
+      "pass": true,
+      "value": 1,
+      "evidence": "SHORT_UPLOAD red_enabled = 1",
+      "t_ms": 205.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "green_enabled",
+       "expect": 1
+      },
+      "pass": true,
+      "value": 1,
+      "evidence": "SHORT_UPLOAD green_enabled = 1",
+      "t_ms": 206.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "blue_enabled",
+       "expect": 1
+      },
+      "pass": true,
+      "value": 1,
+      "evidence": "SHORT_UPLOAD blue_enabled = 1",
+      "t_ms": 207.0
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "xcp_connect",
+       "cro": "7E0",
+       "dto": "7E1",
+       "daq": [
+        "red_led",
+        "green_led",
+        "blue_led",
+        "button1",
+        "button2",
+        "potentiometer"
+       ],
+       "a2l": "examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.a2l"
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "CONNECT {'max_cto': 8, 'max_dto': 8, 'byte_order': 'MOTOROLA'}, DAQ list ['red_led', 'green_led', 'blue_led', 'button1', 'button2', 'potentiometer']",
+      "t_ms": 203.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "red_rate",
+       "expect": 250
+      },
+      "pass": true,
+      "value": 250,
+      "evidence": "SHORT_UPLOAD red_rate = 250",
+      "t_ms": 213.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "green_rate",
+       "expect": 500
+      },
+      "pass": true,
+      "value": 500,
+      "evidence": "SHORT_UPLOAD green_rate = 500",
+      "t_ms": 223.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "blue_rate",
+       "expect": 1000
+      },
+      "pass": true,
+      "value": 1000,
+      "evidence": "SHORT_UPLOAD blue_rate = 1000",
+      "t_ms": 233.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "red_enabled",
+       "expect": 1
+      },
+      "pass": true,
+      "value": 1,
+      "evidence": "SHORT_UPLOAD red_enabled = 1",
+      "t_ms": 243.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "green_enabled",
+       "expect": 1
+      },
+      "pass": true,
+      "value": 1,
+      "evidence": "SHORT_UPLOAD green_enabled = 1",
+      "t_ms": 253.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "blue_enabled",
+       "expect": 1
+      },
+      "pass": true,
+      "value": 1,
+      "evidence": "SHORT_UPLOAD blue_enabled = 1",
+      "t_ms": 263.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "probe:xcp-daq-inputs",
+   "what": "A DAQ list on the 10 ms event records the LEDs, SW1 and SW2 (a 20 ms SW2 glitch must be filtered, a held SW1 press must pass the three-sample debounce) and RV1 at 2000: the same sequence of changes on both ELFs",
+   "method": "SIL drive, XCP DAQ",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "drive",
+       "id": "part:RV1",
+       "value": 2000
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "drive part:RV1 = 2000",
+      "t_ms": 300.0
+     },
+     {
+      "op": {
+       "op": "drive",
+       "id": "part:SW1",
+       "value": 1
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "drive part:SW1 = 1",
+      "t_ms": 300.0
+     },
+     {
+      "op": {
+       "op": "xcp_daq",
+       "ms": 200
+      },
+      "pass": true,
+      "value": {
+       "daq": true,
+       "start": 361.0,
+       "end": 551.0,
+       "changes": [
+        [
+         501.0,
+         "green_led",
+         1
+        ],
+        [
+         501.0,
+         "red_led",
+         0
+        ]
+       ]
+      },
+      "evidence": "{\"samples\": [{\"t_ms\": 361.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 371.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 381.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 391.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 401.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 411.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 421.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 431.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 441.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 451.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 461.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 471.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 481.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 491.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 501.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 511.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 521.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 531.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 541.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 551.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}]}",
+      "t_ms": 557.0
+     },
+     {
+      "op": {
+       "op": "drive",
+       "id": "part:SW1",
+       "value": 0
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "drive part:SW1 = 0",
+      "t_ms": 557.0
+     },
+     {
+      "op": {
+       "op": "drive",
+       "id": "part:SW2",
+       "value": 1
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "drive part:SW2 = 1",
+      "t_ms": 557.0
+     },
+     {
+      "op": {
+       "op": "wait",
+       "ms": 20
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "ran to 577.0 ms",
+      "t_ms": 577.0
+     },
+     {
+      "op": {
+       "op": "drive",
+       "id": "part:SW2",
+       "value": 0
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "drive part:SW2 = 0",
+      "t_ms": 577.0
+     },
+     {
+      "op": {
+       "op": "xcp_daq",
+       "ms": 1100,
+       "expect_changes": {
+        "button2": 0
+       }
+      },
+      "pass": true,
+      "value": {
+       "daq": true,
+       "start": 591.0,
+       "end": 1681.0,
+       "changes": [
+        [
+         751.0,
+         "red_led",
+         1
+        ],
+        [
+         1001.0,
+         "blue_led",
+         1
+        ],
+        [
+         1001.0,
+         "green_led",
+         0
+        ],
+        [
+         1001.0,
+         "red_led",
+         0
+        ],
+        [
+         1251.0,
+         "red_led",
+         1
+        ],
+        [
+         1501.0,
+         "green_led",
+         1
+        ],
+        [
+         1501.0,
+         "red_led",
+         0
+        ]
+       ]
+      },
+      "evidence": "{\"samples\": [{\"t_ms\": 591.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 601.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 611.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 621.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 631.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 641.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 651.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 661.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 671.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 681.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 691.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 701.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 711.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 721.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 731.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 741.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 751.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 761.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 771.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 781.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 791.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 801.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 811.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 821.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 832.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 841.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 851.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 861.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 871.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 881.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 891.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 901.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 911.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 921.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 931.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 941.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 951.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 961.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 971.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 981.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 991.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1001.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1011.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1021.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1031.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1041.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1051.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1061.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1071.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1081.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1091.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1101.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1111.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1121.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1131.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1141.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1151.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1161.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1171.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1181.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1191.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1201.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1211.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1221.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1231.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1241.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1251.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1261.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1271.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1281.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1291.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1301.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1311.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1321.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1331.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1341.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1351.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1361.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1371.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1381.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1391.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1401.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1411.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1421.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1431.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1441.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1451.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1461.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1471.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1481.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1491.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1501.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1511.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1521.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1531.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1541.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1551.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1561.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1571.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1581.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1591.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1601.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1611.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1621.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1631.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1641.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1651.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1661.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1671.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1681.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}]}",
+      "t_ms": 1691.0
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "drive",
+       "id": "part:RV1",
+       "value": 2000
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "drive part:RV1 = 2000",
+      "t_ms": 300.0
+     },
+     {
+      "op": {
+       "op": "drive",
+       "id": "part:SW1",
+       "value": 1
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "drive part:SW1 = 1",
+      "t_ms": 300.0
+     },
+     {
+      "op": {
+       "op": "xcp_daq",
+       "ms": 200
+      },
+      "pass": true,
+      "value": {
+       "daq": true,
+       "start": 442.0,
+       "end": 642.0,
+       "changes": [
+        [
+         502.0,
+         "green_led",
+         1
+        ],
+        [
+         502.0,
+         "red_led",
+         0
+        ]
+       ]
+      },
+      "evidence": "{\"samples\": [{\"t_ms\": 442.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 452.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 462.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 472.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 482.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 492.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 502.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 512.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 522.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 532.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 542.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 552.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 562.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 572.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 582.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 592.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 602.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 612.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 622.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 632.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 642.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}]}",
+      "t_ms": 653.0
+     },
+     {
+      "op": {
+       "op": "drive",
+       "id": "part:SW1",
+       "value": 0
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "drive part:SW1 = 0",
+      "t_ms": 653.0
+     },
+     {
+      "op": {
+       "op": "drive",
+       "id": "part:SW2",
+       "value": 1
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "drive part:SW2 = 1",
+      "t_ms": 653.0
+     },
+     {
+      "op": {
+       "op": "wait",
+       "ms": 20
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "ran to 673.0 ms",
+      "t_ms": 673.0
+     },
+     {
+      "op": {
+       "op": "drive",
+       "id": "part:SW2",
+       "value": 0
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "drive part:SW2 = 0",
+      "t_ms": 673.0
+     },
+     {
+      "op": {
+       "op": "xcp_daq",
+       "ms": 1100,
+       "expect_changes": {
+        "button2": 0
+       }
+      },
+      "pass": true,
+      "value": {
+       "daq": true,
+       "start": 822.0,
+       "end": 1922.0,
+       "changes": [
+        [
+         1002.0,
+         "blue_led",
+         1
+        ],
+        [
+         1002.0,
+         "green_led",
+         0
+        ],
+        [
+         1002.0,
+         "red_led",
+         0
+        ],
+        [
+         1252.0,
+         "red_led",
+         1
+        ],
+        [
+         1502.0,
+         "green_led",
+         1
+        ],
+        [
+         1502.0,
+         "red_led",
+         0
+        ],
+        [
+         1752.0,
+         "red_led",
+         1
+        ]
+       ]
+      },
+      "evidence": "{\"samples\": [{\"t_ms\": 822.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 832.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 842.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 852.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 862.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 872.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 882.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 892.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 902.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 912.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 922.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 932.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 942.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 952.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 962.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 972.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 982.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 992.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1002.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1012.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1022.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1032.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1042.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1052.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1062.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1072.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1082.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1092.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1102.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1112.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1122.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1132.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1142.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1152.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1162.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1172.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1182.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1192.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1202.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1212.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1222.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1232.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1242.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1252.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1262.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1272.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1282.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1292.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1302.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1312.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1322.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1332.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1342.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1352.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1362.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1372.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1382.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1392.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1402.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1412.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1422.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1432.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1442.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1452.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1462.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1472.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1482.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1492.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1502.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1512.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1522.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1532.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1542.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1552.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1562.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1572.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1582.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1592.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1602.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1612.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1622.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1632.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1642.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1652.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1662.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1672.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1682.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1692.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1702.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1712.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1722.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1732.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1742.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1752.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1762.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1772.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1782.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1792.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1802.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1812.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1822.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1832.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1842.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1852.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1862.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1872.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1882.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1892.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1902.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1912.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1922.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}]}",
+      "t_ms": 1933.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "probe:xcp-cal-red-rate",
+   "what": "red_rate written as 100 over XCP reads back 100 through XCP and the debugger, and the SIL harness counts a red LED edge every 100 ms (5 to 7 in 600 ms)",
+   "method": "XCP write, GDB and SIL verify",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "xcp_download",
+       "name": "red_rate",
+       "value": 100
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "DOWNLOAD red_rate = 100",
+      "t_ms": 1802.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "red_rate",
+       "expect": 100
+      },
+      "pass": true,
+      "value": 100,
+      "evidence": "SHORT_UPLOAD red_rate = 100",
+      "t_ms": 1803.0
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "target variable red_rate"
+       ],
+       "expect": [
+        "red_rate = 100\\b"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf\nno target \u2502 Parsing symbol table: LED_Blink_XCP_MPC5744P.elf                    no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 [0/52] Manually indexing DWARF: LED_Blink_XCP_MPC5744P.elf          no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:57255\n(lldb) target variable red_rate\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003f62 LED_Blink_XCP_MPC5744P.elf`prvIdleTask(pvParameters=0x00000000) at tasks.c:5850:17\nLED_Blink_XCP_MPC5744P.elf \u2502 tasks.c:5850:17 \u2502 signal SIGTRAP                   (volatile TickType_t) red_rate = 100\n",
+      "t_ms": 1803.0
+     },
+     {
+      "op": {
+       "op": "sil_count",
+       "id": "net:LED_RED",
+       "ms": 600,
+       "expect": [
+        5,
+        7
+       ]
+      },
+      "pass": true,
+      "value": 6,
+      "evidence": "6 firmware edges on net:LED_RED from 2063.4 to 2663.4 ms",
+      "t_ms": 2663.433648
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "xcp_download",
+       "name": "red_rate",
+       "value": 100
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "DOWNLOAD red_rate = 100",
+      "t_ms": 1953.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "red_rate",
+       "expect": 100
+      },
+      "pass": true,
+      "value": 100,
+      "evidence": "SHORT_UPLOAD red_rate = 100",
+      "t_ms": 1963.0
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "target variable red_rate"
+       ],
+       "expect": [
+        "red_rate = 100\\b"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf\nno target \u2502 Parsing symbol table: LED_Blink_XCP_MPC5744P_coder.elf              no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 [0/76] Manually indexing DWARF: LED_Blink_XCP_MPC5744P_coder.elf    no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:38099\n(lldb) target variable red_rate\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01006ec0 LED_Blink_XCP_MPC5744P_coder.elf`prvTaskCheckFreeStackSpace(pucStackByte=<unavailable>) at tasks.c:6371:20 [opt] [inlined]\n   6368\t        while( *pucStackByte == ( uint8_t ) tskSTACK_FILL_BYTE )\n   6369\t        {\n   6370\t            pucStackByte -= portSTACK_GROWTH;\n-> 6371\t            uxCount++;\n    \t                   ^\n   6372\t        }\n   6373\t\n   6374\t        uxCount /= ( configSTACK_DEPTH_TYPE ) sizeof( StackType_t );\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 tasks.c:6371:20 \u2502 signal SIGTRAP             warning: LED_Blink_XCP_MPC5744P_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 tasks.c:6371:20 \u2502 signal SIGTRAP             (uint32_T) red_rate = 100\n",
+      "t_ms": 1963.0
+     },
+     {
+      "op": {
+       "op": "sil_count",
+       "id": "net:LED_RED",
+       "ms": 600,
+       "expect": [
+        5,
+        7
+       ]
+      },
+      "pass": true,
+      "value": 6,
+      "evidence": "6 firmware edges on net:LED_RED from 2102.0 to 2702.0 ms",
+      "t_ms": 2702.014032
+     }
+    ]
+   }
+  },
+  {
+   "id": "probe:gdb-cal-green-enable",
+   "what": "green_enabled cleared with the debugger reads 0 over XCP, the green LED stays off (pad high, no edge in 300 ms), and set again over XCP it reads 1 with the debugger",
+   "method": "GDB write, XCP and SIL verify",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "expression green_enabled = 0",
+        "target variable green_enabled"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf\nno target \u2502 Parsing symbol table: LED_Blink_XCP_MPC5744P.elf                    no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 [0/52] Manually indexing DWARF: LED_Blink_XCP_MPC5744P.elf          no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:57255\n(lldb) expression green_enabled = 0\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003f5e LED_Blink_XCP_MPC5744P.elf`prvIdleTask(pvParameters=0x00000000) at tasks.c:5826:9\nLED_Blink_XCP_MPC5744P.elf \u2502 tasks.c:5826:9 \u2502 signal SIGTRAP                    (volatile bool) $0 = false\n(lldb) target variable green_enabled\nLED_Blink_XCP_MPC5744P.elf \u2502 tasks.c:5826:9 \u2502 signal SIGTRAP \u2502 Running expressioLED_Blink_XCP_MPC5744P.elf \u2502 tasks.c:5826:9 \u2502 signal SIGTRAP                    (volatile bool) green_enabled = false\n",
+      "t_ms": 2663.433648
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "green_enabled",
+       "expect": 0
+      },
+      "pass": true,
+      "value": 0,
+      "evidence": "SHORT_UPLOAD green_enabled = 0",
+      "t_ms": 3015.433648
+     },
+     {
+      "op": {
+       "op": "sil_count",
+       "id": "net:LED_GREEN",
+       "ms": 300,
+       "expect": [
+        0,
+        0
+       ]
+      },
+      "pass": true,
+      "value": 0,
+      "evidence": "0 firmware edges on net:LED_GREEN from 3016.4 to 3316.4 ms",
+      "t_ms": 3316.433648
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_GREEN",
+       "expect": "high"
+      },
+      "pass": true,
+      "value": "high",
+      "evidence": "sample net:LED_GREEN = high (uv 3300000)",
+      "t_ms": 3316.433648
+     },
+     {
+      "op": {
+       "op": "xcp_download",
+       "name": "green_enabled",
+       "value": 1
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "DOWNLOAD green_enabled = 1",
+      "t_ms": 3318.433648
+     },
+     {
+      "op": {
+       "op": "wait",
+       "ms": 5
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "ran to 3323.4 ms",
+      "t_ms": 3323.433648
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "target variable green_enabled"
+       ],
+       "expect": [
+        "green_enabled = (true|1|'\\\\x01')"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf\nno target \u2502 Parsing symbol table: LED_Blink_XCP_MPC5744P.elf                    no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 [0/52] Manually indexing DWARF: LED_Blink_XCP_MPC5744P.elf          no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:57255\n(lldb) target variable green_enabled\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003f6a LED_Blink_XCP_MPC5744P.elf`prvIdleTask(pvParameters=0x00000000) at tasks.c:5850:87\nLED_Blink_XCP_MPC5744P.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP                   (volatile bool) green_enabled = true\n",
+      "t_ms": 3323.433648
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "expression green_enabled = 0",
+        "target variable green_enabled"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf\nno target \u2502 Parsing symbol table: LED_Blink_XCP_MPC5744P_coder.elf              no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 [0/76] Manually indexing DWARF: LED_Blink_XCP_MPC5744P_coder.elf    no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:38099\n(lldb) expression green_enabled = 0\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x010039da LED_Blink_XCP_MPC5744P_coder.elf`dk_blk_user_switch_step(sw='\\0', pressed=\"\\U00000012LED_Blink_XCP\", status=\"\") at dk_blocks.c:73 [opt]\n   70  \t}\n   71  \t\n   72  \tvoid dk_blk_user_switch_step(uint8_t sw, uint8_t *pressed, uint8_t *status)\n-> 73  \t{\n   74  \t    uint8_t v = 0U;\n   75  \t    dk_status_t s;\n   76  \t    if (sw > 1U) { *pressed = 0U; *status = (uint8_t)DK_E_PARAM; return; }\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 signal SIGTRAP                               warning: LED_Blink_XCP_MPC5744P_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 signal SIGTRAP                               (boolean_T) $0 = '\\0'\n(lldb) target variable green_enabled\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 signal SIGTRAP \u2502 Running expression: green_enLED_Blink_XCP_MPC5744P_coder.elf \u2502 signal SIGTRAP                               (boolean_T) green_enabled = '\\0'\n",
+      "t_ms": 2702.014032
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "green_enabled",
+       "expect": 0
+      },
+      "pass": true,
+      "value": 0,
+      "evidence": "SHORT_UPLOAD green_enabled = 0",
+      "t_ms": 2914.013824
+     },
+     {
+      "op": {
+       "op": "sil_count",
+       "id": "net:LED_GREEN",
+       "ms": 300,
+       "expect": [
+        0,
+        0
+       ]
+      },
+      "pass": true,
+      "value": 0,
+      "evidence": "0 firmware edges on net:LED_GREEN from 2915.0 to 3215.0 ms",
+      "t_ms": 3215.013824
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_GREEN",
+       "expect": "high"
+      },
+      "pass": true,
+      "value": "high",
+      "evidence": "sample net:LED_GREEN = high (uv 3300000)",
+      "t_ms": 3215.013824
+     },
+     {
+      "op": {
+       "op": "xcp_download",
+       "name": "green_enabled",
+       "value": 1
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "DOWNLOAD green_enabled = 1",
+      "t_ms": 3233.013824
+     },
+     {
+      "op": {
+       "op": "wait",
+       "ms": 5
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "ran to 3238.0 ms",
+      "t_ms": 3238.013824
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "target variable green_enabled"
+       ],
+       "expect": [
+        "green_enabled = (true|1|'\\\\x01')"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf\nno target \u2502 Parsing symbol table: LED_Blink_XCP_MPC5744P_coder.elf              no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 [0/76] Manually indexing DWARF: LED_Blink_XCP_MPC5744P_coder.elf    no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:38099\n(lldb) target variable green_enabled\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01006ebc LED_Blink_XCP_MPC5744P_coder.elf`prvTaskCheckFreeStackSpace(pucStackByte=<unavailable>) at tasks.c:6368:16 [opt] [inlined]\n   6365\t    {\n   6366\t        configSTACK_DEPTH_TYPE uxCount = 0U;\n   6367\t\n-> 6368\t        while( *pucStackByte == ( uint8_t ) tskSTACK_FILL_BYTE )\n    \t               ^\n   6369\t        {\n   6370\t            pucStackByte -= portSTACK_GROWTH;\n   6371\t            uxCount++;\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 tasks.c:6368:16 \u2502 signal SIGTRAP             warning: LED_Blink_XCP_MPC5744P_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 tasks.c:6368:16 \u2502 signal SIGTRAP             (boolean_T) green_enabled = '\\x01'\n",
+      "t_ms": 3238.013824
+     }
+    ]
+   }
+  },
+  {
+   "id": "probe:xcp-rate-zero",
+   "what": "blue_rate written as 0 is taken as 1: the SIL harness counts a blue LED edge every millisecond (45 to 51 in 50 ms)",
+   "method": "XCP write, SIL verify",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "xcp_download",
+       "name": "blue_rate",
+       "value": 0
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "DOWNLOAD blue_rate = 0",
+      "t_ms": 3430.441712
+     },
+     {
+      "op": {
+       "op": "sil_count",
+       "id": "net:LED_BLUE",
+       "ms": 50,
+       "expect": [
+        45,
+        51
+       ]
+      },
+      "pass": true,
+      "value": 50,
+      "evidence": "50 firmware edges on net:LED_BLUE from 3431.4 to 3481.4 ms",
+      "t_ms": 3481.441712
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "xcp_download",
+       "name": "blue_rate",
+       "value": 0
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "DOWNLOAD blue_rate = 0",
+      "t_ms": 3355.893328
+     },
+     {
+      "op": {
+       "op": "sil_count",
+       "id": "net:LED_BLUE",
+       "ms": 50,
+       "expect": [
+        45,
+        51
+       ]
+      },
+      "pass": true,
+      "value": 50,
+      "evidence": "50 firmware edges on net:LED_BLUE from 3356.9 to 3406.9 ms",
+      "t_ms": 3406.893328
+     }
+    ]
+   }
+  }
+ ],
+ "can_stats": {
+  "vendor": {},
+  "model": {}
+ },
+ "pass": true
+}
