@@ -298,93 +298,93 @@
    "evidence": {
     "vendor": [
      [
-      251.442976,
+      252.058976,
       "low"
      ],
      [
-      501.443104,
+      502.059104,
       "high"
      ],
      [
-      751.442976,
+      752.058976,
       "low"
      ],
      [
-      1001.443232,
+      1002.059232,
       "high"
      ],
      [
-      1251.442976,
+      1252.058976,
       "low"
      ],
      [
-      1501.443104,
+      1502.059104,
       "high"
      ],
      [
-      1751.442976,
+      1752.058976,
       "low"
      ],
      [
-      2001.443232,
+      2002.059232,
       "high"
      ],
      [
-      2251.442976,
+      2252.058976,
       "low"
      ],
      [
-      2501.443104,
+      2502.059104,
       "high"
      ],
      [
-      2751.442976,
+      2752.058976,
       "low"
      ]
     ],
     "model": [
      [
-      251.889792,
+      252.505824,
       "low"
      ],
      [
-      501.891616,
+      502.507648,
       "high"
      ],
      [
-      751.893088,
+      752.50912,
       "low"
      ],
      [
-      1001.893072,
+      1002.509104,
       "high"
      ],
      [
-      1251.894736,
+      1252.510768,
       "low"
      ],
      [
-      1501.894528,
+      1502.51056,
       "high"
      ],
      [
-      1751.893968,
+      1752.51,
       "low"
      ],
      [
-      2001.894336,
+      2002.510368,
       "high"
      ],
      [
-      2251.894736,
+      2252.510768,
       "low"
      ],
      [
-      2501.894528,
+      2502.51056,
       "high"
      ],
      [
-      2751.893968,
+      2752.51,
       "low"
      ]
     ],
@@ -403,45 +403,45 @@
    "evidence": {
     "vendor": [
      [
-      501.443168,
+      502.059168,
       "low"
      ],
      [
-      1001.443296,
+      1002.059296,
       "high"
      ],
      [
-      1501.443168,
+      1502.059168,
       "low"
      ],
      [
-      2001.443296,
+      2002.059296,
       "high"
      ],
      [
-      2501.443168,
+      2502.059168,
       "low"
      ]
     ],
     "model": [
      [
-      501.890832,
+      502.506864,
       "low"
      ],
      [
-      1001.892288,
+      1002.50832,
       "high"
      ],
      [
-      1501.893744,
+      1502.509776,
       "low"
      ],
      [
-      2001.893552,
+      2002.509584,
       "high"
      ],
      [
-      2501.893744,
+      2502.509776,
       "low"
      ]
     ],
@@ -460,21 +460,21 @@
    "evidence": {
     "vendor": [
      [
-      1001.44336,
+      1002.05936,
       "low"
      ],
      [
-      2001.44336,
+      2002.05936,
       "high"
      ]
     ],
     "model": [
      [
-      1001.891504,
+      1002.507536,
       "low"
      ],
      [
-      2001.892768,
+      2002.5088,
       "high"
      ]
     ],
@@ -532,7 +532,7 @@
       "pass": true,
       "value": 500,
       "evidence": "SHORT_UPLOAD green_rate = 500",
-      "t_ms": 203.0
+      "t_ms": 204.0
      },
      {
       "op": {
@@ -543,7 +543,7 @@
       "pass": true,
       "value": 1000,
       "evidence": "SHORT_UPLOAD blue_rate = 1000",
-      "t_ms": 204.0
+      "t_ms": 206.0
      },
      {
       "op": {
@@ -554,7 +554,7 @@
       "pass": true,
       "value": 1,
       "evidence": "SHORT_UPLOAD red_enabled = 1",
-      "t_ms": 205.0
+      "t_ms": 207.0
      },
      {
       "op": {
@@ -565,7 +565,7 @@
       "pass": true,
       "value": 1,
       "evidence": "SHORT_UPLOAD green_enabled = 1",
-      "t_ms": 206.0
+      "t_ms": 209.0
      },
      {
       "op": {
@@ -576,7 +576,7 @@
       "pass": true,
       "value": 1,
       "evidence": "SHORT_UPLOAD blue_enabled = 1",
-      "t_ms": 207.0
+      "t_ms": 210.0
      }
     ],
     "model": [
@@ -707,23 +707,23 @@
       "pass": true,
       "value": {
        "daq": true,
-       "start": 361.0,
-       "end": 551.0,
+       "start": 392.0,
+       "end": 583.0,
        "changes": [
         [
-         501.0,
+         502.0,
          "green_led",
          1
         ],
         [
-         501.0,
+         502.0,
          "red_led",
          0
         ]
        ]
       },
-      "evidence": "{\"samples\": [{\"t_ms\": 361.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 371.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 381.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 391.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 401.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 411.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 421.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 431.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 441.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 451.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 461.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 471.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 481.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 491.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 501.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 511.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 521.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 531.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 541.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 551.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}]}",
-      "t_ms": 557.0
+      "evidence": "{\"samples\": [{\"t_ms\": 392.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 402.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 412.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 422.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 432.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 442.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 453.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 462.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 472.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 482.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 492.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 502.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 512.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 522.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 532.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 542.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 553.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 562.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 572.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 583.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 1, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}]}",
+      "t_ms": 592.0
      },
      {
       "op": {
@@ -734,7 +734,7 @@
       "pass": true,
       "value": null,
       "evidence": "drive part:SW1 = 0",
-      "t_ms": 557.0
+      "t_ms": 592.0
      },
      {
       "op": {
@@ -745,7 +745,7 @@
       "pass": true,
       "value": null,
       "evidence": "drive part:SW2 = 1",
-      "t_ms": 557.0
+      "t_ms": 592.0
      },
      {
       "op": {
@@ -754,8 +754,8 @@
       },
       "pass": true,
       "value": null,
-      "evidence": "ran to 577.0 ms",
-      "t_ms": 577.0
+      "evidence": "ran to 612.0 ms",
+      "t_ms": 612.0
      },
      {
       "op": {
@@ -766,7 +766,7 @@
       "pass": true,
       "value": null,
       "evidence": "drive part:SW2 = 0",
-      "t_ms": 577.0
+      "t_ms": 612.0
      },
      {
       "op": {
@@ -779,48 +779,48 @@
       "pass": true,
       "value": {
        "daq": true,
-       "start": 591.0,
-       "end": 1681.0,
+       "start": 632.0,
+       "end": 1723.0,
        "changes": [
         [
-         751.0,
+         752.0,
          "red_led",
          1
         ],
         [
-         1001.0,
+         1002.0,
          "blue_led",
          1
         ],
         [
-         1001.0,
+         1002.0,
          "green_led",
          0
         ],
         [
-         1001.0,
+         1002.0,
          "red_led",
          0
         ],
         [
-         1251.0,
+         1252.0,
          "red_led",
          1
         ],
         [
-         1501.0,
+         1503.0,
          "green_led",
          1
         ],
         [
-         1501.0,
+         1503.0,
          "red_led",
          0
         ]
        ]
       },
-      "evidence": "{\"samples\": [{\"t_ms\": 591.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 601.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 611.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 621.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 631.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 641.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 651.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 661.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 671.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 681.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 691.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 701.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 711.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 721.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 731.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 741.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 751.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 761.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 771.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 781.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 791.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 801.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 811.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 821.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 832.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 841.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 851.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 861.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 871.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 881.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 891.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 901.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 911.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 921.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 931.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 941.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 951.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 961.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 971.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 981.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 991.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1001.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1011.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1021.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1031.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1041.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1051.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1061.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1071.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1081.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1091.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1101.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1111.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1121.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1131.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1141.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1151.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1161.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1171.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1181.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1191.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1201.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1211.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1221.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1231.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1241.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1251.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1261.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1271.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1281.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1291.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1301.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1311.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1321.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1331.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1341.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1351.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1361.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1371.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1381.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1391.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1401.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1411.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1421.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1431.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1441.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1451.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1461.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1471.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1481.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1491.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1501.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1511.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1521.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1531.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1541.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1551.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1561.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1571.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1581.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1591.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1601.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1611.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1621.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1631.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1641.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1651.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1661.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1671.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1681.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}]}",
-      "t_ms": 1691.0
+      "evidence": "{\"samples\": [{\"t_ms\": 632.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 642.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 652.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 662.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 672.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 682.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 692.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 702.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 712.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 722.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 732.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 742.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 752.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 762.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 772.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 782.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 793.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 802.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 812.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 827.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 832.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 842.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 855.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 864.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 873.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 882.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 892.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 902.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 912.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 922.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 932.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 942.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 952.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 962.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 972.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 982.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 992.0, \"potentiometer\": 2000, \"blue_led\": 0, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1002.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1012.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1022.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1033.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1042.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1056.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1062.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1072.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1082.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1092.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1103.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1114.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1122.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1132.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1143.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1158.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1166.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1174.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1182.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1192.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1202.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1212.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1222.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1234.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1242.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1252.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1262.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1272.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1282.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1292.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1302.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1313.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1322.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1332.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1342.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1353.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1362.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1372.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1382.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1392.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1402.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1413.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1422.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1432.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1442.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1452.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1462.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1472.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1482.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1492.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1503.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1512.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1523.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1532.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1543.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1552.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1572.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1572.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1582.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1594.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1602.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1612.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1623.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1635.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1642.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1652.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1662.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1672.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1682.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1692.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1703.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1712.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1723.0, \"potentiometer\": 2000, \"blue_led\": 1, \"button1\": 0, \"button2\": 0, \"green_led\": 1, \"red_led\": 0}]}",
+      "t_ms": 1726.0
      }
     ],
     "model": [
@@ -854,23 +854,23 @@
       "pass": true,
       "value": {
        "daq": true,
-       "start": 442.0,
-       "end": 642.0,
+       "start": 372.0,
+       "end": 573.0,
        "changes": [
         [
-         502.0,
+         503.0,
          "green_led",
          1
         ],
         [
-         502.0,
+         503.0,
          "red_led",
          0
         ]
        ]
       },
-      "evidence": "{\"samples\": [{\"t_ms\": 442.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 452.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 462.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 472.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 482.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 492.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 502.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 512.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 522.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 532.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 542.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 552.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 562.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 572.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 582.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 592.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 602.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 612.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 622.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 632.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 642.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}]}",
-      "t_ms": 653.0
+      "evidence": "{\"samples\": [{\"t_ms\": 372.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 382.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 392.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 402.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 412.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 423.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 432.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 442.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 452.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 463.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 472.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 483.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 492.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 503.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 512.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 522.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 532.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 542.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 553.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 562.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 573.0, \"potentiometer\": 2000, \"button1\": 1, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}]}",
+      "t_ms": 583.0
      },
      {
       "op": {
@@ -881,7 +881,7 @@
       "pass": true,
       "value": null,
       "evidence": "drive part:SW1 = 0",
-      "t_ms": 653.0
+      "t_ms": 583.0
      },
      {
       "op": {
@@ -892,7 +892,7 @@
       "pass": true,
       "value": null,
       "evidence": "drive part:SW2 = 1",
-      "t_ms": 653.0
+      "t_ms": 583.0
      },
      {
       "op": {
@@ -901,8 +901,8 @@
       },
       "pass": true,
       "value": null,
-      "evidence": "ran to 673.0 ms",
-      "t_ms": 673.0
+      "evidence": "ran to 603.0 ms",
+      "t_ms": 603.0
      },
      {
       "op": {
@@ -913,7 +913,7 @@
       "pass": true,
       "value": null,
       "evidence": "drive part:SW2 = 0",
-      "t_ms": 673.0
+      "t_ms": 603.0
      },
      {
       "op": {
@@ -926,21 +926,26 @@
       "pass": true,
       "value": {
        "daq": true,
-       "start": 822.0,
-       "end": 1922.0,
+       "start": 742.0,
+       "end": 1843.0,
        "changes": [
         [
-         1002.0,
+         752.0,
+         "red_led",
+         1
+        ],
+        [
+         1004.0,
          "blue_led",
          1
         ],
         [
-         1002.0,
+         1004.0,
          "green_led",
          0
         ],
         [
-         1002.0,
+         1004.0,
          "red_led",
          0
         ],
@@ -966,8 +971,8 @@
         ]
        ]
       },
-      "evidence": "{\"samples\": [{\"t_ms\": 822.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 832.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 842.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 852.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 862.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 872.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 882.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 892.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 902.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 912.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 922.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 932.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 942.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 952.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 962.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 972.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 982.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 992.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1002.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1012.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1022.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1032.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1042.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1052.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1062.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1072.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1082.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1092.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1102.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1112.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1122.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1132.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1142.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1152.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1162.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1172.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1182.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1192.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1202.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1212.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1222.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1232.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1242.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1252.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1262.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1272.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1282.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1292.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1302.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1312.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1322.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1332.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1342.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1352.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1362.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1372.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1382.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1392.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1402.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1412.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1422.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1432.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1442.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1452.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1462.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1472.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1482.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1492.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1502.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1512.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1522.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1532.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1542.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1552.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1562.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1572.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1582.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1592.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1602.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1612.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1622.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1632.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1642.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1652.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1662.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1672.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1682.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1692.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1702.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1712.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1722.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1732.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1742.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1752.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1762.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1772.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1782.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1792.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1802.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1812.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1822.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1832.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1842.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1852.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1862.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1872.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1882.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1892.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1902.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1912.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1922.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}]}",
-      "t_ms": 1933.0
+      "evidence": "{\"samples\": [{\"t_ms\": 742.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 752.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 762.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 772.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 783.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 792.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 802.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 812.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 822.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 832.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 842.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 852.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 862.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 872.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 883.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 892.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 902.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 912.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 922.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 932.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 942.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 952.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 963.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 974.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 982.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 992.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 0, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1004.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1012.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1023.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1032.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1042.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1052.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1063.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1074.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1082.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1093.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1102.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1112.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1122.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1133.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1142.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1152.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1162.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1173.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1182.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1192.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1202.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1212.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1223.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1232.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1242.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 0}, {\"t_ms\": 1252.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1262.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1274.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1282.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1292.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1302.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1313.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1322.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1332.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1342.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1353.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1364.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1373.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1382.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1392.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1403.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1412.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1422.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1432.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1442.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1453.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1462.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1472.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1482.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1492.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 0, \"red_led\": 1}, {\"t_ms\": 1502.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1512.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1523.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1533.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1542.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1553.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1562.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1572.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1582.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1592.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1602.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1612.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1622.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1632.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1643.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1652.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1662.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1674.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1683.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1692.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1702.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1712.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1722.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1732.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1742.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 0}, {\"t_ms\": 1752.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1762.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1773.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1782.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1792.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1802.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1812.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1823.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1832.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}, {\"t_ms\": 1843.0, \"potentiometer\": 2000, \"button1\": 0, \"button2\": 0, \"blue_led\": 1, \"green_led\": 1, \"red_led\": 1}]}",
+      "t_ms": 1853.0
      }
     ]
    }
@@ -989,7 +994,7 @@
       "pass": true,
       "value": null,
       "evidence": "DOWNLOAD red_rate = 100",
-      "t_ms": 1802.0
+      "t_ms": 1803.0
      },
      {
       "op": {
@@ -1000,7 +1005,7 @@
       "pass": true,
       "value": 100,
       "evidence": "SHORT_UPLOAD red_rate = 100",
-      "t_ms": 1803.0
+      "t_ms": 1804.0
      },
      {
       "op": {
@@ -1014,8 +1019,8 @@
       },
       "pass": true,
       "value": null,
-      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf\nno target \u2502 Parsing symbol table: LED_Blink_XCP_MPC5744P.elf                    no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 [0/52] Manually indexing DWARF: LED_Blink_XCP_MPC5744P.elf          no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:57255\n(lldb) target variable red_rate\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003f62 LED_Blink_XCP_MPC5744P.elf`prvIdleTask(pvParameters=0x00000000) at tasks.c:5850:17\nLED_Blink_XCP_MPC5744P.elf \u2502 tasks.c:5850:17 \u2502 signal SIGTRAP                   (volatile TickType_t) red_rate = 100\n",
-      "t_ms": 1803.0
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf\nno target \u2502 Parsing symbol table: LED_Blink_XCP_MPC5744P.elf                    no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 [0/52] Manually indexing DWARF: LED_Blink_XCP_MPC5744P.elf          Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:37823\nno target                                                                       (lldb) target variable red_rate\n(volatile TickType_t) red_rate = 100\n",
+      "t_ms": 1804.0
      },
      {
       "op": {
@@ -1029,8 +1034,8 @@
       },
       "pass": true,
       "value": 6,
-      "evidence": "6 firmware edges on net:LED_RED from 2063.4 to 2663.4 ms",
-      "t_ms": 2663.433648
+      "evidence": "6 firmware edges on net:LED_RED from 1805.0 to 2405.0 ms",
+      "t_ms": 2405.0
      }
     ],
     "model": [
@@ -1043,7 +1048,7 @@
       "pass": true,
       "value": null,
       "evidence": "DOWNLOAD red_rate = 100",
-      "t_ms": 1953.0
+      "t_ms": 1873.0
      },
      {
       "op": {
@@ -1054,7 +1059,7 @@
       "pass": true,
       "value": 100,
       "evidence": "SHORT_UPLOAD red_rate = 100",
-      "t_ms": 1963.0
+      "t_ms": 1883.0
      },
      {
       "op": {
@@ -1068,8 +1073,8 @@
       },
       "pass": true,
       "value": null,
-      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf\nno target \u2502 Parsing symbol table: LED_Blink_XCP_MPC5744P_coder.elf              no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 [0/76] Manually indexing DWARF: LED_Blink_XCP_MPC5744P_coder.elf    no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:38099\n(lldb) target variable red_rate\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01006ec0 LED_Blink_XCP_MPC5744P_coder.elf`prvTaskCheckFreeStackSpace(pucStackByte=<unavailable>) at tasks.c:6371:20 [opt] [inlined]\n   6368\t        while( *pucStackByte == ( uint8_t ) tskSTACK_FILL_BYTE )\n   6369\t        {\n   6370\t            pucStackByte -= portSTACK_GROWTH;\n-> 6371\t            uxCount++;\n    \t                   ^\n   6372\t        }\n   6373\t\n   6374\t        uxCount /= ( configSTACK_DEPTH_TYPE ) sizeof( StackType_t );\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 tasks.c:6371:20 \u2502 signal SIGTRAP             warning: LED_Blink_XCP_MPC5744P_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 tasks.c:6371:20 \u2502 signal SIGTRAP             (uint32_T) red_rate = 100\n",
-      "t_ms": 1963.0
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\n(lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf\nno target \u2502 Parsing symbol table: LED_Blink_XCP_MPC5744P_coder.elf              no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 [0/76] Manually indexing DWARF: LED_Blink_XCP_MPC5744P_coder.elf    Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:33685\nno target                                                                       (lldb) target variable red_rate\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01006eea LED_Blink_XCP_MPC5744P_coder.elf`prvIdleTask(pvParameters=<unavailable>) at tasks.c:5850:87 [opt]\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                                                                                      ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP             warning: LED_Blink_XCP_MPC5744P_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP             (uint32_T) red_rate = 100\n",
+      "t_ms": 1883.0
      },
      {
       "op": {
@@ -1083,8 +1088,8 @@
       },
       "pass": true,
       "value": 6,
-      "evidence": "6 firmware edges on net:LED_RED from 2102.0 to 2702.0 ms",
-      "t_ms": 2702.014032
+      "evidence": "6 firmware edges on net:LED_RED from 1884.0 to 2484.0 ms",
+      "t_ms": 2484.0
      }
     ]
    }
@@ -1107,8 +1112,8 @@
       },
       "pass": true,
       "value": null,
-      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf\nno target \u2502 Parsing symbol table: LED_Blink_XCP_MPC5744P.elf                    no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 [0/52] Manually indexing DWARF: LED_Blink_XCP_MPC5744P.elf          no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:57255\n(lldb) expression green_enabled = 0\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003f5e LED_Blink_XCP_MPC5744P.elf`prvIdleTask(pvParameters=0x00000000) at tasks.c:5826:9\nLED_Blink_XCP_MPC5744P.elf \u2502 tasks.c:5826:9 \u2502 signal SIGTRAP                    (volatile bool) $0 = false\n(lldb) target variable green_enabled\nLED_Blink_XCP_MPC5744P.elf \u2502 tasks.c:5826:9 \u2502 signal SIGTRAP \u2502 Running expressioLED_Blink_XCP_MPC5744P.elf \u2502 tasks.c:5826:9 \u2502 signal SIGTRAP                    (volatile bool) green_enabled = false\n",
-      "t_ms": 2663.433648
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\n(lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf\nno target \u2502 Parsing symbol table: LED_Blink_XCP_MPC5744P.elf                    no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 [0/52] Manually indexing DWARF: LED_Blink_XCP_MPC5744P.elf          no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:37823\n(lldb) expression green_enabled = 0\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003f84 LED_Blink_XCP_MPC5744P.elf`prvCheckTasksWaitingTermination at tasks.c:6172:1\nLED_Blink_XCP_MPC5744P.elf \u2502 tasks.c:6172:1 \u2502 signal SIGTRAP                    (volatile bool) $0 = false\n(lldb) target variable green_enabled\nLED_Blink_XCP_MPC5744P.elf \u2502 tasks.c:6172:1 \u2502 signal SIGTRAP \u2502 Running expressioLED_Blink_XCP_MPC5744P.elf \u2502 tasks.c:6172:1 \u2502 signal SIGTRAP                    (volatile bool) green_enabled = false\n",
+      "t_ms": 2600.0
      },
      {
       "op": {
@@ -1119,7 +1124,7 @@
       "pass": true,
       "value": 0,
       "evidence": "SHORT_UPLOAD green_enabled = 0",
-      "t_ms": 3015.433648
+      "t_ms": 2601.0
      },
      {
       "op": {
@@ -1133,8 +1138,8 @@
       },
       "pass": true,
       "value": 0,
-      "evidence": "0 firmware edges on net:LED_GREEN from 3016.4 to 3316.4 ms",
-      "t_ms": 3316.433648
+      "evidence": "0 firmware edges on net:LED_GREEN from 2602.0 to 2902.0 ms",
+      "t_ms": 2902.0
      },
      {
       "op": {
@@ -1145,7 +1150,7 @@
       "pass": true,
       "value": "high",
       "evidence": "sample net:LED_GREEN = high (uv 3300000)",
-      "t_ms": 3316.433648
+      "t_ms": 2902.0
      },
      {
       "op": {
@@ -1156,7 +1161,7 @@
       "pass": true,
       "value": null,
       "evidence": "DOWNLOAD green_enabled = 1",
-      "t_ms": 3318.433648
+      "t_ms": 2904.0
      },
      {
       "op": {
@@ -1165,8 +1170,8 @@
       },
       "pass": true,
       "value": null,
-      "evidence": "ran to 3323.4 ms",
-      "t_ms": 3323.433648
+      "evidence": "ran to 2909.0 ms",
+      "t_ms": 2909.0
      },
      {
       "op": {
@@ -1180,8 +1185,8 @@
       },
       "pass": true,
       "value": null,
-      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf\nno target \u2502 Parsing symbol table: LED_Blink_XCP_MPC5744P.elf                    no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 [0/52] Manually indexing DWARF: LED_Blink_XCP_MPC5744P.elf          no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:57255\n(lldb) target variable green_enabled\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003f6a LED_Blink_XCP_MPC5744P.elf`prvIdleTask(pvParameters=0x00000000) at tasks.c:5850:87\nLED_Blink_XCP_MPC5744P.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP                   (volatile bool) green_enabled = true\n",
-      "t_ms": 3323.433648
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\n(lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf\nno target \u2502 Parsing symbol table: LED_Blink_XCP_MPC5744P.elf                    no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P.elf           no target                                                                       no target \u2502 [0/52] Manually indexing DWARF: LED_Blink_XCP_MPC5744P.elf          no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:37823\n(lldb) target variable green_enabled\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003f74 LED_Blink_XCP_MPC5744P.elf`prvIdleTask(pvParameters=0x00000000) at tasks.c:5822:5\nLED_Blink_XCP_MPC5744P.elf \u2502 tasks.c:5822:5 \u2502 signal SIGTRAP                    (volatile bool) green_enabled = true\n",
+      "t_ms": 2909.0
      }
     ],
     "model": [
@@ -1195,8 +1200,8 @@
       },
       "pass": true,
       "value": null,
-      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf\nno target \u2502 Parsing symbol table: LED_Blink_XCP_MPC5744P_coder.elf              no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 [0/76] Manually indexing DWARF: LED_Blink_XCP_MPC5744P_coder.elf    no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:38099\n(lldb) expression green_enabled = 0\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x010039da LED_Blink_XCP_MPC5744P_coder.elf`dk_blk_user_switch_step(sw='\\0', pressed=\"\\U00000012LED_Blink_XCP\", status=\"\") at dk_blocks.c:73 [opt]\n   70  \t}\n   71  \t\n   72  \tvoid dk_blk_user_switch_step(uint8_t sw, uint8_t *pressed, uint8_t *status)\n-> 73  \t{\n   74  \t    uint8_t v = 0U;\n   75  \t    dk_status_t s;\n   76  \t    if (sw > 1U) { *pressed = 0U; *status = (uint8_t)DK_E_PARAM; return; }\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 signal SIGTRAP                               warning: LED_Blink_XCP_MPC5744P_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 signal SIGTRAP                               (boolean_T) $0 = '\\0'\n(lldb) target variable green_enabled\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 signal SIGTRAP \u2502 Running expression: green_enLED_Blink_XCP_MPC5744P_coder.elf \u2502 signal SIGTRAP                               (boolean_T) green_enabled = '\\0'\n",
-      "t_ms": 2702.014032
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\n(lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf\nno target \u2502 Parsing symbol table: LED_Blink_XCP_MPC5744P_coder.elf              no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 [0/76] Manually indexing DWARF: LED_Blink_XCP_MPC5744P_coder.elf    Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:33685\nno target                                                                       (lldb) expression green_enabled = 0\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01006eea LED_Blink_XCP_MPC5744P_coder.elf`prvIdleTask(pvParameters=<unavailable>) at tasks.c:5850:87 [opt]\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                                                                                      ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP             warning: LED_Blink_XCP_MPC5744P_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP             (boolean_T) $0 = '\\0'\n(lldb) target variable green_enabled\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP \u2502 Running exLED_Blink_XCP_MPC5744P_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP             (boolean_T) green_enabled = '\\0'\n",
+      "t_ms": 2600.0
      },
      {
       "op": {
@@ -1207,7 +1212,7 @@
       "pass": true,
       "value": 0,
       "evidence": "SHORT_UPLOAD green_enabled = 0",
-      "t_ms": 2914.013824
+      "t_ms": 2603.0
      },
      {
       "op": {
@@ -1221,8 +1226,8 @@
       },
       "pass": true,
       "value": 0,
-      "evidence": "0 firmware edges on net:LED_GREEN from 2915.0 to 3215.0 ms",
-      "t_ms": 3215.013824
+      "evidence": "0 firmware edges on net:LED_GREEN from 2604.0 to 2904.0 ms",
+      "t_ms": 2904.0
      },
      {
       "op": {
@@ -1233,7 +1238,7 @@
       "pass": true,
       "value": "high",
       "evidence": "sample net:LED_GREEN = high (uv 3300000)",
-      "t_ms": 3215.013824
+      "t_ms": 2904.0
      },
      {
       "op": {
@@ -1244,7 +1249,7 @@
       "pass": true,
       "value": null,
       "evidence": "DOWNLOAD green_enabled = 1",
-      "t_ms": 3233.013824
+      "t_ms": 2923.0
      },
      {
       "op": {
@@ -1253,8 +1258,8 @@
       },
       "pass": true,
       "value": null,
-      "evidence": "ran to 3238.0 ms",
-      "t_ms": 3238.013824
+      "evidence": "ran to 2928.0 ms",
+      "t_ms": 2928.0
      },
      {
       "op": {
@@ -1268,8 +1273,8 @@
       },
       "pass": true,
       "value": null,
-      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf\nno target \u2502 Parsing symbol table: LED_Blink_XCP_MPC5744P_coder.elf              no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 [0/76] Manually indexing DWARF: LED_Blink_XCP_MPC5744P_coder.elf    no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:38099\n(lldb) target variable green_enabled\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01006ebc LED_Blink_XCP_MPC5744P_coder.elf`prvTaskCheckFreeStackSpace(pucStackByte=<unavailable>) at tasks.c:6368:16 [opt] [inlined]\n   6365\t    {\n   6366\t        configSTACK_DEPTH_TYPE uxCount = 0U;\n   6367\t\n-> 6368\t        while( *pucStackByte == ( uint8_t ) tskSTACK_FILL_BYTE )\n    \t               ^\n   6369\t        {\n   6370\t            pucStackByte -= portSTACK_GROWTH;\n   6371\t            uxCount++;\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 tasks.c:6368:16 \u2502 signal SIGTRAP             warning: LED_Blink_XCP_MPC5744P_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 tasks.c:6368:16 \u2502 signal SIGTRAP             (boolean_T) green_enabled = '\\x01'\n",
-      "t_ms": 3238.013824
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf\nno target \u2502 Parsing symbol table: LED_Blink_XCP_MPC5744P_coder.elf              no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 Locating external symbol file: LED_Blink_XCP_MPC5744P_coder.elf     no target                                                                       no target \u2502 [0/76] Manually indexing DWARF: LED_Blink_XCP_MPC5744P_coder.elf    no target \u2502 [31/76] Manually indexing DWARF: LED_Blink_XCP_MPC5744P_coder.elf   Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:33685\nno target                                                                       (lldb) target variable green_enabled\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01006eea LED_Blink_XCP_MPC5744P_coder.elf`prvIdleTask(pvParameters=<unavailable>) at tasks.c:5850:87 [opt]\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                                                                                      ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP             warning: LED_Blink_XCP_MPC5744P_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nLED_Blink_XCP_MPC5744P_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP             (boolean_T) green_enabled = '\\x01'\n",
+      "t_ms": 2928.0
      }
     ]
    }
@@ -1291,7 +1296,7 @@
       "pass": true,
       "value": null,
       "evidence": "DOWNLOAD blue_rate = 0",
-      "t_ms": 3430.441712
+      "t_ms": 3202.0
      },
      {
       "op": {
@@ -1305,8 +1310,8 @@
       },
       "pass": true,
       "value": 50,
-      "evidence": "50 firmware edges on net:LED_BLUE from 3431.4 to 3481.4 ms",
-      "t_ms": 3481.441712
+      "evidence": "50 firmware edges on net:LED_BLUE from 3203.0 to 3253.0 ms",
+      "t_ms": 3253.0
      }
     ],
     "model": [
@@ -1319,7 +1324,7 @@
       "pass": true,
       "value": null,
       "evidence": "DOWNLOAD blue_rate = 0",
-      "t_ms": 3355.893328
+      "t_ms": 3213.0
      },
      {
       "op": {
@@ -1333,8 +1338,8 @@
       },
       "pass": true,
       "value": 50,
-      "evidence": "50 firmware edges on net:LED_BLUE from 3356.9 to 3406.9 ms",
-      "t_ms": 3406.893328
+      "evidence": "50 firmware edges on net:LED_BLUE from 3214.0 to 3264.0 ms",
+      "t_ms": 3264.0
      }
     ]
    }
