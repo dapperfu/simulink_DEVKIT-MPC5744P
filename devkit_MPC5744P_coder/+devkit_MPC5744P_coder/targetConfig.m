@@ -44,6 +44,7 @@ settings = {
     'ZeroExternalMemoryAtStartup', 'on'
     'TLCOptions', sprintf('-aCustomFileTemplate="%s"', customFileTemplate())
     'EnableMultiTasking', 'on'
+    'AutoInsertRateTranBlk', 'on'
     'PostCodeGenCommand', 'dk_add_runtime(buildInfo)'};
 for k = 1:size(settings, 1)
     set_param(cs, settings{k, 1}, settings{k, 2});
