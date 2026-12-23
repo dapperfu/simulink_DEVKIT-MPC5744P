@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Tue Dec 22 23:12:38 2026
+ * C source code generated on : Wed Dec 23 00:33:04 2026
  *
  * Target selection: devkit_MPC5744P_tlc.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -55,21 +55,21 @@
 
 /* Block signals (default storage) */
 typedef struct {
-  uint16_T potRaw;                     /* '<S5>/Pot' */
   uint16_T counter50;                  /* '<S7>/Output' */
+  uint16_T potRaw;                     /* '<S5>/Pot' */
   uint8_T greenDuty;                   /* '<S5>/Duty' */
   uint8_T Green;                       /* '<S5>/Green' */
-  uint8_T Pot_o2;                      /* '<S5>/Pot' */
-  uint8_T Payload[8];                  /* '<S5>/Payload' */
-  uint8_T CanTx;                       /* '<S5>/CanTx' */
-  uint8_T greenDuty_p;                 /* '<S5>/Duty' */
   uint8_T SW2_o2;                      /* '<S2>/SW2' */
   uint8_T SW1_o2;                      /* '<S2>/SW1' */
   uint8_T buttonsPacked;               /* '<S2>/Pack' */
-  uint8_T Payload_c[8];                /* '<S2>/Payload' */
-  uint8_T CanTx_b;                     /* '<S2>/CanTx' */
+  uint8_T Payload[8];                  /* '<S2>/Payload' */
+  uint8_T CanTx;                       /* '<S2>/CanTx' */
   uint8_T Payload_e[8];                /* '<S3>/Payload' */
   uint8_T CanTx_j;                     /* '<S3>/CanTx' */
+  uint8_T Pot_o2;                      /* '<S5>/Pot' */
+  uint8_T Payload_j[8];                /* '<S5>/Payload' */
+  uint8_T CanTx_c;                     /* '<S5>/CanTx' */
+  uint8_T greenDuty_p;                 /* '<S5>/Duty' */
   uint8_T LED;                         /* '<S1>/LED' */
   uint8_T counter500;                  /* '<S10>/Output' */
   uint8_T Payload_f[8];                /* '<S4>/Payload' */
@@ -141,17 +141,17 @@ struct P_HelloWorld_tlc_T_ {
   uint8_T FixPtConstant_Value_i;    /* Computed Parameter: FixPtConstant_Value_i
                                      * Referenced by: '<S14>/FixPt Constant'
                                      */
-  uint8_T Pad_Value[6];                /* Expression: zeros(6,1,'uint8')
-                                        * Referenced by: '<S5>/Pad'
-                                        */
   uint8_T Bit1_Gain;                   /* Computed Parameter: Bit1_Gain
                                         * Referenced by: '<S2>/Bit1'
                                         */
-  uint8_T Pad_Value_m[7];              /* Expression: zeros(7,1,'uint8')
+  uint8_T Pad_Value[7];                /* Expression: zeros(7,1,'uint8')
                                         * Referenced by: '<S2>/Pad'
                                         */
-  uint8_T Pad_Value_mj[6];             /* Expression: zeros(6,1,'uint8')
+  uint8_T Pad_Value_m[6];              /* Expression: zeros(6,1,'uint8')
                                         * Referenced by: '<S3>/Pad'
+                                        */
+  uint8_T Pad_Value_mf[6];             /* Expression: zeros(6,1,'uint8')
+                                        * Referenced by: '<S5>/Pad'
                                         */
   uint8_T Output_InitialCondition_o;
                                 /* Computed Parameter: Output_InitialCondition_o
@@ -181,7 +181,7 @@ struct tag_RTM_HelloWorld_tlc_T {
     } TaskCounters;
 
     struct {
-      uint16_T TID0_1;
+      uint16_T TID0_2;
     } RateInteraction;
   } Timing;
 };
@@ -213,8 +213,8 @@ extern boolean_T RedEnable;            /* Variable: RedEnable
 /* Model entry point functions */
 extern void HelloWorld_tlc_initialize(void);
 extern void HelloWorld_tlc_step0(void);/* Sample time: [0.001s, 0.0s] */
-extern void HelloWorld_tlc_step1(void);/* Sample time: [0.01s, 0.0s] */
-extern void HelloWorld_tlc_step2(void);/* Sample time: [0.05s, 0.0s] */
+extern void HelloWorld_tlc_step1(void);/* Sample time: [0.05s, 0.0s] */
+extern void HelloWorld_tlc_step2(void);/* Sample time: [0.1s, 0.0s] */
 extern void HelloWorld_tlc_step3(void);/* Sample time: [0.25s, 0.0s] */
 extern void HelloWorld_tlc_step4(void);/* Sample time: [0.5s, 0.0s] */
 extern void HelloWorld_tlc_terminate(void);
