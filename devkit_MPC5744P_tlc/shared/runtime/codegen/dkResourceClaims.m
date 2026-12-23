@@ -7,12 +7,15 @@ function claims = dkResourceClaims(model, raw)
 %   so pads routed inside init functions take part in the pin interlock (HW-01-4).
 % Assumptions: The model is loaded; devkit blocks carry their block ID in Tag. raw, when given, is
 %   devkit_blocks.json decoded by jsondecode.
+%   A chosen option may carry claims of its own (Clock Config: every CLKOUT0 choice but Off claims
+%   PB6), so a pad that only some settings use is claimed only then (HW-12-2).
 % Constraints: A pad claim of 65535 (Not used) claims nothing. claims has fields resource, shared,
 %   value, blockPath, blockId and pad (pad name, or '' for other resources).
 % Reference: Req: HW-01-4, plans/20261223_003204_hal-peripheral-audit-fixes.md
 % Reference: Req: DP-009-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
 % Reference: Req: HW-02-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
 % Reference: Req: HW-03-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
+% Reference: Req: HW-12-2, plans/20261223_025308_vendor-example-coder-remakes.md
 blocksDir = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'blocks');
 if nargin < 2
     raw = jsondecode(fileread(fullfile(blocksDir, 'devkit_blocks.json')));
@@ -30,7 +33,7 @@ for blk = reshape(find_system(model, 'LookUnderMasks', 'all', 'FollowLinks', 'on
         continue
     end
     e = byId(id);
-    for r = resourceList(e)
+    for r = [resourceList(e), optionClaims(e, blk{1})]
         [res, val] = strtok(expand(r{1}, blk{1}, asCell(e.params)), '=');
         res = resolveAlias(res, board);
         if strcmp(res, 'pad:65535')
@@ -106,6 +109,21 @@ if strcmp(name, 'adcch:board.pot')
 end
 if strcmp(name, 'adcmod:board.pot')
     name = sprintf('adcmod:%d', board('POT_ADC_MODULE'));
+end
+end
+
+function r = optionClaims(b, blk)
+% Claims carried by the options the block has chosen, as a row cell.
+r = {};
+for q = asCell(b.params)
+    if ~isfield(q{1}, 'options') || isempty(q{1}.options)
+        continue
+    end
+    o = asCell(q{1}.options);
+    hit = o(cellfun(@(x) x.value == dkParamValue(blk, q{1}), o));
+    if ~isempty(hit) && isfield(hit{1}, 'claims') && ~isempty(hit{1}.claims)
+        r = [r, reshape(cellstr(hit{1}.claims), 1, [])]; %#ok<AGROW> one or two per block.
+    end
 end
 end
 
