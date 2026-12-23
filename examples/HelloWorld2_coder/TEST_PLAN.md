@@ -30,13 +30,14 @@ CAN layout: `HelloWorld2.dbc`. Parameters and signals: `HelloWorld2_init.m`.
 | HW2-TC-10 | Blue command | fresh frames 0x01, none, 0xFE, 0x00 | LED on, held on, off (bit 0 only), held off |
 | HW2-TC-11 | Blue ignores stale data | data 0x01 with `fresh` false | LED stays off |
 | HW2-TC-12 | CAN single packing | `sw1Filt1s` = 0.632 | payload bytes `3F 21 CA C1 00 00 00 00` |
+| HW2-TC-13 | XCP servers | none, whole model | resource check accepts XCP on CAN sharing FlexCAN0 at 500 kbit/s (XCP-012-2); CAN block CRO 0x7F0 / DTO 0x7F1, UART block LINFlexD_0 at 115200 |
 
 ## On-target cases (manual)
 
 | ID | Check | Pass criterion |
 |---|---|---|
 | HW2-HW-01 | Hold SW1, watch 0x0A0-0x0A2 on the bus | 0x0A0 = 1; 0x0A1 reaches about 0.65 after 1 s; 0x0A2 after 10 s |
-| HW2-HW-02 | Bus timing | 0x0A0-0x0A2 and 0x0B1 every 50 ms; 0x0B2 every 10 ms |
+| HW2-HW-02 | Bus timing | 0x0A0-0x0A2 and 0x0B1 every 50 ms with none dropped (TX mailbox pool); 0x0B2 every 10 ms, also while an XCP DAQ is running on CAN |
 | HW2-HW-03 | Square-wave timing | bit 0 of 0x0B2 edges every 500 ms, jitter under 10 ms |
 | HW2-HW-04 | Red LED | on while SW2 is held |
 | HW2-HW-05 | Green LED | pot full left about 0.5 Hz, full right about 10 Hz |
