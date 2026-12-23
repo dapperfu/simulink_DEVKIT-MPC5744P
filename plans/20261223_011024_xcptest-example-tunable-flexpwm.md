@@ -101,3 +101,12 @@ Calibrations: `sineFreqHz`, `sineAmp`, `redLedOn`, `greenLedOn`, `blueLedOn`, `p
 - [x] `TEST_PLAN.md` and `tXcpTest.m`: XT-TC-10 green blink
 - [x] Rebuild ELF, rerun harness and QEMU CONNECT check, regenerate XCP files (slbuild OK; tXcpTest 10/10; QEMU answers CONNECT and GET_ID on 0x6E1)
 
+
+### Follow-up: XCP CAN IDs 0x7E0/0x7E1
+
+xcp-client hard-codes CRO 0x7E0 / DTO 0x7E1 and cannot connect on 0x6E0/0x6E1. The user chose
+to move XCPTest to 0x7E0/0x7E1 (supersedes decision 9's CAN IDs).
+
+- [ ] Generator, model and harness on 0x7E0/0x7E1
+- [ ] DBC and test plan on 0x7E0/0x7E1
+- [ ] Rebuild ELF and XCP files; xcp_tools CONNECT on 0x7E0 in QEMU
