@@ -148,6 +148,7 @@
 /* PIT */
 #define DK_PIT_BASE        0xFFF84000UL
 #define DK_PIT_MCR         DK_REG32(DK_PIT_BASE + 0x000UL)
+#define DK_PIT_MCR_MDIS    0x00000002UL   /* module disable; FRZ is 0x1 */
 #define DK_PIT_LDVAL(c)    DK_REG32(DK_PIT_BASE + 0x100UL + (0x10UL * (uint32_t)(c)))
 #define DK_PIT_CVAL(c)     DK_REG32(DK_PIT_BASE + 0x104UL + (0x10UL * (uint32_t)(c)))
 #define DK_PIT_TCTRL(c)    DK_REG32(DK_PIT_BASE + 0x108UL + (0x10UL * (uint32_t)(c)))

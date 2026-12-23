@@ -155,10 +155,17 @@ dk_status_t dk_adc_read(uint8_t module, uint8_t channel, uint16_t *raw)
     return DK_OK;
 }
 
+/*
+ * Purpose: Free-running PIT_0 channel for the PIT Counter block.
+ * Rationale: Channel 0 drives the base-rate tick (dk_rt_baremetal.c, FreeRTOS port), so it is
+ *            refused; PIT_MCR is changed read-modify-write so the runtime's FRZ (stop in debug)
+ *            stays set.
+ * Reference: Req: HW-05-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ */
 dk_status_t dk_pit_init(uint8_t channel, uint32_t period_ticks)
 {
-    if ((channel >= DK_PIT_CHANNELS) || (period_ticks == 0U)) { return DK_E_PARAM; }
-    DK_PIT_MCR = 0UL;                                       /* module enabled, runs in debug */
+    if ((channel == DK_PIT_CH_TICK) || (channel >= DK_PIT_CHANNELS) || (period_ticks == 0U)) { return DK_E_PARAM; }
+    DK_PIT_MCR &= ~DK_PIT_MCR_MDIS;                         /* module on; keep FRZ */
     DK_PIT_TCTRL(channel) = 0UL;
     DK_PIT_LDVAL(channel) = period_ticks - 1UL;
     DK_PIT_TCTRL(channel) = 1UL;                            /* TEN */
@@ -168,7 +175,7 @@ dk_status_t dk_pit_init(uint8_t channel, uint32_t period_ticks)
 
 dk_status_t dk_pit_read(uint8_t channel, uint32_t *elapsed)
 {
-    if ((channel >= DK_PIT_CHANNELS) || (elapsed == 0)) { return DK_E_PARAM; }
+    if ((channel == DK_PIT_CH_TICK) || (channel >= DK_PIT_CHANNELS) || (elapsed == 0)) { return DK_E_PARAM; }
     if (g_pit_period[channel] == 0U) { return DK_E_DEVICE; }
     *elapsed = (g_pit_period[channel] - 1UL) - DK_PIT_CVAL(channel); /* down counter */
     return DK_OK;

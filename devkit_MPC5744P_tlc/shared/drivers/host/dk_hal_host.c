@@ -308,7 +308,7 @@ dk_status_t dk_adc_read(uint8_t module, uint8_t channel, uint16_t *raw)
 
 dk_status_t dk_pit_init(uint8_t channel, uint32_t period_ticks)
 {
-    if ((channel >= DK_PIT_CHANNELS) || (period_ticks == 0U)) { return DK_E_PARAM; }
+    if ((channel == DK_PIT_CH_TICK) || (channel >= DK_PIT_CHANNELS) || (period_ticks == 0U)) { return DK_E_PARAM; }
     g_pit_period[channel] = period_ticks;
     g_pit_elapsed[channel] = 0U;
     return DK_OK;

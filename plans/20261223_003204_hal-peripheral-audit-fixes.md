@@ -133,7 +133,7 @@ are re-checked as the first step of their TODO before any edit.
       routing, disable channel before reconfiguring.
 - [x] **eDMA:** SSRT 0x1E, CDNE 0x1F; clear errors through CERR; clear CSR before
       writing the TCD; check D-cache state.
-- [ ] **PIT:** forbid channel 0 (per answer); read-modify-write PIT MCR so FRZ stays set.
+- [x] **PIT:** forbid channel 0 (per answer); read-modify-write PIT MCR so FRZ stays set.
 - [ ] **FlexCAN:** RXIMR inside Freeze (per answer); wait for FRZACK/NOTRDY to clear on
       exit; check BUSY on RX; fix or drop 1 Mbit/s; extended-ID RX (per answer); reject a
       second bit rate on a running module; detect shared (id, mask) between blocks.

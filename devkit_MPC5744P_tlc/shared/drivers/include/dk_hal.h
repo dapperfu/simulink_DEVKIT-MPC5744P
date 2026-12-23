@@ -32,6 +32,7 @@ typedef enum { DK_PULL_NONE = 0, DK_PULL_UP = 1, DK_PULL_DOWN = 2 } dk_pull_t;
 #define DK_ADC_MODULES 4U
 #define DK_ADC_CHANNELS 16U
 #define DK_PIT_CHANNELS 4U
+#define DK_PIT_CH_TICK  0U   /* PIT_0 channel 0 is the base-rate tick (HW-05-1): not for blocks */
 #define DK_STM_CHANNELS 4U
 #define DK_CAN_MODULES 3U
 #define DK_UART_INSTANCES 2U

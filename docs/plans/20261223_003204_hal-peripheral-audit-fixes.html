@@ -225,8 +225,9 @@ reconfiguring.</label></li>
 <li><label><input type="checkbox" checked="" /><strong>eDMA:</strong>
 SSRT 0x1E, CDNE 0x1F; clear errors through CERR; clear CSR before
 writing the TCD; check D-cache state.</label></li>
-<li><label><input type="checkbox" /><strong>PIT:</strong> forbid channel
-0 (per answer); read-modify-write PIT MCR so FRZ stays set.</label></li>
+<li><label><input type="checkbox" checked="" /><strong>PIT:</strong>
+forbid channel 0 (per answer); read-modify-write PIT MCR so FRZ stays
+set.</label></li>
 <li><label><input type="checkbox" /><strong>FlexCAN:</strong> RXIMR
 inside Freeze (per answer); wait for FRZACK/NOTRDY to clear on exit;
 check BUSY on RX; fix or drop 1 Mbit/s; extended-ID RX (per answer);

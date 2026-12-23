@@ -44,6 +44,9 @@ int main(int argc, char **argv)
     CHECK(dk_adc_channel_init(0U, 15U) == DK_OK);       /* TSENS0, internal */
     CHECK(dk_adc_channel_init(0U, 9U) == DK_E_PARAM);   /* reserved (RM Table 35-1) */
     CHECK(dk_adc_channel_init(2U, 0U) == DK_E_PARAM);   /* BGA-only pad */
+    CHECK(dk_pit_init(0U, 1000U) == DK_E_PARAM);         /* channel 0 is the base-rate tick */
+    CHECK(dk_pit_init(4U, 1000U) == DK_E_PARAM);
+    CHECK(dk_pit_init(1U, 1000U) == DK_OK);
     CHECK(dk_adc_read(0U, 3U, &raw) == DK_OK && raw == 4095U);   /* clamp to 12 bit */
     CHECK(dk_adc_read(0U, 3U, &raw) == DK_E_TIMEOUT);            /* injected fault */
     CHECK(dk_adc_read(0U, 3U, &raw) == DK_OK && raw == 100U);    /* recovery */
