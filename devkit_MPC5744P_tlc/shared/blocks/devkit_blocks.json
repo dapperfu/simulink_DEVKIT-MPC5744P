@@ -3559,6 +3559,272 @@
         "value": 31,
         "label": "PF13 (EIRQ[31])"
       }
+    ],
+    "etimer_out": [
+      {
+        "value": 0,
+        "label": "eTimer_0 ETC0 on PA0",
+        "claims": [
+          "etimer:0.0",
+          "pad:0=eTimer_0 ETC0 output"
+        ]
+      },
+      {
+        "value": 1,
+        "label": "eTimer_0 ETC1 on PA1",
+        "claims": [
+          "etimer:0.1",
+          "pad:1=eTimer_0 ETC1 output"
+        ]
+      },
+      {
+        "value": 2,
+        "label": "eTimer_0 ETC2 on PA2",
+        "claims": [
+          "etimer:0.2",
+          "pad:2=eTimer_0 ETC2 output"
+        ]
+      },
+      {
+        "value": 3,
+        "label": "eTimer_0 ETC3 on PA3",
+        "claims": [
+          "etimer:0.3",
+          "pad:3=eTimer_0 ETC3 output"
+        ]
+      },
+      {
+        "value": 4,
+        "label": "eTimer_0 ETC4 on PA4",
+        "claims": [
+          "etimer:0.4",
+          "pad:4=eTimer_0 ETC4 output"
+        ]
+      },
+      {
+        "value": 5,
+        "label": "eTimer_0 ETC4 on PC11",
+        "claims": [
+          "etimer:0.4",
+          "pad:43=eTimer_0 ETC4 output"
+        ]
+      },
+      {
+        "value": 6,
+        "label": "eTimer_0 ETC5 on PC12",
+        "claims": [
+          "etimer:0.5",
+          "pad:44=eTimer_0 ETC5 output"
+        ]
+      },
+      {
+        "value": 7,
+        "label": "eTimer_0 ETC5 on PE13",
+        "claims": [
+          "etimer:0.5",
+          "pad:77=eTimer_0 ETC5 output"
+        ]
+      },
+      {
+        "value": 8,
+        "label": "eTimer_1 ETC0 on PA4",
+        "claims": [
+          "etimer:1.0",
+          "pad:4=eTimer_1 ETC0 output"
+        ]
+      },
+      {
+        "value": 9,
+        "label": "eTimer_1 ETC0 on PC15",
+        "claims": [
+          "etimer:1.0",
+          "pad:47=eTimer_1 ETC0 output"
+        ]
+      },
+      {
+        "value": 10,
+        "label": "eTimer_1 ETC1 on PC13",
+        "claims": [
+          "etimer:1.1",
+          "pad:45=eTimer_1 ETC1 output"
+        ]
+      },
+      {
+        "value": 11,
+        "label": "eTimer_1 ETC1 on PD0",
+        "claims": [
+          "etimer:1.1",
+          "pad:48=eTimer_1 ETC1 output"
+        ]
+      },
+      {
+        "value": 12,
+        "label": "eTimer_1 ETC2 on PB0",
+        "claims": [
+          "etimer:1.2",
+          "pad:16=eTimer_1 ETC2 output"
+        ]
+      },
+      {
+        "value": 13,
+        "label": "eTimer_1 ETC2 on PC14",
+        "claims": [
+          "etimer:1.2",
+          "pad:46=eTimer_1 ETC2 output"
+        ]
+      },
+      {
+        "value": 14,
+        "label": "eTimer_1 ETC2 on PD1",
+        "claims": [
+          "etimer:1.2",
+          "pad:49=eTimer_1 ETC2 output"
+        ]
+      },
+      {
+        "value": 15,
+        "label": "eTimer_1 ETC3 on PB1",
+        "claims": [
+          "etimer:1.3",
+          "pad:17=eTimer_1 ETC3 output"
+        ]
+      },
+      {
+        "value": 16,
+        "label": "eTimer_1 ETC3 on PD2",
+        "claims": [
+          "etimer:1.3",
+          "pad:50=eTimer_1 ETC3 output"
+        ]
+      },
+      {
+        "value": 17,
+        "label": "eTimer_1 ETC3 on PF12",
+        "claims": [
+          "etimer:1.3",
+          "pad:92=eTimer_1 ETC3 output"
+        ]
+      },
+      {
+        "value": 18,
+        "label": "eTimer_1 ETC4 on PA14",
+        "claims": [
+          "etimer:1.4",
+          "pad:14=eTimer_1 ETC4 output"
+        ]
+      },
+      {
+        "value": 19,
+        "label": "eTimer_1 ETC4 on PD3",
+        "claims": [
+          "etimer:1.4",
+          "pad:51=eTimer_1 ETC4 output"
+        ]
+      },
+      {
+        "value": 20,
+        "label": "eTimer_1 ETC4 on PD8",
+        "claims": [
+          "etimer:1.4",
+          "pad:56=eTimer_1 ETC4 output"
+        ]
+      },
+      {
+        "value": 21,
+        "label": "eTimer_1 ETC4 on PF13",
+        "claims": [
+          "etimer:1.4",
+          "pad:93=eTimer_1 ETC4 output"
+        ]
+      },
+      {
+        "value": 22,
+        "label": "eTimer_1 ETC5 on PA5",
+        "claims": [
+          "etimer:1.5",
+          "pad:5=eTimer_1 ETC5 output"
+        ]
+      },
+      {
+        "value": 23,
+        "label": "eTimer_1 ETC5 on PA15",
+        "claims": [
+          "etimer:1.5",
+          "pad:15=eTimer_1 ETC5 output"
+        ]
+      },
+      {
+        "value": 24,
+        "label": "eTimer_1 ETC5 on PD4",
+        "claims": [
+          "etimer:1.5",
+          "pad:52=eTimer_1 ETC5 output"
+        ]
+      },
+      {
+        "value": 25,
+        "label": "eTimer_1 ETC5 on PE14",
+        "claims": [
+          "etimer:1.5",
+          "pad:78=eTimer_1 ETC5 output"
+        ]
+      },
+      {
+        "value": 26,
+        "label": "eTimer_2 ETC2 on PA6",
+        "claims": [
+          "etimer:2.2",
+          "pad:6=eTimer_2 ETC2 output"
+        ]
+      },
+      {
+        "value": 27,
+        "label": "eTimer_2 ETC2 on PJ8",
+        "claims": [
+          "etimer:2.2",
+          "pad:152=eTimer_2 ETC2 output"
+        ]
+      },
+      {
+        "value": 28,
+        "label": "eTimer_2 ETC3 on PA7",
+        "claims": [
+          "etimer:2.3",
+          "pad:7=eTimer_2 ETC3 output"
+        ]
+      },
+      {
+        "value": 29,
+        "label": "eTimer_2 ETC4 on PA8",
+        "claims": [
+          "etimer:2.4",
+          "pad:8=eTimer_2 ETC4 output"
+        ]
+      },
+      {
+        "value": 30,
+        "label": "eTimer_2 ETC4 on PJ8",
+        "claims": [
+          "etimer:2.4",
+          "pad:152=eTimer_2 ETC4 output"
+        ]
+      },
+      {
+        "value": 31,
+        "label": "eTimer_2 ETC5 on PA9",
+        "claims": [
+          "etimer:2.5",
+          "pad:9=eTimer_2 ETC5 output"
+        ]
+      },
+      {
+        "value": 32,
+        "label": "eTimer_2 ETC5 on PJ9",
+        "claims": [
+          "etimer:2.5",
+          "pad:153=eTimer_2 ETC5 output"
+        ]
+      }
     ]
   },
   "config_blocks_doc": "One block per module instance that holds the module-wide settings (HW-01-6). It generates no code: the build hook dkConfigEmit reads every config block, writes dk_cfg_model.h (DK_CFG_<CNAME><inst>_<PARAM>) and rejects a module used by an I/O block without its config block (resource kind in uses) or configured twice. scripts/gen_cfg_tables.py turns this list into blocks/c/dk_cfg_gen.h, the defaults used by simulation. Several entries may share cname and uses, one per instance, when an instance's dropdowns differ (eTimer pads). A parameter with needed_by must not be at its first option (Not used) when an I/O block on that instance has needed_by.param equal to needed_by.value. options_ref names an option_sets list.",

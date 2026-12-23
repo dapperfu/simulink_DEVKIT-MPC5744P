@@ -10,7 +10,8 @@
 """Usage: python3 scripts/gen_periph_tables.py PINS_JSON OUT_H [BLOCKS_JSON]
 
 With BLOCKS_JSON, also rewrite its option_sets etimer<m>_ch<c> and sent<m>_ch<c> (Config pad
-dropdowns) and eirq_pins (External Interrupt pin dropdown), and its pad_routes (the pads each
+dropdowns), eirq_pins (External Interrupt pin dropdown), etimer_out (eTimer PWM Output channel and
+pin dropdown, each option claiming its channel and pad), and its pad_routes (the pads each
 module, chip select or REQ line routes, for the pin interlock)."""
 import json
 import re
@@ -44,6 +45,36 @@ def etimer_inputs(pads):
             if len(t[m][c]) > ETM_PADS:
                 sys.exit(f"eTimer_{m} ETC{c}: more than {ETM_PADS} pads")
     return t
+
+
+# Purpose: List the 144 LQFP pads each eTimer channel output (OFLAG) can drive, with the MSCR
+#   source select.
+# Rationale: The eTimer PWM Output dropdown offers exactly these channel and pad pairs, and the HAL
+#   table k_etm_out routes the chosen one, so a mask cannot offer an unrouted pair (HW-05-2).
+# Reference: Req: HW-05-2, plans/20261223_025308_vendor-example-coder-remakes.md
+def etimer_outputs(pads):
+    """List of (module, channel, pad MSCR, MSCR SSS, pad name), ordered by module, channel, pad."""
+    t = []
+    for p in pads:
+        if p["lqfp144"] is None:
+            continue
+        for r in p["out"]:
+            mod = re.fullmatch(r"eTimer_(\d)", r["module"])
+            sig = re.fullmatch(r"ETC(\d)", r["signal"])
+            if mod and sig:
+                t.append((int(mod.group(1)), int(sig.group(1)), p["mscr"], r["sss"], p["name"]))
+    return sorted(t)
+
+
+def etimer_output_lines(outs):
+    out = ["/* eTimer channel outputs: the 144 LQFP pads each ETCc can drive and the MSCR source select;",
+           "   the eTimer PWM Output block's dropdown value indexes this table. */",
+           "typedef struct { uint8_t module; uint8_t channel; uint16_t pad; uint8_t sss; } dk_etm_out_t;",
+           f"#define DK_ETM_OUTS    {len(outs)}U",
+           f"static const dk_etm_out_t k_etm_out[{len(outs)}] = {{"]
+    for m, c, mscr, sss, name in outs:
+        out.append(f"    {{ {m}U, {c}U, {mscr}U, {sss}U }},   /* eTimer_{m} ETC{c} on {name} */")
+    return out + ["};", ""]
 
 
 SENT_MODULES = 2
@@ -233,7 +264,7 @@ def pad_routes(pads, adc, can, lin, spi, eirq):
 #   (DK_ROUTE_NONE) leaves the channel off.
 # Reference: Req: HW-01-7, plans/20261223_003204_hal-peripheral-audit-fixes.md
 # Reference: Req: HW-01-3, HW-09-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
-def update_spec(path, etm, sent, eirq, routes):
+def update_spec(path, etm, sent, eirq, routes, outs):
     with open(path, encoding="utf-8") as f:
         raw = f.read()
     spec = json.loads(raw)
@@ -247,6 +278,9 @@ def update_spec(path, etm, sent, eirq, routes):
             sets[f"sent{m}_ch{c}"] = [{"value": NONE, "label": "Not used"}] + \
                 [{"value": mscr, "label": name} for mscr, _, name in sent[m][c]]
     sets["eirq_pins"] = [{"value": n, "label": f"{eirq[n][1]} (EIRQ[{n}])"} for n in sorted(eirq)]
+    sets["etimer_out"] = [{"value": i, "label": f"eTimer_{m} ETC{c} on {name}",
+                           "claims": [f"etimer:{m}.{c}", f"pad:{mscr}=eTimer_{m} ETC{c} output"]}
+                          for i, (m, c, mscr, _, name) in enumerate(outs)]
     spec["pad_routes"] = routes
     with open(path, "w", encoding="utf-8") as f:
         f.write(json.dumps(spec, indent=2) + ("\n" if raw.endswith("\n") else ""))
@@ -259,6 +293,7 @@ def main():
         db = json.load(f)
     pads = db["pads"]
     etm = etimer_inputs(pads)
+    outs = etimer_outputs(pads)
     spi = spi_pins(pads)
     sent = sent_inputs(pads)
     eirq = eirq_pins(pads)
@@ -291,6 +326,7 @@ def main():
             out.append(f"        {{ {', '.join(cells)} }},   /* eTimer_{m} ETC{c}: {names} */")
         out.append("    },")
     out += ["};", ""]
+    out += etimer_output_lines(outs)
     out += spi_lines(spi)
     out += sent_lines(sent)
     out += txrx_lines("k_can_pins", CAN_MODULES, can, "FlexCAN")
@@ -299,7 +335,8 @@ def main():
     with open(sys.argv[2], "w", encoding="utf-8") as f:
         f.write("\n".join(out))
     if len(sys.argv) == 4:
-        update_spec(sys.argv[3], etm, sent, eirq, pad_routes(pads, db["adc"], can, lin, spi, eirq))
+        update_spec(sys.argv[3], etm, sent, eirq, pad_routes(pads, db["adc"], can, lin, spi, eirq),
+                    outs)
 
 
 if __name__ == "__main__":
