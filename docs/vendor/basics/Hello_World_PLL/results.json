@@ -127,17 +127,17 @@
    "evidence": {
     "vendor": [
      [
-      0.176608,
+      0.792608,
       "low"
      ]
     ],
     "model": [
      [
-      1.311808,
+      1.92784,
       "high"
      ],
      [
-      1.521472,
+      2.137504,
       "low"
      ]
     ],
@@ -156,13 +156,13 @@
    "evidence": {
     "vendor": [
      [
-      0.176928,
+      0.792928,
       "periph"
      ]
     ],
     "model": [
      [
-      1.310704,
+      1.926736,
       "periph"
      ]
     ],
@@ -197,16 +197,16 @@
       },
       "pass": true,
       "value": [
-       "0x00000000",
+       "0x02020000",
        "0x02000000",
        "0x80090000",
-       "0x00000000",
-       "0x00000000",
-       "0x00000000",
-       "0x00000000",
+       "0x34130072",
+       "0x00000300",
+       "0x00000004",
+       "0x20041010",
        "0x02000001"
       ],
-      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL/Hello_World_PLL.elf\nno target \u2502 Parsing symbol table: Hello_World_PLL.elf                           no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL.elf                  no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL.elf                  no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL.elf                  no target                                                                       no target \u2502 [0/28] Manually indexing DWARF: Hello_World_PLL.elf                 Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL/Hello_World_PLL.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:35237\nno target                                                                       (lldb) memory read -s 4 -c 1 -f x 0xFFFB07E4\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01002bba Hello_World_PLL.elf`main at HelloWorldPLL.c:101:4\n   98  \t\t  SIUL2.MSCR[PC11].B.OBE = 1;  /* Pad PC11 (43): OBE=1. Red RGB active low LED1 */\n   99  \t\t  clock_out_PLL();          /* Pad PB6 = CLOCKOUT = PLL0/10 */\n   100 \t\n-> 101 \t\t  while(1) { i++; }\n    \t\t  ^\n   102 \t\t\n   103 \t\treturn 0;\n   104 \t}\nHello_World_PLL.elf \u2502 HelloWorldPLL.c:101:4 \u2502 signal SIGTRAP                    0xfffb07e4: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB08C0\n0xfffb08c0: 0x02000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB08C8\n0xfffb08c8: 0x80090000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB8000\n0xfffb8000: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB0100\n0xfffb0100: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB0104\n0xfffb0104: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB0108\n0xfffb0108: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC0298\n0xfffc0298: 0x02000001\n",
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL/Hello_World_PLL.elf\nno target \u2502 Parsing symbol table: Hello_World_PLL.elf                           no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL.elf                  no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL.elf                  no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL.elf                  no target                                                                       no target \u2502 [0/28] Manually indexing DWARF: Hello_World_PLL.elf                 no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL/Hello_World_PLL.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:51635\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB07E4\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01002bba Hello_World_PLL.elf`main at HelloWorldPLL.c:101:4\n   98  \t\t  SIUL2.MSCR[PC11].B.OBE = 1;  /* Pad PC11 (43): OBE=1. Red RGB active low LED1 */\n   99  \t\t  clock_out_PLL();          /* Pad PB6 = CLOCKOUT = PLL0/10 */\n   100 \t\n-> 101 \t\t  while(1) { i++; }\n    \t\t  ^\n   102 \t\t\n   103 \t\treturn 0;\n   104 \t}\nHello_World_PLL.elf \u2502 HelloWorldPLL.c:101:4 \u2502 signal SIGTRAP                    0xfffb07e4: 0x02020000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB08C0\n0xfffb08c0: 0x02000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB08C8\n0xfffb08c8: 0x80090000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB8000\n0xfffb8000: 0x34130072\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB0100\n0xfffb0100: 0x00000300\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB0104\n0xfffb0104: 0x00000004\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB0108\n0xfffb0108: 0x20041010\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC0298\n0xfffc0298: 0x02000001\n",
       "t_ms": 500.0
      }
     ],
@@ -228,16 +228,16 @@
       },
       "pass": true,
       "value": [
-       "0x00000000",
+       "0x02020000",
        "0x02000000",
        "0x80090000",
-       "0x00000000",
-       "0x00000000",
-       "0x00000000",
-       "0x00000000",
+       "0x34130072",
+       "0x00000300",
+       "0x00000004",
+       "0x20041010",
        "0x02000001"
       ],
-      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_coder/Hello_World_PLL_coder.elf\nno target \u2502 Parsing symbol table: Hello_World_PLL_coder.elf                     no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_coder.elf            no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_coder.elf            no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_coder.elf            no target                                                                       no target \u2502 [0/70] Manually indexing DWARF: Hello_World_PLL_coder.elf           no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_coder/Hello_World_PLL_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:33659\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB07E4\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003afa Hello_World_PLL_coder.elf`prvIdleTask(pvParameters=<unavailable>) at tasks.c:5850:87 [opt]\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                                                                                      ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nHello_World_PLL_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP                    warning: Hello_World_PLL_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHello_World_PLL_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP                    0xfffb07e4: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB08C0\n0xfffb08c0: 0x02000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB08C8\n0xfffb08c8: 0x80090000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB8000\n0xfffb8000: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB0100\n0xfffb0100: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB0104\n0xfffb0104: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB0108\n0xfffb0108: 0x00000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC0298\n0xfffc0298: 0x02000001\n",
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_coder/Hello_World_PLL_coder.elf\nno target \u2502 Parsing symbol table: Hello_World_PLL_coder.elf                     no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_coder.elf            no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_coder.elf            no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_coder.elf            no target                                                                       no target \u2502 [0/70] Manually indexing DWARF: Hello_World_PLL_coder.elf           no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_coder/Hello_World_PLL_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:34947\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB07E4\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003afa Hello_World_PLL_coder.elf`prvIdleTask(pvParameters=<unavailable>) at tasks.c:5850:87 [opt]\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                                                                                      ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nHello_World_PLL_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP                    warning: Hello_World_PLL_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHello_World_PLL_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP                    0xfffb07e4: 0x02020000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB08C0\n0xfffb08c0: 0x02000000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB08C8\n0xfffb08c8: 0x80090000\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB8000\n0xfffb8000: 0x34130072\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB0100\n0xfffb0100: 0x00000300\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB0104\n0xfffb0104: 0x00000004\n(lldb) memory read -s 4 -c 1 -f x 0xFFFB0108\n0xfffb0108: 0x20041010\n(lldb) memory read -s 4 -c 1 -f x 0xFFFC0298\n0xfffc0298: 0x02000001\n",
       "t_ms": 500.0
      }
     ]
@@ -264,8 +264,8 @@
       },
       "pass": true,
       "value": null,
-      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL/Hello_World_PLL.elf\nno target \u2502 Parsing symbol table: Hello_World_PLL.elf                           no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL.elf                  no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL.elf                  no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL.elf                  no target                                                                       no target \u2502 [0/28] Manually indexing DWARF: Hello_World_PLL.elf                 no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL/Hello_World_PLL.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:35237\n(lldb) memory write -s 1 0xFFFC132B 1\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01002bb4 Hello_World_PLL.elf`main at HelloWorldPLL.c:101:16\n   98  \t\t  SIUL2.MSCR[PC11].B.OBE = 1;  /* Pad PC11 (43): OBE=1. Red RGB active low LED1 */\n   99  \t\t  clock_out_PLL();          /* Pad PB6 = CLOCKOUT = PLL0/10 */\n   100 \t\n-> 101 \t\t  while(1) { i++; }\n    \t\t              ^\n   102 \t\t\n   103 \t\treturn 0;\n   104 \t}\nHello_World_PLL.elf \u2502 HelloWorldPLL.c:101:16 \u2502 signal SIGTRAP                   (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x01\n",
-      "t_ms": 600.970256
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL/Hello_World_PLL.elf\nno target \u2502 Parsing symbol table: Hello_World_PLL.elf                           no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL.elf                  no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL.elf                  no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL.elf                  no target                                                                       no target \u2502 [0/28] Manually indexing DWARF: Hello_World_PLL.elf                 no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL/Hello_World_PLL.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:51635\n(lldb) memory write -s 1 0xFFFC132B 1\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01002bba Hello_World_PLL.elf`main at HelloWorldPLL.c:101:4\n   98  \t\t  SIUL2.MSCR[PC11].B.OBE = 1;  /* Pad PC11 (43): OBE=1. Red RGB active low LED1 */\n   99  \t\t  clock_out_PLL();          /* Pad PB6 = CLOCKOUT = PLL0/10 */\n   100 \t\n-> 101 \t\t  while(1) { i++; }\n    \t\t  ^\n   102 \t\t\n   103 \t\treturn 0;\n   104 \t}\nHello_World_PLL.elf \u2502 HelloWorldPLL.c:101:4 \u2502 signal SIGTRAP                    (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x01\n",
+      "t_ms": 600.0
      },
      {
       "op": {
@@ -276,7 +276,7 @@
       "pass": true,
       "value": "high",
       "evidence": "sample net:LED_RED = high (uv 3300000)",
-      "t_ms": 600.970256
+      "t_ms": 600.0
      },
      {
       "op": {
@@ -292,7 +292,7 @@
       "pass": true,
       "value": null,
       "evidence": "(lldb) memory write -s 1 0xFFFC132B 0\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x00\n",
-      "t_ms": 600.970256
+      "t_ms": 600.0
      },
      {
       "op": {
@@ -303,7 +303,7 @@
       "pass": true,
       "value": "low",
       "evidence": "sample net:LED_RED = low (uv 0)",
-      "t_ms": 600.970256
+      "t_ms": 600.0
      }
     ],
     "model": [
@@ -320,8 +320,8 @@
       },
       "pass": true,
       "value": null,
-      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_coder/Hello_World_PLL_coder.elf\nno target \u2502 Parsing symbol table: Hello_World_PLL_coder.elf                     no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_coder.elf            no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_coder.elf            no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_coder.elf            no target                                                                       no target \u2502 [0/70] Manually indexing DWARF: Hello_World_PLL_coder.elf           no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_coder/Hello_World_PLL_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:33659\n(lldb) memory write -s 1 0xFFFC132B 1\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x010032b2 Hello_World_PLL_coder.elf`dk_rt_prof_step(idx=<unavailable>, start=27088357) at dk_rt_board.c:116:33 [opt]\n   113 \t\n   114 \tvoid dk_rt_prof_step(uint32_t idx, uint32_t start)\n   115 \t{\n-> 116 \t    volatile dk_rt_prof_t *p = &dk_rt_prof[idx];\n    \t                                ^\n   117 \t    uint32_t t = dk_rt_time() - start;  /* unsigned: correct across a wrap */\n   118 \t    p->time_last = t;\n   119 \t    if (t > p->time_max) { p->time_max = t; }\nHello_World_PLL_coder.elf \u2502 dk_rt_board.c:116:33 \u2502 signal SIGTRAP               warning: Hello_World_PLL_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHello_World_PLL_coder.elf \u2502 dk_rt_board.c:116:33 \u2502 signal SIGTRAP               (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x01\n",
-      "t_ms": 678.51992
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_coder/Hello_World_PLL_coder.elf\nno target \u2502 Parsing symbol table: Hello_World_PLL_coder.elf                     no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_coder.elf            no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_coder.elf            no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_coder.elf            no target                                                                       no target \u2502 [0/70] Manually indexing DWARF: Hello_World_PLL_coder.elf           no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_coder/Hello_World_PLL_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:34947\n(lldb) memory write -s 1 0xFFFC132B 1\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003afa Hello_World_PLL_coder.elf`prvIdleTask(pvParameters=<unavailable>) at tasks.c:5850:87 [opt]\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                                                                                      ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nHello_World_PLL_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP                    warning: Hello_World_PLL_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHello_World_PLL_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP                    (lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x01\n",
+      "t_ms": 600.0
      },
      {
       "op": {
@@ -332,7 +332,7 @@
       "pass": true,
       "value": "high",
       "evidence": "sample net:LED_RED = high (uv 3300000)",
-      "t_ms": 678.51992
+      "t_ms": 600.0
      },
      {
       "op": {
@@ -348,7 +348,7 @@
       "pass": true,
       "value": null,
       "evidence": "(lldb) memory write -s 1 0xFFFC132B 0\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\n0xfffc132b: 0x00\n",
-      "t_ms": 678.51992
+      "t_ms": 600.0
      },
      {
       "op": {
@@ -359,7 +359,7 @@
       "pass": true,
       "value": "low",
       "evidence": "sample net:LED_RED = low (uv 0)",
-      "t_ms": 678.51992
+      "t_ms": 600.0
      }
     ]
    }
@@ -380,7 +380,7 @@
       "pass": true,
       "value": "low",
       "evidence": "sample net:LED_RED = low (uv 0)",
-      "t_ms": 800.891984
+      "t_ms": 800.0
      },
      {
       "op": {
@@ -392,8 +392,8 @@
       },
       "pass": true,
       "value": "0x00",
-      "evidence": "(lldb) settings set target.process.disable-memory-cache true\n(lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL/Hello_World_PLL.elf\nno target \u2502 Parsing symbol table: Hello_World_PLL.elf                           no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL.elf                  no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL.elf                  no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL.elf                  no target                                                                       no target \u2502 [0/28] Manually indexing DWARF: Hello_World_PLL.elf                 no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL/Hello_World_PLL.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:35237\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01002bb4 Hello_World_PLL.elf`main at HelloWorldPLL.c:101:16\n   98  \t\t  SIUL2.MSCR[PC11].B.OBE = 1;  /* Pad PC11 (43): OBE=1. Red RGB active low LED1 */\n   99  \t\t  clock_out_PLL();          /* Pad PB6 = CLOCKOUT = PLL0/10 */\n   100 \t\n-> 101 \t\t  while(1) { i++; }\n    \t\t              ^\n   102 \t\t\n   103 \t\treturn 0;\n   104 \t}\nHello_World_PLL.elf \u2502 HelloWorldPLL.c:101:16 \u2502 signal SIGTRAP                   0xfffc132b: 0x00\n",
-      "t_ms": 800.891984
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL/Hello_World_PLL.elf\nno target \u2502 Parsing symbol table: Hello_World_PLL.elf                           no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL.elf                  no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL.elf                  no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL.elf                  no target                                                                       no target \u2502 [0/28] Manually indexing DWARF: Hello_World_PLL.elf                 no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL/Hello_World_PLL.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:51635\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01002bba Hello_World_PLL.elf`main at HelloWorldPLL.c:101:4\n   98  \t\t  SIUL2.MSCR[PC11].B.OBE = 1;  /* Pad PC11 (43): OBE=1. Red RGB active low LED1 */\n   99  \t\t  clock_out_PLL();          /* Pad PB6 = CLOCKOUT = PLL0/10 */\n   100 \t\n-> 101 \t\t  while(1) { i++; }\n    \t\t  ^\n   102 \t\t\n   103 \t\treturn 0;\n   104 \t}\nHello_World_PLL.elf \u2502 HelloWorldPLL.c:101:4 \u2502 signal SIGTRAP                    0xfffc132b: 0x00\n",
+      "t_ms": 800.0
      }
     ],
     "model": [
@@ -405,7 +405,7 @@
       "pass": true,
       "value": "low",
       "evidence": "sample net:LED_RED = low (uv 0)",
-      "t_ms": 869.51992
+      "t_ms": 800.0
      },
      {
       "op": {
@@ -417,8 +417,8 @@
       },
       "pass": true,
       "value": "0x00",
-      "evidence": "(lldb) settings set target.process.disable-memory-cache true\n\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_coder/Hello_World_PLL_coder.elf\nno target \u2502 Parsing symbol table: Hello_World_PLL_coder.elf                     no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_coder.elf            no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_coder.elf            no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_coder.elf            no target                                                                       no target \u2502 [0/70] Manually indexing DWARF: Hello_World_PLL_coder.elf           no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_coder/Hello_World_PLL_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:33659\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x010032b2 Hello_World_PLL_coder.elf`dk_rt_prof_step(idx=<unavailable>, start=34728357) at dk_rt_board.c:116:33 [opt]\n   113 \t\n   114 \tvoid dk_rt_prof_step(uint32_t idx, uint32_t start)\n   115 \t{\n-> 116 \t    volatile dk_rt_prof_t *p = &dk_rt_prof[idx];\n    \t                                ^\n   117 \t    uint32_t t = dk_rt_time() - start;  /* unsigned: correct across a wrap */\n   118 \t    p->time_last = t;\n   119 \t    if (t > p->time_max) { p->time_max = t; }\nHello_World_PLL_coder.elf \u2502 dk_rt_board.c:116:33 \u2502 signal SIGTRAP               warning: Hello_World_PLL_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHello_World_PLL_coder.elf \u2502 dk_rt_board.c:116:33 \u2502 signal SIGTRAP               0xfffc132b: 0x00\n",
-      "t_ms": 869.51992
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\n\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_coder/Hello_World_PLL_coder.elf\nno target \u2502 Parsing symbol table: Hello_World_PLL_coder.elf                     no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_coder.elf            no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_coder.elf            no target                                                                       no target \u2502 Locating external symbol file: Hello_World_PLL_coder.elf            no target                                                                       no target \u2502 [0/70] Manually indexing DWARF: Hello_World_PLL_coder.elf           no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/Hello_World_PLL_coder/Hello_World_PLL_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:34947\n(lldb) memory read -s 1 -c 1 -f x 0xFFFC132B\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003afa Hello_World_PLL_coder.elf`prvIdleTask(pvParameters=<unavailable>) at tasks.c:5850:87 [opt]\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                                                                                      ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nHello_World_PLL_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP                    warning: Hello_World_PLL_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nHello_World_PLL_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP                    0xfffc132b: 0x00\n",
+      "t_ms": 800.0
      }
     ]
    }
