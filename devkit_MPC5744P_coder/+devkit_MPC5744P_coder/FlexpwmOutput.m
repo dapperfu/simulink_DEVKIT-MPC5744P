@@ -13,13 +13,18 @@ classdef FlexpwmOutput < devkit_MPC5744P_coder.DriverBlock
         module = 'FlexPWM_0'
         % submodule Submodule
         submodule = 'Submodule 0'
-        % frequency_hz PWM frequency (Hz, 1..1000000)
+        % channel Channel
+        channel = 'A'
+        % pad Output pad (SIUL2 MSCR, 65535 = not routed)
+        pad = 65535
+        % frequency_hz Start-up PWM frequency (Hz, 20..1000000)
         frequency_hz = 20000
     end
 
     properties (Constant, Hidden)
         moduleSet = matlab.system.StringSet({'FlexPWM_0', 'FlexPWM_1'})
         submoduleSet = matlab.system.StringSet({'Submodule 0', 'Submodule 1', 'Submodule 2', 'Submodule 3'})
+        channelSet = matlab.system.StringSet({'A', 'B'})
     end
 
     methods
@@ -54,13 +59,25 @@ classdef FlexpwmOutput < devkit_MPC5744P_coder.DriverBlock
                     v = uint8(0);
             end
         end
+
+        function v = channelValue(obj)
+            switch obj.channel
+                case 'A'
+                    v = uint8(0);
+                case 'B'
+                    v = uint8(1);
+                otherwise
+                    v = uint8(0);
+            end
+        end
     end
 
     methods (Access = protected)
         function validatePropertiesImpl(obj)
             validateSampleTime(obj);
             if coder.target('MATLAB')
-                devkit_MPC5744P_coder.DriverBlock.checkRange('frequency_hz', obj.frequency_hz, 1, 1000000);
+                devkit_MPC5744P_coder.DriverBlock.checkRange('pad', obj.pad, 0, 65535);
+                devkit_MPC5744P_coder.DriverBlock.checkRange('frequency_hz', obj.frequency_hz, 20, 1000000);
             end
         end
 
@@ -68,13 +85,13 @@ classdef FlexpwmOutput < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_flexpwm_output_init', moduleValue(obj), submoduleValue(obj), uint32(obj.frequency_hz));
+            st = coder.ceval('dk_blk_flexpwm_output_init', moduleValue(obj), submoduleValue(obj), channelValue(obj), uint16(obj.pad), uint32(obj.frequency_hz));
             obj.InitStatus = st;
         end
 
-        function status = stepImpl(obj, duty)
+        function status = stepImpl(obj, duty, freq_hz)
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_flexpwm_output_step', moduleValue(obj), submoduleValue(obj), uint32(obj.frequency_hz), single(duty), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_flexpwm_output_step', moduleValue(obj), submoduleValue(obj), channelValue(obj), uint16(obj.pad), uint32(obj.frequency_hz), single(duty), uint32(freq_hz), coder.wref(c_status(1)));
             status = c_status;
             if obj.InitStatus ~= 0
                 status = obj.InitStatus;
@@ -86,7 +103,7 @@ classdef FlexpwmOutput < devkit_MPC5744P_coder.DriverBlock
         end
 
         function n = getNumInputsImpl(~)
-            n = 1;
+            n = 2;
         end
 
         function n = getNumOutputsImpl(~)
@@ -94,7 +111,7 @@ classdef FlexpwmOutput < devkit_MPC5744P_coder.DriverBlock
         end
 
         function varargout = getInputNamesImpl(~)
-            varargout = {'duty'};
+            varargout = {'duty', 'freq_hz'};
         end
 
         function varargout = getOutputNamesImpl(~)

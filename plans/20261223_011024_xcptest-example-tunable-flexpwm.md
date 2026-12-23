@@ -62,10 +62,10 @@ Calibrations: `sineFreqHz`, `sineAmp`, `redLedOn`, `greenLedOn`, `blueLedOn`, `p
 
 - [x] Save this plan to `plans/` (own commit)
 - [x] Amend HW-04-2 in `reqs/srs/SRS-002_hardware_capability.sdoc`: channel B, pad table, run-time frequency
-- [ ] `scripts/gen_pin_tables.py` + regenerated `dk_pins_gen.h`: FlexPWM pad table
-- [ ] FlexPWM HAL (target, host model, `dk_hal.h`, host test): new init/set/set_freq
-- [ ] Block spec DK-0015 (`devkit_blocks.json`), `dk_blocks.c/h`, regenerated `_tlc` S-function and `_coder` class
-- [ ] Copy `devkit_MPC5744P_tlc/shared` to `devkit_MPC5744P_coder/shared`
+- [x] `scripts/gen_pin_tables.py` + regenerated `dk_pins_gen.h`: FlexPWM pad table
+- [x] FlexPWM HAL (target, host model, `dk_hal.h`, host test): new init/set/set_freq
+- [x] Block spec DK-0015 (`devkit_blocks.json`), `dk_blocks.c/h`, regenerated `_tlc` S-function and `_coder` class
+- [x] Copy `devkit_MPC5744P_tlc/shared` to `devkit_MPC5744P_coder/shared`
 - [ ] `examples/XCPTest/XCPTest_init.m`
 - [ ] `examples/XCPTest/XCPTest.dbc`
 - [ ] `examples/XCPTest/buildXcpTest.m`

@@ -1,0 +1,4838 @@
+{
+ "source": "MPC5744PRM Rev 6.1, IO signal description and input multiplexing table",
+ "generator": "scripts/rm_pin_table.py",
+ "pads": [
+  {
+   "name": "PA0",
+   "mscr": 0,
+   "lqfp144": 73,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[0]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC0",
+     "module": "eTimer_0"
+    },
+    {
+     "sss": 2,
+     "signal": "SCK",
+     "module": "DSPI2"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 48,
+     "sss": 1,
+     "signal": "SCK",
+     "module": "DSPI2"
+    },
+    {
+     "imcr": 59,
+     "sss": 2,
+     "signal": "ETC0",
+     "module": "eTimer_0"
+    },
+    {
+     "imcr": 173,
+     "sss": 1,
+     "signal": "REQ0",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PA1",
+   "mscr": 1,
+   "lqfp144": 74,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[1]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC1",
+     "module": "eTimer_0"
+    },
+    {
+     "sss": 2,
+     "signal": "SOUT",
+     "module": "DSPI2"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 60,
+     "sss": 2,
+     "signal": "ETC1",
+     "module": "eTimer_0"
+    },
+    {
+     "imcr": 174,
+     "sss": 1,
+     "signal": "REQ1",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PA2",
+   "mscr": 2,
+   "lqfp144": 84,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[2]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC2",
+     "module": "eTimer_0"
+    },
+    {
+     "sss": 2,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 3,
+     "signal": "A3",
+     "module": "FlexPWM_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 169,
+     "sss": 0,
+     "signal": "ABS0",
+     "module": "MC_RGM"
+    },
+    {
+     "imcr": 47,
+     "sss": 2,
+     "signal": "SIN",
+     "module": "DSPI2"
+    },
+    {
+     "imcr": 61,
+     "sss": 2,
+     "signal": "ETC2",
+     "module": "eTimer_0"
+    },
+    {
+     "imcr": 97,
+     "sss": 1,
+     "signal": "A3",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 175,
+     "sss": 1,
+     "signal": "REQ2",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PA3",
+   "mscr": 3,
+   "lqfp144": 92,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[3]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC3",
+     "module": "eTimer_0"
+    },
+    {
+     "sss": 2,
+     "signal": "CS0",
+     "module": "DSPI2"
+    },
+    {
+     "sss": 3,
+     "signal": "B3",
+     "module": "FlexPWM_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 171,
+     "sss": 0,
+     "signal": "ABS2",
+     "module": "MC_RGM"
+    },
+    {
+     "imcr": 62,
+     "sss": 2,
+     "signal": "ETC3",
+     "module": "eTimer_0"
+    },
+    {
+     "imcr": 49,
+     "sss": 1,
+     "signal": "CS0",
+     "module": "DSPI2"
+    },
+    {
+     "imcr": 98,
+     "sss": 1,
+     "signal": "B3",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 176,
+     "sss": 1,
+     "signal": "REQ3",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PA4",
+   "mscr": 4,
+   "lqfp144": 108,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[4]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC0",
+     "module": "eTimer_1"
+    },
+    {
+     "sss": 2,
+     "signal": "CS1",
+     "module": "DSPI2"
+    },
+    {
+     "sss": 3,
+     "signal": "ETC4",
+     "module": "eTimer_0"
+    },
+    {
+     "sss": 4,
+     "signal": "A2",
+     "module": "FlexPWM_1"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 112,
+     "sss": 1,
+     "signal": "A2",
+     "module": "FlexPWM_1"
+    },
+    {
+     "imcr": 177,
+     "sss": 1,
+     "signal": "REQ4",
+     "module": "SIUL2"
+    },
+    {
+     "imcr": 172,
+     "sss": 0,
+     "signal": "FAB",
+     "module": "MC_RGM"
+    },
+    {
+     "imcr": 65,
+     "sss": 1,
+     "signal": "ETC0",
+     "module": "eTimer_1"
+    },
+    {
+     "imcr": 63,
+     "sss": 3,
+     "signal": "ETC4",
+     "module": "eTimer_0"
+    }
+   ]
+  },
+  {
+   "name": "PA5",
+   "mscr": 5,
+   "lqfp144": 14,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[5]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "CS0",
+     "module": "DSPI1"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC5",
+     "module": "eTimer_1"
+    },
+    {
+     "sss": 3,
+     "signal": "CS7",
+     "module": "DSPI0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 70,
+     "sss": 1,
+     "signal": "ETC5",
+     "module": "eTimer_1"
+    },
+    {
+     "imcr": 178,
+     "sss": 1,
+     "signal": "REQ5",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PA6",
+   "mscr": 6,
+   "lqfp144": 2,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[6]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "SCK",
+     "module": "DSPI1"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC2",
+     "module": "eTimer_2"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 73,
+     "sss": 1,
+     "signal": "ETC2",
+     "module": "eTimer_2"
+    },
+    {
+     "imcr": 179,
+     "sss": 1,
+     "signal": "REQ6",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PA7",
+   "mscr": 7,
+   "lqfp144": 10,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[7]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "SOUT",
+     "module": "DSPI1"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC3",
+     "module": "eTimer_2"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 74,
+     "sss": 1,
+     "signal": "ETC3",
+     "module": "eTimer_2"
+    },
+    {
+     "imcr": 180,
+     "sss": 1,
+     "signal": "REQ7",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PA8",
+   "mscr": 8,
+   "lqfp144": 12,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[8]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC4",
+     "module": "eTimer_2"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 44,
+     "sss": 1,
+     "signal": "SIN",
+     "module": "DSPI1"
+    },
+    {
+     "imcr": 75,
+     "sss": 1,
+     "signal": "ETC4",
+     "module": "eTimer_2"
+    },
+    {
+     "imcr": 181,
+     "sss": 1,
+     "signal": "REQ8",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PA9",
+   "mscr": 9,
+   "lqfp144": 134,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[9]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "CS1",
+     "module": "DSPI2"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC5",
+     "module": "eTimer_2"
+    },
+    {
+     "sss": 3,
+     "signal": "B3",
+     "module": "FlexPWM_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 76,
+     "sss": 1,
+     "signal": "ETC5",
+     "module": "eTimer_2"
+    },
+    {
+     "imcr": 98,
+     "sss": 2,
+     "signal": "B3",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 83,
+     "sss": 1,
+     "signal": "FAULT0",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 206,
+     "sss": 3,
+     "signal": "SENT_RX[1",
+     "module": "SENT_0"
+    }
+   ]
+  },
+  {
+   "name": "PA10",
+   "mscr": 10,
+   "lqfp144": 118,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[10]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "CS0",
+     "module": "DSPI2"
+    },
+    {
+     "sss": 2,
+     "signal": "B0",
+     "module": "FlexPWM_0"
+    },
+    {
+     "sss": 3,
+     "signal": "X2",
+     "module": "FlexPWM_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 49,
+     "sss": 2,
+     "signal": "CS0",
+     "module": "DSPI2"
+    },
+    {
+     "imcr": 89,
+     "sss": 1,
+     "signal": "B0",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 96,
+     "sss": 1,
+     "signal": "X2",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 182,
+     "sss": 1,
+     "signal": "REQ9",
+     "module": "SIUL2"
+    },
+    {
+     "imcr": 214,
+     "sss": 3,
+     "signal": "SENT_RX[1",
+     "module": "SENT_1"
+    }
+   ]
+  },
+  {
+   "name": "PA11",
+   "mscr": 11,
+   "lqfp144": 120,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[11]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "SCK",
+     "module": "DSPI2"
+    },
+    {
+     "sss": 2,
+     "signal": "A0",
+     "module": "FlexPWM_0"
+    },
+    {
+     "sss": 3,
+     "signal": "A2",
+     "module": "FlexPWM_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 48,
+     "sss": 2,
+     "signal": "SCK",
+     "module": "DSPI2"
+    },
+    {
+     "imcr": 88,
+     "sss": 1,
+     "signal": "A0",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 94,
+     "sss": 1,
+     "signal": "A2",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 183,
+     "sss": 1,
+     "signal": "REQ10",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PA12",
+   "mscr": 12,
+   "lqfp144": 122,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[12]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "SOUT",
+     "module": "DSPI2"
+    },
+    {
+     "sss": 2,
+     "signal": "A2",
+     "module": "FlexPWM_0"
+    },
+    {
+     "sss": 3,
+     "signal": "B2",
+     "module": "FlexPWM_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 94,
+     "sss": 2,
+     "signal": "A2",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 95,
+     "sss": 1,
+     "signal": "B2",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 184,
+     "sss": 1,
+     "signal": "REQ11",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PA13",
+   "mscr": 13,
+   "lqfp144": 136,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[13]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 2,
+     "signal": "B2",
+     "module": "FlexPWM_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 83,
+     "sss": 2,
+     "signal": "FAULT0",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 95,
+     "sss": 2,
+     "signal": "B2",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 47,
+     "sss": 1,
+     "signal": "SIN",
+     "module": "DSPI2"
+    },
+    {
+     "imcr": 185,
+     "sss": 1,
+     "signal": "REQ12",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PA14",
+   "mscr": 14,
+   "lqfp144": 143,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[14]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "TXD",
+     "module": "CAN1"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC4",
+     "module": "eTimer_1"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 69,
+     "sss": 1,
+     "signal": "ETC4",
+     "module": "eTimer_1"
+    },
+    {
+     "imcr": 186,
+     "sss": 1,
+     "signal": "REQ13",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PA15",
+   "mscr": 15,
+   "lqfp144": 144,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[15]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC5",
+     "module": "eTimer_1"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 32,
+     "sss": 1,
+     "signal": "RXD",
+     "module": "CAN0"
+    },
+    {
+     "imcr": 33,
+     "sss": 1,
+     "signal": "RXD",
+     "module": "CAN1"
+    },
+    {
+     "imcr": 70,
+     "sss": 2,
+     "signal": "ETC5",
+     "module": "eTimer_1"
+    },
+    {
+     "imcr": 187,
+     "sss": 1,
+     "signal": "REQ14",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PB0",
+   "mscr": 16,
+   "lqfp144": 109,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[16]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "TXD",
+     "module": "CAN0"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC2",
+     "module": "eTimer_1"
+    },
+    {
+     "sss": 3,
+     "signal": "DEBUG0",
+     "module": "SSCM"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 67,
+     "sss": 1,
+     "signal": "ETC2",
+     "module": "eTimer_1"
+    },
+    {
+     "imcr": 188,
+     "sss": 1,
+     "signal": "REQ15",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PB1",
+   "mscr": 17,
+   "lqfp144": 110,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[17]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC3",
+     "module": "eTimer_1"
+    },
+    {
+     "sss": 3,
+     "signal": "DEBUG1",
+     "module": "SSCM"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 32,
+     "sss": 2,
+     "signal": "RXD",
+     "module": "CAN0"
+    },
+    {
+     "imcr": 33,
+     "sss": 2,
+     "signal": "RXD",
+     "module": "CAN1"
+    },
+    {
+     "imcr": 68,
+     "sss": 1,
+     "signal": "ETC3",
+     "module": "eTimer_1"
+    },
+    {
+     "imcr": 189,
+     "sss": 1,
+     "signal": "REQ16",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PB2",
+   "mscr": 18,
+   "lqfp144": 114,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[18]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "TXD",
+     "module": "LIN0"
+    },
+    {
+     "sss": 2,
+     "signal": "CS4",
+     "module": "DSPI0"
+    },
+    {
+     "sss": 3,
+     "signal": "DEBUG2",
+     "module": "SSCM"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 190,
+     "sss": 1,
+     "signal": "REQ17",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PB3",
+   "mscr": 19,
+   "lqfp144": 116,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[19]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 2,
+     "signal": "CS5",
+     "module": "DSPI0"
+    },
+    {
+     "sss": 3,
+     "signal": "DEBUG3",
+     "module": "SSCM"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 165,
+     "sss": 1,
+     "signal": "RXD",
+     "module": "LIN0"
+    }
+   ]
+  },
+  {
+   "name": "PB4",
+   "mscr": 20,
+   "lqfp144": 89,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[20]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "TDO",
+     "module": "NPC_HNDS"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PB5",
+   "mscr": 21,
+   "lqfp144": 86,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[21]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "CS7",
+     "module": "DSPI0"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PB6",
+   "mscr": 22,
+   "lqfp144": 138,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[22]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "CLK_OUT",
+     "module": "MC_CGM"
+    },
+    {
+     "sss": 2,
+     "signal": "CS2",
+     "module": "DSPI2"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 191,
+     "sss": 1,
+     "signal": "REQ18",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PB7",
+   "mscr": 23,
+   "lqfp144": 43,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[23]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 165,
+     "sss": 2,
+     "signal": "RXD",
+     "module": "LIN0"
+    }
+   ]
+  },
+  {
+   "name": "PB8",
+   "mscr": 24,
+   "lqfp144": 47,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[24]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 64,
+     "sss": 1,
+     "signal": "ETC5",
+     "module": "eTimer_0"
+    }
+   ]
+  },
+  {
+   "name": "PB9",
+   "mscr": 25,
+   "lqfp144": 52,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[25]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PB10",
+   "mscr": 26,
+   "lqfp144": 53,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[26]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PB11",
+   "mscr": 27,
+   "lqfp144": 54,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[27]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PB12",
+   "mscr": 28,
+   "lqfp144": 55,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[28]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PB13",
+   "mscr": 29,
+   "lqfp144": 60,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[29]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 166,
+     "sss": 1,
+     "signal": "RXD",
+     "module": "LIN1"
+    }
+   ]
+  },
+  {
+   "name": "PB14",
+   "mscr": 30,
+   "lqfp144": 64,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[30]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 63,
+     "sss": 1,
+     "signal": "ETC4",
+     "module": "eTimer_0"
+    },
+    {
+     "imcr": 192,
+     "sss": 1,
+     "signal": "REQ19",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PB15",
+   "mscr": 31,
+   "lqfp144": 62,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[31]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 193,
+     "sss": 1,
+     "signal": "REQ20",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PC0",
+   "mscr": 32,
+   "lqfp144": 66,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[32]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PC1",
+   "mscr": 33,
+   "lqfp144": 41,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[33]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PC2",
+   "mscr": 34,
+   "lqfp144": 45,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[34]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PC4",
+   "mscr": 36,
+   "lqfp144": 11,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[36]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "CS0",
+     "module": "DSPI0"
+    },
+    {
+     "sss": 2,
+     "signal": "X1",
+     "module": "FlexPWM_0"
+    },
+    {
+     "sss": 3,
+     "signal": "DEBUG4",
+     "module": "SSCM"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 93,
+     "sss": 1,
+     "signal": "X1",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 195,
+     "sss": 1,
+     "signal": "REQ22",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PC5",
+   "mscr": 37,
+   "lqfp144": 13,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[37]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "SCK",
+     "module": "DSPI0"
+    },
+    {
+     "sss": 2,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 3,
+     "signal": "DEBUG5",
+     "module": "SSCM"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 86,
+     "sss": 1,
+     "signal": "FAULT3",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 196,
+     "sss": 1,
+     "signal": "REQ23",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PC6",
+   "mscr": 38,
+   "lqfp144": 142,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[38]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "SOUT",
+     "module": "DSPI0"
+    },
+    {
+     "sss": 2,
+     "signal": "B1",
+     "module": "FlexPWM_0"
+    },
+    {
+     "sss": 3,
+     "signal": "DEBUG6",
+     "module": "SSCM"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 92,
+     "sss": 1,
+     "signal": "B1",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 197,
+     "sss": 1,
+     "signal": "REQ24",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PC7",
+   "mscr": 39,
+   "lqfp144": 15,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[39]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 2,
+     "signal": "A1",
+     "module": "FlexPWM_0"
+    },
+    {
+     "sss": 3,
+     "signal": "DEBUG7",
+     "module": "SSCM"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 41,
+     "sss": 1,
+     "signal": "SIN",
+     "module": "DSPI0"
+    },
+    {
+     "imcr": 91,
+     "sss": 1,
+     "signal": "A1",
+     "module": "FlexPWM_0"
+    }
+   ]
+  },
+  {
+   "name": "PC10",
+   "mscr": 42,
+   "lqfp144": 111,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[42]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "CS2",
+     "module": "DSPI2"
+    },
+    {
+     "sss": 2,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 3,
+     "signal": "A3",
+     "module": "FlexPWM_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 84,
+     "sss": 1,
+     "signal": "FAULT1",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 97,
+     "sss": 2,
+     "signal": "A3",
+     "module": "FlexPWM_0"
+    }
+   ]
+  },
+  {
+   "name": "PC11",
+   "mscr": 43,
+   "lqfp144": 80,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[43]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC4",
+     "module": "eTimer_0"
+    },
+    {
+     "sss": 2,
+     "signal": "CS2",
+     "module": "DSPI2"
+    },
+    {
+     "sss": 3,
+     "signal": "TX_ER",
+     "module": "ENET_0"
+    },
+    {
+     "sss": 4,
+     "signal": "CS0",
+     "module": "DSPI3"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC5",
+     "module": "eTimer_0"
+    },
+    {
+     "sss": 2,
+     "signal": "CS3",
+     "module": "DSPI2"
+    },
+    {
+     "sss": 3,
+     "signal": "LFAST_TXP",
+     "module": "LFAST"
+    },
+    {
+     "sss": 4,
+     "signal": "CS1",
+     "module": "DSPI3"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 52,
+     "sss": 1,
+     "signal": "CS0",
+     "module": "DSPI3"
+    },
+    {
+     "imcr": 63,
+     "sss": 4,
+     "signal": "ETC4",
+     "module": "eTimer_0"
+    },
+    {
+     "imcr": 213,
+     "sss": 4,
+     "signal": "SENT_RX[0",
+     "module": "SENT1"
+    },
+    {
+     "imcr": 64,
+     "sss": 3,
+     "signal": "ETC5",
+     "module": "eTimer_0"
+    }
+   ]
+  },
+  {
+   "name": "PC13",
+   "mscr": 45,
+   "lqfp144": 101,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[45]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC1",
+     "module": "eTimer_1"
+    },
+    {
+     "sss": 4,
+     "signal": "A0",
+     "module": "FlexPWM_1"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 38,
+     "sss": 1,
+     "signal": "EXT_IN",
+     "module": "CTU_0"
+    },
+    {
+     "imcr": 66,
+     "sss": 1,
+     "signal": "ETC1",
+     "module": "eTimer_1"
+    },
+    {
+     "imcr": 87,
+     "sss": 1,
+     "signal": "EXT_SYNC",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 105,
+     "sss": 1,
+     "signal": "A0",
+     "module": "FlexPWM_1"
+    }
+   ]
+  },
+  {
+   "name": "PC14",
+   "mscr": 46,
+   "lqfp144": 103,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[46]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC2",
+     "module": "eTimer_1"
+    },
+    {
+     "sss": 2,
+     "signal": "EXT_TGR",
+     "module": "CTU_0"
+    },
+    {
+     "sss": 3,
+     "signal": "CS7",
+     "module": "DSPI1"
+    },
+    {
+     "sss": 4,
+     "signal": "B0",
+     "module": "FlexPWM_1"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 67,
+     "sss": 2,
+     "signal": "ETC2",
+     "module": "eTimer_1"
+    },
+    {
+     "imcr": 106,
+     "sss": 1,
+     "signal": "B0",
+     "module": "FlexPWM_1"
+    }
+   ]
+  },
+  {
+   "name": "PC15",
+   "mscr": 47,
+   "lqfp144": 124,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[47]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "FR_A_TXE",
+     "module": "FLEXRAY"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC0",
+     "module": "eTimer_1"
+    },
+    {
+     "sss": 3,
+     "signal": "A1",
+     "module": "FlexPWM_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 38,
+     "sss": 2,
+     "signal": "EXT_IN",
+     "module": "CTU_0"
+    },
+    {
+     "imcr": 65,
+     "sss": 2,
+     "signal": "ETC0",
+     "module": "eTimer_1"
+    },
+    {
+     "imcr": 87,
+     "sss": 2,
+     "signal": "EXT_SYNC",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 91,
+     "sss": 2,
+     "signal": "A1",
+     "module": "FlexPWM_0"
+    }
+   ]
+  },
+  {
+   "name": "PD0",
+   "mscr": 48,
+   "lqfp144": 125,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[48]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "FR_A_TX",
+     "module": "FLEXRAY"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC1",
+     "module": "eTimer_1"
+    },
+    {
+     "sss": 3,
+     "signal": "B1",
+     "module": "FlexPWM_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 66,
+     "sss": 2,
+     "signal": "ETC1",
+     "module": "eTimer_1"
+    },
+    {
+     "imcr": 92,
+     "sss": 2,
+     "signal": "B1",
+     "module": "FlexPWM_0"
+    }
+   ]
+  },
+  {
+   "name": "PD1",
+   "mscr": 49,
+   "lqfp144": 3,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[49]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC2",
+     "module": "eTimer_1"
+    },
+    {
+     "sss": 3,
+     "signal": "EXT_TGR",
+     "module": "CTU_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 67,
+     "sss": 3,
+     "signal": "ETC2",
+     "module": "eTimer_1"
+    },
+    {
+     "imcr": 136,
+     "sss": 1,
+     "signal": "FR_A_RX",
+     "module": "FLEXRAY"
+    }
+   ]
+  },
+  {
+   "name": "PD2",
+   "mscr": 50,
+   "lqfp144": 140,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[50]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC3",
+     "module": "eTimer_1"
+    },
+    {
+     "sss": 3,
+     "signal": "X3",
+     "module": "FlexPWM_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 68,
+     "sss": 2,
+     "signal": "ETC3",
+     "module": "eTimer_1"
+    },
+    {
+     "imcr": 99,
+     "sss": 1,
+     "signal": "X3",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 137,
+     "sss": 1,
+     "signal": "FR_B_RX",
+     "module": "FLEXRAY"
+    }
+   ]
+  },
+  {
+   "name": "PD3",
+   "mscr": 51,
+   "lqfp144": 128,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[51]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "FR_B_TX",
+     "module": "FLEXRAY"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC4",
+     "module": "eTimer_1"
+    },
+    {
+     "sss": 3,
+     "signal": "A3",
+     "module": "FlexPWM_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 69,
+     "sss": 2,
+     "signal": "ETC4",
+     "module": "eTimer_1"
+    },
+    {
+     "imcr": 97,
+     "sss": 3,
+     "signal": "A3",
+     "module": "FlexPWM_0"
+    }
+   ]
+  },
+  {
+   "name": "PD4",
+   "mscr": 52,
+   "lqfp144": 129,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[52]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "FR_B_TXE",
+     "module": "FLEXRAY"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC5",
+     "module": "eTimer_1"
+    },
+    {
+     "sss": 3,
+     "signal": "B3",
+     "module": "FlexPWM_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 70,
+     "sss": 3,
+     "signal": "ETC5",
+     "module": "eTimer_1"
+    },
+    {
+     "imcr": 98,
+     "sss": 3,
+     "signal": "B3",
+     "module": "FlexPWM_0"
+    }
+   ]
+  },
+  {
+   "name": "PD5",
+   "mscr": 53,
+   "lqfp144": 33,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[53]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "CS3",
+     "module": "DSPI0"
+    },
+    {
+     "sss": 2,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 4,
+     "signal": "SOUT",
+     "module": "DSPI3"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 85,
+     "sss": 1,
+     "signal": "FAULT2",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 205,
+     "sss": 1,
+     "signal": "SENT_RX[0",
+     "module": "SENT0"
+    },
+    {
+     "imcr": 227,
+     "sss": 1,
+     "signal": "RX_D1",
+     "module": "ENET_0"
+    }
+   ]
+  },
+  {
+   "name": "PD6",
+   "mscr": 54,
+   "lqfp144": 34,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[54]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "CS2",
+     "module": "DSPI0"
+    },
+    {
+     "sss": 2,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 3,
+     "signal": "X3",
+     "module": "FlexPWM_0"
+    },
+    {
+     "sss": 4,
+     "signal": "SCK",
+     "module": "DSPI3"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 51,
+     "sss": 1,
+     "signal": "SCK",
+     "module": "DSPI3"
+    },
+    {
+     "imcr": 84,
+     "sss": 2,
+     "signal": "FAULT1",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 99,
+     "sss": 2,
+     "signal": "X3",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 226,
+     "sss": 1,
+     "signal": "RX_D0",
+     "module": "ENET_0"
+    }
+   ]
+  },
+  {
+   "name": "PD7",
+   "mscr": 55,
+   "lqfp144": 37,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[55]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "CS3",
+     "module": "DSPI1"
+    },
+    {
+     "sss": 2,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 3,
+     "signal": "CS4",
+     "module": "DSPI0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 50,
+     "sss": 2,
+     "signal": "SIN",
+     "module": "DSPI3"
+    },
+    {
+     "imcr": 213,
+     "sss": 1,
+     "signal": "SENT_RX[0",
+     "module": "SENT1"
+    },
+    {
+     "imcr": 225,
+     "sss": 1,
+     "signal": "RX_DV",
+     "module": "ENET_0"
+    }
+   ]
+  },
+  {
+   "name": "PD8",
+   "mscr": 56,
+   "lqfp144": 32,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[56]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "CS2",
+     "module": "DSPI1"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC4",
+     "module": "eTimer_1"
+    },
+    {
+     "sss": 3,
+     "signal": "CS5",
+     "module": "DSPI0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 69,
+     "sss": 3,
+     "signal": "ETC4",
+     "module": "eTimer_1"
+    },
+    {
+     "imcr": 86,
+     "sss": 2,
+     "signal": "FAULT3",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 224,
+     "sss": 1,
+     "signal": "RX_CLK",
+     "module": "ENET_0"
+    }
+   ]
+  },
+  {
+   "name": "PD9",
+   "mscr": 57,
+   "lqfp144": 26,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[57]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "X0",
+     "module": "FlexPWM_0"
+    },
+    {
+     "sss": 2,
+     "signal": "TXD",
+     "module": "LIN1"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PD10",
+   "mscr": 58,
+   "lqfp144": 76,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[58]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "A0",
+     "module": "FlexPWM_0"
+    },
+    {
+     "sss": 2,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 3,
+     "signal": "TX_D2",
+     "module": "ENET_0"
+    },
+    {
+     "sss": 4,
+     "signal": "CS0",
+     "module": "DSPI3"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 52,
+     "sss": 2,
+     "signal": "CS0",
+     "module": "DSPI3"
+    },
+    {
+     "imcr": 59,
+     "sss": 1,
+     "signal": "ETC0",
+     "module": "eTimer_0"
+    },
+    {
+     "imcr": 88,
+     "sss": 2,
+     "signal": "A0",
+     "module": "FlexPWM_0"
+    }
+   ]
+  },
+  {
+   "name": "PD11",
+   "mscr": 59,
+   "lqfp144": 78,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[59]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "B0",
+     "module": "FlexPWM_0"
+    },
+    {
+     "sss": 2,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 3,
+     "signal": "CS1",
+     "module": "DSPI3"
+    },
+    {
+     "sss": 4,
+     "signal": "SCK",
+     "module": "DSPI3"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 51,
+     "sss": 2,
+     "signal": "SCK",
+     "module": "DSPI3"
+    },
+    {
+     "imcr": 60,
+     "sss": 1,
+     "signal": "ETC1",
+     "module": "eTimer_0"
+    },
+    {
+     "imcr": 89,
+     "sss": 2,
+     "signal": "B0",
+     "module": "FlexPWM_0"
+    }
+   ]
+  },
+  {
+   "name": "PD12",
+   "mscr": 60,
+   "lqfp144": 99,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[60]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "X1",
+     "module": "FlexPWM_0"
+    },
+    {
+     "sss": 2,
+     "signal": "CS6",
+     "module": "DSPI1"
+    },
+    {
+     "sss": 3,
+     "signal": "CS2",
+     "module": "DSPI3"
+    },
+    {
+     "sss": 4,
+     "signal": "SOUT",
+     "module": "DSPI3"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 93,
+     "sss": 2,
+     "signal": "X1",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 166,
+     "sss": 2,
+     "signal": "RXD",
+     "module": "LIN1"
+    }
+   ]
+  },
+  {
+   "name": "PD14",
+   "mscr": 62,
+   "lqfp144": 105,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[62]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "B1",
+     "module": "FlexPWM_0"
+    },
+    {
+     "sss": 2,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 3,
+     "signal": "CS3",
+     "module": "DSPI3"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 50,
+     "sss": 3,
+     "signal": "SIN",
+     "module": "DSPI3"
+    },
+    {
+     "imcr": 62,
+     "sss": 1,
+     "signal": "ETC3",
+     "module": "eTimer_0"
+    },
+    {
+     "imcr": 92,
+     "sss": 3,
+     "signal": "B1",
+     "module": "FlexPWM_0"
+    }
+   ]
+  },
+  {
+   "name": "PE0",
+   "mscr": 64,
+   "lqfp144": 68,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[64]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PE2",
+   "mscr": 66,
+   "lqfp144": 49,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[66]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PE4",
+   "mscr": 68,
+   "lqfp144": 42,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[68]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PE5",
+   "mscr": 69,
+   "lqfp144": 44,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[69]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PE6",
+   "mscr": 70,
+   "lqfp144": 46,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[70]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PE7",
+   "mscr": 71,
+   "lqfp144": 48,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[71]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PE9",
+   "mscr": 73,
+   "lqfp144": 61,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[73]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PE10",
+   "mscr": 74,
+   "lqfp144": 63,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[74]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PE11",
+   "mscr": 75,
+   "lqfp144": 65,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[75]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PE12",
+   "mscr": 76,
+   "lqfp144": 67,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[76]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PE13",
+   "mscr": 77,
+   "lqfp144": 117,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[77]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC5",
+     "module": "eTimer_0"
+    },
+    {
+     "sss": 2,
+     "signal": "CS3",
+     "module": "DSPI2"
+    },
+    {
+     "sss": 3,
+     "signal": "CS4",
+     "module": "DSPI1"
+    },
+    {
+     "sss": 4,
+     "signal": "SCK",
+     "module": "DSPI3"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 51,
+     "sss": 3,
+     "signal": "SCK",
+     "module": "DSPI3"
+    },
+    {
+     "imcr": 198,
+     "sss": 1,
+     "signal": "REQ25",
+     "module": "SIUL2"
+    },
+    {
+     "imcr": 64,
+     "sss": 4,
+     "signal": "ETC5",
+     "module": "eTimer_0"
+    }
+   ]
+  },
+  {
+   "name": "PE14",
+   "mscr": 78,
+   "lqfp144": 119,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[78]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC5",
+     "module": "eTimer_1"
+    },
+    {
+     "sss": 2,
+     "signal": "SOUT",
+     "module": "DSPI3"
+    },
+    {
+     "sss": 3,
+     "signal": "CS5",
+     "module": "DSPI1"
+    },
+    {
+     "sss": 4,
+     "signal": "B2",
+     "module": "FlexPWM_1"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 70,
+     "sss": 4,
+     "signal": "ETC5",
+     "module": "eTimer_1"
+    },
+    {
+     "imcr": 113,
+     "sss": 1,
+     "signal": "B2",
+     "module": "FlexPWM_1"
+    },
+    {
+     "imcr": 199,
+     "sss": 1,
+     "signal": "REQ26",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PE15",
+   "mscr": 79,
+   "lqfp144": 121,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[79]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "CS1",
+     "module": "DSPI0"
+    },
+    {
+     "sss": 2,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 3,
+     "signal": "TIMER1",
+     "module": "ENET_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 50,
+     "sss": 4,
+     "signal": "SIN",
+     "module": "DSPI3"
+    },
+    {
+     "imcr": 200,
+     "sss": 1,
+     "signal": "REQ27",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PF0",
+   "mscr": 80,
+   "lqfp144": 133,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[80]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "A1",
+     "module": "FlexPWM_0"
+    },
+    {
+     "sss": 2,
+     "signal": "CS3",
+     "module": "DSPI3"
+    },
+    {
+     "sss": 3,
+     "signal": "MDC",
+     "module": "ENET_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 61,
+     "sss": 1,
+     "signal": "ETC2",
+     "module": "eTimer_0"
+    },
+    {
+     "imcr": 91,
+     "sss": 3,
+     "signal": "A1",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 201,
+     "sss": 1,
+     "signal": "REQ28",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PF3",
+   "mscr": 83,
+   "lqfp144": 139,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[83]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "CS6",
+     "module": "DSPI0"
+    },
+    {
+     "sss": 2,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 3,
+     "signal": "CS2",
+     "module": "DSPI3"
+    },
+    {
+     "sss": 4,
+     "signal": "TIMER2",
+     "module": "ENET_0"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PF4",
+   "mscr": 84,
+   "lqfp144": 4,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[84]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 2,
+     "signal": "MDO[3]",
+     "module": "NPC_WRAP"
+    },
+    {
+     "sss": 3,
+     "signal": "CS1",
+     "module": "DSPI3"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PF5",
+   "mscr": 85,
+   "lqfp144": 5,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[85]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 2,
+     "signal": "MDO[2]",
+     "module": "NPC_WRAP"
+    },
+    {
+     "sss": 3,
+     "signal": "CS0",
+     "module": "DSPI3"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 52,
+     "sss": 3,
+     "signal": "CS0",
+     "module": "DSPI3"
+    }
+   ]
+  },
+  {
+   "name": "PF6",
+   "mscr": 86,
+   "lqfp144": 8,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[86]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 2,
+     "signal": "MDO[1]",
+     "module": "NPC_WRAP"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PF7",
+   "mscr": 87,
+   "lqfp144": 19,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[87]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 2,
+     "signal": "MCKO",
+     "module": "NPC_WRAP"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PF8",
+   "mscr": 88,
+   "lqfp144": 20,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[88]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 2,
+     "signal": "MSEO_B[1]",
+     "module": "NPC_WRAP"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PF9",
+   "mscr": 89,
+   "lqfp144": 23,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[89]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 2,
+     "signal": "MSEO_B[0]",
+     "module": "NPC_WRAP"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PF10",
+   "mscr": 90,
+   "lqfp144": 24,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[90]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 2,
+     "signal": "EVTO_B",
+     "module": "NPC_WRAP"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PF11",
+   "mscr": 91,
+   "lqfp144": 25,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[91]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 2,
+     "signal": "EVTI_IN",
+     "module": "NPC_WRAP"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PF12",
+   "mscr": 92,
+   "lqfp144": 106,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[92]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC3",
+     "module": "eTimer_1"
+    },
+    {
+     "sss": 4,
+     "signal": "A1",
+     "module": "FlexPWM_1"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 68,
+     "sss": 3,
+     "signal": "ETC3",
+     "module": "eTimer_1"
+    },
+    {
+     "imcr": 109,
+     "sss": 1,
+     "signal": "A1",
+     "module": "FlexPWM_1"
+    },
+    {
+     "imcr": 203,
+     "sss": 1,
+     "signal": "REQ30",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PF13",
+   "mscr": 93,
+   "lqfp144": 112,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[93]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC4",
+     "module": "eTimer_1"
+    },
+    {
+     "sss": 4,
+     "signal": "B1",
+     "module": "FlexPWM_1"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 69,
+     "sss": 4,
+     "signal": "ETC4",
+     "module": "eTimer_1"
+    },
+    {
+     "imcr": 110,
+     "sss": 1,
+     "signal": "B1",
+     "module": "FlexPWM_1"
+    },
+    {
+     "imcr": 204,
+     "sss": 1,
+     "signal": "REQ31",
+     "module": "SIUL2"
+    }
+   ]
+  },
+  {
+   "name": "PF14",
+   "mscr": 94,
+   "lqfp144": 115,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[94]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "TXD",
+     "module": "LIN1"
+    },
+    {
+     "sss": 2,
+     "signal": "TXD",
+     "module": "CAN2"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PF15",
+   "mscr": 95,
+   "lqfp144": 113,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[95]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 166,
+     "sss": 3,
+     "signal": "RXD",
+     "module": "LIN1"
+    },
+    {
+     "imcr": 34,
+     "sss": 1,
+     "signal": "RXD",
+     "module": "CAN2"
+    }
+   ]
+  },
+  {
+   "name": "PG2",
+   "mscr": 98,
+   "lqfp144": 102,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[98]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "X2",
+     "module": "FlexPWM_0"
+    },
+    {
+     "sss": 2,
+     "signal": "CS1",
+     "module": "DSPI1"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 96,
+     "sss": 2,
+     "signal": "X2",
+     "module": "FlexPWM_0"
+    }
+   ]
+  },
+  {
+   "name": "PG3",
+   "mscr": 99,
+   "lqfp144": 104,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[99]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "A2",
+     "module": "FlexPWM_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 63,
+     "sss": 2,
+     "signal": "ETC4",
+     "module": "eTimer_0"
+    },
+    {
+     "imcr": 94,
+     "sss": 3,
+     "signal": "A2",
+     "module": "FlexPWM_0"
+    }
+   ]
+  },
+  {
+   "name": "PG4",
+   "mscr": 100,
+   "lqfp144": 100,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[100]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "B2",
+     "module": "FlexPWM_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 64,
+     "sss": 2,
+     "signal": "ETC5",
+     "module": "eTimer_0"
+    },
+    {
+     "imcr": 95,
+     "sss": 3,
+     "signal": "B2",
+     "module": "FlexPWM_0"
+    }
+   ]
+  },
+  {
+   "name": "PG5",
+   "mscr": 101,
+   "lqfp144": 85,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[101]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "X3",
+     "module": "FlexPWM_0"
+    },
+    {
+     "sss": 2,
+     "signal": "CS3",
+     "module": "DSPI2"
+    },
+    {
+     "sss": 3,
+     "signal": "TX_EN",
+     "module": "ENET_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 99,
+     "sss": 3,
+     "signal": "X3",
+     "module": "FlexPWM_0"
+    }
+   ]
+  },
+  {
+   "name": "PG6",
+   "mscr": 102,
+   "lqfp144": 98,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[102]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "A3",
+     "module": "FlexPWM_0"
+    },
+    {
+     "sss": 1,
+     "signal": "B3",
+     "module": "FlexPWM_0"
+    },
+    {
+     "sss": 2,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 3,
+     "signal": "LFAST_RX",
+     "module": "LFAST"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 97,
+     "sss": 4,
+     "signal": "A3",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 98,
+     "sss": 4,
+     "signal": "B3",
+     "module": "FlexPWM_0"
+    }
+   ]
+  },
+  {
+   "name": "PG8",
+   "mscr": 104,
+   "lqfp144": 81,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[104]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "FR_DBG[0]",
+     "module": "FLEXRAY"
+    },
+    {
+     "sss": 2,
+     "signal": "CS1",
+     "module": "DSPI0"
+    },
+    {
+     "sss": 3,
+     "signal": "RMII_CLK",
+     "module": "ENET_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 83,
+     "sss": 3,
+     "signal": "FAULT0",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 194,
+     "sss": 1,
+     "signal": "REQ21",
+     "module": "SIUL2"
+    },
+    {
+     "imcr": 205,
+     "sss": 3,
+     "signal": "SENT_RX[0",
+     "module": "SENT_0"
+    },
+    {
+     "imcr": 233,
+     "sss": 1,
+     "signal": "TX_CLK",
+     "module": "ENET_0"
+    }
+   ]
+  },
+  {
+   "name": "PG9",
+   "mscr": 105,
+   "lqfp144": 79,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[105]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "FR_DBG[1]",
+     "module": "FLEXRAY"
+    },
+    {
+     "sss": 2,
+     "signal": "CS1",
+     "module": "DSPI1"
+    },
+    {
+     "sss": 3,
+     "signal": "TX_D0",
+     "module": "ENET_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 84,
+     "sss": 3,
+     "signal": "FAULT1",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 202,
+     "sss": 1,
+     "signal": "REQ29",
+     "module": "SIUL2"
+    },
+    {
+     "imcr": 213,
+     "sss": 3,
+     "signal": "SENT_RX[0",
+     "module": "SENT_1"
+    }
+   ]
+  },
+  {
+   "name": "PG10",
+   "mscr": 106,
+   "lqfp144": 77,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[106]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "FR_DBG[2]",
+     "module": "FLEXRAY"
+    },
+    {
+     "sss": 2,
+     "signal": "CS3",
+     "module": "DSPI2"
+    },
+    {
+     "sss": 3,
+     "signal": "TX_D1",
+     "module": "ENET_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 85,
+     "sss": 2,
+     "signal": "FAULT2",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 206,
+     "sss": 4,
+     "signal": "SENT_RX[1",
+     "module": "SENT_0"
+    }
+   ]
+  },
+  {
+   "name": "PG11",
+   "mscr": 107,
+   "lqfp144": 75,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[107]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "FR_DBG[3]",
+     "module": "FLEXRAY"
+    },
+    {
+     "sss": 2,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 3,
+     "signal": "TX_D3",
+     "module": "ENET_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 86,
+     "sss": 3,
+     "signal": "FAULT3",
+     "module": "FlexPWM_0"
+    },
+    {
+     "imcr": 214,
+     "sss": 4,
+     "signal": "SENT_RX[1",
+     "module": "SENT_1"
+    }
+   ]
+  },
+  {
+   "name": "PH4",
+   "mscr": 116,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[116]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "X0",
+     "module": "FlexPWM_1"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC0",
+     "module": "eTimer_2"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 71,
+     "sss": 1,
+     "signal": "ETC0",
+     "module": "eTimer_2"
+    },
+    {
+     "imcr": 231,
+     "sss": 1,
+     "signal": "CRS",
+     "module": "ENET_0"
+    }
+   ]
+  },
+  {
+   "name": "PH5",
+   "mscr": 117,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[117]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "A0",
+     "module": "FlexPWM_1"
+    },
+    {
+     "sss": 2,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 3,
+     "signal": "CS4",
+     "module": "DSPI0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 105,
+     "sss": 2,
+     "signal": "A0",
+     "module": "FlexPWM_1"
+    },
+    {
+     "imcr": 230,
+     "sss": 1,
+     "signal": "COL",
+     "module": "ENET_0"
+    }
+   ]
+  },
+  {
+   "name": "PH6",
+   "mscr": 118,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[118]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "B0",
+     "module": "FlexPWM_1"
+    },
+    {
+     "sss": 2,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 3,
+     "signal": "CS5",
+     "module": "DSPI0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 106,
+     "sss": 2,
+     "signal": "B0",
+     "module": "FlexPWM_1"
+    }
+   ]
+  },
+  {
+   "name": "PH7",
+   "mscr": 119,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[119]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "X1",
+     "module": "FlexPWM_1"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC1",
+     "module": "eTimer_2"
+    },
+    {
+     "sss": 3,
+     "signal": "MDIO",
+     "module": "ENET_0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 72,
+     "sss": 1,
+     "signal": "ETC1",
+     "module": "eTimer_2"
+    }
+   ]
+  },
+  {
+   "name": "PH8",
+   "mscr": 120,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[120]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "A1",
+     "module": "FlexPWM_1"
+    },
+    {
+     "sss": 2,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 3,
+     "signal": "CS6",
+     "module": "DSPI0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 109,
+     "sss": 2,
+     "signal": "A1",
+     "module": "FlexPWM_1"
+    },
+    {
+     "imcr": 228,
+     "sss": 1,
+     "signal": "RX_D2",
+     "module": "ENET_0"
+    }
+   ]
+  },
+  {
+   "name": "PH9",
+   "mscr": 121,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[121]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "B1",
+     "module": "FlexPWM_1"
+    },
+    {
+     "sss": 2,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 3,
+     "signal": "CS7",
+     "module": "DSPI0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 110,
+     "sss": 2,
+     "signal": "B1",
+     "module": "FlexPWM_1"
+    }
+   ]
+  },
+  {
+   "name": "PH10",
+   "mscr": 122,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[122]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "X2",
+     "module": "FlexPWM_1"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC2",
+     "module": "eTimer_2"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 73,
+     "sss": 2,
+     "signal": "ETC2",
+     "module": "eTimer_2"
+    }
+   ]
+  },
+  {
+   "name": "PH11",
+   "mscr": 123,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[123]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "A2",
+     "module": "FlexPWM_1"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 112,
+     "sss": 2,
+     "signal": "A2",
+     "module": "FlexPWM_1"
+    }
+   ]
+  },
+  {
+   "name": "PH12",
+   "mscr": 124,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[124]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "B2",
+     "module": "FlexPWM_1"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 113,
+     "sss": 2,
+     "signal": "B2",
+     "module": "FlexPWM_1"
+    }
+   ]
+  },
+  {
+   "name": "PH13",
+   "mscr": 125,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[125]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "X3",
+     "module": "FlexPWM_1"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC3",
+     "module": "eTimer_2"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 74,
+     "sss": 2,
+     "signal": "ETC3",
+     "module": "eTimer_2"
+    }
+   ]
+  },
+  {
+   "name": "PH14",
+   "mscr": 126,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[126]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "A3",
+     "module": "FlexPWM_1"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC4",
+     "module": "eTimer_2"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 75,
+     "sss": 2,
+     "signal": "ETC4",
+     "module": "eTimer_2"
+    }
+   ]
+  },
+  {
+   "name": "PH15",
+   "mscr": 127,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[127]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "B3",
+     "module": "FlexPWM_1"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC5",
+     "module": "eTimer_2"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 76,
+     "sss": 2,
+     "signal": "ETC5",
+     "module": "eTimer_2"
+    }
+   ]
+  },
+  {
+   "name": "PI0",
+   "mscr": 128,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[128]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC0",
+     "module": "eTimer_2"
+    },
+    {
+     "sss": 2,
+     "signal": "CS4",
+     "module": "DSPI0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 71,
+     "sss": 2,
+     "signal": "ETC0",
+     "module": "eTimer_2"
+    },
+    {
+     "imcr": 100,
+     "sss": 1,
+     "signal": "FAULT0",
+     "module": "FlexPWM_1"
+    }
+   ]
+  },
+  {
+   "name": "PI1",
+   "mscr": 129,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[129]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC1",
+     "module": "eTimer_2"
+    },
+    {
+     "sss": 2,
+     "signal": "CS5",
+     "module": "DSPI0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 72,
+     "sss": 2,
+     "signal": "ETC1",
+     "module": "eTimer_2"
+    },
+    {
+     "imcr": 101,
+     "sss": 1,
+     "signal": "FAULT1",
+     "module": "FlexPWM_1"
+    },
+    {
+     "imcr": 232,
+     "sss": 1,
+     "signal": "RX_ER",
+     "module": "ENET_0"
+    }
+   ]
+  },
+  {
+   "name": "PI2",
+   "mscr": 130,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[130]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC2",
+     "module": "eTimer_2"
+    },
+    {
+     "sss": 2,
+     "signal": "CS6",
+     "module": "DSPI0"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 73,
+     "sss": 3,
+     "signal": "ETC2",
+     "module": "eTimer_2"
+    },
+    {
+     "imcr": 102,
+     "sss": 1,
+     "signal": "FAULT2",
+     "module": "FlexPWM_1"
+    }
+   ]
+  },
+  {
+   "name": "PI3",
+   "mscr": 131,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[131]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC3",
+     "module": "eTimer_2"
+    },
+    {
+     "sss": 2,
+     "signal": "CS7",
+     "module": "DSPI0"
+    },
+    {
+     "sss": 3,
+     "signal": "EXT_TGR",
+     "module": "CTU_0"
+    },
+    {
+     "sss": 4,
+     "signal": "TIMER0",
+     "module": "ENET_0"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 2,
+     "signal": "NEX_RDY_",
+     "module": "NPC_WRAP"
+    },
+    {
+     "sss": 1,
+     "signal": "TXD",
+     "module": "CAN2"
+    },
+    {
+     "sss": 2,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 3,
+     "signal": "LFAST_TXN",
+     "module": "LFAST"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 2,
+     "signal": "\u2014",
+     "module": "Reserved"
+    },
+    {
+     "sss": 3,
+     "signal": "LFAST_RX",
+     "module": "LFAST"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 74,
+     "sss": 3,
+     "signal": "ETC3",
+     "module": "eTimer_2"
+    },
+    {
+     "imcr": 103,
+     "sss": 1,
+     "signal": "FAULT3",
+     "module": "FlexPWM_1"
+    },
+    {
+     "imcr": 34,
+     "sss": 2,
+     "signal": "RXD",
+     "module": "CAN2"
+    }
+   ]
+  },
+  {
+   "name": "PI7",
+   "mscr": 135,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[135]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "LFAST_REF",
+     "module": "MC_CGM"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 205,
+     "sss": 2,
+     "signal": "SENT_RX[0",
+     "module": "SENT0"
+    }
+   ]
+  },
+  {
+   "name": "PI8",
+   "mscr": 136,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[136]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 213,
+     "sss": 2,
+     "signal": "SENT_RX[0",
+     "module": "SENT1"
+    }
+   ]
+  },
+  {
+   "name": "PI9",
+   "mscr": 137,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[137]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC4",
+     "module": "eTimer_2"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 75,
+     "sss": 3,
+     "signal": "ETC4",
+     "module": "eTimer_2"
+    }
+   ]
+  },
+  {
+   "name": "PI10",
+   "mscr": 138,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[138]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC5",
+     "module": "eTimer_2"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 76,
+     "sss": 3,
+     "signal": "ETC5",
+     "module": "eTimer_2"
+    }
+   ]
+  },
+  {
+   "name": "PI11",
+   "mscr": 139,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[139]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 206,
+     "sss": 1,
+     "signal": "SENT_RX[1",
+     "module": "SENT0"
+    }
+   ]
+  },
+  {
+   "name": "PI12",
+   "mscr": 140,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[140]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 214,
+     "sss": 1,
+     "signal": "SENT_RX[1",
+     "module": "SENT1"
+    }
+   ]
+  },
+  {
+   "name": "PI13",
+   "mscr": 141,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[141]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "EXT_TGR",
+     "module": "CTU_1"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PI14",
+   "mscr": 142,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[142]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "CS0",
+     "module": "DSPI3"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 52,
+     "sss": 4,
+     "signal": "CS0",
+     "module": "DSPI3"
+    }
+   ]
+  },
+  {
+   "name": "PI15",
+   "mscr": 143,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[143]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "SCK",
+     "module": "DSPI3"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 51,
+     "sss": 4,
+     "signal": "SCK",
+     "module": "DSPI3"
+    }
+   ]
+  },
+  {
+   "name": "PJ0",
+   "mscr": 144,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[144]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "SOUT",
+     "module": "DSPI3"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PJ1",
+   "mscr": 145,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[145]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 50,
+     "sss": 1,
+     "signal": "SIN",
+     "module": "DSPI3"
+    }
+   ]
+  },
+  {
+   "name": "PJ2",
+   "mscr": 146,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[146]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "CS1",
+     "module": "DSPI3"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PJ3",
+   "mscr": 147,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[147]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "CS2",
+     "module": "DSPI3"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PJ4",
+   "mscr": 148,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[148]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "CS3",
+     "module": "DSPI3"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 39,
+     "sss": 1,
+     "signal": "EXT_IN",
+     "module": "CTU_1"
+    }
+   ]
+  },
+  {
+   "name": "PJ5",
+   "mscr": 149,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[149]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 206,
+     "sss": 2,
+     "signal": "SENT_RX[1",
+     "module": "SENT0"
+    }
+   ]
+  },
+  {
+   "name": "PJ6",
+   "mscr": 150,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[150]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 214,
+     "sss": 2,
+     "signal": "SENT_RX[1",
+     "module": "SENT1"
+    }
+   ]
+  },
+  {
+   "name": "PJ7",
+   "mscr": 151,
+   "lqfp144": null,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPI[151]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "\u2014",
+     "module": "Reserved"
+    }
+   ],
+   "in": []
+  },
+  {
+   "name": "PJ8",
+   "mscr": 152,
+   "lqfp144": 95,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[152]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC4",
+     "module": "eTimer_2"
+    },
+    {
+     "sss": 2,
+     "signal": "ETC2",
+     "module": "eTimer_2"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 34,
+     "sss": 3,
+     "signal": "RXD",
+     "module": "CAN2"
+    },
+    {
+     "imcr": 73,
+     "sss": 4,
+     "signal": "ETC2",
+     "module": "eTimer_2"
+    },
+    {
+     "imcr": 75,
+     "sss": 4,
+     "signal": "ETC4",
+     "module": "eTimer_2"
+    }
+   ]
+  },
+  {
+   "name": "PJ9",
+   "mscr": 153,
+   "lqfp144": 16,
+   "out": [
+    {
+     "sss": 0,
+     "signal": "GPIO[153]",
+     "module": "SIUL2-"
+    },
+    {
+     "sss": 1,
+     "signal": "ETC5",
+     "module": "eTimer_2"
+    },
+    {
+     "sss": 2,
+     "signal": "NEX_RDY_",
+     "module": "NPC"
+    }
+   ],
+   "in": [
+    {
+     "imcr": 39,
+     "sss": 2,
+     "signal": "EXT_IN",
+     "module": "CTU_1"
+    },
+    {
+     "imcr": 76,
+     "sss": 4,
+     "signal": "ETC5",
+     "module": "eTimer_2"
+    },
+    {
+     "imcr": 229,
+     "sss": 1,
+     "signal": "RX_D3",
+     "module": "ENET_0"
+    }
+   ]
+  }
+ ],
+ "adc": [
+  {
+   "adc": 0,
+   "channel": 11,
+   "kind": "ext",
+   "pad": 25,
+   "source": "ADC0_ADC1_AN[11]",
+   "lqfp144": true
+  },
+  {
+   "adc": 1,
+   "channel": 11,
+   "kind": "ext",
+   "pad": 25,
+   "source": "ADC0_ADC1_AN[11]",
+   "lqfp144": true
+  },
+  {
+   "adc": 0,
+   "channel": 12,
+   "kind": "ext",
+   "pad": 26,
+   "source": "ADC0_ADC1_AN[12]",
+   "lqfp144": true
+  },
+  {
+   "adc": 1,
+   "channel": 12,
+   "kind": "ext",
+   "pad": 26,
+   "source": "ADC0_ADC1_AN[12]",
+   "lqfp144": true
+  },
+  {
+   "adc": 0,
+   "channel": 13,
+   "kind": "ext",
+   "pad": 27,
+   "source": "ADC0_ADC1_AN[13]",
+   "lqfp144": true
+  },
+  {
+   "adc": 1,
+   "channel": 13,
+   "kind": "ext",
+   "pad": 27,
+   "source": "ADC0_ADC1_AN[13]",
+   "lqfp144": true
+  },
+  {
+   "adc": 0,
+   "channel": 14,
+   "kind": "ext",
+   "pad": 28,
+   "source": "ADC0_ADC1_AN[14]",
+   "lqfp144": true
+  },
+  {
+   "adc": 1,
+   "channel": 14,
+   "kind": "ext",
+   "pad": 28,
+   "source": "ADC0_ADC1_AN[14]",
+   "lqfp144": true
+  },
+  {
+   "adc": 0,
+   "channel": 4,
+   "kind": "ext",
+   "pad": 70,
+   "source": "ADC0_ADC2_AN[4]",
+   "lqfp144": true
+  },
+  {
+   "adc": 2,
+   "channel": 4,
+   "kind": "ext",
+   "pad": 70,
+   "source": "ADC0_ADC2_AN[4]",
+   "lqfp144": true
+  },
+  {
+   "adc": 0,
+   "channel": 0,
+   "kind": "ext",
+   "pad": 23,
+   "source": "ADC0_AN[0]",
+   "lqfp144": true
+  },
+  {
+   "adc": 0,
+   "channel": 1,
+   "kind": "ext",
+   "pad": 24,
+   "source": "ADC0_AN[1]",
+   "lqfp144": true
+  },
+  {
+   "adc": 0,
+   "channel": 2,
+   "kind": "ext",
+   "pad": 33,
+   "source": "ADC0_AN[2]",
+   "lqfp144": true
+  },
+  {
+   "adc": 0,
+   "channel": 3,
+   "kind": "ext",
+   "pad": 34,
+   "source": "ADC0_AN[3]",
+   "lqfp144": true
+  },
+  {
+   "adc": 0,
+   "channel": 5,
+   "kind": "ext",
+   "pad": 66,
+   "source": "ADC0_AN[5]",
+   "lqfp144": true
+  },
+  {
+   "adc": 0,
+   "channel": 6,
+   "kind": "ext",
+   "pad": 71,
+   "source": "ADC0_AN[6]",
+   "lqfp144": true
+  },
+  {
+   "adc": 0,
+   "channel": 7,
+   "kind": "ext",
+   "pad": 68,
+   "source": "ADC0_AN[7]",
+   "lqfp144": true
+  },
+  {
+   "adc": 0,
+   "channel": 8,
+   "kind": "ext",
+   "pad": 69,
+   "source": "ADC0_AN[8]",
+   "lqfp144": true
+  },
+  {
+   "adc": 0,
+   "channel": 10,
+   "kind": "int",
+   "pad": null,
+   "source": "Bandgap Reference PMC",
+   "lqfp144": true
+  },
+  {
+   "adc": 0,
+   "channel": 15,
+   "kind": "int",
+   "pad": null,
+   "source": "TSENS0",
+   "lqfp144": true
+  },
+  {
+   "adc": 1,
+   "channel": 0,
+   "kind": "ext",
+   "pad": 29,
+   "source": "ADC1_AN[0]",
+   "lqfp144": true
+  },
+  {
+   "adc": 1,
+   "channel": 1,
+   "kind": "ext",
+   "pad": 30,
+   "source": "ADC1_AN[1]",
+   "lqfp144": true
+  },
+  {
+   "adc": 1,
+   "channel": 2,
+   "kind": "ext",
+   "pad": 31,
+   "source": "ADC1_AN[2]",
+   "lqfp144": true
+  },
+  {
+   "adc": 1,
+   "channel": 3,
+   "kind": "ext",
+   "pad": 32,
+   "source": "ADC1_AN[3]",
+   "lqfp144": true
+  },
+  {
+   "adc": 1,
+   "channel": 10,
+   "kind": "int",
+   "pad": null,
+   "source": "Bandgap Reference PMC",
+   "lqfp144": true
+  },
+  {
+   "adc": 1,
+   "channel": 15,
+   "kind": "int",
+   "pad": null,
+   "source": "TSENS1",
+   "lqfp144": true
+  },
+  {
+   "adc": 1,
+   "channel": 4,
+   "kind": "ext",
+   "pad": 75,
+   "source": "ADC1_ADC3_AN[4]",
+   "lqfp144": true
+  },
+  {
+   "adc": 3,
+   "channel": 3,
+   "kind": "ext",
+   "pad": 75,
+   "source": "ADC1_ADC3_AN[4]",
+   "lqfp144": true
+  },
+  {
+   "adc": 1,
+   "channel": 5,
+   "kind": "ext",
+   "pad": 64,
+   "source": "ADC1_ADC3_AN[5]",
+   "lqfp144": true
+  },
+  {
+   "adc": 3,
+   "channel": 4,
+   "kind": "ext",
+   "pad": 64,
+   "source": "ADC1_ADC3_AN[5]",
+   "lqfp144": true
+  },
+  {
+   "adc": 1,
+   "channel": 6,
+   "kind": "ext",
+   "pad": 76,
+   "source": "ADC1_ADC3_AN6]",
+   "lqfp144": true
+  },
+  {
+   "adc": 3,
+   "channel": 5,
+   "kind": "ext",
+   "pad": 76,
+   "source": "ADC1_ADC3_AN6]",
+   "lqfp144": true
+  },
+  {
+   "adc": 1,
+   "channel": 7,
+   "kind": "ext",
+   "pad": 73,
+   "source": "ADC1_ADC3_AN[7]",
+   "lqfp144": true
+  },
+  {
+   "adc": 3,
+   "channel": 6,
+   "kind": "ext",
+   "pad": 73,
+   "source": "ADC1_ADC3_AN[7]",
+   "lqfp144": true
+  },
+  {
+   "adc": 1,
+   "channel": 8,
+   "kind": "ext",
+   "pad": 74,
+   "source": "ADC1_ADC3_AN[8]",
+   "lqfp144": true
+  },
+  {
+   "adc": 3,
+   "channel": 7,
+   "kind": "ext",
+   "pad": 74,
+   "source": "ADC1_ADC3_AN[8]",
+   "lqfp144": true
+  },
+  {
+   "adc": 2,
+   "channel": 0,
+   "kind": "ext",
+   "pad": 149,
+   "source": "ADC2_ADC3_AN[0]",
+   "lqfp144": false
+  },
+  {
+   "adc": 3,
+   "channel": 0,
+   "kind": "ext",
+   "pad": 149,
+   "source": "ADC2_ADC3_AN[0]",
+   "lqfp144": false
+  },
+  {
+   "adc": 2,
+   "channel": 1,
+   "kind": "ext",
+   "pad": 150,
+   "source": "ADC2_ADC3_AN[1]",
+   "lqfp144": false
+  },
+  {
+   "adc": 3,
+   "channel": 1,
+   "kind": "ext",
+   "pad": 150,
+   "source": "ADC2_ADC3_AN[1]",
+   "lqfp144": false
+  },
+  {
+   "adc": 2,
+   "channel": 2,
+   "kind": "ext",
+   "pad": 151,
+   "source": "ADC2_ADC3_AN[2]",
+   "lqfp144": false
+  },
+  {
+   "adc": 3,
+   "channel": 2,
+   "kind": "ext",
+   "pad": 151,
+   "source": "ADC2_ADC3_AN[2]",
+   "lqfp144": false
+  },
+  {
+   "adc": 2,
+   "channel": 10,
+   "kind": "int",
+   "pad": null,
+   "source": "Bandgap reference PMC",
+   "lqfp144": true
+  },
+  {
+   "adc": 3,
+   "channel": 10,
+   "kind": "int",
+   "pad": null,
+   "source": "Bandgap Reference PMC",
+   "lqfp144": true
+  }
+ ]
+}

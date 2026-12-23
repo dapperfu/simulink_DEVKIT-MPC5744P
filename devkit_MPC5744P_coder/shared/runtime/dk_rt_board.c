@@ -27,6 +27,23 @@ static const xcp_symbol_t xcp_sym_dk_rt_prof __attribute__((used, section("xcp_s
     "dk_rt_prof", "", (uint8_t)XCP_SYM_MEAS, 0U, (uint16_t)sizeof(dk_rt_prof), (const void *)dk_rt_prof
 };
 
+/*
+ * Purpose: Start the motor-control clock (FlexPWM, eTimer, CTU) and the ADC clock.
+ * Rationale: Auxiliary clock 0 resets to the 16 MHz IRC with both dividers disabled, so
+ *   without this the SAR ADCs never convert and FlexPWM/eTimer never count.
+ * Assumptions: PLL0 PHI is 160 MHz (system160mhz). SELCTL 010 = PLL0 PHI; DIV n divides by n+1.
+ * Constraints: MOTC_CLK 160 MHz and ADC_CLK 80 MHz are the device maxima (user decision Q3).
+ * Reference: Req: HW-03-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: Req: HW-04-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: MPC5744PRM Rev 6.1, sections 27.3.13 to 27.3.17
+ */
+static void dk_rt_aux_clocks(void)
+{
+    MC_CGM.AC0_SC.R  = 0x02000000UL;    /* SELCTL = PLL0 PHI (160 MHz) */
+    MC_CGM.AC0_DC0.R = 0x80000000UL;    /* MOTC_CLK: DE, /1 = 160 MHz */
+    MC_CGM.AC0_DC2.R = 0x80010000UL;    /* ADC_CLK:  DE, /2 = 80 MHz */
+}
+
 void dk_rt_board_init(void)
 {
     SetIVPR((unsigned int)&VTABLE);
@@ -34,6 +51,7 @@ void dk_rt_board_init(void)
     MC_ME.RUN_PC[0].R = 0x000000FEUL;   /* peripherals on in every run mode */
     MC_ME.RUN_PC[1].R = 0x000000FEUL;
     system160mhz();                     /* mode transition applies the gating */
+    dk_rt_aux_clocks();
     STM_0.CR.R = 0UL;
     STM_0.CNT.R = 0UL;
     STM_0.CR.B.TEN = 1U;                /* prescaler 1, free-running */

@@ -39,6 +39,8 @@ typedef enum { DK_PULL_NONE = 0, DK_PULL_UP = 1, DK_PULL_DOWN = 2 } dk_pull_t;
 #define DK_EIRQ_MAX 31U
 #define DK_PWM_MODULES 2U
 #define DK_PWM_SUBMODULES 4U
+#define DK_PWM_CHANNELS 2U
+#define DK_PAD_NONE 0xFFFFU
 #define DK_ETIMER_MODULES 3U
 #define DK_ETIMER_CHANNELS 6U
 #define DK_SPI_MODULES 4U
@@ -53,6 +55,8 @@ dk_status_t dk_gpio_read(uint16_t pad, uint8_t *level);
 
 /* ADC (HW-03): one-shot normal conversion, raw 12-bit result */
 dk_status_t dk_adc_init(uint8_t module);
+/* Validates (module, channel) against RM Table 35-1 and switches the channel's pad to analog. */
+dk_status_t dk_adc_channel_init(uint8_t module, uint8_t channel);
 dk_status_t dk_adc_read(uint8_t module, uint8_t channel, uint16_t *raw);
 
 /* PIT and STM (HW-05): free-running counters */
@@ -89,20 +93,27 @@ dk_status_t dk_swt_service(uint8_t kick);
 /* Reset cause from MC_RGM (HW-12, DK-0023): destructive flags in bits 31..16, functional in 15..0,
  * captured once at init and then cleared in hardware. */
 dk_status_t dk_rgm_init(void);
+/* cause: bits 31..16 = MC_RGM_DES, 15..0 = MC_RGM_FES; in each half bits 11..0 are the register
+ * bits 11..0, bit 12 = temperature reset (register bit 23), bit 13 = voltage out of range (bit 24). */
 dk_status_t dk_rgm_cause(uint32_t *cause);
 
 /* ADC injected conversion (HW-03, DK-0014): when trigger != 0 converts channel ahead of the normal
  * chain and sets fresh; otherwise fresh is 0 and raw holds the last result. */
 dk_status_t dk_adc_inject(uint8_t module, uint8_t channel, uint8_t trigger, uint16_t *raw, uint8_t *fresh);
 
-/* FlexPWM edge-aligned output on PWMA of one submodule (HW-04, DK-0015). duty is a fraction,
- * clamped to 0..1 and applied at the next PWM reload. */
-dk_status_t dk_pwm_init(uint8_t module, uint8_t submodule, uint32_t frequency_hz);
-dk_status_t dk_pwm_set(uint8_t module, uint8_t submodule, float duty);
+/* FlexPWM edge-aligned output on channel A (0) or B (1) of one submodule (HW-04-2, DK-0015).
+ * pad is the SIUL2 MSCR index from the pin table, or DK_PAD_NONE to leave the pads alone; a pad
+ * that does not carry the channel is DK_E_PARAM. Both channels of a submodule share its
+ * frequency. duty is a fraction clamped to 0..1, NaN rejected. dk_pwm_set_freq retunes the
+ * submodule, keeping each channel's duty fraction. All writes apply at the next PWM reload. */
+dk_status_t dk_pwm_init(uint8_t module, uint8_t submodule, uint8_t channel, uint16_t pad, uint32_t frequency_hz);
+dk_status_t dk_pwm_set(uint8_t module, uint8_t submodule, uint8_t channel, float duty);
+dk_status_t dk_pwm_set_freq(uint8_t module, uint8_t submodule, uint32_t frequency_hz);
 
 /* eTimer input capture of the rising-edge period in timer ticks (HW-05, DK-0016). fresh is 1 when
  * a new period was captured since the last read; otherwise period holds the last value. */
-dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel);
+/* pad: one of the pads RM routes to this channel (dk_periph_gen.h k_etm_in); prescale: IP bus / 2^n. */
+dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel, uint16_t pad, uint8_t prescale);
 dk_status_t dk_etimer_capture_read(uint8_t module, uint8_t channel, uint32_t *period, uint8_t *fresh);
 
 /* FlexCAN error state (HW-06, DK-0017): transmit and receive error counters and bus-off flag.

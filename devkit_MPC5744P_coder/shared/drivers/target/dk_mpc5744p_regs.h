@@ -1,14 +1,15 @@
 /*
  * Purpose: MPC5744P peripheral base addresses and register offsets used by dk_hal_mpc5744p.c.
  * Rationale: One table keeps every hardware address in a single reviewable place.
- * Assumptions: UNVERIFIED. Values were written from memory of the MPC5744P reference manual and
- *              NXP device header and have not been checked against RM rev 6 or run on a board.
- *              Every value must be confirmed before bench use (open item OI-04).
+ * Assumptions: Base addresses and register offsets are checked against NXP MPC5744P.h by
+ *              tests/test_regs_map.c. Bit values and clock rates are checked per peripheral
+ *              against MPC5744PRM Rev 6.1 as each driver is corrected.
  * Reference: Req: HW-01, plans/20261222_125834_path-a-sfunction-tlc-target.md
  * Reference: Req: HW-03, plans/20261222_125834_path-a-sfunction-tlc-target.md
  * Reference: Req: HW-05, plans/20261222_125834_path-a-sfunction-tlc-target.md
  * Reference: Req: HW-06, plans/20261222_125834_path-a-sfunction-tlc-target.md
  * Reference: Req: HW-07, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-01-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
  */
 #ifndef DK_MPC5744P_REGS_H
 #define DK_MPC5744P_REGS_H
@@ -28,15 +29,14 @@
 #define DK_MSCR_OBE        0x02000000UL
 #define DK_MSCR_IBE        0x00080000UL
 #define DK_MSCR_SRC_FULL   0x30000000UL   /* SRC = 3: full drive, no slew control */
-#define DK_MSCR_PUE        0x00020000UL
-#define DK_MSCR_PUS        0x00010000UL
-/* Temperature sensor on ADC0 (channel and linear calibration UNVERIFIED; replace from the TSENS
- * section of the reference manual and the device calibration words before board use) */
+#define DK_MSCR_PUE        0x00010000UL   /* bit 15 (RM SIUL2_MSCRn), Pull Enable */
+#define DK_MSCR_PUS        0x00020000UL   /* bit 14, Pull Select: 1 = up, 0 = down */
+/* Temperature sensor TSENS0 on ADC0 (MPC5744PRM Rev 6.1 Table 35-1 and chapter 37) */
 #define DK_TSENS_ADC_MODULE 0U
-#define DK_TSENS_ADC_CH     15U
-#define DK_TSENS_C_PER_LSB  0.1f
-#define DK_TSENS_OFFSET_C   (-273.0f)
-/* SWT_0 (base and keys UNVERIFIED against the reference manual) */
+#define DK_TSENS_ADC_CH     15U            /* TSENS0 */
+#define DK_TSENS_BG_CH      10U            /* bandgap reference (PMC) */
+#define DK_TSENS_K_ADDR     0x004000C0UL   /* UTEST flash: K1..K4, int16 each (RM Table 5-x) */
+/* SWT_0 (MPC5744PRM Rev 6.1, chapter 43) */
 #define DK_SWT0_BASE       0xFC050000UL
 #define DK_SWT0_CR         DK_REG32(DK_SWT0_BASE + 0x00UL)
 #define DK_SWT0_TO         DK_REG32(DK_SWT0_BASE + 0x08UL)
@@ -48,41 +48,62 @@
 #define DK_SWT_SVC1        0x0000A602UL
 #define DK_SWT_SVC2        0x0000B480UL
 #define DK_SWT_CLK_PER_MS  16000UL   /* 16 MHz IRC */
+/* FCCU (MPC5744PRM Addendum Rev 2, chapter 3) */
+#define DK_FCCU_BASE       0xFBF58000UL
+#define DK_FCCU_CTRL       DK_REG32(DK_FCCU_BASE + 0x00UL)
+#define DK_FCCU_CTRLK      DK_REG32(DK_FCCU_BASE + 0x04UL)
+#define DK_FCCU_NCFS_CFG0  DK_REG32(DK_FCCU_BASE + 0x4CUL)
+#define DK_FCCU_TRANS_LOCK DK_REG32(DK_FCCU_BASE + 0xF0UL)
+#define DK_FCCU_KEY_OP1    0x913756AFUL   /* CTRLK: unlock OP1 (enter CONFIG) */
+#define DK_FCCU_KEY_OP2    0x825A132BUL   /* CTRLK: unlock OP2 (enter NORMAL) */
+#define DK_FCCU_UNLOCK     0x000000BCUL   /* TRANS_LOCK: unlock configuration */
+#define DK_FCCU_OPS_MASK   0x000000C0UL   /* CTRL OPS */
+#define DK_FCCU_OPS_OK     0x000000C0UL   /* OPS = 11: operation successful */
+#define DK_FCCU_NCF_SWT    14U            /* SWT_0 timeout is NCF[14] (RM 7.9.2) */
+#define DK_FCCU_NCFS_SHORT 1UL            /* NCFSCx = 01: short functional reset */
 /* MC_RGM (base and offsets UNVERIFIED against the reference manual) */
 #define DK_RGM_BASE        0xFFFA8000UL
 #define DK_RGM_DES         DK_REG32(DK_RGM_BASE + 0x000UL)
 #define DK_RGM_FES         DK_REG32(DK_RGM_BASE + 0x300UL)
-/* FlexPWM (bases, offsets and clock UNVERIFIED against the reference manual) */
-#define DK_PWM_BASE0       0xFFE24000UL
-#define DK_PWM_BASE1       0xFFE28000UL
+/* FlexPWM (offsets from MPC5744P.h FlexPWM_SUB_tag; clock per HW-04-2) */
+#define DK_PWM_BASE0       0xFBC00000UL
+#define DK_PWM_BASE1       0xFFC04000UL
 #define DK_PWM_SUB_STRIDE  0x50UL
 #define DK_PWM_INIT_OFF    0x02UL
+#define DK_PWM_CTRL2_OFF   0x04UL
 #define DK_PWM_CTRL1_OFF   0x06UL
 #define DK_PWM_VAL1_OFF    0x0AUL
 #define DK_PWM_VAL2_OFF    0x0CUL
 #define DK_PWM_VAL3_OFF    0x0EUL
-#define DK_PWM_OUTEN_OFF   0x180UL
-#define DK_PWM_MCTRL_OFF   0x188UL
+#define DK_PWM_VAL4_OFF    0x10UL
+#define DK_PWM_VAL5_OFF    0x12UL
+#define DK_PWM_DISMAP_OFF  0x22UL
+#define DK_PWM_DTCNT0_OFF  0x24UL
+#define DK_PWM_DTCNT1_OFF  0x26UL
+#define DK_PWM_OUTEN_OFF   0x140UL
+#define DK_PWM_MCTRL_OFF   0x148UL
 #define DK_PWM_CTRL1_FULL  0x0400U
-#define DK_PWM_CLK_HZ      80000000UL
-/* eTimer (bases, offsets and bits UNVERIFIED against the reference manual) */
-#define DK_ETM_BASE0       0xFFE18000UL
-#define DK_ETM_BASE1       0xFFE1C000UL
-#define DK_ETM_BASE2       0xFFE20000UL
+#define DK_PWM_CTRL1_PRSC_SHIFT 4U
+#define DK_PWM_CTRL2_INDEP 0x2000U
+#define DK_PWM_CLK_HZ      160000000UL
+/* eTimer (MPC5744PRM Rev 6.1, chapter 39) */
+#define DK_ETM_BASE0       0xFBC20000UL
+#define DK_ETM_BASE1       0xFFC24000UL
+#define DK_ETM_BASE2       0xFBC28000UL
 #define DK_ETM_CH_STRIDE   0x20UL
-#define DK_ETM_CAPT1_OFF   0x0CUL
+#define DK_ETM_CAPT1_OFF   0x04UL
 #define DK_ETM_CTRL1_OFF   0x0EUL
 #define DK_ETM_STS_OFF     0x14UL
-#define DK_ETM_CCCTRL_OFF  0x16UL
-#define DK_ETM_ENBL_OFF    0x100UL
-#define DK_ETM_CTRL1_RUN   0x3000U   /* count rising edges of the primary clock (IP bus /1) */
-#define DK_ETM_CCCTRL_CPT1 0x0141U   /* capture 1 on rising edge, free-running, ARM */
+#define DK_ETM_CCCTRL_OFF  0x1CUL
+#define DK_ETM_ENBL_OFF    0x10CUL
+#define DK_ETM_CTRL1_CAPTURE 0x3800U /* CNTMODE 001, PRISRC 11000 (IP bus /1); add prescale<<8, SECSRC */
+#define DK_ETM_CCCTRL_CPT1 0x0021U   /* CPT1MODE = 10 (rising edges, bits 5:4), ARM (bit 0); RM 39.3.15 */
 #define DK_ETM_STS_ICF1    0x0040U
 /* DSPI_0..3 (bases, offsets and bits UNVERIFIED against the reference manual) */
 #define DK_SPI_BASE0       0xFFE70000UL
 #define DK_SPI_BASE1       0xFFE74000UL
-#define DK_SPI_BASE2       0xFFE78000UL
-#define DK_SPI_BASE3       0xFFE7C000UL
+#define DK_SPI_BASE2       0xFBE70000UL
+#define DK_SPI_BASE3       0xFBE74000UL
 #define DK_SPI_MCR_OFF     0x00UL
 #define DK_SPI_CTAR0_OFF   0x0CUL
 #define DK_SPI_SR_OFF      0x2CUL
@@ -100,14 +121,15 @@
 #define DK_SRX_GBL_CTRL    DK_REG32(DK_SRX_BASE + 0x00UL)
 #define DK_SRX_CHNL_EN     DK_REG32(DK_SRX_BASE + 0x04UL)
 #define DK_SRX_FDMI        DK_REG32(DK_SRX_BASE + 0x0CUL)   /* fast message ready flags */
-#define DK_SRX_DATA(n)     DK_REG32(DK_SRX_BASE + 0x80UL + (8UL * (uint32_t)(n)))
-#define DK_SRX_CS(n)       DK_REG32(DK_SRX_BASE + 0x84UL + (8UL * (uint32_t)(n)))
+#define DK_SRX_DATA(n)     DK_REG32(DK_SRX_BASE + 0x160UL + (0x18UL * (uint32_t)(n)))
+#define DK_SRX_CS(n)       DK_REG32(DK_SRX_BASE + 0x164UL + (0x18UL * (uint32_t)(n)))
 #define DK_SRX_CS_CRC_ERR  0x00008000UL
-/* eDMA (base, TCD layout and bits UNVERIFIED against the reference manual) */
+/* eDMA (MPC5744PRM Rev 6.1, chapter 22; layout checked by tests/test_regs_map.c) */
 #define DK_EDMA_BASE       0xFC0A0000UL
 #define DK_EDMA_ERR        DK_REG32(DK_EDMA_BASE + 0x2CUL)
-#define DK_EDMA_SSRT       DK_REG8(DK_EDMA_BASE + 0x1DUL)
-#define DK_EDMA_CDNE       DK_REG8(DK_EDMA_BASE + 0x1CUL)
+#define DK_EDMA_CERR       DK_REG8(DK_EDMA_BASE + 0x1DUL)   /* write channel: clear its ERR bit */
+#define DK_EDMA_SSRT       DK_REG8(DK_EDMA_BASE + 0x1EUL)
+#define DK_EDMA_CDNE       DK_REG8(DK_EDMA_BASE + 0x1FUL)
 #define DK_EDMA_TCD(ch)    (DK_EDMA_BASE + 0x1000UL + (32UL * (uint32_t)(ch)))
 #define DK_TCD_SADDR       0x00UL
 #define DK_TCD_ATTR_SOFF   0x04UL   /* SMOD/SSIZE/DMOD/DSIZE (16) | SOFF (16) */
@@ -151,9 +173,19 @@
 #define DK_ADC_ISR_ECH     0x00000001UL
 #define DK_ADC_CDR_VALID   0x00080000UL
 #define DK_ADC_CDR_DATA    0x00000FFFUL
-#define DK_ADC_JCMR0_OFF   0x0B4UL        /* injected chain mask, UNVERIFIED */
-#define DK_ADC_MCR_JSTART  0x00100000UL   /* UNVERIFIED */
-#define DK_ADC_ISR_JECH    0x00000004UL   /* UNVERIFIED */
+#define DK_ADC_JCMR0_OFF   0x0B4UL        /* injected chain mask */
+#define DK_ADC_MCR_JSTART  0x00100000UL
+#define DK_ADC_ISR_JECH    0x00000004UL
+#define DK_ADC_CTR0_OFF    0x094UL        /* conversion timing, channels 0..31 (RM 36.4.14) */
+#define DK_ADC_CALBIST_OFF 0x3A0UL        /* CALBISTREG (RM 36.4.41) */
+#define DK_ADC_MCR_ADCLKSEL 0x00000100UL  /* 1: AD_clk = ADC_CLK, 0: ADC_CLK / 2 */
+#define DK_ADC_MSR_CALIBRTD 0x80000000UL
+#define DK_ADC_CAL_TEST_EN 0x00000001UL
+#define DK_ADC_CAL_TEST_FAIL 0x00000008UL
+#define DK_ADC_CAL_BUSY    0x00008000UL   /* C_T_BUSY */
+#define DK_ADC_INPSAMP     0xFFUL         /* longest sample phase: 255 AD_clk, for the
+                                             high-impedance bandgap and temperature sources */
+#define DK_MSCR_APC        0x00400000UL   /* analog pad switch (RM SIUL2_MSCRn bit 9) */
 
 /* FlexCAN_0..2 */
 #define DK_CAN_BASE0       0xFFEC0000UL
@@ -177,8 +209,8 @@
 #define DK_CAN_ESR1_BOFF   0x00000020UL  /* FLTCONF bit 1: bus off */
 
 /* LINFlexD_0..1 */
-#define DK_LIN_BASE0       0xFFE8C000UL
-#define DK_LIN_BASE1       0xFBE8C000UL
+#define DK_LIN_BASE0       0xFBE84000UL
+#define DK_LIN_BASE1       0xFFE90000UL
 #define DK_LIN_LINCR1_OFF  0x00UL
 #define DK_LIN_LINSR_OFF   0x08UL
 #define DK_LIN_UARTCR_OFF  0x10UL

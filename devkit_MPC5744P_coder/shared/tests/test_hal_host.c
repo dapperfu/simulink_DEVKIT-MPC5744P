@@ -25,7 +25,7 @@ int main(int argc, char **argv)
     f = fopen(stim, "w");
     fputs("# dkvec v1\n0,gpio.5,1\n2,gpio.5,0\n0,adc.0.3,5000\n1,adc.0.3,100\n1,fault.adc.0.3,3\n"
           "1,can.0.rx,123:0102\n0,uart.1.rx,AABBCCDDEE\n"
-          "1,fault.edma.3,3\n1,sent.1,1A2B3C\n3,fault.sent.1,3\n0,spi.2.1,A5\n1,lin.0.17,0102030405060708\n1,can.0.err,96:12\n2,can.0.err,300:4\n0,etimer.2.5,0\n1,etimer.2.5,1000\n2,etimer.2.5,0\n3,fault.etimer.2.5,3\n1,fault.pwm.1.2,3\n0,adc.0.3.inj,700\n1,adc.0.3.inj,9000\n2,fault.adc.0.3.inj,3\n0,rgm.0,00010004\n1,fault.swt.0,3\n0,tsens.0,30.5\n2,tsens.0,200\n1,fault.tsens.0,3\n0,eirq.4,0\n1,eirq.4,1\n3,eirq.4,0\n4,eirq.4,1\n0,eirq.5,0\n1,eirq.5,1\n2,eirq.5,0\n", f);
+          "1,fault.edma.3,3\n1,sent.1,1A2B3C\n3,fault.sent.1,3\n0,spi.2.1,A5\n1,lin.0.17,0102030405060708\n1,can.0.err,96:12\n2,can.0.err,300:4\n0,etimer.2.5,0\n1,etimer.2.5,1000\n2,etimer.2.5,0\n3,fault.etimer.2.5,3\n1,fault.pwm.1.2,3\n0,adc.0.3.inj,700\n1,adc.0.3.inj,9000\n2,fault.adc.0.3.inj,3\n0,rgm.0,00010004\n1,fault.swt.0,3\n0,tsens.0,30.5\n2,tsens.0,200\n1,fault.tsens.0,3\n0,eirq.30,0\n1,eirq.30,1\n3,eirq.30,0\n4,eirq.30,1\n0,eirq.31,0\n1,eirq.31,1\n2,eirq.31,0\n", f);
     fclose(f);
     remove(tr);
     setenv("DK_HOST_STIM", stim, 1);
@@ -40,6 +40,10 @@ int main(int argc, char **argv)
     CHECK(dk_gpio_init(200U, DK_DIR_OUT, DK_PULL_NONE, 0U) == DK_E_PARAM);
     CHECK(dk_adc_read(0U, 3U, &raw) == DK_E_DEVICE);    /* not initialized */
     CHECK(dk_adc_init(0U) == DK_OK);
+    CHECK(dk_adc_channel_init(1U, 6U) == DK_OK);        /* potentiometer PE12 */
+    CHECK(dk_adc_channel_init(0U, 15U) == DK_OK);       /* TSENS0, internal */
+    CHECK(dk_adc_channel_init(0U, 9U) == DK_E_PARAM);   /* reserved (RM Table 35-1) */
+    CHECK(dk_adc_channel_init(2U, 0U) == DK_E_PARAM);   /* BGA-only pad */
     CHECK(dk_adc_read(0U, 3U, &raw) == DK_OK && raw == 4095U);   /* clamp to 12 bit */
     CHECK(dk_adc_read(0U, 3U, &raw) == DK_E_TIMEOUT);            /* injected fault */
     CHECK(dk_adc_read(0U, 3U, &raw) == DK_OK && raw == 100U);    /* recovery */
@@ -52,20 +56,21 @@ int main(int argc, char **argv)
     CHECK(dk_uart_rx(1U, ub, 4U, &n) == DK_E_OVERFLOW && n == 4U);
     CHECK(dk_gpio_init(7U, DK_DIR_OUT, DK_PULL_NONE, 1U) == DK_OK);
     CHECK(dk_gpio_write(7U, 0U) == DK_OK);
-    {   /* DK-0013: eirq.4 rising only over 0,1,1,0,1; eirq.5 both edges over 0,1,0 */
+    {   /* DK-0013: eirq.30 rising only over 0,1,1,0,1; eirq.31 both edges over 0,1,0 */
         uint32_t ec = 0U;
-        CHECK(dk_eirq_read(4U, &ec) == DK_E_DEVICE);
-        CHECK(dk_eirq_init(92U, 4U, 0U) == DK_E_PARAM);
-        CHECK(dk_eirq_init(92U, 4U, 1U) == DK_OK);
-        CHECK(dk_eirq_init(92U, 5U, 3U) == DK_OK);
-        CHECK(dk_eirq_read(4U, &ec) == DK_OK && ec == 0U);
-        CHECK(dk_eirq_read(4U, &ec) == DK_OK && ec == 1U);
-        CHECK(dk_eirq_read(4U, &ec) == DK_OK && ec == 1U);
-        CHECK(dk_eirq_read(4U, &ec) == DK_OK && ec == 1U);
-        CHECK(dk_eirq_read(4U, &ec) == DK_OK && ec == 2U);
-        CHECK(dk_eirq_read(5U, &ec) == DK_OK && ec == 0U);
-        CHECK(dk_eirq_read(5U, &ec) == DK_OK && ec == 1U);
-        CHECK(dk_eirq_read(5U, &ec) == DK_OK && ec == 2U);
+        CHECK(dk_eirq_read(30U, &ec) == DK_E_DEVICE);
+        CHECK(dk_eirq_init(92U, 30U, 0U) == DK_E_PARAM);   /* no edge */
+        CHECK(dk_eirq_init(92U, 4U, 1U) == DK_E_PARAM);    /* PF12 cannot drive REQ4 */
+        CHECK(dk_eirq_init(92U, 30U, 1U) == DK_OK);        /* PF12 = REQ30 (RM pin table) */
+        CHECK(dk_eirq_init(93U, 31U, 3U) == DK_OK);        /* PF13 = REQ31 */
+        CHECK(dk_eirq_read(30U, &ec) == DK_OK && ec == 0U);
+        CHECK(dk_eirq_read(30U, &ec) == DK_OK && ec == 1U);
+        CHECK(dk_eirq_read(30U, &ec) == DK_OK && ec == 1U);
+        CHECK(dk_eirq_read(30U, &ec) == DK_OK && ec == 1U);
+        CHECK(dk_eirq_read(30U, &ec) == DK_OK && ec == 2U);
+        CHECK(dk_eirq_read(31U, &ec) == DK_OK && ec == 0U);
+        CHECK(dk_eirq_read(31U, &ec) == DK_OK && ec == 1U);
+        CHECK(dk_eirq_read(31U, &ec) == DK_OK && ec == 2U);
     }
     {   /* DK-0021: value, injected fault, clamp to 150 */
         float tc = 0.0f;
@@ -100,18 +105,30 @@ int main(int argc, char **argv)
         CHECK(dk_adc_inject(1U, 3U, 1U, &iv, &fr) == DK_E_DEVICE);
     }
     {   /* DK-0015: range, clamp in trace, fault */
-        CHECK(dk_pwm_set(1U, 2U, 0.5f) == DK_E_DEVICE);
-        CHECK(dk_pwm_init(1U, 4U, 20000U) == DK_E_PARAM);
-        CHECK(dk_pwm_init(1U, 2U, 20000U) == DK_OK);
-        CHECK(dk_pwm_set(1U, 2U, 1.5f) == DK_OK);
-        CHECK(dk_pwm_set(1U, 2U, 0.25f) == DK_E_TIMEOUT);
-        CHECK(dk_pwm_set(1U, 2U, 0.25f) == DK_OK);
+        CHECK(dk_pwm_set(1U, 2U, 0U, 0.5f) == DK_E_DEVICE);
+        CHECK(dk_pwm_init(1U, 4U, 0U, DK_PAD_NONE, 20000U) == DK_E_PARAM);
+        CHECK(dk_pwm_init(1U, 2U, 2U, DK_PAD_NONE, 20000U) == DK_E_PARAM);   /* no X channel */
+        CHECK(dk_pwm_init(1U, 2U, 0U, 3U, 20000U) == DK_E_PARAM);            /* PA3 is PWM0_B3 */
+        CHECK(dk_pwm_init(1U, 2U, 0U, 4U, 10U) == DK_E_PARAM);               /* below PRSC range */
+        CHECK(dk_pwm_init(1U, 2U, 0U, 4U, 20000U) == DK_OK);                 /* PA4 PWM1_A2 */
+        CHECK(dk_pwm_init(1U, 2U, 1U, DK_PAD_NONE, 30000U) == DK_E_PARAM);   /* shared counter */
+        CHECK(dk_pwm_init(0U, 3U, 1U, 3U, 50000U) == DK_OK);                 /* PA3 PWM0_B3 */
+        CHECK(dk_pwm_set(0U, 3U, 0U, 0.5f) == DK_E_DEVICE);                  /* A not enabled */
+        CHECK(dk_pwm_set(0U, 3U, 1U, 0.0f / 0.0f) == DK_E_PARAM);            /* NaN */
+        CHECK(dk_pwm_set_freq(0U, 1U, 50000U) == DK_E_DEVICE);
+        CHECK(dk_pwm_set_freq(0U, 3U, 100000U) == DK_OK);
+        CHECK(dk_pwm_set_freq(0U, 3U, 2000000U) == DK_E_PARAM);
+        CHECK(dk_pwm_set(1U, 2U, 0U, 1.5f) == DK_OK);
+        CHECK(dk_pwm_set(1U, 2U, 0U, 0.25f) == DK_E_TIMEOUT);
+        CHECK(dk_pwm_set(1U, 2U, 0U, 0.25f) == DK_OK);
     }
     {   /* DK-0016: no capture, capture, hold, fault keeps the period */
         uint32_t pe = 7U; uint8_t fr = 9U;
         CHECK(dk_etimer_capture_read(2U, 5U, &pe, &fr) == DK_E_DEVICE);
-        CHECK(dk_etimer_capture_init(2U, 6U) == DK_E_PARAM);
-        CHECK(dk_etimer_capture_init(2U, 5U) == DK_OK);
+        CHECK(dk_etimer_capture_init(2U, 6U, 9U, 0U) == DK_E_PARAM);    /* no channel 6 */
+        CHECK(dk_etimer_capture_init(2U, 5U, 8U, 0U) == DK_E_PARAM);    /* PA8 is ETC4, not ETC5 */
+        CHECK(dk_etimer_capture_init(2U, 0U, 116U, 0U) == DK_E_PARAM);  /* PH4 not on 144 LQFP */
+        CHECK(dk_etimer_capture_init(2U, 5U, 9U, 0U) == DK_OK);         /* PA9 = eTimer_2 ETC5 */
         CHECK(dk_etimer_capture_read(2U, 5U, &pe, &fr) == DK_OK && fr == 0U && pe == 0U);
         CHECK(dk_etimer_capture_read(2U, 5U, &pe, &fr) == DK_OK && fr == 1U && pe == 1000U);
         CHECK(dk_etimer_capture_read(2U, 5U, &pe, &fr) == DK_OK && fr == 0U && pe == 1000U);

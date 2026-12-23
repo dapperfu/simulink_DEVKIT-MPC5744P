@@ -46,7 +46,7 @@ void PLL_160MHz(void)
 void system160mhz(void)
 {
   /* PBRIDGEx_CLK Divide */
-  MC_CGM.SC_DC0.B.DIV = 3;  /* Freq = sysclk / (0+1) = sysclk */
+  MC_CGM.SC_DC0.B.DIV = 3;  /* PBRIDGEx_CLK = sysclk / (3+1) = 40 MHz */
   MC_CGM.SC_DC0.B.DE  = 1;  /* Enable divided clock */
 
   PLL_160MHz();
