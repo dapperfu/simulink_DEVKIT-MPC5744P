@@ -117,7 +117,7 @@
   rtwoptions(14).tooltip      = 'Link map: Flash (survives reset) or RAM (debugger load only).';
 
   rtwgensettings.DerivedFrom    = 'grt.tlc';
-  rtwgensettings.BuildDirSuffix = '_dk5744p_tlc';
+  rtwgensettings.BuildDirSuffix = '_dk5744p_tlc_rtw';
   rtwgensettings.Version        = '1';
   rtwgensettings.SelectCallback = 'devkit_MPC5744P_tlc_select_callback(hDlg, hSrc)';
   END_RTW_OPTIONS
