@@ -112,7 +112,7 @@ are re-checked as the first step of their TODO before any edit.
       PIT channel range, TSENS method, as decided) before any code change.
 - [x] Add the host register-map test (`shared/tests/test_regs_map.c` + Makefile target)
       that checks `dk_mpc5744p_regs.h` against `MPC5744P.h`; expected to fail.
-- [ ] **Clocks:** enable MC_CGM AC0_SC = PLL0, AC0_DC0 (MOTC_CLK) and AC0_DC2 (ADC_CLK)
+- [x] **Clocks:** enable MC_CGM AC0_SC = PLL0, AC0_DC0 (MOTC_CLK) and AC0_DC2 (ADC_CLK)
       in board init; fix the `mode_entry.c` SC_DC0 comment.
 - [ ] **GPIO:** swap `DK_MSCR_PUE`/`DK_MSCR_PUS`; add a host test for pull-down.
 - [ ] **External interrupt:** write IMCR[173+n] with the pad's SSS; validate pad/line
