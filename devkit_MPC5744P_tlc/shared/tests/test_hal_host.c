@@ -5,6 +5,7 @@
  * Reference: Req: ST-03, plans/20261222_125834_path-a-sfunction-tlc-target.md
  */
 #include "dk_hal.h"
+#include "dk_periph_gen.h"
 #include "dk_hal_host.h"
 #include "dk_spi_timing.h"
 #include <stdio.h>
@@ -169,6 +170,20 @@ int main(int argc, char **argv)
         CHECK(dk_pwm_set(1U, 2U, 0U, 1.5f) == DK_OK);
         CHECK(dk_pwm_set(1U, 2U, 0U, 0.25f) == DK_E_TIMEOUT);
         CHECK(dk_pwm_set(1U, 2U, 0U, 0.25f) == DK_OK);
+    }
+    {   /* DK-0031 eTimer PWM (HW-05-2): range, not started, clamp, NaN */
+        CHECK(dk_etimer_pwm_set(6U, 0.5f) == DK_E_DEVICE);                  /* out 6 = eTimer_0 ETC5 on PC12 */
+        CHECK(k_etm_out[6].module == 0U && k_etm_out[6].channel == 5U && k_etm_out[6].pad == 44U && k_etm_out[6].sss == 1U);
+        CHECK(dk_etimer_pwm_init(DK_ETM_OUTS, 20000U, 1U) == DK_E_PARAM);
+        CHECK(dk_etimer_pwm_init(6U, 49U, 1U) == DK_E_PARAM);
+        CHECK(dk_etimer_pwm_init(6U, 100001U, 1U) == DK_E_PARAM);
+        CHECK(dk_etimer_pwm_init(6U, 20000U, 2U) == DK_E_PARAM);
+        CHECK(dk_etimer_pwm_init(6U, 50U, 1U) == DK_OK);                     /* /64: 50000 counts */
+        CHECK(dk_etimer_pwm_init(6U, 20000U, 1U) == DK_OK);                  /* /1: 8000 counts */
+        CHECK(dk_etimer_pwm_set(6U, 0.0f / 0.0f) == DK_E_PARAM);
+        CHECK(dk_etimer_pwm_set(6U, -1.0f) == DK_OK);
+        CHECK(dk_etimer_pwm_set(6U, 2.0f) == DK_OK);
+        CHECK(dk_etimer_pwm_set(6U, 0.25f) == DK_OK);
     }
     {   /* DK-0016: no capture, capture, hold, fault keeps the period */
         uint32_t pe = 7U; uint8_t fr = 9U;

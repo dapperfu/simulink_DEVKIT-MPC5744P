@@ -100,6 +100,22 @@
 #define DK_ETM_CCCTRL_CPT1 0x0021U   /* CPT1MODE = 10 (rising edges, bits 5:4), ARM (bit 0); RM 39.3.15 */
 #define DK_ETM_CCCTRL_CPT1_FALL 0x0011U   /* CPT1MODE = 01 (falling edges), ARM */
 #define DK_ETM_STS_ICF1    0x0040U
+/* PWM output (HW-05-2). Channel offsets and CTRL2 bits: MPC5744PRM Rev 6, 39.3 (bit 0 is the MSB). */
+#define DK_ETM_COMP1_OFF   0x00UL
+#define DK_ETM_COMP2_OFF   0x02UL
+#define DK_ETM_LOAD_OFF    0x08UL
+#define DK_ETM_CNTR_OFF    0x0CUL
+#define DK_ETM_CTRL2_OFF   0x10UL
+#define DK_ETM_CMPLD1_OFF  0x18UL
+#define DK_ETM_CMPLD2_OFF  0x1AUL
+#define DK_ETM_CTRL1_PWM   0x3840U   /* CNTMODE 001, PRISRC 11000 (IP bus /1; add prescale<<8), LENGTH 1 */
+#define DK_ETM_CTRL2_OEN   0x8000U   /* drive OFLAG on the pin */
+#define DK_ETM_CTRL2_VAL   0x1000U   /* OFLAG value a FORCE writes */
+#define DK_ETM_CTRL2_FORCE 0x0800U   /* write OFLAG = VAL; only in OUTMODE 0000 */
+#define DK_ETM_CTRL2_OPS   0x0020U   /* invert OFLAG at the pin */
+#define DK_ETM_CTRL2_SOFT  0x0000U   /* OUTMODE 0000: software controlled */
+#define DK_ETM_CTRL2_ALT   0x0004U   /* OUTMODE 0100: toggle OFLAG using alternating compare registers */
+#define DK_ETM_CCCTRL_PWM  0xA800U   /* CLC2 101 (COMP2 <- CMPLD2 on COMP2), CLC1 010 (COMP1 <- CMPLD1 on COMP1) */
 /* DSPI_0..3 (MPC5744PRM Rev 6.1 chapter 49; offsets checked by tests/test_regs_map.c) */
 #define DK_SPI_BASE0       0xFFE70000UL
 #define DK_SPI_BASE1       0xFFE74000UL

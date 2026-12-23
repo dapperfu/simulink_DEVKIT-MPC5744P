@@ -73,6 +73,7 @@ static uint8_t g_etm_on[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 static uint32_t g_etm_period[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 static uint32_t g_pwm_freq[DK_PWM_MODULES][DK_PWM_SUBMODULES];
 static uint8_t g_pwm_ch_on[DK_PWM_MODULES][DK_PWM_SUBMODULES];
+static uint32_t g_etmpwm_period[DK_ETM_OUTS];   /* eTimer PWM period counts; 0 = off */
 static uint16_t g_adc_inj[DK_ADC_MODULES][DK_ADC_CHANNELS];
 static uint32_t g_rgm_cause;
 static uint8_t g_eirq_edge[DK_EIRQ_MAX + 1U];
@@ -209,6 +210,7 @@ void dk_host_reset(void)
     memset(g_etm_on, 0, sizeof(g_etm_on));
     memset(g_etm_period, 0, sizeof(g_etm_period));
     memset(g_pwm_freq, 0, sizeof(g_pwm_freq));
+    memset(g_etmpwm_period, 0, sizeof(g_etmpwm_period));
     memset(g_pwm_ch_on, 0, sizeof(g_pwm_ch_on));
     memset(g_adc_inj, 0, sizeof(g_adc_inj));
     g_rgm_cause = 0U;
@@ -702,6 +704,55 @@ dk_status_t dk_adc_inject(uint8_t module, uint8_t channel, uint8_t trigger, uint
         trace("r", key, val);
     }
     *raw = g_adc_inj[module][channel];
+    return DK_OK;
+}
+
+/*
+ * Purpose: Host model of an eTimer PWM output (HW-05-2).
+ * Rationale: Traces the applied duty as w:etmpwm.<m>.<c> after the target's clamp, quantized to the
+ *            target's period counts, and the start as w:etmpwm.<m>.<c>.init; fault.etmpwm.<m>.<c>
+ *            injects a status (DP-011). Range checks match the target.
+ * Reference: Req: HW-05-2, plans/20261223_025308_vendor-example-coder-remakes.md
+ */
+dk_status_t dk_etimer_pwm_init(uint8_t out, uint32_t frequency_hz, uint8_t active_low)
+{
+    char key[KEY_LEN];
+    char val[12];
+    uint32_t counts = 0UL;
+    uint8_t n;
+    if ((out >= DK_ETM_OUTS) || (frequency_hz < DK_ETM_PWM_MIN_HZ) || (frequency_hz > DK_ETM_PWM_MAX_HZ) ||
+        (active_low > 1U)) { return DK_E_PARAM; }
+    for (n = 0U; n < 8U; n++) {
+        counts = ((160000000UL >> n) + (frequency_hz / 2UL)) / frequency_hz;
+        if (counts <= 0xFFFFUL) { break; }
+    }
+    if ((n == 8U) || (counts < 2UL)) { return DK_E_PARAM; }
+    g_etmpwm_period[out] = counts;
+    (void)snprintf(key, sizeof(key), "etmpwm.%u.%u.init", (unsigned)k_etm_out[out].module, (unsigned)k_etm_out[out].channel);
+    (void)snprintf(val, sizeof(val), "%lu", (unsigned long)frequency_hz);
+    trace("w", key, val);
+    return DK_OK;
+}
+
+dk_status_t dk_etimer_pwm_set(uint8_t out, float duty)
+{
+    char key[KEY_LEN];
+    char val[16];
+    dk_status_t f;
+    double d = (double)duty;
+    uint32_t p;
+    uint32_t high;
+    if ((out >= DK_ETM_OUTS) || (d != d)) { return DK_E_PARAM; }
+    p = g_etmpwm_period[out];
+    if (p == 0UL) { return DK_E_DEVICE; }
+    (void)snprintf(key, sizeof(key), "etmpwm.%u.%u", (unsigned)k_etm_out[out].module, (unsigned)k_etm_out[out].channel);
+    (void)take(key, &f);
+    if (f != DK_OK) { return f; }
+    d = (d < 0.0) ? 0.0 : ((d > 1.0) ? 1.0 : d);
+    high = (uint32_t)(((float)d * (float)p) + 0.5f);
+    if (high > p) { high = p; }
+    (void)snprintf(val, sizeof(val), "%.4f", (double)high / (double)p);
+    trace("w", key, val);
     return DK_OK;
 }
 
