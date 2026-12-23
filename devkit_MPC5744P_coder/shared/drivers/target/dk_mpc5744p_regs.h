@@ -284,6 +284,9 @@
 #define DK_INTC_BASE       0xFC040000UL
 #define DK_INTC_PSR(v)     DK_REG16(DK_INTC_BASE + 0x60UL + (2UL * (uint32_t)(v)))
 #define DK_INTC_PSR_CPU0   0x8000U       /* route to processor 0 */
+#define DK_INTC_SSCIR(n)   DK_REG8(DK_INTC_BASE + 0x40UL + (uint32_t)(n))   /* RM 21.5.5, n = 0..15 */
+#define DK_INTC_SSCIR_SET  0x02U
+#define DK_INTC_SSCIR_CLR  0x01U
 #define DK_LIN_RXI_VEC0    376U          /* LINFlex_n RXI = 376 + 4n (RM Table 7-20) */
 #define DK_UART_RX_PRIO    3U            /* above the FreeRTOS yield (1) and tick (2) */
 

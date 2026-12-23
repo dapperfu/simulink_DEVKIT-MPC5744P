@@ -29,6 +29,11 @@ static void check(const char *name, uintptr_t got, uintptr_t want)
 
 int main(void)
 {
+    /* INTC software set/clear and priority (HW-11-2) */
+    BASE(DK_INTC_BASE, INTC_0);
+    REG(DK_INTC_SSCIR(1), INTC_0.SSCIR[1]);
+    REG(DK_INTC_SSCIR(15), INTC_0.SSCIR[15]);
+    REG(DK_INTC_PSR(15), INTC_0.PSR[15]);
     /* SIUL2 */
     BASE(DK_SIUL2_BASE, SIUL2);
     REG(DK_SIUL2_MSCR(0), SIUL2.MSCR[0]);

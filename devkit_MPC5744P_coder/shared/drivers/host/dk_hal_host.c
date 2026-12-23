@@ -1027,3 +1027,47 @@ dk_status_t dk_edma_copy8(uint8_t channel, uint8_t start, const uint8_t src[8], 
     trace("w", key, val);
     return DK_OK;
 }
+
+/*
+ * Purpose: Host model of the INTC software interrupts (HW-11-2).
+ * Rationale: On the host nothing preempts, so raise runs the channel's ISR at once: it counts and
+ *            calls the registered handler, which is what the target ISR does as soon as the INTC
+ *            takes the request.
+ * Reference: Req: HW-11-2, plans/20261223_025308_vendor-example-coder-remakes.md
+ */
+static dk_swi_fn_t g_swi_fn[DK_SWI_LAST + 1U];
+static uint32_t g_swi_count[DK_SWI_LAST + 1U];
+
+static int swi_bad(uint8_t ch)
+{
+    return (ch < DK_SWI_FIRST) || (ch > DK_SWI_LAST);
+}
+
+dk_status_t dk_swi_init(uint8_t ch, uint8_t prio, dk_swi_fn_t fn)
+{
+    if (swi_bad(ch) || (prio < 1U) || (prio > 15U)) { return DK_E_PARAM; }
+    g_swi_fn[ch] = fn;
+    g_swi_count[ch] = 0U;
+    return DK_OK;
+}
+
+dk_status_t dk_swi_raise(uint8_t ch)
+{
+    if (swi_bad(ch)) { return DK_E_PARAM; }
+    dk_swi_isr(ch);
+    return DK_OK;
+}
+
+dk_status_t dk_swi_take(uint8_t ch, uint32_t *count)
+{
+    if (swi_bad(ch) || (count == NULL)) { return DK_E_PARAM; }
+    *count = g_swi_count[ch];
+    g_swi_count[ch] = 0U;
+    return DK_OK;
+}
+
+void dk_swi_isr(uint8_t ch)
+{
+    g_swi_count[ch]++;
+    if (g_swi_fn[ch] != NULL) { g_swi_fn[ch](); }
+}

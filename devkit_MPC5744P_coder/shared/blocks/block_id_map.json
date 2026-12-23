@@ -157,6 +157,18 @@
       "name": "edma_transfer",
       "tlc": "devkit_MPC5744P_tlc/eDMA Transfer",
       "coder": "devkit_MPC5744P_coder/eDMA Transfer"
+    },
+    {
+      "id": "DK-0029",
+      "name": "software_interrupt_trigger",
+      "tlc": "devkit_MPC5744P_tlc/Software Interrupt Trigger",
+      "coder": "devkit_MPC5744P_coder/Software Interrupt Trigger"
+    },
+    {
+      "id": "DK-0030",
+      "name": "software_interrupt",
+      "tlc": "devkit_MPC5744P_tlc/Software Interrupt",
+      "coder": "devkit_MPC5744P_coder/Software Interrupt"
     }
   ]
 }

@@ -1355,3 +1355,68 @@ dk_status_t dk_edma_copy8(uint8_t channel, uint8_t start, const uint8_t src[8], 
     *done = 1U;
     return DK_OK;
 }
+
+/*
+ * Purpose: INTC software-settable interrupts 1..15 for the Software Interrupt blocks.
+ * Rationale: The ISR clears SSCIRn first (RM 21.5.5: the request stays asserted until CLR is
+ *            written), counts, then runs the handler the Path A block registered, so a raise from
+ *            inside the handler is not lost. Path B reads the count with dk_swi_take.
+ * Assumptions: Channel 0 is the FreeRTOS yield (vPortYieldISR) and is never initialized here.
+ *              Handlers run with MSR[EE] clear, so take only masks interrupts around its read. With
+ *              MSR[EE] clear (bare-metal runtime) no ISR runs; take then polls SSCIRn (CLR reads as
+ *              the pending flag, RM 21.5.5) so the count still advances, once per step at most.
+ * Reference: Req: HW-11-2, plans/20261223_025308_vendor-example-coder-remakes.md
+ * Reference: MPC5744PRM Rev 6.1, sections 21.5.5 (INTC_SSCIRn) and 21.5.6 (INTC_PSRn)
+ */
+static dk_swi_fn_t g_swi_fn[DK_SWI_LAST + 1U];
+static volatile uint32_t g_swi_count[DK_SWI_LAST + 1U];
+
+static int swi_bad(uint8_t ch)
+{
+    return (ch < DK_SWI_FIRST) || (ch > DK_SWI_LAST);
+}
+
+dk_status_t dk_swi_init(uint8_t ch, uint8_t prio, dk_swi_fn_t fn)
+{
+    if (swi_bad(ch) || (prio < 1U) || (prio > 15U)) { return DK_E_PARAM; }
+    g_swi_fn[ch] = fn;
+    g_swi_count[ch] = 0UL;
+    DK_INTC_SSCIR(ch) = DK_INTC_SSCIR_CLR;
+    DK_INTC_PSR(ch) = (uint16_t)(DK_INTC_PSR_CPU0 | prio);
+    return DK_OK;
+}
+
+dk_status_t dk_swi_raise(uint8_t ch)
+{
+    if (swi_bad(ch)) { return DK_E_PARAM; }
+    DK_INTC_SSCIR(ch) = DK_INTC_SSCIR_SET;
+    return DK_OK;
+}
+
+dk_status_t dk_swi_take(uint8_t ch, uint32_t *count)
+{
+    uint32_t msr;
+    if (swi_bad(ch) || (count == 0)) { return DK_E_PARAM; }
+    __asm__ volatile ("mfmsr %0" : "=r" (msr));
+    __asm__ volatile ("wrteei 0" ::: "memory");
+    if (((msr & 0x00008000UL) == 0UL) && ((DK_INTC_SSCIR(ch) & DK_INTC_SSCIR_CLR) != 0U)) {
+        dk_swi_isr(ch);   /* MSR[EE] clear (bare-metal runtime): no ISR runs, so poll the flag */
+    }
+    *count = g_swi_count[ch];
+    g_swi_count[ch] = 0UL;
+    __asm__ volatile ("wrtee %0" :: "r" (msr) : "memory");
+    return DK_OK;
+}
+
+void dk_swi_isr(uint8_t ch)
+{
+    DK_INTC_SSCIR(ch) = DK_INTC_SSCIR_CLR;
+    g_swi_count[ch]++;
+    if (g_swi_fn[ch] != 0) { g_swi_fn[ch](); }
+}
+
+/* One vector per channel (INTC vectors 1..15 in intc_SW_mode_isr_vectors_MPC5744P.c). */
+#define DK_SWI_VECTOR(n) void dk_swi_isr##n(void); void dk_swi_isr##n(void) { dk_swi_isr((uint8_t)(n)); }
+DK_SWI_VECTOR(1) DK_SWI_VECTOR(2) DK_SWI_VECTOR(3) DK_SWI_VECTOR(4) DK_SWI_VECTOR(5)
+DK_SWI_VECTOR(6) DK_SWI_VECTOR(7) DK_SWI_VECTOR(8) DK_SWI_VECTOR(9) DK_SWI_VECTOR(10)
+DK_SWI_VECTOR(11) DK_SWI_VECTOR(12) DK_SWI_VECTOR(13) DK_SWI_VECTOR(14) DK_SWI_VECTOR(15)

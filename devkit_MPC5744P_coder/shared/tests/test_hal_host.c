@@ -12,6 +12,8 @@
 #include <string.h>
 
 static int fails;
+static int swi_runs;
+static void swi_handler(void) { swi_runs++; }
 #define CHECK(c) do { if (!(c)) { printf("FAIL %s:%d %s\n", __FILE__, __LINE__, #c); fails++; } } while (0)
 
 int main(int argc, char **argv)
@@ -277,5 +279,18 @@ int main(int argc, char **argv)
         CHECK(strstr(buf, "2,w:pwm.1.2,0.2500") != NULL);
     }
     printf("%s (%d failures)\n", fails ? "FAILED" : "PASSED", fails);
+    {   /* HW-11-2: software interrupts 1..15; raise runs the handler at once on the host */
+        uint32_t sc = 9U;
+        CHECK(dk_swi_init(0U, 4U, NULL) == DK_E_PARAM);      /* channel 0 is the FreeRTOS yield */
+        CHECK(dk_swi_init(16U, 4U, NULL) == DK_E_PARAM);
+        CHECK(dk_swi_init(1U, 0U, NULL) == DK_E_PARAM);
+        CHECK(dk_swi_init(1U, 4U, swi_handler) == DK_OK);
+        CHECK(dk_swi_raise(1U) == DK_OK && dk_swi_raise(1U) == DK_OK && swi_runs == 2);
+        CHECK(dk_swi_take(1U, &sc) == DK_OK && sc == 2U);
+        CHECK(dk_swi_take(1U, &sc) == DK_OK && sc == 0U);
+        CHECK(dk_swi_init(15U, 15U, NULL) == DK_OK && dk_swi_raise(15U) == DK_OK && swi_runs == 2);
+        CHECK(dk_swi_take(15U, &sc) == DK_OK && sc == 1U);
+        CHECK(dk_swi_raise(0U) == DK_E_PARAM && dk_swi_take(1U, NULL) == DK_E_PARAM);
+    }
     return fails ? 1 : 0;
 }
