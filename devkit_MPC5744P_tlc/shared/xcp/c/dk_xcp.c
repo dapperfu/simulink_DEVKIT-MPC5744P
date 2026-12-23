@@ -260,6 +260,7 @@ dk_status_t dk_xcp_service(uint8_t transport)
                  * Rationale: OVERFLOW still returns the held bytes; the lost ones fail one frame and the master retries.
                  * Reference: Req: HW-07-2, reqs/srs/SRS-002_hardware_capability.sdoc
                  */
+                if (st == DK_E_OVERFLOW) { dk_echo_lost(&x->echo); }
                 if (n != 0U) {
                     uint16_t m = dk_echo_filter(&x->echo, buf, n, g_xcp_rx_clean);
                     if (m != 0U) { xcp_deframer_feed(&x->rx, g_xcp_rx_clean, m); }

@@ -99,6 +99,10 @@ int main(int argc, char **argv)
         CHECK(m == 3U && memcmp(out, part, 3U) == 0 && e.len == 0U);
         m = dk_echo_filter(&e, part, 3U, out);              /* nothing queued: passes through */
         CHECK(m == 3U);
+        dk_echo_sent(&e, tx, 4U);
+        dk_echo_lost(&e);                                    /* echo tail overwritten by 0x02 */
+        m = dk_echo_filter(&e, part, 3U, out);
+        CHECK(m == 1U && out[0] == 0x02U && e.len == 0U && e.lost == 0U);
     }
     printf("%s (%d failures)\n", fails ? "FAILED" : "PASSED", fails);
     return fails ? 1 : 0;
