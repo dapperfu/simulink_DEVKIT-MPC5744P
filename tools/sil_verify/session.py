@@ -28,7 +28,9 @@ from pathlib import Path
 from typing import Any
 
 DEFAULTS = {
-    "DK_QEMU": "/opt/e200-toolchain/bin/qemu-system-ppc",
+    # the e200 build target, the one with the devkit machine; it holds lockstep across a debugger
+    # resume (QEMU e200-vle-v3 0489843411)
+    "DK_QEMU": "/projects/qemu/qemu-powerpc-e200-eabi/build/qemu-system-e200",
     "DK_QEMU_SRC": "/projects/qemu/qemu-powerpc-e200-eabi",
     "DK_LLDB": "/opt/e200-toolchain/bin/powerpc-unknown-eabi-lldb",
 }
@@ -81,9 +83,8 @@ def free_port() -> int:
 #   difference in a report can only come from the firmware.
 # Assumptions: The CAN interface, when given, exists, is up and is not used by another run.
 # Constraints: While lldb is attached the machine is halted and SIL drive/sample still work at that
-#   instant. Detaching resumes it free running until the harness steps again (50 to 1000 ms seen
-#   when lldb was a new process per probe), so lldb stays attached between commands and is detached
-#   just before the next step; timing comparisons use runs without probes.
+#   instant. QEMU holds lockstep across a debugger resume, so a probe moves machine time only
+#   through the harness; lldb stays attached between commands and is detached before the next step.
 # Reference: plans/20261223_141016_vendor-example-full-verification-reports.md
 class Session:
     """A lockstep QEMU run of one ELF with SIL, lldb and CAN access."""
@@ -213,8 +214,33 @@ class Session:
             text += self._dbg(f"gdb-remote 127.0.0.1:{self.port}")
         for c in commands:
             text += self._dbg(c, timeout)
+            if c.strip() in ("process continue", "continue", "c"):
+                text += self.run_to_stop()
         self.log.append({"t_ms": self.now_ms, "kind": "lldb", "commands": commands, "out": text})
         return text
+
+    # Purpose: Let the harness run the machine until the debugger stops it (a breakpoint).
+    # Rationale: QEMU holds a lockstep machine that the gdbstub resumes; only the harness's CONTINUE
+    #   moves machine time, and a breakpoint during it ends the quantum early with a SYNC whose
+    #   "stopped" is "debug". lldb itself reports the resume as an immediate SIGINT stop.
+    # Constraints: budget_ms of machine time; a stop that never comes is reported, not raised.
+    # Reference: plans/20261223_141016_vendor-example-full-verification-reports.md
+    def run_to_stop(self, budget_ms: float = 5000) -> str:
+        """Step until the machine stops for the debugger; return a transcript line."""
+        # lldb reads the registers when QEMU answers its resume with the hold stop; let that land,
+        # run to the breakpoint, then resume once more so the new hold refreshes lldb's registers
+        self.dbg.expect(r"stop reason = [^\r\n]+", timeout=30)
+        end = self.now_ms + budget_ms
+        while self.now_ms < end:
+            self.h.step()
+            self._drain()
+            if self.h.sync.get("stopped") == "debug":
+                self.dbg.sendline("process continue")
+                self.dbg.expect(r"stop reason = [^\r\n]+", timeout=30)
+                frame = self._dbg("frame info")
+                return (f"harness: stop reason = breakpoint (SYNC stopped=debug at {self.now_ms:.3f} ms)\n"
+                        + frame)
+        return f"harness: no debugger stop within {budget_ms} ms of machine time\n"
 
     def detach(self) -> None:
         """Let the machine go: detach lldb and leave it, so the next step follows at once."""
