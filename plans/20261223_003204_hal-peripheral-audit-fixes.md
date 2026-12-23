@@ -116,8 +116,10 @@ are re-checked as the first step of their TODO before any edit.
       in board init; fix the `mode_entry.c` SC_DC0 comment.
 - [x] **GPIO:** swap `DK_MSCR_PUE`/`DK_MSCR_PUS` (checked against the header bitfield order;
       a host test cannot check big-endian bitfields, and the host HAL has its own pull model).
-- [ ] **External interrupt:** write IMCR[173+n] with the pad's SSS; validate pad/line
-      pairs in the HAL and both block masks; keep the pad's pull setting.
+- [x] **External interrupt:** write IMCR[173+n] with the pad's SSS; validate pad/line
+      pairs in the HAL and both block masks; keep the pad's pull setting. (Done in 05f83ee and
+      9e6dad4: one pin dropdown of valid pad/line pairs, so an invalid pair cannot be chosen,
+      and an explicit pull dropdown replaces "keep the pull", per the best-practice answer.)
 - [x] **Reset cause:** keep the F_VOR and F_TSR bits in the reported cause.
 - [x] **Watchdog:** configure FCCU NCF[14] reaction (if answered yes).
 - [x] **ADC:** set `MSCR.APC` on the selected pad (pad table per module/channel), run
