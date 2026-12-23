@@ -1362,7 +1362,9 @@ dk_status_t dk_edma_copy8(uint8_t channel, uint8_t start, const uint8_t src[8], 
  *            written), counts, then runs the handler the Path A block registered, so a raise from
  *            inside the handler is not lost. Path B reads the count with dk_swi_take.
  * Assumptions: Channel 0 is the FreeRTOS yield (vPortYieldISR) and is never initialized here.
- *              Handlers run with MSR[EE] clear, so take only masks interrupts around its read.
+ *              Handlers run with MSR[EE] clear, so take only masks interrupts around its read. With
+ *              MSR[EE] clear (bare-metal runtime) no ISR runs; take then polls SSCIRn (CLR reads as
+ *              the pending flag, RM 21.5.5) so the count still advances, once per step at most.
  * Reference: Req: HW-11-2, plans/20261223_025308_vendor-example-coder-remakes.md
  * Reference: MPC5744PRM Rev 6.1, sections 21.5.5 (INTC_SSCIRn) and 21.5.6 (INTC_PSRn)
  */
@@ -1397,6 +1399,9 @@ dk_status_t dk_swi_take(uint8_t ch, uint32_t *count)
     if (swi_bad(ch) || (count == 0)) { return DK_E_PARAM; }
     __asm__ volatile ("mfmsr %0" : "=r" (msr));
     __asm__ volatile ("wrteei 0" ::: "memory");
+    if (((msr & 0x00008000UL) == 0UL) && ((DK_INTC_SSCIR(ch) & DK_INTC_SSCIR_CLR) != 0U)) {
+        dk_swi_isr(ch);   /* MSR[EE] clear (bare-metal runtime): no ISR runs, so poll the flag */
+    }
     *count = g_swi_count[ch];
     g_swi_count[ch] = 0UL;
     __asm__ volatile ("wrtee %0" :: "r" (msr) : "memory");
