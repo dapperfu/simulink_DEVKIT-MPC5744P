@@ -87,6 +87,10 @@ dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t extend
 dk_status_t dk_uart_init(uint8_t instance, uint32_t baud, uint8_t format);
 dk_status_t dk_uart_tx(uint8_t instance, const uint8_t *data, uint16_t len, uint16_t *sent);
 dk_status_t dk_uart_rx(uint8_t instance, uint8_t *buf, uint16_t max, uint16_t *count);
+/* LINFlexD_1 RX interrupt handler (INTC vector 380): moves received bytes into the ring that
+ * dk_uart_rx drains (HW-07-2). Target only; listed in the INTC vector table. */
+void dk_uart_rx_isr1(void);
+#define DK_UART_RING 256U   /* bytes held per instance between dk_uart_rx calls */
 
 /* SIUL2 external interrupt edge counter (HW-01, C-0004). edge: 1 rising, 2 falling, 3 both.
  * The edge flag is latched by hardware and counted at the block rate, so several edges between

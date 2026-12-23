@@ -19,6 +19,7 @@
 void dummy 						  (void);
 extern void vPortYieldISR(void);     /* FreeRTOS port: yield (software interrupt 0) */
 extern void vPortTickISR(void);      /* FreeRTOS port: tick (PIT_0 channel 0) */
+extern void dk_uart_rx_isr1(void);   /* dk_hal: LINFlexD_1 RX into the UART ring (HW-07-2) */
 
 /*========================================================================*/
 /*	GLOBAL VARIABLES						                              */
@@ -409,7 +410,7 @@ const uint32_t __attribute__ ((section (".intc_vector_table"))) IntcIsrVectorTab
 (uint32_t) &dummy, /* Vector # 377 LINFlex_TXI LINFlex_0 */
 (uint32_t) &dummy, /* Vector # 378 LINFlex_ERR LINFlex_0 */
 (uint32_t) &dummy, /* Vector # 379 Reserved for LINFlex/eSCI0_3 LINFlex_0 */
-(uint32_t) &dummy, /* Vector # 380 LINFlex_RXI LINFlex_1 */
+(uint32_t) &dk_uart_rx_isr1, /* Vector # 380 LINFlex_RXI LINFlex_1 */
 (uint32_t) &dummy, /* Vector # 381 LINFlex_TXI LINFlex_1 */
 (uint32_t) &dummy, /* Vector # 382 LINFlex_ERR LINFlex_1 */
 (uint32_t) &dummy, /* Vector # 383 Reserved for LINFlex/eSCI1_3 LINFlex_1 */

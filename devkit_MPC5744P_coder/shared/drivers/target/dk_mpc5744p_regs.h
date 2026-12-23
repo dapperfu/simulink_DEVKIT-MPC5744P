@@ -267,6 +267,13 @@
 #define DK_LIN_UARTSR_DRF  0x00000004UL
 #define DK_LIN_UARTSR_RMB  0x00000200UL
 #define DK_LIN_UARTSR_BOF  0x00000080UL
+#define DK_LIN_LINIER_OFF  0x04UL
+#define DK_LIN_LINIER_DRIE 0x00000004UL  /* data reception complete interrupt (RM 52.4.2) */
+#define DK_INTC_BASE       0xFC040000UL
+#define DK_INTC_PSR(v)     DK_REG16(DK_INTC_BASE + 0x60UL + (2UL * (uint32_t)(v)))
+#define DK_INTC_PSR_CPU0   0x8000U       /* route to processor 0 */
+#define DK_LIN_RXI_VEC0    376U          /* LINFlex_n RXI = 376 + 4n (RM Table 7-20) */
+#define DK_UART_RX_PRIO    3U            /* above the FreeRTOS yield (1) and tick (2) */
 
 /* Clock assumed by the reference configuration: peripheral clocks below (OI-04). */
 #define DK_CLK_PERIPH_HZ   50000000UL

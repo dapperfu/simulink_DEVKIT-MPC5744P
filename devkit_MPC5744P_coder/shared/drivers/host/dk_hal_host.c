@@ -52,6 +52,9 @@ static uint32_t g_can_rate[DK_CAN_MODULES];
 static uint32_t g_can_filt[DK_CAN_MODULES][DK_HOST_CAN_FILTERS][3];
 static uint8_t g_can_nfilt[DK_CAN_MODULES];
 static uint8_t g_uart_on[DK_UART_INSTANCES];
+static uint8_t g_uart_ring[DK_UART_INSTANCES][DK_UART_RING];   /* HW-07-2 receive ring */
+static uint16_t g_uart_head[DK_UART_INSTANCES];
+static uint16_t g_uart_fill[DK_UART_INSTANCES];
 static uint32_t g_pit_period[DK_PIT_CHANNELS];
 static uint32_t g_pit_elapsed[DK_PIT_CHANNELS];
 static uint32_t g_stm;
@@ -215,6 +218,8 @@ void dk_host_reset(void)
     memset(g_can_run, 0, sizeof(g_can_run));
     memset(g_can_nfilt, 0, sizeof(g_can_nfilt));
     memset(g_uart_on, 0, sizeof(g_uart_on));
+    memset(g_uart_head, 0, sizeof(g_uart_head));
+    memset(g_uart_fill, 0, sizeof(g_uart_fill));
     g_uart_baud = 0U;
     g_uart_fmt = 0U;
     g_lin_baud = 0U;
@@ -477,11 +482,22 @@ dk_status_t dk_uart_tx(uint8_t instance, const uint8_t *data, uint16_t len, uint
     return DK_OK;
 }
 
+/*
+ * Purpose: Host model of interrupt-driven UART receive: the bytes of stimulus record
+ *          uart.<n>.rx at read count k arrive before read k into a ring of DK_UART_RING bytes,
+ *          and each read returns up to max of them, keeping the rest for the next read.
+ * Rationale: Matches the target ring (dk_hal_mpc5744p.c): a read never loses bytes because max
+ *            is small, and a full ring drops the newest bytes and reports DK_E_OVERFLOW once
+ *            while still returning what it holds.
+ * Reference: Req: HW-07-2, reqs/srs/SRS-002_hardware_capability.sdoc
+ */
 dk_status_t dk_uart_rx(uint8_t instance, uint8_t *buf, uint16_t max, uint16_t *count)
 {
     char key[KEY_LEN];
     char val[8];
+    uint8_t in[VAL_LEN / 2U];
     dk_status_t f;
+    dk_status_t st = DK_OK;
     const char *v;
     uint32_t k;
     uint32_t i;
@@ -495,13 +511,23 @@ dk_status_t dk_uart_rx(uint8_t instance, uint8_t *buf, uint16_t max, uint16_t *c
     if (f != DK_OK) { return f; }
     for (i = 0U; (v != NULL) && (i < g_nrec); i++) {
         if ((g_rec[i].k == k) && (strcmp(g_rec[i].key, key) == 0)) {
-            if ((strlen(v) / 2U) > (size_t)max) { *count = unhex(v, buf, max); return DK_E_OVERFLOW; }
-            *count = unhex(v, buf, max);
+            uint16_t n = unhex(v, in, (uint16_t)sizeof(in));
+            uint16_t j;
+            for (j = 0U; j < n; j++) {
+                if (g_uart_fill[instance] >= DK_UART_RING) { st = DK_E_OVERFLOW; break; }
+                g_uart_ring[instance][(g_uart_head[instance] + g_uart_fill[instance]) % DK_UART_RING] = in[j];
+                g_uart_fill[instance]++;
+            }
         }
+    }
+    while ((g_uart_fill[instance] > 0U) && (*count < max)) {
+        buf[(*count)++] = g_uart_ring[instance][g_uart_head[instance]];
+        g_uart_head[instance] = (uint16_t)((g_uart_head[instance] + 1U) % DK_UART_RING);
+        g_uart_fill[instance]--;
     }
     (void)snprintf(val, sizeof(val), "%u", (unsigned)*count);
     trace("r", key, val);
-    return DK_OK;
+    return st;
 }
 
 /*
