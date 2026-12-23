@@ -32,6 +32,8 @@ from typing import Any
 STIMULUS_CAUSES = {"harness"}
 
 
+BURST_MS = 0.5   # CAN frames closer than this to the first of a burst are arbitrated together
+
 def load(path: Path) -> dict[str, Any]:
     """Read a ``sil_survey.py --full`` record, failing on anything else."""
     rec = json.loads(path.read_text())
@@ -87,9 +89,21 @@ def compare(ven: dict[str, Any], mod: dict[str, Any], tol: float,
     for net in nets:
         errs += match_seq(f"net {net}", ev.get(net, []), em.get(net, []), tol)
 
+    # Purpose: Compare CAN frames in bus order.
+    # Rationale: Frames queued within one burst go out in identifier order on a real bus
+    #   (arbitration); QEMU sends them in write order, which only reflects task scheduling.
+    #   Each burst, frames less than BURST_MS after its first, is put in identifier order.
+    # Reference: plans/20261223_025308_vendor-example-coder-remakes.md
     def can_seq(rec: dict[str, Any]) -> list[tuple[float, Any]]:
-        return [(f["t_ms"], (f["id"], f["data"])) for f in rec["trace"]["can"]
-                if f["dir"] == "rx"]
+        frames = [(f["t_ms"], (f["id"], f["data"])) for f in rec["trace"]["can"]
+                  if f["dir"] == "rx"]
+        out: list[tuple[float, Any]] = []
+        start = 0
+        for i in range(1, len(frames) + 1):
+            if i == len(frames) or frames[i][0] - frames[start][0] >= BURST_MS:
+                out += sorted(frames[start:i], key=lambda f: int(f[1][0], 16))
+                start = i
+        return out
     errs += match_seq("CAN", can_seq(ven), can_seq(mod), tol)
 
     for port in ("serial0", "serial1"):
