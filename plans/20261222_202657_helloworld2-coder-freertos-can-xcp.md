@@ -65,7 +65,7 @@ Calibration parameters: `tauFast` (1 s), `tauSlow` (10 s), `greenFreqLowHz` (0.5
 - [ ] Generate `XcpCan` and `XcpUart` System object classes and add them to the _coder library
 - [x] `examples/HelloWorld2_coder/HelloWorld2_init.m`: parameters and Simulink.Signal test points
 - [x] `examples/HelloWorld2_coder/HelloWorld2.dbc`: the CAN layout above
-- [ ] `examples/HelloWorld2_coder/build_HelloWorld2_coder.m`: model generator
+- [x] `examples/HelloWorld2_coder/buildHelloWorld2Coder.m`: model generator (lowerCamelCase name per the MATLAB naming rule)
 - [ ] XCP setup files: manifest plus CAN and UART connection settings
 - [ ] `examples/HelloWorld2_coder/TEST_PLAN.md`
 - [ ] `examples/HelloWorld2_coder/tHelloWorld2.m`: simulation test harness
