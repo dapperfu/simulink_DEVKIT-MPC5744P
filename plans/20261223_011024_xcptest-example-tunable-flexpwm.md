@@ -66,7 +66,7 @@ Calibrations: `sineFreqHz`, `sineAmp`, `redLedOn`, `greenLedOn`, `blueLedOn`, `p
 - [x] FlexPWM HAL (target, host model, `dk_hal.h`, host test): new init/set/set_freq
 - [x] Block spec DK-0015 (`devkit_blocks.json`), `dk_blocks.c/h`, regenerated `_tlc` S-function and `_coder` class
 - [x] Copy `devkit_MPC5744P_tlc/shared` to `devkit_MPC5744P_coder/shared`
-- [ ] `examples/XCPTest/XCPTest_init.m`
+- [x] `examples/XCPTest/XCPTest_init.m`
 - [ ] `examples/XCPTest/XCPTest.dbc`
 - [ ] `examples/XCPTest/buildXcpTest.m`
 - [ ] XCP setup files in `examples/XCPTest/xcp/`
