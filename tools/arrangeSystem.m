@@ -8,7 +8,8 @@ function arrangeSystem(sys, opts)
 %   loops through a Unit Delay do not push blocks to the right. Block order
 %   inside each column is chosen by repeated barycenter sweeps to reduce
 %   line crossings. All lines are then redrawn with smart autorouting,
-%   keeping their signal names.
+%   keeping their signal names. Blocks with no lines at all are set out in
+%   a near-square grid below the connected blocks, in name order.
 %
 %   arrangeSystem(SYS, OPTS) takes name-value fields:
 %     ColumnGap  horizontal space between columns (default 80)
@@ -47,7 +48,12 @@ end
 kind = classifyBlocks(handles);
 rank = assignColumns(n, edges, kind);
 order = orderColumns(rank, edges, opts.Sweeps);
-placeBlocks(handles, rank, order, opts);
+linked = false(1, n);
+linked(edges(:, 1)) = true;
+linked(edges(:, 2)) = true;
+bottom = placeBlocks(handles, rank, order, linked, opts);
+alignEnds(handles, rank, edges, conns, opts);
+placeGrid(handles(~linked), bottom, opts);
 redrawLines(sys, conns);
 end
 
@@ -228,9 +234,18 @@ for a = 1:size(edges, 1)
 end
 end
 
-function placeBlocks(handles, rank, order, opts)
-%PLACEBLOCKS Set block positions from column and row, columns centred.
+function bottom = placeBlocks(handles, rank, order, active, opts)
+%PLACEBLOCKS Set positions of ACTIVE blocks from column and row.
+%   Columns are centred vertically. BOTTOM is the lowest edge placed, or
+%   the top margin when no block is active.
+bottom = 40;
+handles = handles(active);
+rank = rank(active);
+order = order(active);
 n = numel(handles);
+if n == 0
+    return
+end
 sz = zeros(n, 2);
 for k = 1:n
     p = get_param(handles(k), 'Position');
@@ -254,9 +269,82 @@ for i = 1:numel(cols)
         left = x + (width - sz(k, 1)) / 2;
         set_param(handles(k), 'Position', ...
             round([left, y, left + sz(k, 1), y + sz(k, 2)]));
+        bottom = max(bottom, y + sz(k, 2));
         y = y + sz(k, 2) + opts.RowGap;
     end
     x = x + width + opts.ColumnGap;
+end
+bottom = bottom + 2 * opts.RowGap;
+end
+
+function alignEnds(handles, rank, edges, conns, opts)
+%ALIGNENDS Line up the first and last columns with the ports they meet.
+%   Each block in the first column moves level with the input port it
+%   drives, each in the last column level with the output port that drives
+%   it, so their lines run straight. Blocks are then pushed apart, keeping
+%   that order, until no two are closer than RowGap.
+first = min(rank);
+last = max(rank);
+if first == last
+    return
+end
+for c = [first, last]
+    members = find(rank == c);
+    target = nan(size(members));
+    for m = 1:numel(members)
+        if c == first
+            e = find(edges(:, 1) == members(m), 1);
+            port = conns(e).dst;
+        else
+            e = find(edges(:, 2) == members(m), 1);
+            port = conns(e).src;
+        end
+        if ~isempty(e)
+            xy = get_param(port, 'Position');
+            target(m) = xy(2);
+        end
+    end
+    keep = ~isnan(target);
+    members = members(keep);
+    target = target(keep);
+    [target, s] = sort(target);
+    members = members(s);
+    floorY = -inf;
+    for m = 1:numel(members)
+        p = get_param(handles(members(m)), 'Position');
+        h = p(4) - p(2);
+        upper = max(target(m) - h / 2, floorY);
+        set_param(handles(members(m)), 'Position', ...
+            round([p(1), upper, p(3), upper + h]));
+        floorY = upper + h + opts.RowGap;
+    end
+end
+end
+
+function placeGrid(handles, top, opts)
+%PLACEGRID Set out unconnected blocks in a near-square grid from TOP.
+%   Each block is centred in a cell as large as the largest block.
+n = numel(handles);
+if n == 0
+    return
+end
+names = get_param(handles, 'Name');
+[~, s] = sort(lower(string(names)));
+handles = handles(s);
+sz = zeros(n, 2);
+for k = 1:n
+    p = get_param(handles(k), 'Position');
+    sz(k, :) = [p(3) - p(1), p(4) - p(2)];
+end
+cellSize = max(sz, [], 1) + [opts.ColumnGap, opts.RowGap];
+perRow = ceil(sqrt(n));
+for k = 1:n
+    col = mod(k - 1, perRow);
+    row = floor((k - 1) / perRow);
+    left = 40 + col * cellSize(1) + (cellSize(1) - opts.ColumnGap - sz(k, 1)) / 2;
+    upper = top + row * cellSize(2) + (cellSize(2) - opts.RowGap - sz(k, 2)) / 2;
+    set_param(handles(k), 'Position', ...
+        round([left, upper, left + sz(k, 1), upper + sz(k, 2)]));
 end
 end
 
