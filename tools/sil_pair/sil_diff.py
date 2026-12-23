@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Compare two full SIL traces: a vendor C ELF and its Path B model ELF.
+
+Reference: plans/20261223_025308_vendor-example-coder-remakes.md, TODO 3.
+
+Both inputs are records of ``sil_survey.py --full``. They pass when, for every
+compared net, the two edge lists have the same values in the same order and
+each pair of edges is at most ``--tol-ms`` apart; the CAN frames the firmware
+sent match the same way on (id, data); and the UART byte streams are equal.
+
+Usage::
+
+    sil_diff.py VENDOR.json MODEL.json [--tol-ms 1] [--ignore NET ...]
+        [--only NET ...] [--out VERDICT.json]
+
+Exit status: 0 pass, 1 mismatch, 2 bad input.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+# Nets whose edges are stimulus, not firmware output.
+STIMULUS_CAUSES = {"drive", "stimulus", "harness"}
+
+
+def load(path: Path) -> dict[str, Any]:
+    """Read a ``sil_survey.py --full`` record, failing on anything else."""
+    rec = json.loads(path.read_text())
+    if "trace" not in rec:
+        raise ValueError(f"{path}: no 'trace' section; run sil_survey.py with --full")
+    if rec.get("error"):
+        raise ValueError(f"{path}: run failed: {rec['error']}")
+    return rec
+
+
+def edges(rec: dict[str, Any]) -> dict[str, list[tuple[float, Any]]]:
+    """Firmware-caused edges per net, as (t_ms, value)."""
+    out: dict[str, list[tuple[float, Any]]] = {}
+    for net, evs in rec["trace"]["edges"].items():
+        out[net] = [(t, v) for t, v, cause in evs if cause not in STIMULUS_CAUSES]
+    return out
+
+
+def match_seq(name: str, a: list[tuple[float, Any]], b: list[tuple[float, Any]],
+              tol: float) -> list[str]:
+    """Compare two timed sequences event by event; return the mismatches."""
+    errs: list[str] = []
+    if len(a) != len(b):
+        errs.append(f"{name}: {len(a)} events vendor, {len(b)} model")
+    for i, ((ta, va), (tb, vb)) in enumerate(zip(a, b)):
+        if va != vb:
+            errs.append(f"{name}[{i}]: value {va!r} vendor, {vb!r} model at {ta:.3f}/{tb:.3f} ms")
+            break
+        if abs(ta - tb) > tol:
+            errs.append(f"{name}[{i}]: {ta:.3f} ms vendor, {tb:.3f} ms model (tol {tol} ms)")
+            break
+    return errs
+
+
+# Purpose: Decide whether a vendor C ELF and its Path B model ELF behave the same under SIL.
+# Rationale: Event-for-event matching with a time tolerance absorbs step jitter but not missing or extra edges.
+# Assumptions: Both records come from sil_survey.py --full with the same stimulus and run length.
+# Constraints: UART output is compared as bytes only; the file chardev carries no timestamps.
+# Reference: plans/20261223_025308_vendor-example-coder-remakes.md
+def compare(ven: dict[str, Any], mod: dict[str, Any], tol: float,
+            only: set[str], ignore: set[str]) -> dict[str, Any]:
+    """Build the verdict of one pair."""
+    ev, em = edges(ven), edges(mod)
+    nets = sorted((set(ev) | set(em)) - ignore)
+    if only:
+        nets = [n for n in nets if n in only]
+    errs: list[str] = []
+    for net in nets:
+        errs += match_seq(f"net {net}", ev.get(net, []), em.get(net, []), tol)
+
+    def can_seq(rec: dict[str, Any]) -> list[tuple[float, Any]]:
+        return [(f["t_ms"], (f["id"], f["data"])) for f in rec["trace"]["can"]
+                if f["dir"] == "rx"]
+    errs += match_seq("CAN", can_seq(ven), can_seq(mod), tol)
+
+    for port in ("serial0", "serial1"):
+        a, b = ven["trace"][port], mod["trace"][port]
+        if a != b:
+            n = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+            errs.append(f"{port}: streams differ from byte {n // 2} "
+                        f"({len(a) // 2} vendor, {len(b) // 2} model bytes)")
+    return {"pass": not errs, "tol_ms": tol, "nets": nets, "mismatches": errs,
+            "vendor": ven["elf"], "model": mod["elf"]}
+
+
+def main() -> int:
+    """Command line entry."""
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("vendor", type=Path)
+    ap.add_argument("model", type=Path)
+    ap.add_argument("--tol-ms", type=float, default=1.0)
+    ap.add_argument("--only", nargs="*", default=[])
+    ap.add_argument("--ignore", nargs="*", default=[])
+    ap.add_argument("--out", type=Path)
+    args = ap.parse_args()
+    try:
+        verdict = compare(load(args.vendor), load(args.model), args.tol_ms,
+                          set(args.only), set(args.ignore))
+    except (OSError, ValueError, KeyError) as err:
+        print(f"sil_diff: {err}", file=sys.stderr)
+        return 2
+    if args.out:
+        args.out.write_text(json.dumps(verdict, indent=1))
+    print("PASS" if verdict["pass"] else "FAIL")
+    for line in verdict["mismatches"]:
+        print("  " + line)
+    return 0 if verdict["pass"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
