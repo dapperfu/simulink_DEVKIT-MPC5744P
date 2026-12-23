@@ -57,6 +57,9 @@ endif
 
 DK_CFLAGS  := $(DK_CPU) -std=c99 -fsigned-char -ffunction-sections -fdata-sections \
               -nostdinc -include $(RT)/dk_ewl_fp.h -include lib_c99.prefix
+# fmaxf/fminf as library calls, not efsmax/efsmin: the e200 QEMU used for SIL
+# does not implement those EFPU2 instructions.
+DK_CFLAGS  += -fno-builtin-fmaxf -fno-builtin-fminf
 DK_EWL_LIB := $(DK_EWL_OUT)/lib
 DK_LDFLAGS := $(DK_CPU) -nostartfiles -nostdlib -Wl,--gc-sections $(addprefix -T,$(DK_LDSCRIPTS))
 DK_LIBS    := -Wl,--start-group $(DK_EWL_LIB)/libc99.a $(DK_EWL_LIB)/libm.a $(DK_EWL_LIB)/librt.a \
