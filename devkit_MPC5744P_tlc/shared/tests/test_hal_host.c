@@ -50,10 +50,17 @@ int main(int argc, char **argv)
     CHECK(dk_adc_read(0U, 3U, &raw) == DK_OK && raw == 4095U);   /* clamp to 12 bit */
     CHECK(dk_adc_read(0U, 3U, &raw) == DK_E_TIMEOUT);            /* injected fault */
     CHECK(dk_adc_read(0U, 3U, &raw) == DK_OK && raw == 100U);    /* recovery */
+    CHECK(dk_can_init(0U, 83333U) == DK_E_PARAM);       /* no exact timing from 40 MHz */
+    CHECK(dk_can_init(2U, 1000000U) == DK_OK);          /* 1 Mbit/s: 20 tq, presdiv 2 */
     CHECK(dk_can_init(0U, 500000U) == DK_OK);
-    CHECK(dk_can_rx(0U, 0x123U, 0x7FFU, d, &dlc, &fresh) == DK_OK && fresh == 0U);
-    CHECK(dk_can_rx(0U, 0x123U, 0x7FFU, d, &dlc, &fresh) == DK_OK && fresh == 1U && dlc == 2U && d[1] == 2U);
-    CHECK(dk_can_rx(0U, 0x123U, 0x7FFU, d, &dlc, &fresh) == DK_OK && fresh == 0U);
+    CHECK(dk_can_init(0U, 250000U) == DK_E_PARAM);      /* second rate on one module */
+    CHECK(dk_can_rx_filter(0U, 0x123U, 0x7FFU, 0U) == DK_OK);
+    CHECK(dk_can_rx_filter(0U, 0x800U, 0x7FFU, 0U) == DK_E_PARAM);   /* not a standard ID */
+    CHECK(dk_can_rx_filter(0U, 0x18FF0001U, 0x1FFFFFFFU, 1U) == DK_OK);
+    CHECK(dk_can_rx(0U, 0x123U, 0x7FFU, 0U, d, &dlc, &fresh) == DK_OK && fresh == 0U);
+    CHECK(dk_can_rx_filter(0U, 0x124U, 0x7FFU, 0U) == DK_E_BUSY);    /* module started */
+    CHECK(dk_can_rx(0U, 0x123U, 0x7FFU, 0U, d, &dlc, &fresh) == DK_OK && fresh == 1U && dlc == 2U && d[1] == 2U);
+    CHECK(dk_can_rx(0U, 0x123U, 0x7FFU, 0U, d, &dlc, &fresh) == DK_OK && fresh == 0U);
     CHECK(dk_can_tx(0U, 0x800U, 0U, 1U, d) == DK_E_PARAM); /* 11-bit range */
     CHECK(dk_uart_init(1U, 115200U) == DK_OK);
     CHECK(dk_uart_rx(1U, ub, 4U, &n) == DK_E_OVERFLOW && n == 4U);

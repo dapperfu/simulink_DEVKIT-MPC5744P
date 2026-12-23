@@ -14,6 +14,7 @@
 #include "dk_pins_gen.h"
 #include "dk_adc_gen.h"
 #include "dk_periph_gen.h"
+#include "dk_can_timing.h"
 #include "dk_hal_host.h"
 
 #include <stdio.h>
@@ -40,6 +41,11 @@ static uint8_t g_gpio_init[DK_GPIO_PAD_MAX + 1U];
 static uint8_t g_gpio_out[DK_GPIO_PAD_MAX + 1U];
 static uint8_t g_adc_on[DK_ADC_MODULES];
 static uint8_t g_can_on[DK_CAN_MODULES];
+#define DK_HOST_CAN_FILTERS 16U   /* DK_CAN_RX_MBS on the target */
+static uint8_t g_can_run[DK_CAN_MODULES];
+static uint32_t g_can_rate[DK_CAN_MODULES];
+static uint32_t g_can_filt[DK_CAN_MODULES][DK_HOST_CAN_FILTERS][3];
+static uint8_t g_can_nfilt[DK_CAN_MODULES];
 static uint8_t g_uart_on[DK_UART_INSTANCES];
 static uint32_t g_pit_period[DK_PIT_CHANNELS];
 static uint32_t g_pit_elapsed[DK_PIT_CHANNELS];
@@ -199,6 +205,8 @@ void dk_host_reset(void)
     memset(g_gpio_out, 0, sizeof(g_gpio_out));
     memset(g_adc_on, 0, sizeof(g_adc_on));
     memset(g_can_on, 0, sizeof(g_can_on));
+    memset(g_can_run, 0, sizeof(g_can_run));
+    memset(g_can_nfilt, 0, sizeof(g_can_nfilt));
     memset(g_uart_on, 0, sizeof(g_uart_on));
     memset(g_pit_period, 0, sizeof(g_pit_period));
     memset(g_pit_elapsed, 0, sizeof(g_pit_elapsed));
@@ -339,10 +347,38 @@ dk_status_t dk_stm_read(uint32_t *count)
     return DK_OK;
 }
 
+/* Same bit-rate rule (dk_can_timing.h), one rate per module and Freeze-only filters as the target. */
 dk_status_t dk_can_init(uint8_t module, uint32_t bitrate)
 {
-    if ((module >= DK_CAN_MODULES) || (bitrate == 0U) || (bitrate > 1000000U)) { return DK_E_PARAM; }
+    if ((module >= DK_CAN_MODULES) || (dk_can_bit_timing(bitrate, NULL) != 0)) { return DK_E_PARAM; }
+    if (g_can_on[module] != 0U) { return (g_can_rate[module] == bitrate) ? DK_OK : DK_E_PARAM; }
     g_can_on[module] = 1U;
+    g_can_run[module] = 0U;
+    g_can_rate[module] = bitrate;
+    g_can_nfilt[module] = 0U;
+    return DK_OK;
+}
+
+static int can_has_filter(uint8_t module, uint32_t id, uint32_t mask, uint8_t ext)
+{
+    uint8_t i;
+    for (i = 0U; i < g_can_nfilt[module]; i++) {
+        if ((g_can_filt[module][i][0] == id) && (g_can_filt[module][i][1] == mask) && (g_can_filt[module][i][2] == ext)) { return 1; }
+    }
+    return 0;
+}
+
+dk_status_t dk_can_rx_filter(uint8_t module, uint32_t id, uint32_t mask, uint8_t extended)
+{
+    uint32_t idmax = (extended != 0U) ? 0x1FFFFFFFU : 0x7FFU;
+    if ((module >= DK_CAN_MODULES) || (id > idmax) || (mask > idmax)) { return DK_E_PARAM; }
+    if (g_can_on[module] == 0U) { return DK_E_DEVICE; }
+    if (can_has_filter(module, id, mask, extended) != 0) { return DK_OK; }
+    if ((g_can_run[module] != 0U) || (g_can_nfilt[module] >= DK_HOST_CAN_FILTERS)) { return DK_E_BUSY; }
+    g_can_filt[module][g_can_nfilt[module]][0] = id;
+    g_can_filt[module][g_can_nfilt[module]][1] = mask;
+    g_can_filt[module][g_can_nfilt[module]][2] = extended;
+    g_can_nfilt[module]++;
     return DK_OK;
 }
 
@@ -355,6 +391,7 @@ dk_status_t dk_can_tx(uint8_t module, uint32_t id, uint8_t extended, uint8_t dlc
     uint32_t idmax = (extended != 0U) ? 0x1FFFFFFFU : 0x7FFU;
     if ((module >= DK_CAN_MODULES) || (dlc > 8U) || (id > idmax) || (data == NULL)) { return DK_E_PARAM; }
     if (g_can_on[module] == 0U) { return DK_E_DEVICE; }
+    g_can_run[module] = 1U;
     (void)snprintf(key, sizeof(key), "can.%u.tx", (unsigned)module);
     f = injected(key);
     if (f != DK_OK) { return f; }
@@ -365,7 +402,7 @@ dk_status_t dk_can_tx(uint8_t module, uint32_t id, uint8_t extended, uint8_t dlc
 }
 
 /* Stimulus value for can.<m>.rx is "<hexid>:<hexdata>"; a frame is fresh on the read where its record starts. */
-dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t data[8], uint8_t *dlc, uint8_t *fresh)
+dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t extended, uint8_t data[8], uint8_t *dlc, uint8_t *fresh)
 {
     char key[KEY_LEN];
     char val[8];
@@ -375,6 +412,9 @@ dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t data[8
     uint32_t i;
     if ((module >= DK_CAN_MODULES) || (data == NULL) || (dlc == NULL) || (fresh == NULL)) { return DK_E_PARAM; }
     if (g_can_on[module] == 0U) { return DK_E_DEVICE; }
+    f = dk_can_rx_filter(module, id, mask, extended);
+    if (f != DK_OK) { return f; }
+    g_can_run[module] = 1U;
     (void)snprintf(key, sizeof(key), "can.%u.rx", (unsigned)module);
     load();
     k = dk_host_count(key);

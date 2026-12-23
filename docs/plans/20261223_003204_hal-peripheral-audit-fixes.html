@@ -228,13 +228,14 @@ writing the TCD; check D-cache state.</label></li>
 <li><label><input type="checkbox" checked="" /><strong>PIT:</strong>
 forbid channel 0 (per answer); read-modify-write PIT MCR so FRZ stays
 set.</label></li>
-<li><label><input type="checkbox" /><strong>FlexCAN:</strong> RXIMR
-inside Freeze (per answer); wait for FRZACK/NOTRDY to clear on exit;
-check BUSY on RX; fix or drop 1 Mbit/s; extended-ID RX (per answer);
-reject a second bit rate on a running module; detect shared (id, mask)
-between blocks.</label></li>
-<li><label><input type="checkbox" /><strong>XCP on CAN:</strong> treat
-DK_E_OVERFLOW as data in <code>dk_xcp.c</code> CRO poll.</label></li>
+<li><label><input type="checkbox" checked="" /><strong>FlexCAN:</strong>
+RXIMR inside Freeze (per answer); wait for FRZACK/NOTRDY to clear on
+exit; check BUSY on RX; fix or drop 1 Mbit/s; extended-ID RX (per
+answer); reject a second bit rate on a running module; detect shared
+(id, mask) between blocks.</label></li>
+<li><label><input type="checkbox" checked="" /><strong>XCP on
+CAN:</strong> treat DK_E_OVERFLOW as data in <code>dk_xcp.c</code> CRO
+poll.</label></li>
 <li><label><input type="checkbox" /><strong>LINFlexD:</strong> correct
 bases (0xFBE84000/0xFFE90000); route TX/RX pins; UART and PIL default
 instance (per answer); one baud per instance enforced.</label></li>

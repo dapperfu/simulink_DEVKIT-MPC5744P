@@ -146,8 +146,11 @@ void dk_blk_can_transmit_step(uint8_t module, uint32_t bitrate, uint32_t id, uin
 
 uint8_t dk_blk_can_receive_init(uint8_t module, uint32_t bitrate, uint32_t id, uint32_t mask)
 {
-    (void)id; (void)mask;
-    return (uint8_t)dk_can_init(module, bitrate);
+    /* Register the filter now, while the module is still in Freeze (HW-06-1). Standard IDs until
+     * the CAN Receive mask gains its ID-type dropdown (HW-01-6). */
+    dk_status_t s = dk_can_init(module, bitrate);
+    if (s != DK_OK) { return (uint8_t)s; }
+    return (uint8_t)dk_can_rx_filter(module, id, mask, 0U);
 }
 
 void dk_blk_can_receive_step(uint8_t module, uint32_t bitrate, uint32_t id, uint32_t mask,
@@ -155,7 +158,7 @@ void dk_blk_can_receive_step(uint8_t module, uint32_t bitrate, uint32_t id, uint
 {
     dk_status_t s;
     (void)bitrate;
-    s = dk_can_rx(module, id, mask, data, dlc, fresh);
+    s = dk_can_rx(module, id, mask, 0U, data, dlc, fresh);
     /* OVERRUN still delivers the newest frame: only a frame lost, not this one. */
     if ((s != DK_OK) && (s != DK_E_OVERFLOW)) { *fresh = 0U; }
     *status = (uint8_t)s;

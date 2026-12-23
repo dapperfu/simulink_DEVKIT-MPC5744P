@@ -194,9 +194,9 @@
 #define DK_CAN_BASE2       0xFFEC8000UL
 #define DK_CAN_MCR_OFF     0x000UL
 #define DK_CAN_CTRL1_OFF   0x004UL
-#define DK_CAN_ECR_OFF     0x01CUL   /* TXERRCNT 7..0, RXERRCNT 15..8; UNVERIFIED */
+#define DK_CAN_ECR_OFF     0x01CUL   /* TXERRCNT 7..0, RXERRCNT 15..8 */
 #define DK_CAN_ESR1_OFF    0x020UL
-#define DK_CAN_ESR1_FLTCONF_BUSOFF 0x00000020UL   /* FLTCONF = 1x; UNVERIFIED */
+#define DK_CAN_ESR1_FLTCONF_BUSOFF 0x00000020UL   /* FLTCONF = 1x */
 #define DK_CAN_IFLAG1_OFF  0x030UL
 #define DK_CAN_RXIMR_OFF(n) (0x880UL + (4UL * (uint32_t)(n)))
 #define DK_CAN_MB_OFF(n)   (0x080UL + (16UL * (uint32_t)(n)))
@@ -204,6 +204,10 @@
 #define DK_CAN_MCR_FRZ     0x40000000UL
 #define DK_CAN_MCR_HALT    0x10000000UL
 #define DK_CAN_MCR_FRZACK  0x01000000UL
+#define DK_CAN_MCR_NOTRDY  0x08000000UL
+#define DK_CAN_CTRL1_CLKSRC 0x00002000UL   /* 0 = oscillator */
+#define DK_CAN_CS_IDE      0x00200000UL
+#define DK_CAN_CS_BUSY     0x01000000UL   /* CODE bit 0: mailbox being updated */
 #define DK_CAN_MCR_SRXDIS  0x00020000UL
 #define DK_CAN_MCR_IRMQ    0x00010000UL
 #define DK_CAN_MCR_MAXMB   0x0000007FUL
@@ -238,7 +242,6 @@
 
 /* Clock assumed by the reference configuration: peripheral clocks below (OI-04). */
 #define DK_CLK_PERIPH_HZ   50000000UL
-#define DK_CLK_CAN_HZ      40000000UL
 #define DK_CLK_LIN_HZ      80000000UL
 
 #endif /* DK_MPC5744P_REGS_H */

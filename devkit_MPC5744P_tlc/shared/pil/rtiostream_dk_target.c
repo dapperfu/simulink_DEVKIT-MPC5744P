@@ -89,7 +89,7 @@ static int link_recv(void *ctx, dk_pil_frame_t *f, uint32_t timeout_ms)
         uint8_t d[8];
         uint8_t len = 0U;
         uint8_t fresh = 0U;
-        dk_status_t st = dk_can_rx(DK_PIL_CAN_MODULE, DK_PIL_CAN_REQ_ID, 0x7FFU, d, &len, &fresh);
+        dk_status_t st = dk_can_rx(DK_PIL_CAN_MODULE, DK_PIL_CAN_REQ_ID, 0x7FFU, 0U, d, &len, &fresh);
         if (st == DK_E_BUSOFF) { return -1; }
         if (fresh != 0U) {
             if (dk_pil_reasm_feed(&g_reasm, d, len) == 1) {

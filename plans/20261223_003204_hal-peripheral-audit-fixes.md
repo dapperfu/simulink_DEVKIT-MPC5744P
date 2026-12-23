@@ -134,10 +134,10 @@ are re-checked as the first step of their TODO before any edit.
 - [x] **eDMA:** SSRT 0x1E, CDNE 0x1F; clear errors through CERR; clear CSR before
       writing the TCD; check D-cache state.
 - [x] **PIT:** forbid channel 0 (per answer); read-modify-write PIT MCR so FRZ stays set.
-- [ ] **FlexCAN:** RXIMR inside Freeze (per answer); wait for FRZACK/NOTRDY to clear on
+- [x] **FlexCAN:** RXIMR inside Freeze (per answer); wait for FRZACK/NOTRDY to clear on
       exit; check BUSY on RX; fix or drop 1 Mbit/s; extended-ID RX (per answer); reject a
       second bit rate on a running module; detect shared (id, mask) between blocks.
-- [ ] **XCP on CAN:** treat DK_E_OVERFLOW as data in `dk_xcp.c` CRO poll.
+- [x] **XCP on CAN:** treat DK_E_OVERFLOW as data in `dk_xcp.c` CRO poll.
 - [ ] **LINFlexD:** correct bases (0xFBE84000/0xFFE90000); route TX/RX pins; UART and
       PIL default instance (per answer); one baud per instance enforced.
 - [ ] **LIN master:** wait for INIT state; 13-bit break (MBL=3); release RMB after each

@@ -69,7 +69,10 @@ dk_status_t dk_stm_read(uint32_t *count);
 /* FlexCAN (HW-06) */
 dk_status_t dk_can_init(uint8_t module, uint32_t bitrate);
 dk_status_t dk_can_tx(uint8_t module, uint32_t id, uint8_t extended, uint8_t dlc, const uint8_t data[8]);
-dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t data[8], uint8_t *dlc, uint8_t *fresh);
+/* Filters are registered at init (module in Freeze); the module starts on the first tx/rx. A new
+ * filter after start returns DK_E_BUSY; a second bit rate on one module returns DK_E_PARAM. */
+dk_status_t dk_can_rx_filter(uint8_t module, uint32_t id, uint32_t mask, uint8_t extended);
+dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t extended, uint8_t data[8], uint8_t *dlc, uint8_t *fresh);
 
 /* LINFlexD UART (HW-07) */
 dk_status_t dk_uart_init(uint8_t instance, uint32_t baud);

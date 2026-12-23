@@ -19,6 +19,7 @@
 #include "dk_pins_gen.h"
 #include "dk_adc_gen.h"
 #include "dk_periph_gen.h"
+#include "dk_can_timing.h"
 
 #define DK_SPIN_MAX 100000UL
 #define DK_CAN_TX_MB0 8U
@@ -35,7 +36,10 @@ static uint8_t g_lin_on[DK_UART_INSTANCES];
 static uint32_t g_pit_period[DK_PIT_CHANNELS];
 static uint32_t g_can_rx_id[DK_CAN_MODULES][DK_CAN_RX_MBS];
 static uint32_t g_can_rx_mask[DK_CAN_MODULES][DK_CAN_RX_MBS];
+static uint8_t g_can_rx_ext[DK_CAN_MODULES][DK_CAN_RX_MBS];
 static uint8_t g_can_rx_used[DK_CAN_MODULES];
+static uint8_t g_can_run[DK_CAN_MODULES];
+static uint32_t g_can_rate[DK_CAN_MODULES];
 
 static const uint32_t k_adc[DK_ADC_MODULES] = { DK_ADC_BASE0, DK_ADC_BASE1, DK_ADC_BASE2, DK_ADC_BASE3 };
 static const uint32_t k_can[DK_CAN_MODULES] = { DK_CAN_BASE0, DK_CAN_BASE1, DK_CAN_BASE2 };
@@ -194,18 +198,26 @@ dk_status_t dk_stm_read(uint32_t *count)
     return DK_OK;
 }
 
-/* Bit timing for 40 MHz CAN clock: 16 time quanta per bit, sample point 75 %. */
-static dk_status_t can_timing(uint32_t bitrate, uint32_t *ctrl1)
+static uint32_t can_id_word(uint32_t id, uint8_t ext)
 {
-    uint32_t presdiv;
-    if ((bitrate == 0UL) || ((DK_CLK_CAN_HZ % (bitrate * 16UL)) != 0UL)) { return DK_E_PARAM; }
-    presdiv = (DK_CLK_CAN_HZ / (bitrate * 16UL)) - 1UL;
-    if (presdiv > 255UL) { return DK_E_PARAM; }
-    /* PRESDIV | RJW=3 | PSEG1=3 | PSEG2=3 | PROPSEG=6 => 1+7+4+4 = 16 tq */
-    *ctrl1 = (presdiv << 24) | (3UL << 22) | (3UL << 19) | (3UL << 16) | 6UL;
-    return DK_OK;
+    return (ext != 0U) ? (id & 0x1FFFFFFFUL) : ((id & 0x7FFUL) << 18);
 }
 
+static uint32_t can_id_mask(uint32_t mask, uint8_t ext)
+{
+    return (ext != 0U) ? (mask & 0x1FFFFFFFUL) : ((mask & 0x7FFUL) << 18);
+}
+
+/*
+ * Purpose: Configure a FlexCAN module and leave it in Freeze until its first transfer.
+ * Rationale: RXIMR and RX mailbox filters may only be written in Freeze (RM 45.3.19), so every
+ *            block registers its filter in its init step (dk_can_rx_filter) and the module leaves
+ *            Freeze on the first dk_can_tx/dk_can_rx, after all init steps have run. A second
+ *            block asking for a different bit rate on the same module is refused.
+ * Assumptions: CTRL1.CLKSRC = 0 (40 MHz oscillator) is written while the module is still disabled.
+ * Reference: Req: HW-06-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: MPC5744PRM Rev 6.1, chapter 45 (FlexCAN): MCR, RXIMRn and Freeze mode
+ */
 dk_status_t dk_can_init(uint8_t module, uint32_t bitrate)
 {
     uint32_t b;
@@ -213,9 +225,10 @@ dk_status_t dk_can_init(uint8_t module, uint32_t bitrate)
     uint32_t spin = 0UL;
     uint32_t i;
     if (module >= DK_CAN_MODULES) { return DK_E_PARAM; }
-    if (can_timing(bitrate, &ctrl1) != DK_OK) { return DK_E_PARAM; }
-    if (g_can_on[module] != 0U) { return DK_OK; }
+    if (dk_can_bit_timing(bitrate, &ctrl1) != 0) { return DK_E_PARAM; }
+    if (g_can_on[module] != 0U) { return (g_can_rate[module] == bitrate) ? DK_OK : DK_E_PARAM; }
     b = k_can[module];
+    DK_REG32(b + DK_CAN_CTRL1_OFF) &= ~DK_CAN_CTRL1_CLKSRC;          /* MDIS=1 at reset */
     DK_REG32(b + DK_CAN_MCR_OFF) &= ~DK_CAN_MCR_MDIS;
     DK_REG32(b + DK_CAN_MCR_OFF) |= DK_CAN_MCR_FRZ | DK_CAN_MCR_HALT;
     while (((DK_REG32(b + DK_CAN_MCR_OFF) & DK_CAN_MCR_FRZACK) == 0UL) && (spin < DK_SPIN_MAX)) { spin++; }
@@ -224,6 +237,7 @@ dk_status_t dk_can_init(uint8_t module, uint32_t bitrate)
     for (i = 0UL; i < 32UL; i++) {
         DK_REG32(b + DK_CAN_MB_OFF(i)) = 0UL;
         DK_REG32(b + DK_CAN_MB_OFF(i) + 4UL) = 0UL;
+        DK_REG32(b + DK_CAN_RXIMR_OFF(i)) = 0xFFFFFFFFUL;
     }
     DK_REG32(b + DK_CAN_MCR_OFF) = (DK_REG32(b + DK_CAN_MCR_OFF) & ~DK_CAN_MCR_MAXMB) | DK_CAN_MCR_IRMQ | DK_CAN_MCR_SRXDIS | 31UL;
     if (k_can_pins[module].tx_pad != 0xFFFFU) {                        /* route TX/RX to the pads */
@@ -231,16 +245,65 @@ dk_status_t dk_can_init(uint8_t module, uint32_t bitrate)
         DK_SIUL2_MSCR(k_can_pins[module].rx_pad) = DK_MSCR_IBE;
         DK_SIUL2_IMCR(k_can_pins[module].rx_imcr) = k_can_pins[module].rx_sss;
     }
-    DK_REG32(b + DK_CAN_MCR_OFF) &= ~(DK_CAN_MCR_FRZ | DK_CAN_MCR_HALT);
     g_can_on[module] = 1U;
+    g_can_run[module] = 0U;
+    g_can_rate[module] = bitrate;
     g_can_rx_used[module] = 0U;
     return DK_OK;
 }
 
-static uint32_t can_id_word(uint32_t id, uint8_t ext)
+/* Leave Freeze; FRZACK and NOTRDY clear once the module has synchronized to the bus. */
+static dk_status_t can_start(uint8_t module)
 {
-    return (ext != 0U) ? (id & 0x1FFFFFFFUL) : ((id & 0x7FFUL) << 18);
+    uint32_t b = k_can[module];
+    uint32_t spin = 0UL;
+    if (g_can_run[module] != 0U) { return DK_OK; }
+    DK_REG32(b + DK_CAN_MCR_OFF) &= ~(DK_CAN_MCR_FRZ | DK_CAN_MCR_HALT);
+    while (((DK_REG32(b + DK_CAN_MCR_OFF) & (DK_CAN_MCR_FRZACK | DK_CAN_MCR_NOTRDY)) != 0UL) && (spin < DK_SPIN_MAX)) { spin++; }
+    if (spin >= DK_SPIN_MAX) { return DK_E_TIMEOUT; }
+    g_can_run[module] = 1U;
+    return DK_OK;
 }
+
+/*
+ * Purpose: Register one RX mailbox filter (id, mask, standard or extended) while in Freeze.
+ * Rationale: Blocks with the same (id, mask, ext) share one mailbox; a new filter after the module
+ *            has started returns DK_E_BUSY instead of writing RXIMR outside Freeze.
+ * Reference: Req: HW-06-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ */
+static uint8_t can_slot(uint8_t module, uint32_t id, uint32_t mask, uint8_t ext)
+{
+    uint8_t i;
+    for (i = 0U; i < g_can_rx_used[module]; i++) {
+        if ((g_can_rx_id[module][i] == id) && (g_can_rx_mask[module][i] == mask) && (g_can_rx_ext[module][i] == ext)) { return i; }
+    }
+    return 0xFFU;
+}
+
+dk_status_t dk_can_rx_filter(uint8_t module, uint32_t id, uint32_t mask, uint8_t extended)
+{
+    uint32_t b;
+    uint32_t mb;
+    uint8_t slot;
+    uint32_t idmax = (extended != 0U) ? 0x1FFFFFFFUL : 0x7FFUL;
+    if ((module >= DK_CAN_MODULES) || (id > idmax) || (mask > idmax)) { return DK_E_PARAM; }
+    if (g_can_on[module] == 0U) { return DK_E_DEVICE; }
+    if (can_slot(module, id, mask, extended) != 0xFFU) { return DK_OK; }
+    if (g_can_run[module] != 0U) { return DK_E_BUSY; }                 /* RXIMR only in Freeze */
+    if (g_can_rx_used[module] >= DK_CAN_RX_MBS) { return DK_E_BUSY; }
+    b = k_can[module];
+    slot = g_can_rx_used[module]++;
+    g_can_rx_id[module][slot] = id;
+    g_can_rx_mask[module][slot] = mask;
+    g_can_rx_ext[module][slot] = extended;
+    mb = b + DK_CAN_MB_OFF(DK_CAN_RX_MB0 + slot);
+    /* RXIMR covers the ID bits; with CTRL2.EACEN = 0 (reset) IDE is always compared (RM 45.4.10) */
+    DK_REG32(b + DK_CAN_RXIMR_OFF(DK_CAN_RX_MB0 + slot)) = can_id_mask(mask, extended);
+    DK_REG32(mb + 4UL) = can_id_word(id, extended);
+    DK_REG32(mb) = (0x04UL << 24) | ((extended != 0U) ? DK_CAN_CS_IDE : 0UL);   /* RX EMPTY */
+    return DK_OK;
+}
+
 
 /*
  * Purpose: Claim a free FlexCAN TX mailbox (MB 8..15) for one frame.
@@ -277,6 +340,7 @@ dk_status_t dk_can_tx(uint8_t module, uint32_t id, uint8_t extended, uint8_t dlc
         return DK_E_PARAM;
     }
     if (g_can_on[module] == 0U) { return DK_E_DEVICE; }
+    if (can_start(module) != DK_OK) { return DK_E_TIMEOUT; }
     b = k_can[module];
     if ((DK_REG32(b + DK_CAN_ESR1_OFF) & DK_CAN_ESR1_BOFF) != 0UL) { return DK_E_BUSOFF; }
     mb = can_tx_claim(b);
@@ -290,37 +354,40 @@ dk_status_t dk_can_tx(uint8_t module, uint32_t id, uint8_t extended, uint8_t dlc
     return DK_OK;
 }
 
-/* One RX mailbox per (id, mask) filter, allocated on first use. */
-dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t data[8], uint8_t *dlc, uint8_t *fresh)
+/*
+ * Purpose: Read the newest frame of one RX filter.
+ * Rationale: A filter not registered yet is registered here while the module is still in Freeze
+ *            (first step, PIL and XCP); afterwards it must have been registered at init. The
+ *            mailbox is read only when its CODE is not BUSY, and the TIMER read releases the lock.
+ * Reference: Req: HW-06-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: MPC5744PRM Rev 6.1, chapter 45 (FlexCAN): receive process and RX mailbox codes
+ */
+dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t extended, uint8_t data[8], uint8_t *dlc, uint8_t *fresh)
 {
     uint32_t b;
     uint32_t mb;
     uint32_t cs;
-    uint8_t i;
-    uint8_t slot = 0xFFU;
+    uint32_t spin = 0UL;
+    uint8_t slot;
+    dk_status_t s;
     if ((module >= DK_CAN_MODULES) || (data == 0) || (dlc == 0) || (fresh == 0)) { return DK_E_PARAM; }
     if (g_can_on[module] == 0U) { return DK_E_DEVICE; }
-    b = k_can[module];
     *fresh = 0U;
-    for (i = 0U; i < g_can_rx_used[module]; i++) {
-        if ((g_can_rx_id[module][i] == id) && (g_can_rx_mask[module][i] == mask)) { slot = i; }
-    }
+    slot = can_slot(module, id, mask, extended);
     if (slot == 0xFFU) {
-        if (g_can_rx_used[module] >= DK_CAN_RX_MBS) { return DK_E_BUSY; }
-        slot = g_can_rx_used[module]++;
-        g_can_rx_id[module][slot] = id;
-        g_can_rx_mask[module][slot] = mask;
-        mb = b + DK_CAN_MB_OFF(DK_CAN_RX_MB0 + slot);
-        DK_REG32(b + DK_CAN_RXIMR_OFF(DK_CAN_RX_MB0 + slot)) = (mask & 0x7FFUL) << 18;
-        DK_REG32(mb + 4UL) = can_id_word(id, 0U);
-        DK_REG32(mb) = 0x04UL << 24;                                   /* RX EMPTY */
-        return DK_OK;
+        s = dk_can_rx_filter(module, id, mask, extended);
+        if (s != DK_OK) { return s; }
+        slot = can_slot(module, id, mask, extended);
     }
+    if (can_start(module) != DK_OK) { return DK_E_TIMEOUT; }
+    b = k_can[module];
     mb = b + DK_CAN_MB_OFF(DK_CAN_RX_MB0 + slot);
     if ((DK_REG32(b + DK_CAN_IFLAG1_OFF) & (1UL << (DK_CAN_RX_MB0 + slot))) == 0UL) {
         return ((DK_REG32(b + DK_CAN_ESR1_OFF) & DK_CAN_ESR1_BOFF) != 0UL) ? DK_E_BUSOFF : DK_OK;
     }
     cs = DK_REG32(mb);
+    while (((cs & DK_CAN_CS_BUSY) != 0UL) && (spin < DK_SPIN_MAX)) { cs = DK_REG32(mb); spin++; }  /* being filled */
+    if (spin >= DK_SPIN_MAX) { return DK_E_TIMEOUT; }
     *dlc = (uint8_t)((cs >> 16) & 0xFUL);
     if (*dlc > 8U) { *dlc = 8U; }
     {
@@ -793,7 +860,7 @@ dk_status_t dk_etimer_capture_read(uint8_t module, uint8_t channel, uint32_t *pe
 
 /*
  * Purpose: Read the FlexCAN error counters and fault confinement state.
- * Assumptions: ECR and ESR1 FLTCONF layout UNVERIFIED.
+ * Assumptions: ECR TXERRCNT 7..0, RXERRCNT 15..8; ESR1 FLTCONF 5..4, bus off = 1x (MPC5744P.h).
  * Reference: Req: HW-06, plans/20261222_125834_path-a-sfunction-tlc-target.md
  */
 dk_status_t dk_can_status(uint8_t module, uint8_t *tec, uint8_t *rec, uint8_t *bus_off)

@@ -138,6 +138,8 @@ dk_status_t dk_xcp_can_init(uint8_t module, uint32_t bitrate, uint32_t cro_id, u
     dk_xcp_close(DK_XCP_CAN);
     st = dk_can_init(module, bitrate);
     if (st != DK_OK) { return st; }
+    st = dk_can_rx_filter(module, cro_id, (extended != 0U) ? 0x1FFFFFFFU : 0x7FFU, extended);   /* in Freeze */
+    if (st != DK_OK) { return st; }
     x->inst = module;
     x->cro_id = cro_id;
     x->extended = extended;
@@ -235,8 +237,9 @@ dk_status_t dk_xcp_service(uint8_t transport)
                 uint8_t data[8];
                 uint8_t dlc = 0U;
                 uint8_t fresh = 0U;
-                dk_status_t st = dk_can_rx(x->inst, x->cro_id, mask, data, &dlc, &fresh);
-                if (st != DK_OK) { return st; }
+                dk_status_t st = dk_can_rx(x->inst, x->cro_id, mask, x->extended, data, &dlc, &fresh);
+                /* OVERRUN still delivers the newest CRO; an older one was lost and the master retries */
+                if ((st != DK_OK) && (st != DK_E_OVERFLOW)) { return st; }
                 if (fresh == 0U) { break; }
                 xcp_can_frame_rx(&x->can, data, dlc);
             }
