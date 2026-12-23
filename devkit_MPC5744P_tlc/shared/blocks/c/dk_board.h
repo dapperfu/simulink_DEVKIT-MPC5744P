@@ -21,7 +21,7 @@
 #define DK_BOARD_SW1_PAD        92U   /* PF12, UNVERIFIED */
 #define DK_BOARD_SW2_PAD        93U   /* PF13, UNVERIFIED */
 #define DK_BOARD_SW_ACTIVE_LOW  0U    /* UNVERIFIED */
-#define DK_BOARD_POT_ADC_MODULE 1U    /* UNVERIFIED */
-#define DK_BOARD_POT_ADC_CH     0U    /* UNVERIFIED */
+#define DK_BOARD_POT_ADC_MODULE 1U    /* ADC_1, as ADC_MPC5744P reads it */
+#define DK_BOARD_POT_ADC_CH     6U    /* RV1 on ADC_1 AN6, as ADC_MPC5744P reads it */
 
 #endif /* DK_BOARD_H */
