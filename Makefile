@@ -1,0 +1,48 @@
+# Purpose: Build every example headless with matlab -batch: regenerate the
+#   models from their scripts, generate code into <model>_*_rtw, and compile
+#   the e200 ELF and A2L.
+# Rationale: One entry point for CI and the command line; no MATLAB desktop.
+# Assumptions: MATLAB R2026b with Simulink Coder, the LLVM VLE toolchain at
+#   DK_LLVM (/opt/e200-toolchain) and the XCP tools at DK_XCP_TOOLS
+#   (/opt/e200-tooling).
+#
+#   make              generate code and build all examples
+#   make models       regenerate the example .slx files from their scripts
+#   make <model>      generate code and build one example
+#   make test         run the HelloWorld2 harness
+#   make clean        remove untracked build output from the examples
+
+MATLAB       ?= /opt/MATLAB/R2026b/bin/matlab
+MATLAB_FLAGS ?= -nodisplay -nosplash -batch
+ROOT         := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
+
+# model name -> example folder and the script that regenerates its .slx
+EXAMPLES := HelloWorld_tlc HelloWorld_coder HelloWorld2_coder
+DIR_HelloWorld_tlc      := examples/HelloWorld_tlc
+DIR_HelloWorld_coder    := examples/HelloWorld_coder
+DIR_HelloWorld2_coder   := examples/HelloWorld2_coder
+GEN_HelloWorld_tlc      := build_HelloWorld_tlc
+GEN_HelloWorld_coder    := build_HelloWorld_coder
+GEN_HelloWorld2_coder   := buildHelloWorld2Coder
+
+# $(call matlab,<commands>): one headless MATLAB session with the target on the path.
+matlab = $(MATLAB) $(MATLAB_FLAGS) "cd('$(ROOT)'); devkit_MPC5744P_init; $(1)"
+
+.PHONY: all models test clean $(EXAMPLES) $(EXAMPLES:%=model-%)
+
+all: $(EXAMPLES)
+
+# Generate code and build; ForceTopModelBuild so template changes are picked up.
+$(EXAMPLES):
+	$(call matlab,cd('$(DIR_$@)'); load_system('$@.slx'); slbuild('$@', 'ForceTopModelBuild', true))
+
+models: $(EXAMPLES:%=model-%)
+
+$(EXAMPLES:%=model-%): model-%:
+	$(call matlab,cd('$(DIR_$*)'); $(GEN_$*))
+
+test:
+	$(call matlab,cd('$(DIR_HelloWorld2_coder)'); assertSuccess(runtests('tHelloWorld2')))
+
+clean:
+	cd $(ROOT) && git clean -fdX -- $(foreach e,$(EXAMPLES),$(DIR_$(e)))
