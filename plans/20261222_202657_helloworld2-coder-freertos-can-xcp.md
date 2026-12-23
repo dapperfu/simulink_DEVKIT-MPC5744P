@@ -46,8 +46,8 @@ measurement and calibration over CAN and UART.
 | 0x0B1 | HW2_Heartbeat | TX | 1 | 50 ms | `heartbeat` uint8, byte 0, wraps 255 to 0 |
 | 0x0B2 | HW2_SquareWave | TX | 1 | 10 ms | `squareWave` bit 0 of byte 0, 1 Hz |
 | 0x0C0 | HW2_BlueCmd | RX | 1 | event | `blueCmd` bit 0 of byte 0: 1 = LED on |
-| 0x7F0 | XCP_CRO | RX | 8 | event | XCP master to slave |
-| 0x7F1 | XCP_DTO | TX | 8 | event | XCP slave to master |
+| 0x7E0 | XCP_CRO | RX | 8 | event | XCP master to slave |
+| 0x7E1 | XCP_DTO | TX | 8 | event | XCP slave to master |
 
 XCP on UART: LINFlexD 0 (the OpenSDA USB serial port), 115200 baud, XCP on SxI.
 
