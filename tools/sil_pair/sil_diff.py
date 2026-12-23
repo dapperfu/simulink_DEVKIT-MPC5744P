@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -38,6 +39,11 @@ def load(path: Path) -> dict[str, Any]:
         raise ValueError(f"{path}: no 'trace' section; run sil_survey.py with --full")
     if rec.get("error"):
         raise ValueError(f"{path}: run failed: {rec['error']}")
+    # A run whose program counter ends outside every symbol of the image (sil_survey prints the raw
+    # address then) crashed or ran away; two such runs would "match" on stimulus edges alone.
+    if re.fullmatch(r"0x[0-9a-fA-F]+", str(rec.get("nip_sym", ""))):
+        raise ValueError(f"{path}: firmware ended outside the image at {rec['nip_sym']}; "
+                         "the run is not comparable")
     return rec
 
 
