@@ -286,7 +286,7 @@ STATUS: Draft
 TAGS: derived
 TITLE: External interrupt pad and line pairs
 STATEMENT: >>>
-The External Interrupt block shall offer only the pad and REQ line pairs that the reference manual pin table lists. The HAL shall program IMCR[173+n] with the table's source select and reject any pair not in its table.
+The External Interrupt block shall select its input with one dropdown that lists only the pad and REQ line pairs of the reference manual pin table on the 144 LQFP package, labelled by pin name and line, for example "PF12 (EIRQ[30])", and shall offer the pad pull as a dropdown (none, pull-up, pull-down). The HAL shall derive the pad from the line, program IMCR[173+n] with the table's source select and the pad's input buffer and pull, and reject a line with no pad.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -436,7 +436,7 @@ STATUS: Draft
 TAGS: derived
 TITLE: SENT receive
 STATEMENT: >>>
-The SENT Receive block shall configure the SRX channel tick prescaler and input pin, read the fast-message data and CRC registers, and clear the ready flag after each read.
+Both paths shall support both SRX modules (SENT_0 and SENT_1), two channels each. A SENT Config block per module shall hold, per channel, the input pin (a dropdown of the 144 LQFP pads that reach that channel, or Not used), the clock tick in microseconds, the number of data nibbles (1 to 6), the fast-message CRC (recommended or legacy, with or without the status nibble, or off), pause-pulse detection and the calibration-pulse tolerance (20 % or 25 %). The SENT Receive block shall select module and channel and take these settings from that Config block; the build shall fail when the channel's input pin is Not used. The HAL shall program them before enabling the channel, read the fast-message data, CRC and time stamp registers, and clear the ready flag after each read.
 <<<
 RELATIONS:
 - TYPE: Parent
