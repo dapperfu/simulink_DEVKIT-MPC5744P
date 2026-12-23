@@ -80,7 +80,7 @@ static const dk_pwm_route_t k_pwm_route[38] = {
     {  99U, 1U, 0U, 2U, 0U },   /* PG3 PWM0_A2 */
     { 100U, 1U, 0U, 2U, 1U },   /* PG4 PWM0_B2 */
     { 102U, 1U, 0U, 3U, 0U },   /* PG6 PWM0_A3 */
-    { 102U, 1U, 0U, 3U, 1U },   /* PG6 PWM0_B3 */
+    { 103U, 1U, 0U, 3U, 1U },   /* PG7 PWM0_B3 */
     { 117U, 1U, 1U, 0U, 0U },   /* PH5 PWM1_A0 */
     { 118U, 1U, 1U, 0U, 1U },   /* PH6 PWM1_B0 */
     { 120U, 1U, 1U, 1U, 0U },   /* PH8 PWM1_A1 */

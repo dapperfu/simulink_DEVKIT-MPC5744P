@@ -19,7 +19,7 @@ static const dk_in_route_t k_etm_in[3][6][4] = {
         { { 2U, 2U }, { 80U, 1U }, { 0xFFFFU, 0U }, { 0xFFFFU, 0U } },   /* eTimer_0 ETC2: PA2 PF0 */
         { { 3U, 2U }, { 62U, 1U }, { 0xFFFFU, 0U }, { 0xFFFFU, 0U } },   /* eTimer_0 ETC3: PA3 PD14 */
         { { 4U, 3U }, { 30U, 1U }, { 43U, 4U }, { 99U, 2U } },   /* eTimer_0 ETC4: PA4 PB14 PC11 PG3 */
-        { { 24U, 1U }, { 43U, 3U }, { 77U, 4U }, { 100U, 2U } },   /* eTimer_0 ETC5: PB8 PC11 PE13 PG4 */
+        { { 24U, 1U }, { 44U, 3U }, { 77U, 4U }, { 100U, 2U } },   /* eTimer_0 ETC5: PB8 PC12 PE13 PG4 */
     },
     {
         { { 4U, 1U }, { 47U, 2U }, { 0xFFFFU, 0U }, { 0xFFFFU, 0U } },   /* eTimer_1 ETC0: PA4 PC15 */

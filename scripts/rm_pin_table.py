@@ -17,7 +17,7 @@ import json
 import re
 import sys
 
-PAD = re.compile(r"^\s*([A-J])\[(\d+)\]\s+MSCR\[(\d+)\]\s+(\d{1,4})\S*\s+(\S+)\s+(\S+)(.*)$")
+PAD = re.compile(r"^\s*([A-J])\[(\d+)\]\d?\s+MSCR\[(\d+)\]\s+(\d{1,4})\S*\s+(\S+)\s+(\S+)(.*)$")
 SSS = re.compile(r"^\s+(\d{4})\s+(\S+)\s+(\S+)\s")
 IMCR = re.compile(r"^\s+IMCR\[(\d+)\]\s+(\d{4})\s+(\S+)\s+(\S+)\s")
 FOOTNOTE = re.compile(r"(\])\d+$")
