@@ -319,6 +319,32 @@ RELATIONS:
   VALUE: HW-12-1
 
 [REQUIREMENT]
+UID: HW-01-6
+STATUS: Draft
+TAGS: derived
+TITLE: Peripheral configuration blocks
+STATEMENT: >>>
+Each configurable peripheral module (FlexCAN, LINFlexD, DSPI, SAR ADC, FlexPWM, eTimer, SRX) shall have a configuration block in both paths that holds the module's settings: bit rate or baud, frame format, clock prescaler, alignment, pins and similar. I/O blocks shall select the module and shall take its settings from that module's configuration block, with no module setting hard-coded in the HAL or repeated in an I/O block. The build shall fail when an I/O block uses a module that has no configuration block, or when two configuration blocks configure the same module.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-01
+- TYPE: Parent
+  VALUE: HW-12-1
+
+[REQUIREMENT]
+UID: HW-01-7
+STATUS: Draft
+TAGS: derived
+TITLE: Dropdown settings with readable labels
+STATEMENT: >>>
+Every peripheral setting with a fixed set of valid values, including FlexPWM frequency, alignment, prescaler and pad, shall be a mask dropdown in both paths. Labels shall be human readable with units, for example "500 kbit/s" or "20 kHz", not raw register or integer values. Only values the HAL accepts and the configured clocks can produce shall be listed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: HW-01
+
+[REQUIREMENT]
 UID: HW-03-1
 STATUS: Draft
 TAGS: derived
