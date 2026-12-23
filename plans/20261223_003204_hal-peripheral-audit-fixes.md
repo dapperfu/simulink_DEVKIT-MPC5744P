@@ -65,10 +65,39 @@ are re-checked as the first step of their TODO before any edit.
 15. **Hardware checks:** can you run each fixed peripheral on the board (LED/scope/CAN
     analyser/terminal) after its TODO, or should the plan stop at host tests and SIL?
 
+## Decisions (from the user's answers, 2026-12-23)
+
+1. Q1: each HAL `*_init` routes its own pins (MSCR SSS/OBE/IBE/APC and IMCR), as
+   `dk_can_init` already does.
+2. Q2: the PC serial link (PIL, XCP on UART, UART blocks' default) moves to LINFlexD_1
+   (PD9/PD12). LINFlexD_0 (PB2/PB3) is the LIN transceiver: LIN Master uses instance 0,
+   and the UART blocks no longer offer instance 0.
+3. Q3: ADC_CLK = 80 MHz (AC0_DC2 = PLL0/2); MOTC_CLK = 160 MHz (AC0_DC0 = PLL0/1), so
+   FlexPWM and eTimer count at 160 MHz.
+4. Q4: FlexPWM covers 1 Hz to 1 MHz using the PRSC prescaler.
+5. Q6/Q7: CAN bit rate (including a working 1 Mbit/s) and standard/extended ID are
+   dropdowns on the CAN block masks, both flavours. `dk_can_rx` gains an `extended`
+   argument.
+6. Q8 (best practice): every RX filter is registered and its RXIMR written inside
+   Freeze. Blocks register filters during their init step, before the module leaves
+   Freeze; the HAL starts the module on the first step, after all inits ran. Adding a
+   filter after start returns DK_E_BUSY.
+7. Q9 (best practice): the External Interrupt mask offers one dropdown of valid
+   pad→REQ pairs from RM Table 2-5; the HAL looks up the IMCR SSS and rejects any pair
+   not in its table.
+8. Q10/Q13: temperature sensor (RM 7.8.1 formula with bandgap and K1..K4) and SENT
+   (SRX map, prescaler, F_RDY clear, pin) are implemented properly.
+9. Q11: PitCounter channel 0 is forbidden (range 1..3).
+10. Q12: the Watchdog init configures FCCU NCF[14] as a functional reset.
+11. Q5, Q14, Q15 not answered; defaults until told otherwise: the PWM block offers the
+    DEVKIT header pads found in RM Table 2-5 for each submodule's channel A; safety
+    peripherals stay out of scope; verification stops at host tests and SIL, with
+    hardware checks left to the user.
+
 ## TODOs
 
-- [ ] Save this plan to `plans/` and commit it.
-- [ ] Record the answers to the open questions in this file.
+- [x] Save this plan to `plans/` and commit it.
+- [x] Record the answers to the open questions in this file.
 - [ ] Amend the affected `reqs/` items (CAN extended RX, PWM range, EIRQ pad pairs,
       PIT channel range, TSENS method, as decided) before any code change.
 - [ ] Add the host register-map test (`shared/tests/test_regs_map.c` + Makefile target)
