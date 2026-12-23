@@ -24,5 +24,5 @@ to one end of a socat pty pair; xcp-client or `xcp_tools` opens the other end at
 - [x] `xcpUart.slx`: generated model
 - [x] `tXcpUart.m` and `TEST_PLAN.md`
 - [x] `run_qemu.py`: socat pty pair + QEMU launcher
-- [ ] `test_xcp_uart.py`: QEMU loop test
+- [x] `test_xcp_uart.py`: QEMU loop test
 - [ ] Build ELF/A2L, run both tests, commit generated output
