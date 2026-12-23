@@ -1405,13 +1405,41 @@
           ]
         },
         {
+          "name": "channel",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "Channel",
+          "options": [
+            {
+              "value": 0,
+              "label": "A"
+            },
+            {
+              "value": 1,
+              "label": "B"
+            }
+          ]
+        },
+        {
+          "name": "pad",
+          "type": "uint16",
+          "default": 65535,
+          "min": 0,
+          "max": 65535,
+          "unit": "pad index",
+          "label": "Output pad (SIUL2 MSCR, 65535 = not routed)"
+        },
+        {
           "name": "frequency_hz",
           "type": "uint32",
           "default": 20000,
-          "min": 1,
+          "min": 20,
           "max": 1000000,
           "unit": "Hz",
-          "label": "PWM frequency (Hz, 1..1000000)"
+          "label": "Start-up PWM frequency (Hz, 20..1000000)"
         }
       ],
       "inputs": [
@@ -1420,6 +1448,12 @@
           "type": "single",
           "dims": 1,
           "unit": "fraction"
+        },
+        {
+          "name": "freq_hz",
+          "type": "uint32",
+          "dims": 1,
+          "unit": "Hz, 0 keeps the current frequency"
         }
       ],
       "outputs": [
@@ -1431,7 +1465,7 @@
         }
       ],
       "resources": [
-        "flexpwm:{module}.{submodule}"
+        "flexpwm:{module}.{submodule}.{channel}"
       ]
     },
     {
