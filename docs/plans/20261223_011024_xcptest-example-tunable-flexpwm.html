@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>xcptest-example-tunable-flexpwm</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<div class="site-nav"><a href="../index.html">&larr; simulink_DEVKIT-MPC5744P docs</a></div>
+<header id="title-block-header">
+<h1 class="title">xcptest-example-tunable-flexpwm</h1>
+</header>
+<h1
+id="xcptest-_coder-freertos-xcp-on-can-and-uart-sine-led-calibrations-heartbeat-tunable-flexpwm">XCPTest
+(_coder, FreeRTOS): XCP on CAN and UART, sine, LED calibrations,
+heartbeat, tunable FlexPWM</h1>
+<h2 id="goal">Goal</h2>
+<p>A new example, <code>examples/XCPTest/XCPTest.slx</code>, generated
+by a script from the <code>devkit_MPC5744P_coder</code> library on the
+FreeRTOS runtime. It runs XCP on board-level CAN and on UART, and
+exposes a sine wave, three LED calibrations, a CAN heartbeat and three
+FlexPWM outputs whose frequency and duty can be tuned over XCP.</p>
+<h2 id="decisions-from-the-users-answers-2026-12-23">Decisions (from the
+user’s answers, 2026-12-23)</h2>
+<ol type="1">
+<li>PWM: three outputs, one per submodule, each with its own frequency
+and duty. The duplicate pads in the original list are dropped (PA10,
+PD10, PD11). Pads: | Header | Pad | Function | Module / submodule /
+channel | |—|—|—|—| | J1-01 | PA11 | PWM0_A0 | FlexPWM_0 / 0 / A (MSCR
+11, SSS 2) | | J1-02 | PA3 | PWM0_B3 | FlexPWM_0 / 3 / B (MSCR 3, SSS 3)
+| | J1-04 | PA4 | PWM1_A2 | FlexPWM_1 / 2 / A (MSCR 4, SSS 4) |</li>
+<li>X outputs are not supported.</li>
+<li>PWM frequency range for the example: 10 kHz to 100 kHz. Defaults 10
+kHz, 50 kHz, 100 kHz.</li>
+<li>A frequency change is loaded at the next PWM reload (LDOK). A
+one-cycle glitch is acceptable.</li>
+<li>Pulse width is a duty fraction (single, 0..1). Default 0.5.</li>
+<li>Heartbeat: uint8 counter, +1 every 1 s, wraps 255 to 0 (256 s loop),
+on CAN ID 0x1A1, FlexCAN0, 500 kbit/s, standard ID, DLC 1.</li>
+<li>LEDs: three boolean <code>Simulink.Parameter</code> calibrations
+(<code>redLedOn</code>, <code>greenLedOn</code>,
+<code>blueLedOn</code>), default off, driving the RGB LED block.</li>
+<li>Sine: sample time 50 ms, single precision. Parameters
+<code>sineFreqHz</code> (default 1 Hz) and <code>sineAmp</code> (default
+1). Phase is accumulated (<code>phase += 2*pi*f*Ts</code>, wrapped to
+0..2*pi), so it stays continuous when the frequency is retuned. Output
+<code>sineOut</code> is a <code>Simulink.Signal</code>.</li>
+<li>XCP: CAN CRO 0x6E0, DTO 0x6E1 on FlexCAN0; UART on LINFlexD0 at
+115200 baud.</li>
+<li>Library: <code>_coder</code> on FreeRTOS only.</li>
+<li>Deliverables: generator script, init file, DBC, XCP setup files,
+TEST_PLAN.md, simulation harness, and a <code>reqs/</code> amendment for
+the PWM HAL change committed before the code.</li>
+<li>Verification: GRT code generation and compile. No hardware run.</li>
+<li>(User, option “Do FlexPWM here”) This plan takes over the FlexPWM
+TODO in <code>plans/20261223_003204_hal-peripheral-audit-fixes.md</code>
+and adds channel B, pad routing and a run-time frequency set. The
+block’s <code>frequency_hz</code> parameter is the start-up frequency; a
+new <code>frequency_hz</code> input retunes it.</li>
+</ol>
+<h2 id="hal-design">HAL design</h2>
+<ul>
+<li>Register layout (MPC5744P.h <code>FlexPWM_SUB_tag</code>): CTRL2
+0x04 (INDEP 0x2000), CTRL1 0x06 (FULL 0x0400, PRSC bits 6:4), VAL2/VAL3
+0x0C/0x0E (A edges), VAL4/VAL5 0x10/0x12 (B edges), DISMAP 0x22,
+DTCNT0/1 0x24/0x26. OUTEN 0x140: PWMA_EN bits 11:8, PWMB_EN bits 7:4.
+MCTRL 0x148.</li>
+<li>Clock 160 MHz (HW-04-2). Prescaler 2^PRSC is chosen as the smallest
+that fits the period into 16 bits.</li>
+<li><code>dk_pwm_init(module, submodule, channel, pad, frequency_hz)</code>:
+independent mode, zero deadtime, DISMAP 0, pad routed through MSCR with
+the SSS from a generated pad table; an unlisted pad/channel pair is
+<code>DK_E_PARAM</code>.</li>
+<li><code>dk_pwm_set(module, submodule, channel, duty)</code>: NaN is
+rejected.</li>
+<li><code>dk_pwm_set_freq(module, submodule, frequency_hz)</code>: new
+period and prescaler, both channels’ edges rescaled to their current
+duty, LDOK.</li>
+<li><code>scripts/gen_pin_tables.py</code> adds
+<code>k_pwm_route[]</code> (pad, sss, module, submodule, channel) to
+<code>dk_pins_gen.h</code>.</li>
+</ul>
+<h2 id="signal-and-parameter-names">Signal and parameter names</h2>
+<p>Measurements: <code>sineOut</code>, <code>sinePhase</code>,
+<code>heartbeat</code>, <code>pwm0Status</code>,
+<code>pwm1Status</code>, <code>pwm2Status</code>. Calibrations:
+<code>sineFreqHz</code>, <code>sineAmp</code>, <code>redLedOn</code>,
+<code>greenLedOn</code>, <code>blueLedOn</code>,
+<code>pwm0FreqHz</code>, <code>pwm0Duty</code>, <code>pwm1FreqHz</code>,
+<code>pwm1Duty</code>, <code>pwm2FreqHz</code>,
+<code>pwm2Duty</code>.</p>
+<h2 id="todo">TODO</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Save this plan to
+<code>plans/</code> (own commit)</label></li>
+<li><label><input type="checkbox" />Amend HW-04-2 in
+<code>reqs/srs/SRS-002_hardware_capability.sdoc</code>: channel B, pad
+table, run-time frequency</label></li>
+<li><label><input
+type="checkbox" /><code>scripts/gen_pin_tables.py</code> + regenerated
+<code>dk_pins_gen.h</code>: FlexPWM pad table</label></li>
+<li><label><input type="checkbox" />FlexPWM HAL (target, host model,
+<code>dk_hal.h</code>, host test): new init/set/set_freq</label></li>
+<li><label><input type="checkbox" />Block spec DK-0015
+(<code>devkit_blocks.json</code>), <code>dk_blocks.c/h</code>,
+regenerated <code>_tlc</code> S-function and <code>_coder</code>
+class</label></li>
+<li><label><input type="checkbox" />Copy
+<code>devkit_MPC5744P_tlc/shared</code> to
+<code>devkit_MPC5744P_coder/shared</code></label></li>
+<li><label><input
+type="checkbox" /><code>examples/XCPTest/XCPTest_init.m</code></label></li>
+<li><label><input
+type="checkbox" /><code>examples/XCPTest/XCPTest.dbc</code></label></li>
+<li><label><input
+type="checkbox" /><code>examples/XCPTest/buildXcpTest.m</code></label></li>
+<li><label><input type="checkbox" />XCP setup files in
+<code>examples/XCPTest/xcp/</code></label></li>
+<li><label><input
+type="checkbox" /><code>examples/XCPTest/TEST_PLAN.md</code></label></li>
+<li><label><input
+type="checkbox" /><code>examples/XCPTest/tXcpTest.m</code></label></li>
+<li><label><input type="checkbox" />Generate the model, generate GRT
+code and compile, run the harness, record results</label></li>
+</ul>
+</body>
+</html>
