@@ -9,10 +9,10 @@
 
 %function Start(block, system) Output
   /* DK-0009 FlexCAN Transmit: initialize before the first output (DP-010) */
-  (void)dk_blk_can_transmit_init((uint8_t)%<CAST("Number", SFcnParamSettings.module)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.bitrate)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.id)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.extended)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.dlc)>U);
+  (void)dk_blk_can_transmit_init((uint8_t)%<CAST("Number", SFcnParamSettings.module)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.id)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.extended)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.dlc)>U);
 %endfunction
 
 %function Outputs(block, system) Output
   /* DK-0009 FlexCAN Transmit */
-  dk_blk_can_transmit_step((uint8_t)%<CAST("Number", SFcnParamSettings.module)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.bitrate)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.id)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.extended)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.dlc)>U, (const uint8_t *)%<LibBlockInputSignalAddr(0, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(0, "", "", 0)>);
+  dk_blk_can_transmit_step((uint8_t)%<CAST("Number", SFcnParamSettings.module)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.id)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.extended)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.dlc)>U, (const uint8_t *)%<LibBlockInputSignalAddr(0, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(0, "", "", 0)>);
 %endfunction

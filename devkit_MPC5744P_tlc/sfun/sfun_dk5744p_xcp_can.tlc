@@ -9,10 +9,10 @@
 
 %function Start(block, system) Output
   /* DK-0027 XCP Server on CAN: initialize before the first output (DP-010) */
-  (void)dk_blk_xcp_can_init((uint8_t)%<CAST("Number", SFcnParamSettings.module)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.bitrate)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.cro_id)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.dto_id)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.extended)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_daq)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_odt_entries)>U, "%<SFcnParamSettings.station_id>");
+  (void)dk_blk_xcp_can_init((uint8_t)%<CAST("Number", SFcnParamSettings.module)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.cro_id)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.dto_id)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.extended)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_daq)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_odt_entries)>U, "%<SFcnParamSettings.station_id>");
 %endfunction
 
 %function Outputs(block, system) Output
   /* DK-0027 XCP Server on CAN */
-  dk_blk_xcp_can_step((uint8_t)%<CAST("Number", SFcnParamSettings.module)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.bitrate)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.cro_id)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.dto_id)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.extended)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_daq)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_odt_entries)>U, "%<SFcnParamSettings.station_id>");
+  dk_blk_xcp_can_step((uint8_t)%<CAST("Number", SFcnParamSettings.module)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.cro_id)>U, (uint32_t)%<CAST("Number", SFcnParamSettings.dto_id)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.extended)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_daq)>U, (uint16_t)%<CAST("Number", SFcnParamSettings.max_odt_entries)>U, "%<SFcnParamSettings.station_id>");
 %endfunction

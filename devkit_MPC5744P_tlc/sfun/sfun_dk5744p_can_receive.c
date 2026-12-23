@@ -11,10 +11,10 @@
 #include "dk_hal_host.h"
 
 #define NPARAMS 5
-static const double k_min[NPARAMS] = { 0, 10000, 0, 0, -1 };
-static const double k_max[NPARAMS] = { 2, 1000000, 536870911, 536870911, 1000000 };
+static const double k_min[NPARAMS] = { 0, 0, 0, 0, -1 };
+static const double k_max[NPARAMS] = { 2, 536870911, 1, 536870911, 1000000 };
 static const int k_int[NPARAMS] = { 1, 1, 1, 1, 0 };
-static const char *k_name[NPARAMS] = { "module", "bitrate", "id", "id_mask", "sample_time" };
+static const char *k_name[NPARAMS] = { "module", "id", "extended", "id_mask", "sample_time" };
 #define P(i) (mxGetScalar(ssGetSFcnParam(S, (i))))
 
 #define MDL_CHECK_PARAMETERS
@@ -72,7 +72,7 @@ static void mdlInitializeSampleTimes(SimStruct *S)
 static void mdlStart(SimStruct *S)
 {
     static char msg[256];
-    uint8_t st = dk_blk_can_receive_init((uint8_t)P(0), (uint32_t)P(1), (uint32_t)P(2), (uint32_t)P(3));
+    uint8_t st = dk_blk_can_receive_init((uint8_t)P(0), (uint32_t)P(1), (uint8_t)P(2), (uint32_t)P(3));
     if (st != 0U) {
         sprintf(msg, "devkit_MPC5744P:init:driver: %s failed driver initialization with status %u. Check the block parameters and the host stimulus.", ssGetPath(S), (unsigned)st);
         ssSetErrorStatus(S, msg);
@@ -82,7 +82,7 @@ static void mdlStart(SimStruct *S)
 static void mdlOutputs(SimStruct *S, int_T tid)
 {
     (void)tid;
-    dk_blk_can_receive_step((uint8_t)P(0), (uint32_t)P(1), (uint32_t)P(2), (uint32_t)P(3), (uint8_t *)ssGetOutputPortSignal(S, 0), (uint8_t *)ssGetOutputPortSignal(S, 1), (uint8_t *)ssGetOutputPortSignal(S, 2), (uint8_t *)ssGetOutputPortSignal(S, 3));
+    dk_blk_can_receive_step((uint8_t)P(0), (uint32_t)P(1), (uint8_t)P(2), (uint32_t)P(3), (uint8_t *)ssGetOutputPortSignal(S, 0), (uint8_t *)ssGetOutputPortSignal(S, 1), (uint8_t *)ssGetOutputPortSignal(S, 2), (uint8_t *)ssGetOutputPortSignal(S, 3));
 }
 
 /* Host driver state is per MEX; clearing it at terminate makes every simulation start from reset (DP-011). */
@@ -95,7 +95,7 @@ static void mdlRTW(SimStruct *S)
     real_T p1 = P(1);
     real_T p2 = P(2);
     real_T p3 = P(3);
-    if (!ssWriteRTWParamSettings(S, 4, SSWRITE_VALUE_NUM, "module", p0, SSWRITE_VALUE_NUM, "bitrate", p1, SSWRITE_VALUE_NUM, "id", p2, SSWRITE_VALUE_NUM, "id_mask", p3)) { return; }
+    if (!ssWriteRTWParamSettings(S, 4, SSWRITE_VALUE_NUM, "module", p0, SSWRITE_VALUE_NUM, "id", p1, SSWRITE_VALUE_NUM, "extended", p2, SSWRITE_VALUE_NUM, "id_mask", p3)) { return; }
 }
 
 #ifdef MATLAB_MEX_FILE
