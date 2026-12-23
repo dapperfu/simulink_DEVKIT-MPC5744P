@@ -17,6 +17,7 @@ nothing in section 3 needs QEMU changes.
 | CAN | `-object can-bus,id=canbus0 -object can-host-socketcan,id=canhost0,if=vcan0,canbus=canbus0`, `canbus0=canbus0` on the machine |
 | Compiler | clang for `powerpc-unknown-eabi`, `-mcpu=e200z4251n3 -mvle -mhard-float` |
 | Debuggers | `powerpc-unknown-eabi-lldb` and S32DS `powerpc-eabivle-gdb` 4.9, both through `-gdb tcp::1234` |
+| References | *MPC5744P Reference Manual*, Rev. 6, 06/2016 (MPC5744PRM); *e200z4 Power Architecture Core Reference Manual*, Rev. 0 (e200z4RM); *MPC57xx e200zx Core Differences* (AN4802) |
 
 ## 2. Simulator defects
 
@@ -36,13 +37,30 @@ A buffer that is not EMPTY always becomes OVERRUN. The header comment confirms t
 intent ("else to the first matching one that is full or overrun, which becomes
 overrun") and lists buffer locking as not modelled.
 
-**Expected behaviour (MPC5744PRM chapter 37, receive buffer CODE table):** FULL
-followed by a new frame stays FULL when the CPU serviced the buffer since the last
-frame (read its C/S word, which locks it, then released the lock, for example by
-reading CAN_TIMER). OVERRUN applies only when the previous frame was never read.
-Please confirm the exact wording against the RM's Rx CODE table. This reading
-matches NXP's FlexCAN documentation for other parts and how the generic
-`hw/net/can/flexcan.c` tracks `FLEXCAN_MB_CNT_NOT_SRV`.
+**Expected behaviour.** MPC5744PRM Rev. 6, Chapter 45 (FlexCAN):
+
+- **Table 45-6, "Message buffer code for Rx buffers" (p. 1358).** For CODE 0b0010
+  FULL, the RM says: "If a new frame is moved to the MB after the MB was serviced,
+  the code still remains FULL." The code becomes OVERRUN only "before the CPU
+  services it". For CODE 0b0110 OVERRUN serviced by the CPU, the next frame
+  returns the code to FULL.
+- **Footnote 1 to Table 45-6 defines SRV:** "MB was read and unlocked by reading
+  TIMER or other MB."
+- **45.4.6.3, "Mailbox lock mechanism".** Reading the C/S word of an Rx MB with
+  code FULL or OVERRUN locks it. The lock is released by reading the free-running
+  timer, by reading the C/S word of another MB, or by a write to the C/S word
+  (not recommended).
+- **45.4.4, "Matching process" (p. 1373).** A FULL or OVERRUN mailbox is
+  free-to-receive once it "has already been serviced". With MCR[IRMQ] = 1, the
+  winner is "the first free-to-receive matched Mailbox".
+
+The generic `hw/net/can/flexcan.c` tracks this with `FLEXCAN_MB_CNT_NOT_SRV`; the
+MPC5744P model does not.
+
+**Second, smaller discrepancy in the same function.** The scan in `fc_rx()` stops
+early only on an EMPTY buffer. Under 45.4.4 with IRMQ = 1, a serviced FULL buffer
+that comes earlier in scan order is also free-to-receive, and it should win over a
+later EMPTY one.
 
 **Observed:** the firmware reads each frame correctly: IFLAG set, then C/S, ID, data,
 CAN_TIMER read, then IFLAG cleared (`dk_can_rx` in `dk_hal_mpc5744p.c`). Even so,
@@ -73,9 +91,12 @@ rx read, r5(cs?)=000053ea
 With the SIL harness, the stimulus is
 `{"steps":[{"t_ms":500,"can":[192,"01"]},{"t_ms":1000,"can":[192,"00"]},{"t_ms":1500,"can":[192,"01"]}]}`.
 
-**Suggested fix:** keep a per-buffer `serviced` bit. Set it when the guest reads the
-buffer's C/S word, or when it reads CAN_TIMER after doing so, if locking is
-modelled later. Clear it when `fc_rx()` writes a frame. Then:
+**Suggested fix:** keep a per-buffer `serviced` bit, which is the SRV of
+footnote 1. Set it when the lock taken by a C/S read is released: a CAN_TIMER read,
+a C/S read of another buffer, or a C/S write. Without full lock modelling,
+setting it on the C/S read is a close approximation. Clear it when `fc_rx()`
+writes a frame. Treat a serviced FULL or OVERRUN buffer as free-to-receive in the
+scan. Then:
 
 ```c
 if (code == CODE_RX_EMPTY || serviced[target]) {
@@ -90,10 +111,11 @@ Reads from the gdbstub also go through `fc_read()`. If the bit is set on a C/S
 read, debugger memory reads will mark buffers serviced. That is acceptable, but
 it is worth a note in the model.
 
-### 2.2 e200z4251n3: `efsmax` / `efsmin` are not implemented
+### 2.2 e200z4251n3: nine EFPU2 scalar instructions are not implemented
 
 **Severity:** medium. Ordinary C code traps. clang turns `fmaxf()`/`fminf()` into
-these instructions for `-mcpu=e200z4251n3 -mhard-float`.
+`efsmax`/`efsmin` for `-mcpu=e200z4251n3 -mhard-float`, and can also emit the
+fused multiply-add forms and `efssqrt`.
 
 **Observed** (`-d int`, guest_errors):
 
@@ -105,14 +127,45 @@ Raise exception at 01004c2e => HV_EMU (96) error=21
 `llvm-objdump --mcpu=e200z4251n3` decodes `0x1063bab0` as `efsmax r3, r3, r23`.
 The source line was `fmaxf(tauFast, 0.05F)`. The image ends in `IVOR6_Vector`.
 
-**Model:** `target/ppc/translate/spe-ops.c.inc` has the SPE single-precision group
-(`efsadd`…`efscfsf`, opc3 `0x0B`). Primary opcode 4, opc2 `0x18`, opc3 `0x0A`
-(`efsmax`), and its pair `efsmin`, have no handler.
+**The core has these instructions:**
 
-**Expected:** both are part of the EFPU2 instruction set that LLVM targets for
-e200z4251n3. Please confirm against the e200z4 core reference manual's EFPU2
-chapter before implementing: `efsmax`/`efsmin` return the larger or smaller
-operand, with the EFPU2 rules for NaN and denormal inputs.
+- **AN4802** lists the MPC5744P's core as e200z4251n3.
+- **MPC5744PRM Rev. 6, Table 15-6** ("EFPU single-precision scalar floating-point
+  instruction timing", p. 379-380) gives latency and throughput for all of them on
+  this chip, for example `efsmax 2 1` and `efsmin 2 1`.
+- **e200z4RM Rev. 0**, sections 6.3 (p. 6-33, 6-34 for `efsmax`/`efsmin`) and 6.6.2
+  (Table 6-17, opcodes), defines them.
+
+**Missing:** every EFPU scalar mnemonic in Table 15-6 was checked against
+`target/ppc/translate/`. These nine have no handler. Encodings are from e200z4RM
+Table 6-17, all with primary opcode 4:
+
+| Mnemonic | Fields | Bits 21-31 | XO | `GEN_SPE` slot (opc2, opc3, Rc) | What QEMU has in that slot |
+|---|---|---|---|---|---|
+| `efsmax` | rD, rA, rB | 0101 0110000 | 0x2B0 | 0x18, 0x0A, 0 | nothing (illegal) |
+| `efsmin` | rD, rA, rB | 0101 0110001 | 0x2B1 | 0x18, 0x0A, 1 | nothing (illegal) |
+| `efsmadd` | rD, rA, rB | 0101 1000010 | 0x2C2 | 0x01, 0x0B, 0 | nothing (between `efsadd`/`efssub` 0x2C0/0x2C1 and `efsabs` 0x2C4) |
+| `efsmsub` | rD, rA, rB | 0101 1000011 | 0x2C3 | 0x01, 0x0B, 1 | nothing |
+| `efssqrt` | rD, rA, 00000 | 0101 1000111 | 0x2C7 | 0x03, 0x0B, 1 | `speundef` (pair of `efsneg`) |
+| `efsnmadd` | rD, rA, rB | 0101 1001010 | 0x2CA | 0x05, 0x0B, 0 | nothing |
+| `efsnmsub` | rD, rA, rB | 0101 1001011 | 0x2CB | 0x05, 0x0B, 1 | nothing |
+| `efscfh` | rD, **00100**, rB | 0101 1010001 | 0x2D1 | 0x08, 0x0B, 1 | `efscfsi`, whose invalid mask rejects rA != 0 |
+| `efscth` | rD, **00100**, rB | 0101 1010101 | 0x2D5 | 0x0A, 0x0B, 1 | `efsctsi`, same |
+
+`efscfh` and `efscth` (half-precision convert) share their opcodes with
+`efscfsi`/`efsctsi` and differ only in the rA field (00100 instead of 00000). They
+need a decoder that splits on rA rather than a new slot.
+
+The vector `evfs*` forms also appear in e200z4RM 6.3.5, but MPC5744PRM Table 15-6
+lists only scalar instructions for this chip, so they are out of scope for
+`devkit-mpc5744p`.
+
+**Semantics** (e200z4RM p. 6-33, `efsmax`): the larger low element of rA and rB
+goes to rD. max(+0, -0) is +0, and for `efsmin`, min(+0, -0) is -0. If one input
+is NaN and the other is not, the non-NaN one is selected. Infinity, denorm or NaN
+inputs set SPEFSCR[FINV] and clear FGH, FXH, FG and FX, and trap if
+SPEFSCR[FINVE] is set. A selected denorm gives a same-signed zero. A selected
++NaN or +Inf gives pmax, -NaN or -Inf gives nmax.
 
 **Reproduce:** compile `float f(float a){return __builtin_fmaxf(a, 0.05f);}` with
 `-mcpu=e200z4251n3 -mvle -mhard-float -O2`, call it from any image, and run it.
