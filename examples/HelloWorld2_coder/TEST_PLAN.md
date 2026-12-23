@@ -18,10 +18,10 @@ CAN layout: `HelloWorld2.dbc`. Parameters and signals: `HelloWorld2_init.m`.
 
 | ID | Feature | Stimulus | Pass criterion |
 |---|---|---|---|
-| HW2-TC-01 | Fast filter | SW1 held from t = 0 | `sw1Filt1s` = 1 - e^-1 (0.632) at t = 1 s, within 1e-4 |
-| HW2-TC-02 | Slow filter | SW1 held from t = 0 | `sw1Filt10s` = 0.632 at t = 10 s, within 1e-4 |
+| HW2-TC-01 | Fast filter | SW1 held from t = 0 | `sw1Filt1s` = 1 - e^-1.05 (0.650) at t = 1 s and 0.632 at t = 0.95 s, within 1e-4. The t = 0 sample is the first filter step |
+| HW2-TC-02 | Slow filter | SW1 held from t = 0 | `sw1Filt10s` = 0.632 at t = 9.95 s, within 1e-4 |
 | HW2-TC-03 | Filter release | SW1 held 5 s, then released | `sw1Filt1s` falls to 0.632 of its release value within 1 s |
-| HW2-TC-04 | Tunable tau | `tauFast` = 2 | `sw1Filt1s` = 0.632 at t = 2 s |
+| HW2-TC-04 | Tunable tau | `tauFast` = 2 | `sw1Filt1s` = 0.632 at t = 1.95 s |
 | HW2-TC-05 | Square wave | none | `squareWave` period 1.000 s, 50 % duty, each level lasts 50 steps of 10 ms |
 | HW2-TC-06 | Heartbeat | none, whole model | `heartbeat` +1 every 50 ms and wraps 255 to 0 |
 | HW2-TC-07 | Green frequency map | pot 0, 2048, 4095 | `greenFreqHz` = 0.5, 5.25 (+-0.01), 10 |
@@ -35,7 +35,7 @@ CAN layout: `HelloWorld2.dbc`. Parameters and signals: `HelloWorld2_init.m`.
 
 | ID | Check | Pass criterion |
 |---|---|---|
-| HW2-HW-01 | Hold SW1, watch 0x0A0-0x0A2 on the bus | 0x0A0 = 1; 0x0A1 reaches about 0.63 after 1 s; 0x0A2 after 10 s |
+| HW2-HW-01 | Hold SW1, watch 0x0A0-0x0A2 on the bus | 0x0A0 = 1; 0x0A1 reaches about 0.65 after 1 s; 0x0A2 after 10 s |
 | HW2-HW-02 | Bus timing | 0x0A0-0x0A2 and 0x0B1 every 50 ms; 0x0B2 every 10 ms |
 | HW2-HW-03 | Square-wave timing | bit 0 of 0x0B2 edges every 500 ms, jitter under 10 ms |
 | HW2-HW-04 | Red LED | on while SW2 is held |
