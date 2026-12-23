@@ -6,13 +6,13 @@ function tc = dk_vle_toolchain()
 %   tools; CPU, runtime and link flags come from dk_add_runtime/runtime.mk.
 % Assumptions: The toolchain is installed at DK_LLVM; make it different with
 %   the DK_LLVM environment variable before registering.
-% Constraints: Linux 64-bit host, gmake makefile, C only.
+% Constraints: Linux 64-bit host, gmake makefile, C and assembly (.S) sources.
 % Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
 llvm = getenv('DK_LLVM');
 if isempty(llvm)
     llvm = '/opt/e200-toolchain';
 end
-tc = coder.make.ToolchainInfo('BuildArtifact', 'gmake makefile', 'SupportedLanguages', {'C'});
+tc = coder.make.ToolchainInfo('BuildArtifact', 'gmake makefile', 'SupportedLanguages', {'Asm/C'});
 tc.Name = 'DEVKIT-MPC5744P LLVM PowerPC VLE | gmake makefile (64-bit Linux)';
 tc.Platform = 'glnxa64';
 tc.SupportedVersion = '24';
@@ -36,17 +36,17 @@ cc.setFileExtension('Source', '.c');
 cc.setFileExtension('Header', '.h');
 cc.setFileExtension('Object', '.o');
 
-as = coder.make.BuildTool('Assembler');
+% Asm/C gives the toolchain a built-in Assembler, so .S runtime sources are
+% compiled; a separately added tool is not used for source extensions.
+as = tc.getBuildTool('Assembler');
 as.setName('LLVM VLE assembler');
 as.setCommand(clang);
-as.addDirective('IncludeSearchPath', '-I');
-as.addDirective('PreprocessorDefine', '-D');
-as.addDirective('OutputFlag', '-o');
-as.addDirective('Debug', '-g');
-as.addFileExtension('Source', coder.make.BuildItem('ASM_EXT', '.S'));
-as.addFileExtension('Object', coder.make.BuildItem('ASM_OBJ_EXT', '.o'));
-as.OptionsRegistry = {'Assembler', 'ASFLAGS'};
-tc.addBuildTool('Assembler', as);
+as.setDirective('IncludeSearchPath', '-I');
+as.setDirective('PreprocessorDefine', '-D');
+as.setDirective('OutputFlag', '-o');
+as.setDirective('Debug', '-g');
+as.setFileExtension('Source', '.S');
+as.setFileExtension('Object', '.o');
 
 ld = tc.getBuildTool('Linker');
 ld.setName('LLVM VLE linker');
@@ -76,9 +76,16 @@ a2l.OptionsRegistry = {'XCP A2L generator', 'XCP_A2L_FLAGS'};
 a2l.SupportedOutputs = {coder.make.enum.BuildOutput.EXECUTABLE};
 a2l.CommandPattern = '|>TOOL<| |>TOOL_OPTIONS<|';
 tc.addPostbuildTool('XCP A2L generator', a2l);
+% The build configurations need an option entry for the tool, or makefile
+% generation fails looking it up (same pattern as MATLAB's tiCCS toolchain).
+tc.addBuildConfigurationOption('XCP A2L generator', a2l);
+tc.setBuildConfigurationOption('all', 'XCP A2L generator', '');
 
 tc.setBuildConfigurationOption('all', 'C Compiler', '-c -Os -g');
-tc.setBuildConfigurationOption('all', 'Assembler', '-c -g');
+% The CPU flags come from runtime.mk through the DK_RUNTIME compile group
+% (dk_add_runtime), which reaches only CFLAGS; startup.S and portasm.S need
+% them too, with the include paths and defines.
+tc.setBuildConfigurationOption('all', 'Assembler', '-c -g $(CFLAGS_DK_RUNTIME) $(DEFINES) $(INCLUDES)');
 tc.setBuildConfigurationOption('all', 'Linker', '');
 tc.setBuildConfigurationOption('all', 'Archiver', 'rcs');
 end
