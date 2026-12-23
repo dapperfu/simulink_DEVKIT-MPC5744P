@@ -112,22 +112,34 @@ and the NOT VERIFIABLE reasons.</li>
 <code>session.py</code>: lockstep QEMU with SIL drive/sample, lldb
 gdb-remote probes, cansend and candump capture on a quiet vcanN
 (replaces the planned qemu_run, can_io and gdb_probe).</label></li>
-<li><label><input type="checkbox" />Add <code>xcp_probe.py</code> (pyxcp
-connect, DAQ, upload, download from the A2L).</label></li>
+<li><label><input type="checkbox" />Add <code>xcp_probe.py</code>
+(deferred to the first XCP-enabled vendor example; no basics example has
+an XCP slave) (pyxcp connect, DAQ, upload, download from the
+A2L).</label></li>
 <li><label><input type="checkbox" checked="" />Add
 <code>verify.py</code> (run verify.json on both ELFs, write
 results.json).</label></li>
 <li><label><input type="checkbox" checked="" />Add
 <code>report.py</code> (HTML report with plots, snippets and
 DFMEA).</label></li>
-<li><label><input type="checkbox" />Write verify.json for each of the 7
-basics examples.</label></li>
-<li><label><input type="checkbox" />Run the 7 basics, commit reports
-under <code>docs/vendor/basics/</code>, link them from the
+<li><label><input type="checkbox" checked="" />Write verify.json for
+each of the 7 basics examples.</label></li>
+<li><label><input type="checkbox" checked="" />Run the 7 basics, commit
+reports under <code>docs/vendor/basics/</code>, link them from the
 index.</label></li>
-<li><label><input type="checkbox" />Record the DFMEA items that need
-model changes (for example no CHARACTERISTIC in any basics A2L, so XCP
-calibration has nothing to tune yet).</label></li>
+<li><label><input type="checkbox" checked="" />Record the DFMEA items
+that need model changes (for example no CHARACTERISTIC in any basics
+A2L, so XCP calibration has nothing to tune yet).</label></li>
 </ul>
+<h2 id="basics-results-2026-12-23">Basics results (2026-12-23)</h2>
+<p>PASS: Heartbeat (7/7), HeartBeatCAN (7/7), Hello_World (5/5),
+Hello_World_PLL (5/5). FAIL with DFMEA: Blink5 (12/13) and
+Hello_World_FreeRTOS (8/9), SIUL2 MSCR written whole by the Path B HAL
+(OBE|IBE) where the vendor keeps SMC/HYS and sets SRC;
+Hello_World_PLL_Interrupt (8/9), the Path B runtime uses one 1 ms PIT0
+tick with FRZ instead of the vendor’s three PIT channels. Open harness
+defect: a gdbstub resume releases QEMU lockstep (the machine free runs
+until the next harness step), so debugger-resuming probes run last in
+each spec.</p>
 </body>
 </html>

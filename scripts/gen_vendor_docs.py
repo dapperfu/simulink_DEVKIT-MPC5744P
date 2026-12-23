@@ -118,6 +118,15 @@ def example_body(name: str, cov: dict[str, str] | None, test: dict, defaults: di
     # Purpose: Show the last recorded pair verdict of an example, when sil_tests.json has one.
     # Reference: plans/20261223_025308_vendor-example-coder-remakes.md
     result = f"<h3>Result</h3>\n<p>{e(test['result'])}</p>" if test.get("result") else ""
+    # Purpose: Link the full verification report of an example when tools/sil_verify has made one.
+    # Reference: plans/20261223_141016_vendor-example-full-verification-reports.md
+    rep = ROOT / "docs" / "vendor" / name / "results.json"
+    if rep.exists():
+        r = json.loads(rep.read_text())
+        n_ok = sum(c["pass"] for c in r["checks"])
+        result = (f"<h3>Full verification report</h3>\n<p><a href=\"{e(name.split('/')[1])}/report.html\">"
+                  f"{'PASS' if r['pass'] else 'FAIL'}: {n_ok} of {len(r['checks'])} checks</a> "
+                  "(SIL, debugger and CAN round trips on both ELFs).</p>\n") + result
     steps = "\n".join(
         f"<tr><td>{s['t_ms']} ms</td><td>" +
         (e(f"drive {s['drive']} = {s['value']}") if "drive" in s else

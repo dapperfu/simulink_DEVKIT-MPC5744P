@@ -54,10 +54,19 @@ time-tagged checks after a GDB probe use their own time base.
 - [x] Save this plan to `plans/` and commit it.
 - [x] Add `session.py`: lockstep QEMU with SIL drive/sample, lldb gdb-remote probes, cansend and
       candump capture on a quiet vcanN (replaces the planned qemu_run, can_io and gdb_probe).
-- [ ] Add `xcp_probe.py` (pyxcp connect, DAQ, upload, download from the A2L).
+- [ ] Add `xcp_probe.py` (deferred to the first XCP-enabled vendor example; no basics example has an XCP slave) (pyxcp connect, DAQ, upload, download from the A2L).
 - [x] Add `verify.py` (run verify.json on both ELFs, write results.json).
 - [x] Add `report.py` (HTML report with plots, snippets and DFMEA).
-- [ ] Write verify.json for each of the 7 basics examples.
-- [ ] Run the 7 basics, commit reports under `docs/vendor/basics/`, link them from the index.
-- [ ] Record the DFMEA items that need model changes (for example no CHARACTERISTIC in any
+- [x] Write verify.json for each of the 7 basics examples.
+- [x] Run the 7 basics, commit reports under `docs/vendor/basics/`, link them from the index.
+- [x] Record the DFMEA items that need model changes (for example no CHARACTERISTIC in any
       basics A2L, so XCP calibration has nothing to tune yet).
+
+## Basics results (2026-12-23)
+
+PASS: Heartbeat (7/7), HeartBeatCAN (7/7), Hello_World (5/5), Hello_World_PLL (5/5).
+FAIL with DFMEA: Blink5 (12/13) and Hello_World_FreeRTOS (8/9), SIUL2 MSCR written whole by the
+Path B HAL (OBE|IBE) where the vendor keeps SMC/HYS and sets SRC; Hello_World_PLL_Interrupt (8/9),
+the Path B runtime uses one 1 ms PIT0 tick with FRZ instead of the vendor's three PIT channels.
+Open harness defect: a gdbstub resume releases QEMU lockstep (the machine free runs until the next
+harness step), so debugger-resuming probes run last in each spec.

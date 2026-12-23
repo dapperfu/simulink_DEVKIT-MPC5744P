@@ -89,6 +89,8 @@ the vendor's. Stimulus edges are dropped; board reactions (switches, LEDs behind
 
 <h3>Limits</h3>
 <p>The installed QEMU has no wait instruction, so the vendor ELF stalls in its idle task, and its eTimer is an unimplemented slot, so the PWM pin never toggles; the duty is checked from the logged eTimer register writes instead. The vendor PWM setup (OUTMODE 1000, period in COMP1) restarts the counter at the duty compare; the remake uses RM 39.4.2.12.</p>
+<h3>Full verification report</h3>
+<p><a href="HeartBeatCAN/report.html">PASS: 7 of 7 checks</a> (SIL, debugger and CAN round trips on both ELFs).</p>
 <h3>Result</h3>
 <p>Model only, 2026-12-23: on QEMU the four CAN counters have the vendor identifiers, values, byte order and periods, red and blue stay off, and all 6426 eTimer duty writes over 13 s equal the vendor phase-and-table formula. No pair yet.</p>
 <h3>Shared stimulus</h3>

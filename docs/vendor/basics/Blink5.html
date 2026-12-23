@@ -88,6 +88,8 @@ the vendor's. Stimulus edges are dropped; board reactions (switches, LEDs behind
 
 <h3>Limits</h3>
 <p>FreeRTOS tasks become five rate-grouped subsystems; edge times must match within tolerance from the first toggle.</p>
+<h3>Full verification report</h3>
+<p><a href="Blink5/report.html">FAIL: 12 of 13 checks</a> (SIL, debugger and CAN round trips on both ELFs).</p>
 <h3>Result</h3>
 <p>PASS, 2026-12-23: 2.2 s, 2 ms tolerance, 5 ms settle. The 1 ms runtime tick puts each blink edge within 1 ms of the vendor&#x27;s 15.625 ms grid.</p>
 <h3>Shared stimulus</h3>
