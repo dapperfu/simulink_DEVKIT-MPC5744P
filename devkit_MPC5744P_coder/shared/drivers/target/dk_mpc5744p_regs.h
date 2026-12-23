@@ -134,11 +134,11 @@
 #define DK_STM_CR          DK_REG32(DK_STM_BASE + 0x00UL)
 #define DK_STM_CNT         DK_REG32(DK_STM_BASE + 0x04UL)
 
-/* SARADC_0..3 */
-#define DK_ADC_BASE0       0xFFE00000UL
-#define DK_ADC_BASE1       0xFBE00000UL
-#define DK_ADC_BASE2       0xFFE04000UL
-#define DK_ADC_BASE3       0xFBE04000UL
+/* SARADC_0..3, as NXP MPC5744P.h places them */
+#define DK_ADC_BASE0       0xFBE00000UL
+#define DK_ADC_BASE1       0xFFE04000UL
+#define DK_ADC_BASE2       0xFBE08000UL
+#define DK_ADC_BASE3       0xFFE0C000UL
 #define DK_ADC_MCR_OFF     0x000UL
 #define DK_ADC_MSR_OFF     0x004UL
 #define DK_ADC_ISR_OFF     0x010UL
