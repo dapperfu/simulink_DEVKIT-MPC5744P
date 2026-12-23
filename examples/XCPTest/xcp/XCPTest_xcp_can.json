@@ -2,12 +2,11 @@
   "schema": "devkit-xcp-manifest",
   "version": 1,
   "model": "XCPTest",
-  "build": "sha256:d02a0112128709ecf8591485eb0f7d95e793d1073ad1c61f185a376a1187abee",
+  "build": "sha256:a3f6f1cda1141943d05205a7190bbee5c6529f3857c4f5c62bb3bfd60a96b27c",
   "transport": {
     "block": "XCPTest/XcpCan",
     "transport": "can",
     "module": "FlexCAN_0",
-    "bitrate": "500 kbit/s",
     "cro_id": "1760",
     "dto_id": "1761",
     "extended": "Standard (11-bit)",

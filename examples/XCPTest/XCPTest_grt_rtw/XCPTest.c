@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Wed Dec 23 01:45:42 2026
+ * C source code generated on : Wed Dec 23 01:59:34 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -100,7 +100,7 @@ void XCPTest_step0(void)               /* Sample time: [0.001s, 0.0s] */
     b[i] = b_0[i];
   }
 
-  dk_blk_xcp_can_step(0, 500000U, 1760U, 1761U, 0, 8, 256, &b[0]);
+  dk_blk_xcp_can_step(0, 1760U, 1761U, 0, 8, 256, &b[0]);
 
   /* End of MATLABSystem: '<Root>/XcpCan' */
 
@@ -357,7 +357,7 @@ void XCPTest_step2(void)               /* Sample time: [1.0s, 0.0s] */
   rtb_d[7] = 0U;
 
   /* MATLABSystem: '<S1>/TxHb' */
-  dk_blk_can_transmit_step(0, 500000U, 417U, 0, 1, &rtb_d[0], &rtb_FixPtSum1);
+  dk_blk_can_transmit_step(0, 417U, 0, 1, &rtb_d[0], &rtb_FixPtSum1);
 }
 
 /* Model initialize function */
@@ -421,7 +421,7 @@ void XCPTest_initialize(void)
       b[i] = b_0[i];
     }
 
-    dk_blk_xcp_can_init(0, 500000U, 1760U, 1761U, 0, 8, 256, &b[0]);
+    dk_blk_xcp_can_init(0, 1760U, 1761U, 0, 8, 256, &b[0]);
     XCPTest_DW.obj_b.isSetupComplete = true;
 
     /* End of Start for MATLABSystem: '<Root>/XcpCan' */
@@ -501,7 +501,7 @@ void XCPTest_initialize(void)
     XCPTest_DW.obj.isInitialized = 1;
 
     /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-    XCPTest_DW.obj.InitStatus = dk_blk_can_transmit_init(0, 500000U, 417U, 0, 1);
+    XCPTest_DW.obj.InitStatus = dk_blk_can_transmit_init(0, 417U, 0, 1);
     XCPTest_DW.obj.isSetupComplete = true;
   }
 }
