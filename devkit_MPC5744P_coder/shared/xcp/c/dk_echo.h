@@ -5,7 +5,8 @@
  *            command answers it without end. Transmitted bytes are queued as the expected echo.
  *            Received bytes that match the queue are held. A held run that completes the queue
  *            is dropped. A mismatch passes the held bytes on and clears the queue, so a link
- *            without echo loses nothing.
+ *            without echo loses nothing. After a receiver overrun (dk_echo_lost) a mismatch
+ *            drops the held bytes instead: the peer's next byte overwrote the echo's tail.
  * Assumptions: The echo of a transmission arrives before any later byte from the peer (XCP
  *              standard mode: the master waits for each response).
  * Constraints: Header only (static inline), so the transport needs no extra build source. Echo
@@ -23,12 +24,20 @@ typedef struct {
     uint8_t q[DK_ECHO_MAX];
     uint16_t len;       /* expected echo bytes queued */
     uint16_t held;      /* leading bytes of q already received and held back */
+    uint8_t lost;       /* the receiver overran since the echo was queued */
 } dk_echo_t;
 
 static inline void dk_echo_reset(dk_echo_t *e)
 {
     e->len = 0U;
     e->held = 0U;
+    e->lost = 0U;
+}
+
+/* The receiver dropped bytes (DK_E_OVERFLOW): part of the queued echo may never arrive. */
+static inline void dk_echo_lost(dk_echo_t *e)
+{
+    if (e->len != 0U) { e->lost = 1U; }
 }
 
 /* Queue bytes just transmitted as expected echo. */
@@ -49,7 +58,9 @@ static inline uint16_t dk_echo_filter(dk_echo_t *e, const uint8_t *in, uint16_t 
             if (e->held == e->len) { dk_echo_reset(e); }    /* whole echo seen: drop it */
         } else {
             uint16_t k;
-            for (k = 0U; k < e->held; k++) { out[o++] = e->q[k]; }   /* not an echo: pass on */
+            if (e->lost == 0U) {
+                for (k = 0U; k < e->held; k++) { out[o++] = e->q[k]; }   /* not an echo: pass on */
+            }
             dk_echo_reset(e);
             out[o++] = in[i];
         }
