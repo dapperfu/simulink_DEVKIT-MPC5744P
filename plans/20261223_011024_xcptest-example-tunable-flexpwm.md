@@ -69,7 +69,7 @@ Calibrations: `sineFreqHz`, `sineAmp`, `redLedOn`, `greenLedOn`, `blueLedOn`, `p
 - [x] `examples/XCPTest/XCPTest_init.m`
 - [x] `examples/XCPTest/XCPTest.dbc`
 - [x] `examples/XCPTest/buildXcpTest.m`
-- [ ] XCP setup files in `examples/XCPTest/xcp/`
+- [x] XCP setup files in `examples/XCPTest/xcp/`
 - [ ] `examples/XCPTest/TEST_PLAN.md`
 - [ ] `examples/XCPTest/tXcpTest.m`
 - [ ] Generate the model, generate GRT code and compile, run the harness, record results

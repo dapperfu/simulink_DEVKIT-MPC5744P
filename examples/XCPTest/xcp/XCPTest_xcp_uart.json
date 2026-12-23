@@ -1,0 +1,224 @@
+{
+  "schema": "devkit-xcp-manifest",
+  "version": 1,
+  "model": "XCPTest",
+  "build": "sha256:bf99e18c26e0018286b61a2ba029af1515203eac13e373fe11a56c04061a1ab5",
+  "transport": {
+    "block": "XCPTest/XcpUart",
+    "transport": "uart",
+    "instance": "LINFlexD_1",
+    "baud": "115200 bit/s",
+    "max_cto": "64",
+    "max_dto": "64",
+    "max_daq": "8",
+    "max_odt_entries": "256",
+    "station_id": "XCPTest",
+    "sample_time": "TsBase"
+  },
+  "objects": [
+    {
+      "kind": "calibration",
+      "name": "blueLedOn",
+      "access": "read-write",
+      "users": [
+        "XCPTest/Leds/BlueOn"
+      ],
+      "address": "0x400028F0",
+      "byteLength": 1,
+      "type": "UBYTE",
+      "event": ""
+    },
+    {
+      "kind": "calibration",
+      "name": "greenLedOn",
+      "access": "read-write",
+      "users": [
+        "XCPTest/Leds/GreenOn"
+      ],
+      "address": "0x40000020",
+      "byteLength": 1,
+      "type": "UBYTE",
+      "event": ""
+    },
+    {
+      "kind": "measurement",
+      "name": "heartbeat",
+      "access": "read",
+      "users": [
+        "XCPTest/Heartbeat/HeartbeatAlgorithm/ToU8"
+      ],
+      "address": "0x400028EF",
+      "byteLength": 1,
+      "type": "UBYTE",
+      "event": "xcp"
+    },
+    {
+      "kind": "calibration",
+      "name": "pwm0Duty",
+      "access": "read-write",
+      "users": [
+        "XCPTest/Pwm/pwm0Duty"
+      ],
+      "address": "0x40000000",
+      "byteLength": 4,
+      "type": "FLOAT32_IEEE",
+      "event": ""
+    },
+    {
+      "kind": "calibration",
+      "name": "pwm0FreqHz",
+      "access": "read-write",
+      "users": [
+        "XCPTest/Pwm/pwm0Freq"
+      ],
+      "address": "0x40000014",
+      "byteLength": 4,
+      "type": "ULONG",
+      "event": ""
+    },
+    {
+      "kind": "measurement",
+      "name": "pwm0Status",
+      "access": "read",
+      "users": [
+        "XCPTest/Pwm/Pwm0Out"
+      ],
+      "address": "0x400028EE",
+      "byteLength": 1,
+      "type": "UBYTE",
+      "event": "xcp"
+    },
+    {
+      "kind": "calibration",
+      "name": "pwm1Duty",
+      "access": "read-write",
+      "users": [
+        "XCPTest/Pwm/pwm1Duty"
+      ],
+      "address": "0x40000004",
+      "byteLength": 4,
+      "type": "FLOAT32_IEEE",
+      "event": ""
+    },
+    {
+      "kind": "calibration",
+      "name": "pwm1FreqHz",
+      "access": "read-write",
+      "users": [
+        "XCPTest/Pwm/pwm1Freq"
+      ],
+      "address": "0x40000018",
+      "byteLength": 4,
+      "type": "ULONG",
+      "event": ""
+    },
+    {
+      "kind": "measurement",
+      "name": "pwm1Status",
+      "access": "read",
+      "users": [
+        "XCPTest/Pwm/Pwm1Out"
+      ],
+      "address": "0x400028ED",
+      "byteLength": 1,
+      "type": "UBYTE",
+      "event": "xcp"
+    },
+    {
+      "kind": "calibration",
+      "name": "pwm2Duty",
+      "access": "read-write",
+      "users": [
+        "XCPTest/Pwm/pwm2Duty"
+      ],
+      "address": "0x40000008",
+      "byteLength": 4,
+      "type": "FLOAT32_IEEE",
+      "event": ""
+    },
+    {
+      "kind": "calibration",
+      "name": "pwm2FreqHz",
+      "access": "read-write",
+      "users": [
+        "XCPTest/Pwm/pwm2Freq"
+      ],
+      "address": "0x4000001C",
+      "byteLength": 4,
+      "type": "ULONG",
+      "event": ""
+    },
+    {
+      "kind": "measurement",
+      "name": "pwm2Status",
+      "access": "read",
+      "users": [
+        "XCPTest/Pwm/Pwm2Out"
+      ],
+      "address": "0x400028EC",
+      "byteLength": 1,
+      "type": "UBYTE",
+      "event": "xcp"
+    },
+    {
+      "kind": "calibration",
+      "name": "redLedOn",
+      "access": "read-write",
+      "users": [
+        "XCPTest/Leds/RedOn"
+      ],
+      "address": "0x400028F1",
+      "byteLength": 1,
+      "type": "UBYTE",
+      "event": ""
+    },
+    {
+      "kind": "calibration",
+      "name": "sineAmp",
+      "access": "read-write",
+      "users": [
+        "XCPTest/Sine/SineAlgorithm/Amp"
+      ],
+      "address": "0x4000000C",
+      "byteLength": 4,
+      "type": "FLOAT32_IEEE",
+      "event": ""
+    },
+    {
+      "kind": "calibration",
+      "name": "sineFreqHz",
+      "access": "read-write",
+      "users": [
+        "XCPTest/Sine/SineAlgorithm/Freq"
+      ],
+      "address": "0x40000010",
+      "byteLength": 4,
+      "type": "FLOAT32_IEEE",
+      "event": ""
+    },
+    {
+      "kind": "measurement",
+      "name": "sineOut",
+      "access": "read",
+      "users": [
+        "XCPTest/Sine/SineAlgorithm/Scale"
+      ],
+      "address": "0x400028E4",
+      "byteLength": 4,
+      "type": "FLOAT32_IEEE",
+      "event": "xcp"
+    },
+    {
+      "kind": "measurement",
+      "name": "sinePhase",
+      "access": "read",
+      "users": [
+        "XCPTest/Sine/SineAlgorithm/PhaseStep"
+      ],
+      "address": "0x400028E8",
+      "byteLength": 4,
+      "type": "FLOAT32_IEEE",
+      "event": "xcp"
+    }
+  ]
+}
