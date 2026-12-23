@@ -148,7 +148,9 @@ classdef tHelloWorld2 < matlab.unittest.TestCase
             tc.verifyEqual(str2double(get_param(can, 'dto_id')), hex2dec('7E1'));
             uart = [tc.MODEL '/XcpUart'];
             tc.verifyEqual(get_param(uart, 'instance'), 'LINFlexD_1');
-            tc.verifyEqual(get_param(uart, 'baud'), '115200 bit/s');
+            cfg = find_system(tc.MODEL, 'SearchDepth', 1, 'Tag', 'DK-0102');
+            tc.verifyNumElements(cfg, 1);
+            tc.verifyEqual(get_param(cfg{1}, 'baud'), '115200 bit/s');
         end
     end
 

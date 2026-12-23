@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Wed Dec 23 01:55:30 2026
+ * C source code generated on : Wed Dec 23 02:21:46 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -120,7 +120,7 @@ void HelloWorld2_coder_step0(void)     /* Sample time: [0.001s, 0.0s] */
     b[i] = b_0[i];
   }
 
-  dk_blk_xcp_uart_step(1, 115200U, 64, 64, 8, 256, &b[0]);
+  dk_blk_xcp_uart_step(1, 64, 64, 8, 256, &b[0]);
 
   /* End of MATLABSystem: '<Root>/XcpUart' */
 }
@@ -464,17 +464,17 @@ void HelloWorld2_coder_initialize(void)
     /* End of Start for MATLABSystem: '<Root>/XcpCan' */
 
     /* Start for MATLABSystem: '<Root>/XcpUart' */
-    HelloWorld2_coder_DW.obj_p.matlabCodegenIsDeleted = false;
+    HelloWorld2_coder_DW.obj_gz.matlabCodegenIsDeleted = false;
     HelloWorld2_coder_DW.objisempty = true;
-    HelloWorld2_coder_DW.obj_p.isInitialized = 1;
+    HelloWorld2_coder_DW.obj_gz.isInitialized = 1;
 
     /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
     for (i = 0; i < 12; i++) {
       b[i] = b_0[i];
     }
 
-    dk_blk_xcp_uart_init(1, 115200U, 64, 64, 8, 256, &b[0]);
-    HelloWorld2_coder_DW.obj_p.isSetupComplete = true;
+    dk_blk_xcp_uart_init(1, 64, 64, 8, 256, &b[0]);
+    HelloWorld2_coder_DW.obj_gz.isSetupComplete = true;
 
     /* End of Start for MATLABSystem: '<Root>/XcpUart' */
 
@@ -611,10 +611,10 @@ void HelloWorld2_coder_terminate(void)
   /* End of Terminate for MATLABSystem: '<Root>/XcpCan' */
 
   /* Terminate for MATLABSystem: '<Root>/XcpUart' */
-  if (!HelloWorld2_coder_DW.obj_p.matlabCodegenIsDeleted) {
-    HelloWorld2_coder_DW.obj_p.matlabCodegenIsDeleted = true;
-    if ((HelloWorld2_coder_DW.obj_p.isInitialized == 1) &&
-        HelloWorld2_coder_DW.obj_p.isSetupComplete) {
+  if (!HelloWorld2_coder_DW.obj_gz.matlabCodegenIsDeleted) {
+    HelloWorld2_coder_DW.obj_gz.matlabCodegenIsDeleted = true;
+    if ((HelloWorld2_coder_DW.obj_gz.isInitialized == 1) &&
+        HelloWorld2_coder_DW.obj_gz.isSetupComplete) {
       dk_coder_release();
     }
   }

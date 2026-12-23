@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Wed Dec 23 01:55:30 2026
+ * C source code generated on : Wed Dec 23 02:21:46 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -71,7 +71,7 @@ typedef struct {
   devkit_MPC5744P_coder_UserSwi_T obj_h;/* '<S6>/SW1' */
   devkit_MPC5744P_coder_UserSwi_T obj_e;/* '<S4>/SW2' */
   devkit_MPC5744P_coder_XcpCan__T obj_km;/* '<Root>/XcpCan' */
-  devkit_MPC5744P_coder_XcpUart_T obj_p;/* '<Root>/XcpUart' */
+  devkit_MPC5744P_coder_XcpUart_T obj_gz;/* '<Root>/XcpUart' */
   real32_T StateFast_DSTATE;           /* '<S25>/StateFast' */
   real32_T StateSlow_DSTATE;           /* '<S25>/StateSlow' */
   real32_T ToFast_Buffer0;             /* '<S9>/ToFast' */
