@@ -4,7 +4,7 @@
 # Rationale: One entry point for CI and the command line; no MATLAB desktop.
 # Assumptions: MATLAB R2026b with Simulink Coder, the LLVM VLE toolchain at
 #   DK_LLVM (/opt/e200-toolchain) and the XCP tools at DK_XCP_TOOLS
-#   (/opt/e200-tooling).
+#   (default: xcp-a2l on the PATH, from the xcp-tools package in /opt/xcp-tools).
 #
 #   make              generate code and build all examples
 #   make models       regenerate the example .slx files from their scripts
