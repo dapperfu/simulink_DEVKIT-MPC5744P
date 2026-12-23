@@ -119,5 +119,13 @@
    "item": "XCP measurement and calibration",
    "reason": "Neither the vendor C ELF nor the model ELF contains an XCP slave, and the model A2L has no CHARACTERISTIC (plan decision 13)."
   }
+ ],
+ "dfmea": [
+  {
+   "check": "probe:pit-and-pll-setup",
+   "effect": "Same LED and software interrupt behaviour in SIL, but PIT_0 channels 1 and 2 are unused and the PIT freezes in debug mode, unlike the vendor code.",
+   "cause": "The vendor runs three PIT_0 channels (LDVAL 40 M, 20 M, 10 M at 40 MHz: 1 s, 0.5 s, 0.25 s) with MCR = 0. The Path B runtime drives every rate from one 1 ms PIT0 tick (LDVAL0 0x9c3f) with MCR.FRZ = 1 and divides in software.",
+   "action": "Decide whether peripheral-level equivalence is required for this remake. If it is, model the three handlers as PIT channel interrupt blocks (one per channel) instead of rate groups and clear FRZ, then regenerate and re-run; if not, drop the PIT registers from this check and record the decision."
+  }
  ]
 }
