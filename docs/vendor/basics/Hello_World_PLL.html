@@ -53,6 +53,7 @@
 <li><a href="../../vendor/applications/FreeRTOS_XCP_MPC5744P.html">FreeRTOS_XCP_MPC5744P</a></li>
 <li><a href="../../vendor/applications/LED_Blink_XCP_MPC5744P.html">LED_Blink_XCP_MPC5744P</a></li>
 <li><a href="../../vendor/applications/Turn_Signal_MPC5744P.html">Turn_Signal_MPC5744P</a></li>
+<li><a href="../../vendor/applications/XCP.html">XCP</a></li>
 </ul>
 <h4>system</h4><ul>
 <li><a href="../../vendor/system/eDMA_MPC5744P.html">eDMA_MPC5744P</a></li>
@@ -67,7 +68,7 @@
 </aside>
 <main>
 <p class="crumbs"><a href="../index.html">Vendor examples</a> / basics</p>
-<h1>Hello_World_PLL <span class="badge plan">Planned, wave 1</span></h1>
+<h1>Hello_World_PLL <span class="badge ok">Model built</span></h1>
 <table class="facts"><tr><th>Peripherals</th><td>clocks, red LED, CLKOUT0 = PLL0/10</td></tr>
 <tr><th>Vendor SIL verdict (2026-12-09)</th><td>PARTIAL</td></tr>
 <tr><th>Existing blocks</th><td>0001</td></tr>
@@ -75,7 +76,7 @@
 <tr><th>QEMU gap (survey)</th><td>CLKOUT clock (B2)</td></tr>
 <tr><th>Vendor source</th><td><code>/projects/DEVKIT-MPC5744P-Examples/examples/basics/Hello_World_PLL</code></td></tr>
 <tr><th>Vendor ELF</th><td>present</td></tr>
-<tr><th>Model</th><td>not built yet (<code>examples/vendor/basics/Hello_World_PLL_coder/</code>)</td></tr></table>
+<tr><th>Model</th><td><code>examples/vendor/basics/Hello_World_PLL_coder/Hello_World_PLL_coder.elf</code></td></tr></table>
 <h2>SIL pair test</h2>
 <p>The NXP C ELF and the Simulink (Path B) model ELF each run for 1000 ms of virtual time on the
 e200 QEMU <code>devkit-mpc5744p</code> machine in strict lockstep, under the same stimulus. The
@@ -87,6 +88,8 @@ the vendor's. Stimulus edges are dropped; board reactions (switches, LEDs behind
 
 <h3>Limits</h3>
 <p>Clock Config block at 160 MHz PLL0 with CLKOUT0 = PLL0 / 10 = 16 MHz; frequency not observable until QEMU models CLKOUT (B2).</p>
+<h3>Result</h3>
+<p>PASS, 2026-12-23: 1.5 s, 2 ms tolerance, 5 ms settle.</p>
 <h3>Shared stimulus</h3>
 <table><tr><th>Time</th><th>Action</th></tr>
 <tr><td>0 ms</td><td>drive part:RV1 = 0</td></tr>

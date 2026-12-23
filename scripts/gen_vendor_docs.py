@@ -115,6 +115,9 @@ def example_body(name: str, cov: dict[str, str] | None, test: dict, defaults: di
               f"not built yet (`examples/vendor/{name.split('/')[0]}/{name.split('/')[1]}_coder/`)")]
     facts = "\n".join(f"<tr><th>{e(k)}</th><td>{e(v)}</td></tr>" for k, v in rows)
     compare = "\n".join(f"<li>{e(c)}</li>" for c in test.get("compare", []))
+    # Purpose: Show the last recorded pair verdict of an example, when sil_tests.json has one.
+    # Reference: plans/20261223_025308_vendor-example-coder-remakes.md
+    result = f"<h3>Result</h3>\n<p>{e(test['result'])}</p>" if test.get("result") else ""
     steps = "\n".join(
         f"<tr><td>{s['t_ms']} ms</td><td>" +
         (e(f"drive {s['drive']} = {s['value']}") if "drive" in s else
@@ -137,6 +140,7 @@ the vendor's. Stimulus edges are dropped; board reactions (switches, LEDs behind
 {extra}
 <h3>Limits</h3>
 <p>{e(test.get('notes', ''))}</p>
+{result}
 <h3>Shared stimulus</h3>
 <table><tr><th>Time</th><th>Action</th></tr>
 {steps}</table>
