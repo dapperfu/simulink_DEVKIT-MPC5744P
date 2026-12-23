@@ -15,6 +15,10 @@ classdef tHelloWorld2 < matlab.unittest.TestCase
         function buildModel(tc)
             here = fileparts(mfilename('fullpath'));
             addpath(here);
+            % Simulation needs no vcan0 or TCP port for the XCP servers.
+            old = getenv('DK_XCP_HOST_LINK');
+            setenv('DK_XCP_HOST_LINK', 'off');
+            tc.addTeardown(@() setenv('DK_XCP_HOST_LINK', old));
             folder = tc.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder;
             buildHelloWorld2Coder(folder);
             load_system(fullfile(folder, [tc.MODEL '.slx']));
@@ -129,6 +133,22 @@ classdef tHelloWorld2 < matlab.unittest.TestCase
             y = tc.runAlgorithm('Sw1Filters/PackFast', ds, 0, {'single'}, {'1'}, 0.05);
             tc.verifyEqual(reshape(y{1}.Data(:, :, 1), 1, []), ...
                 uint8(hex2dec({'3F', '21', 'CA', 'C1', '00', '00', '00', '00'}))');
+        end
+    end
+
+    methods (Test)
+        function xcpServersShareCan(tc)
+            % HW2-TC-13: XCP on CAN shares FlexCAN0 with the app frames (XCP-012-2).
+            report = devkit_MPC5744P_coder.resources.check(tc.MODEL);
+            tc.verifyTrue(any(strcmp({report.claims.resource}, 'xcp:can')));
+            tc.verifyTrue(any(strcmp({report.claims.resource}, 'xcp:uart')));
+            can = [tc.MODEL '/XcpCan'];
+            tc.verifyEqual(get_param(can, 'module'), 'FlexCAN_0');
+            tc.verifyEqual(str2double(get_param(can, 'cro_id')), hex2dec('7F0'));
+            tc.verifyEqual(str2double(get_param(can, 'dto_id')), hex2dec('7F1'));
+            uart = [tc.MODEL '/XcpUart'];
+            tc.verifyEqual(get_param(uart, 'instance'), 'LINFlexD_0');
+            tc.verifyEqual(get_param(uart, 'baud'), '115200 bit/s');
         end
     end
 

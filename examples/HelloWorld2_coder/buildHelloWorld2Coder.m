@@ -33,6 +33,7 @@ buildSquareWave(m, lib, [40 280]);
 buildRedLed(m, lib, [40 380]);
 buildGreenLed(m, lib, [40 480]);
 buildBlueLed(m, lib, [40 580]);
+buildXcp(m, lib, [300 40]);
 
 file = fullfile(outDir, [m '.slx']);
 addpath(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'devkit_MPC5744P_coder', 'tools'));
@@ -235,6 +236,19 @@ blk(s, [lib 'Board RGB LED Channel'], 'Green', 'color', 'Green', 'sample_time', 
 wire(s, 'GreenAlgorithm/2', 'Green/1');
 term(s, 'Green/1');
 term(s, 'GreenAlgorithm/1');
+end
+
+function buildXcp(m, lib, xy)
+% XCP servers on CAN (FlexCAN0 shared with the app frames, CRO 0x7F0 / DTO 0x7F1)
+% and on UART (LINFlexD 0, 115200). They step at the 1 ms base rate, so DAQ
+% event 0 samples every test point at 1 ms (XCP-012, XCP-012-2).
+add_block([lib 'XCP Server on CAN'], [m '/XcpCan'], 'Position', [xy xy + [140 60]], ...
+    'module', 'FlexCAN_0', 'bitrate', '500 kbit/s', 'cro_id', num2str(hex2dec('7F0')), ...
+    'dto_id', num2str(hex2dec('7F1')), 'extended', 'Standard (11-bit)', ...
+    'station_id', 'HelloWorld2', 'sample_time', '0.001');
+add_block([lib 'XCP Server on UART'], [m '/XcpUart'], 'Position', [xy + [0 100] xy + [140 160]], ...
+    'instance', 'LINFlexD_0', 'baud', '115200 bit/s', 'station_id', 'HelloWorld2', ...
+    'sample_time', '0.001');
 end
 
 function buildBlueLed(m, lib, xy)
