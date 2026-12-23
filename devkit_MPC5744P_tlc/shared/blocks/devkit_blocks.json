@@ -2190,6 +2190,276 @@
       "resources": [
         "edma:{channel}"
       ]
+    },
+    {
+      "id": "DK-0029",
+      "name": "software_interrupt_trigger",
+      "title": "Software Interrupt Trigger",
+      "hw_row": "HW-11",
+      "doc": "Raises INTC software interrupt n (sets SSCIRn) on each rising edge of u. Needs a Software Interrupt block on the same channel (HW-11-2).",
+      "params": [
+        {
+          "name": "channel",
+          "type": "uint8",
+          "default": 1,
+          "min": 1,
+          "max": 15,
+          "unit": "",
+          "label": "Channel",
+          "options": [
+            {
+              "value": 1,
+              "label": "SWI 1 (INTC vector 1)"
+            },
+            {
+              "value": 2,
+              "label": "SWI 2 (INTC vector 2)"
+            },
+            {
+              "value": 3,
+              "label": "SWI 3 (INTC vector 3)"
+            },
+            {
+              "value": 4,
+              "label": "SWI 4 (INTC vector 4)"
+            },
+            {
+              "value": 5,
+              "label": "SWI 5 (INTC vector 5)"
+            },
+            {
+              "value": 6,
+              "label": "SWI 6 (INTC vector 6)"
+            },
+            {
+              "value": 7,
+              "label": "SWI 7 (INTC vector 7)"
+            },
+            {
+              "value": 8,
+              "label": "SWI 8 (INTC vector 8)"
+            },
+            {
+              "value": 9,
+              "label": "SWI 9 (INTC vector 9)"
+            },
+            {
+              "value": 10,
+              "label": "SWI 10 (INTC vector 10)"
+            },
+            {
+              "value": 11,
+              "label": "SWI 11 (INTC vector 11)"
+            },
+            {
+              "value": 12,
+              "label": "SWI 12 (INTC vector 12)"
+            },
+            {
+              "value": 13,
+              "label": "SWI 13 (INTC vector 13)"
+            },
+            {
+              "value": 14,
+              "label": "SWI 14 (INTC vector 14)"
+            },
+            {
+              "value": 15,
+              "label": "SWI 15 (INTC vector 15)"
+            }
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "name": "u",
+          "type": "boolean",
+          "dims": 1,
+          "unit": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "status",
+          "type": "uint8",
+          "dims": 1,
+          "unit": ""
+        }
+      ],
+      "resources": [
+        "?swi:{channel}"
+      ],
+      "needs_hint": "a Software Interrupt block on that channel"
+    },
+    {
+      "id": "DK-0030",
+      "name": "software_interrupt",
+      "title": "Software Interrupt",
+      "hw_row": "HW-11",
+      "doc": "Handler of INTC software interrupt n (HW-11-2). Path A: a function-call output, run from the interrupt (FreeRTOS runtime). Path B: the number of interrupts since the last step.",
+      "path_a": "fcncall",
+      "params": [
+        {
+          "name": "channel",
+          "type": "uint8",
+          "default": 1,
+          "min": 1,
+          "max": 15,
+          "unit": "",
+          "label": "Channel",
+          "options": [
+            {
+              "value": 1,
+              "label": "SWI 1 (INTC vector 1)"
+            },
+            {
+              "value": 2,
+              "label": "SWI 2 (INTC vector 2)"
+            },
+            {
+              "value": 3,
+              "label": "SWI 3 (INTC vector 3)"
+            },
+            {
+              "value": 4,
+              "label": "SWI 4 (INTC vector 4)"
+            },
+            {
+              "value": 5,
+              "label": "SWI 5 (INTC vector 5)"
+            },
+            {
+              "value": 6,
+              "label": "SWI 6 (INTC vector 6)"
+            },
+            {
+              "value": 7,
+              "label": "SWI 7 (INTC vector 7)"
+            },
+            {
+              "value": 8,
+              "label": "SWI 8 (INTC vector 8)"
+            },
+            {
+              "value": 9,
+              "label": "SWI 9 (INTC vector 9)"
+            },
+            {
+              "value": 10,
+              "label": "SWI 10 (INTC vector 10)"
+            },
+            {
+              "value": 11,
+              "label": "SWI 11 (INTC vector 11)"
+            },
+            {
+              "value": 12,
+              "label": "SWI 12 (INTC vector 12)"
+            },
+            {
+              "value": 13,
+              "label": "SWI 13 (INTC vector 13)"
+            },
+            {
+              "value": 14,
+              "label": "SWI 14 (INTC vector 14)"
+            },
+            {
+              "value": 15,
+              "label": "SWI 15 (INTC vector 15)"
+            }
+          ]
+        },
+        {
+          "name": "prio",
+          "type": "uint8",
+          "default": 4,
+          "min": 1,
+          "max": 15,
+          "unit": "",
+          "label": "INTC priority",
+          "options": [
+            {
+              "value": 1,
+              "label": "1 (lowest)"
+            },
+            {
+              "value": 2,
+              "label": "2"
+            },
+            {
+              "value": 3,
+              "label": "3"
+            },
+            {
+              "value": 4,
+              "label": "4"
+            },
+            {
+              "value": 5,
+              "label": "5"
+            },
+            {
+              "value": 6,
+              "label": "6"
+            },
+            {
+              "value": 7,
+              "label": "7"
+            },
+            {
+              "value": 8,
+              "label": "8"
+            },
+            {
+              "value": 9,
+              "label": "9"
+            },
+            {
+              "value": 10,
+              "label": "10"
+            },
+            {
+              "value": 11,
+              "label": "11"
+            },
+            {
+              "value": 12,
+              "label": "12"
+            },
+            {
+              "value": 13,
+              "label": "13"
+            },
+            {
+              "value": 14,
+              "label": "14"
+            },
+            {
+              "value": 15,
+              "label": "15 (highest)"
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "count",
+          "type": "uint32",
+          "dims": 1,
+          "unit": ""
+        },
+        {
+          "name": "status",
+          "type": "uint8",
+          "dims": 1,
+          "unit": ""
+        }
+      ],
+      "resources": [
+        "swi:{channel}"
+      ]
     }
   ],
   "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",

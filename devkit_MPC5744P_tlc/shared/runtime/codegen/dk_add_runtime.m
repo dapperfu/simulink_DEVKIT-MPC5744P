@@ -9,7 +9,15 @@ function dk_add_runtime(buildInfo)
 %   description as runtime=<x> and memory=<y> (targetConfig).
 % Constraints: Builds the EWL C library once into build/e200_ewl2.
 % Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
+% Reference: Req: HW-11-2, plans/20261223_025308_vendor-example-coder-remakes.md
 [runtime, memory] = selection(buildInfo.ModelName);
+% A Path A Software Interrupt runs its subsystem from an ISR; bare metal keeps MSR[EE] clear (HW-11-2).
+swi = find_system(buildInfo.ModelName, 'LookUnderMasks', 'all', 'FollowLinks', 'on', ...
+    'BlockType', 'S-Function', 'FunctionName', 'sfun_dk5744p_software_interrupt');
+if strcmp(runtime, 'baremetal') && ~isempty(swi)
+    error('devkit_MPC5744P:runtime:swi', ['%s needs the FreeRTOS runtime: the bare-metal runtime keeps ' ...
+        'external interrupts disabled, so its handler would never run. Select FreeRTOS.'], swi{1});
+end
 % Module config blocks: check them and write dk_cfg_model.h (HW-01-6).
 dkConfigEmit(buildInfo.ModelName, buildInfo);
 % GRT adds its classic rt_main.c; ert_main.c from dk_file_process.tlc is the

@@ -261,6 +261,53 @@ void dk_blk_external_interrupt_step(uint8_t eirq, uint8_t edge, uint8_t pull, ui
 }
 
 /*
+ * Purpose: DK-0029 Software Interrupt Trigger: raise INTC software interrupt channel on each rising
+ *          edge of u.
+ * Rationale: Edge, not level, so a held input raises once, as the vendor PIT handler does.
+ * Reference: Req: HW-11-2, plans/20261223_025308_vendor-example-coder-remakes.md
+ */
+static uint8_t g_swi_prev[DK_SWI_LAST + 1U];
+
+uint8_t dk_blk_software_interrupt_trigger_init(uint8_t channel)
+{
+    if ((channel < DK_SWI_FIRST) || (channel > DK_SWI_LAST)) { return (uint8_t)DK_E_PARAM; }
+    g_swi_prev[channel] = 0U;
+    return (uint8_t)DK_OK;
+}
+
+void dk_blk_software_interrupt_trigger_step(uint8_t channel, uint8_t u, uint8_t *status)
+{
+    dk_status_t s = DK_OK;
+    if ((channel < DK_SWI_FIRST) || (channel > DK_SWI_LAST)) {
+        s = DK_E_PARAM;
+    } else {
+        if ((u != 0U) && (g_swi_prev[channel] == 0U)) { s = dk_swi_raise(channel); }
+        g_swi_prev[channel] = (u != 0U) ? 1U : 0U;
+    }
+    *status = (uint8_t)s;
+}
+
+/*
+ * Purpose: DK-0030 Software Interrupt, Path B form: interrupts taken since the last step.
+ * Rationale: System objects cannot emit a function call, so the ISR only counts (HW-11-2); the
+ *            Path A block registers its subsystem with dk_swi_init from its own TLC instead.
+ * Reference: Req: HW-11-2, plans/20261223_025308_vendor-example-coder-remakes.md
+ */
+uint8_t dk_blk_software_interrupt_init(uint8_t channel, uint8_t priority)
+{
+    return (uint8_t)dk_swi_init(channel, priority, 0);
+}
+
+void dk_blk_software_interrupt_step(uint8_t channel, uint8_t priority, uint32_t *count, uint8_t *status)
+{
+    uint32_t c = 0U;
+    dk_status_t s = dk_swi_take(channel, &c);
+    (void)priority;
+    *count = c;
+    *status = (uint8_t)s;
+}
+
+/*
  * Purpose: DK-0021 Temperature Sensor block.
  * Reference: Req: HW-10, plans/20261222_125834_path-a-sfunction-tlc-target.md
  * Reference: Req: HW-03-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
