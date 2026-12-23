@@ -222,24 +222,25 @@ class Session:
     # Purpose: Let the harness run the machine until the debugger stops it (a breakpoint).
     # Rationale: QEMU holds a lockstep machine that the gdbstub resumes; only the harness's CONTINUE
     #   moves machine time, and a breakpoint during it ends the quantum early with a SYNC whose
-    #   "stopped" is "debug". lldb itself reports the resume as an immediate SIGINT stop.
+    #   "stopped" is "debug"; lldb's continue returns at that breakpoint, or at a ^C.
     # Constraints: budget_ms of machine time; a stop that never comes is reported, not raised.
     # Reference: plans/20261223_141016_vendor-example-full-verification-reports.md
     def run_to_stop(self, budget_ms: float = 5000) -> str:
         """Step until the machine stops for the debugger; return a transcript line."""
-        # lldb reads the registers when QEMU answers its resume with the hold stop; let that land,
-        # run to the breakpoint, then resume once more so the new hold refreshes lldb's registers
-        self.dbg.expect(r"stop reason = [^\r\n]+", timeout=30)
+        # QEMU keeps lldb's resume pending across harness quanta and answers it only at a breakpoint
+        # (T05), whose SYNC carries stopped=debug (QEMU e200-vle-v3 135c0af589)
         end = self.now_ms + budget_ms
         while self.now_ms < end:
             self.h.step()
             self._drain()
             if self.h.sync.get("stopped") == "debug":
-                self.dbg.sendline("process continue")
                 self.dbg.expect(r"stop reason = [^\r\n]+", timeout=30)
+                reason = self.dbg.after
                 frame = self._dbg("frame info")
-                return (f"harness: stop reason = breakpoint (SYNC stopped=debug at {self.now_ms:.3f} ms)\n"
-                        + frame)
+                return (f"harness: SYNC stopped=debug at {self.now_ms:.6f} ms; lldb: {reason}\n" + frame)
+        # hand lldb its stop back so later commands find a stopped target
+        self.dbg.sendintr()
+        self.dbg.expect(r"stop reason = [^\r\n]+", timeout=30)
         return f"harness: no debugger stop within {budget_ms} ms of machine time\n"
 
     def detach(self) -> None:
