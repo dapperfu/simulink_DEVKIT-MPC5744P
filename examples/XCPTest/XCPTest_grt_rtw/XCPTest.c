@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Wed Dec 23 01:28:32 2026
+ * C source code generated on : Wed Dec 23 01:45:42 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -27,12 +27,13 @@
 #include <string.h>
 
 /* Exported block signals */
-real32_T XCP_MEAS(sineOut, "xcp");                      /* '<S11>/Scale' */
-real32_T XCP_MEAS(sinePhase, "xcp");                    /* '<S11>/PhaseStep' */
+real32_T XCP_MEAS(sineOut, "xcp");                      /* '<S16>/Scale' */
+real32_T XCP_MEAS(sinePhase, "xcp");                    /* '<S16>/PhaseStep' */
 uint8_T XCP_MEAS(pwm2Status, "xcp");                    /* '<S3>/Pwm2Out' */
 uint8_T XCP_MEAS(pwm1Status, "xcp");                    /* '<S3>/Pwm1Out' */
 uint8_T XCP_MEAS(pwm0Status, "xcp");                    /* '<S3>/Pwm0Out' */
 uint8_T XCP_MEAS(heartbeat, "xcp");                     /* '<S5>/ToU8' */
+boolean_T XCP_MEAS(greenLed, "xcp");                    /* '<S10>/Gate' */
 
 /* Exported block parameters */
 extern __typeof__(pwm0Duty) XCP_CAL(pwm0Duty);
@@ -49,11 +50,11 @@ real32_T pwm2Duty = 0.5F;              /* Variable: pwm2Duty
                                         */
 extern __typeof__(sineAmp) XCP_CAL(sineAmp);
 real32_T sineAmp = 1.0F;               /* Variable: sineAmp
-                                        * Referenced by: '<S11>/Amp'
+                                        * Referenced by: '<S16>/Amp'
                                         */
 extern __typeof__(sineFreqHz) XCP_CAL(sineFreqHz);
 real32_T sineFreqHz = 1.0F;            /* Variable: sineFreqHz
-                                        * Referenced by: '<S11>/Freq'
+                                        * Referenced by: '<S16>/Freq'
                                         */
 extern __typeof__(pwm0FreqHz) XCP_CAL(pwm0FreqHz);
 uint32_T pwm0FreqHz = 10000U;          /* Variable: pwm0FreqHz
@@ -125,10 +126,38 @@ void XCPTest_step1(void)               /* Sample time: [0.05s, 0.0s] */
    */
   dk_blk_rgb_led_step(2, (uint8_T)blueLedOn, &c_status);
 
-  /* MATLABSystem: '<S2>/GreenLed' incorporates:
+  /* Outputs for Atomic SubSystem: '<S2>/GreenBlink' */
+  /* Logic: '<S10>/Gate' incorporates:
+   *  Constant: '<S11>/Constant'
    *  Constant: '<S2>/GreenOn'
+   *  RelationalOperator: '<S11>/Compare'
+   *  UnitDelay: '<S12>/Output'
    */
-  dk_blk_rgb_led_step(1, (uint8_T)greenLedOn, &c_status);
+  greenLed = (greenLedOn && (XCPTest_DW.Output_DSTATE < XCPTest_P.High_const));
+
+  /* Sum: '<S13>/FixPt Sum1' incorporates:
+   *  Constant: '<S13>/FixPt Constant'
+   *  UnitDelay: '<S12>/Output'
+   */
+  c_status = (uint8_T)(XCPTest_DW.Output_DSTATE +
+                       XCPTest_P.FixPtConstant_Value_c);
+
+  /* Switch: '<S14>/FixPt Switch' */
+  if (c_status > XCPTest_P.Step_uplimit) {
+    /* Update for UnitDelay: '<S12>/Output' incorporates:
+     *  Constant: '<S14>/Constant'
+     */
+    XCPTest_DW.Output_DSTATE = XCPTest_P.Constant_Value_j;
+  } else {
+    /* Update for UnitDelay: '<S12>/Output' */
+    XCPTest_DW.Output_DSTATE = c_status;
+  }
+
+  /* End of Switch: '<S14>/FixPt Switch' */
+  /* End of Outputs for SubSystem: '<S2>/GreenBlink' */
+
+  /* MATLABSystem: '<S2>/GreenLed' */
+  dk_blk_rgb_led_step(1, (uint8_T)greenLed, &c_status);
 
   /* MATLABSystem: '<S2>/RedLed' incorporates:
    *  Constant: '<S2>/RedOn'
@@ -136,7 +165,7 @@ void XCPTest_step1(void)               /* Sample time: [0.05s, 0.0s] */
   dk_blk_rgb_led_step(0, (uint8_T)redLedOn, &c_status);
 
   /* Outputs for Atomic SubSystem: '<S3>/PwmLimits' */
-  /* Saturate: '<S10>/DutyLimit0' incorporates:
+  /* Saturate: '<S15>/DutyLimit0' incorporates:
    *  Constant: '<S3>/pwm0Duty'
    */
   if (pwm0Duty > XCPTest_P.DutyLimit0_UpperSat) {
@@ -147,7 +176,7 @@ void XCPTest_step1(void)               /* Sample time: [0.05s, 0.0s] */
     x = pwm0Duty;
   }
 
-  /* Saturate: '<S10>/FreqLimit0' incorporates:
+  /* Saturate: '<S15>/FreqLimit0' incorporates:
    *  Constant: '<S3>/pwm0Freq'
    */
   if (pwm0FreqHz > XCPTest_P.FreqLimit0_UpperSat) {
@@ -159,21 +188,21 @@ void XCPTest_step1(void)               /* Sample time: [0.05s, 0.0s] */
   }
 
   /* MATLABSystem: '<S3>/Pwm0Out' incorporates:
-   *  Saturate: '<S10>/DutyLimit0'
-   *  Saturate: '<S10>/FreqLimit0'
+   *  Saturate: '<S15>/DutyLimit0'
+   *  Saturate: '<S15>/FreqLimit0'
    */
   dk_blk_flexpwm_output_step(0, 0, 0, 11, 10000U, x, tmp, &pwm0Status);
 
   /* End of Outputs for SubSystem: '<S3>/PwmLimits' */
 
   /* MATLABSystem: '<S3>/Pwm0Out' */
-  if (XCPTest_DW.obj_ej.InitStatus != 0) {
+  if (XCPTest_DW.obj_g.InitStatus != 0) {
     /* MATLABSystem: '<S3>/Pwm0Out' */
-    pwm0Status = XCPTest_DW.obj_ej.InitStatus;
+    pwm0Status = XCPTest_DW.obj_g.InitStatus;
   }
 
   /* Outputs for Atomic SubSystem: '<S3>/PwmLimits' */
-  /* Saturate: '<S10>/DutyLimit1' incorporates:
+  /* Saturate: '<S15>/DutyLimit1' incorporates:
    *  Constant: '<S3>/pwm1Duty'
    */
   if (pwm1Duty > XCPTest_P.DutyLimit1_UpperSat) {
@@ -184,7 +213,7 @@ void XCPTest_step1(void)               /* Sample time: [0.05s, 0.0s] */
     x = pwm1Duty;
   }
 
-  /* Saturate: '<S10>/FreqLimit1' incorporates:
+  /* Saturate: '<S15>/FreqLimit1' incorporates:
    *  Constant: '<S3>/pwm1Freq'
    */
   if (pwm1FreqHz > XCPTest_P.FreqLimit1_UpperSat) {
@@ -196,21 +225,21 @@ void XCPTest_step1(void)               /* Sample time: [0.05s, 0.0s] */
   }
 
   /* MATLABSystem: '<S3>/Pwm1Out' incorporates:
-   *  Saturate: '<S10>/DutyLimit1'
-   *  Saturate: '<S10>/FreqLimit1'
+   *  Saturate: '<S15>/DutyLimit1'
+   *  Saturate: '<S15>/FreqLimit1'
    */
   dk_blk_flexpwm_output_step(0, 3, 1, 3, 50000U, x, tmp, &pwm1Status);
 
   /* End of Outputs for SubSystem: '<S3>/PwmLimits' */
 
   /* MATLABSystem: '<S3>/Pwm1Out' */
-  if (XCPTest_DW.obj_e.InitStatus != 0) {
+  if (XCPTest_DW.obj_na.InitStatus != 0) {
     /* MATLABSystem: '<S3>/Pwm1Out' */
-    pwm1Status = XCPTest_DW.obj_e.InitStatus;
+    pwm1Status = XCPTest_DW.obj_na.InitStatus;
   }
 
   /* Outputs for Atomic SubSystem: '<S3>/PwmLimits' */
-  /* Saturate: '<S10>/DutyLimit2' incorporates:
+  /* Saturate: '<S15>/DutyLimit2' incorporates:
    *  Constant: '<S3>/pwm2Duty'
    */
   if (pwm2Duty > XCPTest_P.DutyLimit2_UpperSat) {
@@ -221,7 +250,7 @@ void XCPTest_step1(void)               /* Sample time: [0.05s, 0.0s] */
     x = pwm2Duty;
   }
 
-  /* Saturate: '<S10>/FreqLimit2' incorporates:
+  /* Saturate: '<S15>/FreqLimit2' incorporates:
    *  Constant: '<S3>/pwm2Freq'
    */
   if (pwm2FreqHz > XCPTest_P.FreqLimit2_UpperSat) {
@@ -233,23 +262,23 @@ void XCPTest_step1(void)               /* Sample time: [0.05s, 0.0s] */
   }
 
   /* MATLABSystem: '<S3>/Pwm2Out' incorporates:
-   *  Saturate: '<S10>/DutyLimit2'
-   *  Saturate: '<S10>/FreqLimit2'
+   *  Saturate: '<S15>/DutyLimit2'
+   *  Saturate: '<S15>/FreqLimit2'
    */
   dk_blk_flexpwm_output_step(1, 2, 0, 4, 100000U, x, tmp, &pwm2Status);
 
   /* End of Outputs for SubSystem: '<S3>/PwmLimits' */
 
   /* MATLABSystem: '<S3>/Pwm2Out' */
-  if (XCPTest_DW.obj_m.InitStatus != 0) {
+  if (XCPTest_DW.obj_i.InitStatus != 0) {
     /* MATLABSystem: '<S3>/Pwm2Out' */
-    pwm2Status = XCPTest_DW.obj_m.InitStatus;
+    pwm2Status = XCPTest_DW.obj_i.InitStatus;
   }
 
   /* Outputs for Atomic SubSystem: '<S4>/SineAlgorithm' */
-  /* MATLAB Function: '<S11>/PhaseStep' incorporates:
-   *  Constant: '<S11>/Freq'
-   *  UnitDelay: '<S11>/PhaseDelay'
+  /* MATLAB Function: '<S16>/PhaseStep' incorporates:
+   *  Constant: '<S16>/Freq'
+   *  UnitDelay: '<S16>/PhaseDelay'
    */
   x = 6.2831855F * sineFreqHz * 0.05F + XCPTest_DW.PhaseDelay_DSTATE;
   if (rtIsNaNF(x) || rtIsInfF(x)) {
@@ -270,15 +299,15 @@ void XCPTest_step1(void)               /* Sample time: [0.05s, 0.0s] */
     }
   }
 
-  /* End of MATLAB Function: '<S11>/PhaseStep' */
+  /* End of MATLAB Function: '<S16>/PhaseStep' */
 
-  /* Product: '<S11>/Scale' incorporates:
-   *  Constant: '<S11>/Amp'
-   *  Trigonometry: '<S11>/Sin'
+  /* Product: '<S16>/Scale' incorporates:
+   *  Constant: '<S16>/Amp'
+   *  Trigonometry: '<S16>/Sin'
    */
   sineOut = sinf(sinePhase) * sineAmp;
 
-  /* Update for UnitDelay: '<S11>/PhaseDelay' */
+  /* Update for UnitDelay: '<S16>/PhaseDelay' */
   XCPTest_DW.PhaseDelay_DSTATE = sinePhase;
 
   /* End of Outputs for SubSystem: '<S4>/SineAlgorithm' */
@@ -295,23 +324,23 @@ void XCPTest_step2(void)               /* Sample time: [1.0s, 0.0s] */
    *  Constant: '<S8>/FixPt Constant'
    *  UnitDelay: '<S7>/Output'
    */
-  rtb_FixPtSum1 = (uint8_T)(XCPTest_DW.Output_DSTATE +
+  rtb_FixPtSum1 = (uint8_T)(XCPTest_DW.Output_DSTATE_e +
     XCPTest_P.FixPtConstant_Value);
 
   /* DataTypeConversion: '<S5>/ToU8' incorporates:
    *  UnitDelay: '<S7>/Output'
    */
-  heartbeat = XCPTest_DW.Output_DSTATE;
+  heartbeat = XCPTest_DW.Output_DSTATE_e;
 
   /* Switch: '<S9>/FixPt Switch' */
   if (rtb_FixPtSum1 > XCPTest_P.Counter_uplimit) {
     /* Update for UnitDelay: '<S7>/Output' incorporates:
      *  Constant: '<S9>/Constant'
      */
-    XCPTest_DW.Output_DSTATE = XCPTest_P.Constant_Value;
+    XCPTest_DW.Output_DSTATE_e = XCPTest_P.Constant_Value;
   } else {
     /* Update for UnitDelay: '<S7>/Output' */
-    XCPTest_DW.Output_DSTATE = rtb_FixPtSum1;
+    XCPTest_DW.Output_DSTATE_e = rtb_FixPtSum1;
   }
 
   /* End of Switch: '<S9>/FixPt Switch' */
@@ -353,6 +382,7 @@ void XCPTest_initialize(void)
   pwm1Status = 0U;
   pwm0Status = 0U;
   heartbeat = 0U;
+  greenLed = false;
 
   /* states (dwork) */
   (void) memset((void *)&XCPTest_DW, 0,
@@ -365,20 +395,26 @@ void XCPTest_initialize(void)
 
     /* SystemInitialize for Atomic SubSystem: '<S1>/HeartbeatAlgorithm' */
     /* InitializeConditions for UnitDelay: '<S7>/Output' */
-    XCPTest_DW.Output_DSTATE = XCPTest_P.Output_InitialCondition;
+    XCPTest_DW.Output_DSTATE_e = XCPTest_P.Output_InitialCondition;
 
     /* End of SystemInitialize for SubSystem: '<S1>/HeartbeatAlgorithm' */
 
+    /* SystemInitialize for Atomic SubSystem: '<S2>/GreenBlink' */
+    /* InitializeConditions for UnitDelay: '<S12>/Output' */
+    XCPTest_DW.Output_DSTATE = XCPTest_P.Output_InitialCondition_g;
+
+    /* End of SystemInitialize for SubSystem: '<S2>/GreenBlink' */
+
     /* SystemInitialize for Atomic SubSystem: '<S4>/SineAlgorithm' */
-    /* InitializeConditions for UnitDelay: '<S11>/PhaseDelay' */
+    /* InitializeConditions for UnitDelay: '<S16>/PhaseDelay' */
     XCPTest_DW.PhaseDelay_DSTATE = XCPTest_P.PhaseDelay_InitialCondition;
 
     /* End of SystemInitialize for SubSystem: '<S4>/SineAlgorithm' */
 
     /* Start for MATLABSystem: '<Root>/XcpCan' */
-    XCPTest_DW.obj_na.matlabCodegenIsDeleted = false;
-    XCPTest_DW.objisempty_o = true;
-    XCPTest_DW.obj_na.isInitialized = 1;
+    XCPTest_DW.obj_b.matlabCodegenIsDeleted = false;
+    XCPTest_DW.objisempty_d = true;
+    XCPTest_DW.obj_b.isInitialized = 1;
 
     /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
     for (i = 0; i < 8; i++) {
@@ -386,14 +422,14 @@ void XCPTest_initialize(void)
     }
 
     dk_blk_xcp_can_init(0, 500000U, 1760U, 1761U, 0, 8, 256, &b[0]);
-    XCPTest_DW.obj_na.isSetupComplete = true;
+    XCPTest_DW.obj_b.isSetupComplete = true;
 
     /* End of Start for MATLABSystem: '<Root>/XcpCan' */
 
     /* Start for MATLABSystem: '<Root>/XcpUart' */
-    XCPTest_DW.obj_i.matlabCodegenIsDeleted = false;
+    XCPTest_DW.obj_o.matlabCodegenIsDeleted = false;
     XCPTest_DW.objisempty = true;
-    XCPTest_DW.obj_i.isInitialized = 1;
+    XCPTest_DW.obj_o.isInitialized = 1;
 
     /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
     for (i = 0; i < 8; i++) {
@@ -401,22 +437,22 @@ void XCPTest_initialize(void)
     }
 
     dk_blk_xcp_uart_init(1, 115200U, 64, 64, 8, 256, &b[0]);
-    XCPTest_DW.obj_i.isSetupComplete = true;
+    XCPTest_DW.obj_o.isSetupComplete = true;
 
     /* End of Start for MATLABSystem: '<Root>/XcpUart' */
 
     /* Start for MATLABSystem: '<S2>/BlueLed' */
-    XCPTest_DW.obj_hb.matlabCodegenIsDeleted = false;
-    XCPTest_DW.objisempty_e = true;
-    XCPTest_DW.obj_hb.isInitialized = 1;
+    XCPTest_DW.obj_h5.matlabCodegenIsDeleted = false;
+    XCPTest_DW.objisempty_i = true;
+    XCPTest_DW.obj_h5.isInitialized = 1;
 
     /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-    XCPTest_DW.obj_hb.InitStatus = dk_blk_rgb_led_init(2);
-    XCPTest_DW.obj_hb.isSetupComplete = true;
+    XCPTest_DW.obj_h5.InitStatus = dk_blk_rgb_led_init(2);
+    XCPTest_DW.obj_h5.isSetupComplete = true;
 
     /* Start for MATLABSystem: '<S2>/GreenLed' */
     XCPTest_DW.obj_h.matlabCodegenIsDeleted = false;
-    XCPTest_DW.objisempty_d = true;
+    XCPTest_DW.objisempty_do = true;
     XCPTest_DW.obj_h.isInitialized = 1;
 
     /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
@@ -433,36 +469,35 @@ void XCPTest_initialize(void)
     XCPTest_DW.obj_n.isSetupComplete = true;
 
     /* Start for MATLABSystem: '<S3>/Pwm0Out' */
-    XCPTest_DW.obj_ej.matlabCodegenIsDeleted = false;
-    XCPTest_DW.objisempty_c = true;
-    XCPTest_DW.obj_ej.isInitialized = 1;
+    XCPTest_DW.obj_g.matlabCodegenIsDeleted = false;
+    XCPTest_DW.objisempty_g = true;
+    XCPTest_DW.obj_g.isInitialized = 1;
 
     /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-    XCPTest_DW.obj_ej.InitStatus = dk_blk_flexpwm_output_init(0, 0, 0, 11,
-      10000U);
-    XCPTest_DW.obj_ej.isSetupComplete = true;
+    XCPTest_DW.obj_g.InitStatus = dk_blk_flexpwm_output_init(0, 0, 0, 11, 10000U);
+    XCPTest_DW.obj_g.isSetupComplete = true;
 
     /* Start for MATLABSystem: '<S3>/Pwm1Out' */
-    XCPTest_DW.obj_e.matlabCodegenIsDeleted = false;
-    XCPTest_DW.objisempty_h = true;
-    XCPTest_DW.obj_e.isInitialized = 1;
+    XCPTest_DW.obj_na.matlabCodegenIsDeleted = false;
+    XCPTest_DW.objisempty_o = true;
+    XCPTest_DW.obj_na.isInitialized = 1;
 
     /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-    XCPTest_DW.obj_e.InitStatus = dk_blk_flexpwm_output_init(0, 3, 1, 3, 50000U);
-    XCPTest_DW.obj_e.isSetupComplete = true;
+    XCPTest_DW.obj_na.InitStatus = dk_blk_flexpwm_output_init(0, 3, 1, 3, 50000U);
+    XCPTest_DW.obj_na.isSetupComplete = true;
 
     /* Start for MATLABSystem: '<S3>/Pwm2Out' */
-    XCPTest_DW.obj_m.matlabCodegenIsDeleted = false;
-    XCPTest_DW.objisempty_og = true;
-    XCPTest_DW.obj_m.isInitialized = 1;
+    XCPTest_DW.obj_i.matlabCodegenIsDeleted = false;
+    XCPTest_DW.objisempty_c = true;
+    XCPTest_DW.obj_i.isInitialized = 1;
 
     /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-    XCPTest_DW.obj_m.InitStatus = dk_blk_flexpwm_output_init(1, 2, 0, 4, 100000U);
-    XCPTest_DW.obj_m.isSetupComplete = true;
+    XCPTest_DW.obj_i.InitStatus = dk_blk_flexpwm_output_init(1, 2, 0, 4, 100000U);
+    XCPTest_DW.obj_i.isSetupComplete = true;
 
     /* Start for MATLABSystem: '<S1>/TxHb' */
     XCPTest_DW.obj.matlabCodegenIsDeleted = false;
-    XCPTest_DW.objisempty_a = true;
+    XCPTest_DW.objisempty_m = true;
     XCPTest_DW.obj.isInitialized = 1;
 
     /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
@@ -475,10 +510,10 @@ void XCPTest_initialize(void)
 void XCPTest_terminate(void)
 {
   /* Terminate for MATLABSystem: '<Root>/XcpCan' */
-  if (!XCPTest_DW.obj_na.matlabCodegenIsDeleted) {
-    XCPTest_DW.obj_na.matlabCodegenIsDeleted = true;
-    if ((XCPTest_DW.obj_na.isInitialized == 1) &&
-        XCPTest_DW.obj_na.isSetupComplete) {
+  if (!XCPTest_DW.obj_b.matlabCodegenIsDeleted) {
+    XCPTest_DW.obj_b.matlabCodegenIsDeleted = true;
+    if ((XCPTest_DW.obj_b.isInitialized == 1) &&
+        XCPTest_DW.obj_b.isSetupComplete) {
       dk_coder_release();
     }
   }
@@ -486,10 +521,10 @@ void XCPTest_terminate(void)
   /* End of Terminate for MATLABSystem: '<Root>/XcpCan' */
 
   /* Terminate for MATLABSystem: '<Root>/XcpUart' */
-  if (!XCPTest_DW.obj_i.matlabCodegenIsDeleted) {
-    XCPTest_DW.obj_i.matlabCodegenIsDeleted = true;
-    if ((XCPTest_DW.obj_i.isInitialized == 1) &&
-        XCPTest_DW.obj_i.isSetupComplete) {
+  if (!XCPTest_DW.obj_o.matlabCodegenIsDeleted) {
+    XCPTest_DW.obj_o.matlabCodegenIsDeleted = true;
+    if ((XCPTest_DW.obj_o.isInitialized == 1) &&
+        XCPTest_DW.obj_o.isSetupComplete) {
       dk_coder_release();
     }
   }
@@ -497,10 +532,10 @@ void XCPTest_terminate(void)
   /* End of Terminate for MATLABSystem: '<Root>/XcpUart' */
 
   /* Terminate for MATLABSystem: '<S2>/BlueLed' */
-  if (!XCPTest_DW.obj_hb.matlabCodegenIsDeleted) {
-    XCPTest_DW.obj_hb.matlabCodegenIsDeleted = true;
-    if ((XCPTest_DW.obj_hb.isInitialized == 1) &&
-        XCPTest_DW.obj_hb.isSetupComplete) {
+  if (!XCPTest_DW.obj_h5.matlabCodegenIsDeleted) {
+    XCPTest_DW.obj_h5.matlabCodegenIsDeleted = true;
+    if ((XCPTest_DW.obj_h5.isInitialized == 1) &&
+        XCPTest_DW.obj_h5.isSetupComplete) {
       dk_coder_release();
     }
   }
@@ -530,10 +565,10 @@ void XCPTest_terminate(void)
   /* End of Terminate for MATLABSystem: '<S2>/RedLed' */
 
   /* Terminate for MATLABSystem: '<S3>/Pwm0Out' */
-  if (!XCPTest_DW.obj_ej.matlabCodegenIsDeleted) {
-    XCPTest_DW.obj_ej.matlabCodegenIsDeleted = true;
-    if ((XCPTest_DW.obj_ej.isInitialized == 1) &&
-        XCPTest_DW.obj_ej.isSetupComplete) {
+  if (!XCPTest_DW.obj_g.matlabCodegenIsDeleted) {
+    XCPTest_DW.obj_g.matlabCodegenIsDeleted = true;
+    if ((XCPTest_DW.obj_g.isInitialized == 1) &&
+        XCPTest_DW.obj_g.isSetupComplete) {
       dk_coder_release();
     }
   }
@@ -541,10 +576,10 @@ void XCPTest_terminate(void)
   /* End of Terminate for MATLABSystem: '<S3>/Pwm0Out' */
 
   /* Terminate for MATLABSystem: '<S3>/Pwm1Out' */
-  if (!XCPTest_DW.obj_e.matlabCodegenIsDeleted) {
-    XCPTest_DW.obj_e.matlabCodegenIsDeleted = true;
-    if ((XCPTest_DW.obj_e.isInitialized == 1) &&
-        XCPTest_DW.obj_e.isSetupComplete) {
+  if (!XCPTest_DW.obj_na.matlabCodegenIsDeleted) {
+    XCPTest_DW.obj_na.matlabCodegenIsDeleted = true;
+    if ((XCPTest_DW.obj_na.isInitialized == 1) &&
+        XCPTest_DW.obj_na.isSetupComplete) {
       dk_coder_release();
     }
   }
@@ -552,10 +587,10 @@ void XCPTest_terminate(void)
   /* End of Terminate for MATLABSystem: '<S3>/Pwm1Out' */
 
   /* Terminate for MATLABSystem: '<S3>/Pwm2Out' */
-  if (!XCPTest_DW.obj_m.matlabCodegenIsDeleted) {
-    XCPTest_DW.obj_m.matlabCodegenIsDeleted = true;
-    if ((XCPTest_DW.obj_m.isInitialized == 1) &&
-        XCPTest_DW.obj_m.isSetupComplete) {
+  if (!XCPTest_DW.obj_i.matlabCodegenIsDeleted) {
+    XCPTest_DW.obj_i.matlabCodegenIsDeleted = true;
+    if ((XCPTest_DW.obj_i.isInitialized == 1) &&
+        XCPTest_DW.obj_i.isSetupComplete) {
       dk_coder_release();
     }
   }

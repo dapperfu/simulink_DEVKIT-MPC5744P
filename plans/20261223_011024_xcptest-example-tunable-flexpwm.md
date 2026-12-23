@@ -99,5 +99,5 @@ Calibrations: `sineFreqHz`, `sineAmp`, `redLedOn`, `greenLedOn`, `blueLedOn`, `p
 - [x] `XCPTest_init.m`: `greenLedOn` default true, `greenLed` signal
 - [x] `buildXcpTest.m` + `XCPTest.slx`: GreenBlink subsystem in Leds
 - [x] `TEST_PLAN.md` and `tXcpTest.m`: XT-TC-10 green blink
-- [ ] Rebuild ELF, rerun harness and QEMU CONNECT check, regenerate XCP files
+- [x] Rebuild ELF, rerun harness and QEMU CONNECT check, regenerate XCP files (slbuild OK; tXcpTest 10/10; QEMU answers CONNECT and GET_ID on 0x6E1)
 

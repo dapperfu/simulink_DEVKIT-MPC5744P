@@ -177,15 +177,19 @@ fixes both. Hardware confirmation is left to the user.</p></li>
 <li><p>Green LED: blinks at 1 Hz (0.5 s on, 0.5 s off) while
 <code>greenLedOn</code> is true; <code>greenLedOn</code> defaults to
 true. New test point <code>greenLed</code>.</p></li>
-<li><p><label><input type="checkbox" /><code>XCPTest_init.m</code>:
-<code>greenLedOn</code> default true, <code>greenLed</code>
-signal</label></p></li>
-<li><p><label><input type="checkbox" /><code>buildXcpTest.m</code> +
-<code>XCPTest.slx</code>: GreenBlink subsystem in Leds</label></p></li>
-<li><p><label><input type="checkbox" /><code>TEST_PLAN.md</code> and
-<code>tXcpTest.m</code>: XT-TC-10 green blink</label></p></li>
-<li><p><label><input type="checkbox" />Rebuild ELF, rerun harness and
-QEMU CONNECT check, regenerate XCP files</label></p></li>
+<li><p><label><input type="checkbox"
+checked="" /><code>XCPTest_init.m</code>: <code>greenLedOn</code>
+default true, <code>greenLed</code> signal</label></p></li>
+<li><p><label><input type="checkbox"
+checked="" /><code>buildXcpTest.m</code> + <code>XCPTest.slx</code>:
+GreenBlink subsystem in Leds</label></p></li>
+<li><p><label><input type="checkbox"
+checked="" /><code>TEST_PLAN.md</code> and <code>tXcpTest.m</code>:
+XT-TC-10 green blink</label></p></li>
+<li><p><label><input type="checkbox" checked="" />Rebuild ELF, rerun
+harness and QEMU CONNECT check, regenerate XCP files (slbuild OK;
+tXcpTest 10/10; QEMU answers CONNECT and GET_ID on
+0x6E1)</label></p></li>
 </ul>
 </body>
 </html>

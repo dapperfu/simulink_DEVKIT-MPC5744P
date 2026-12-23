@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Wed Dec 23 01:28:32 2026
+ * C source code generated on : Wed Dec 23 01:45:42 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -59,68 +59,75 @@ typedef struct {
   devkit_MPC5744P_coder_CanTran_T obj; /* '<S1>/TxHb' */
   devkit_MPC5744P_coder_RgbLed__T obj_n;/* '<S2>/RedLed' */
   devkit_MPC5744P_coder_RgbLed__T obj_h;/* '<S2>/GreenLed' */
-  devkit_MPC5744P_coder_RgbLed__T obj_hb;/* '<S2>/BlueLed' */
-  devkit_MPC5744P_coder_Flexpwm_T obj_m;/* '<S3>/Pwm2Out' */
-  devkit_MPC5744P_coder_Flexpwm_T obj_e;/* '<S3>/Pwm1Out' */
-  devkit_MPC5744P_coder_Flexpwm_T obj_ej;/* '<S3>/Pwm0Out' */
-  devkit_MPC5744P_coder_XcpCan__T obj_na;/* '<Root>/XcpCan' */
-  devkit_MPC5744P_coder_XcpUart_T obj_i;/* '<Root>/XcpUart' */
-  real32_T PhaseDelay_DSTATE;          /* '<S11>/PhaseDelay' */
-  uint8_T Output_DSTATE;               /* '<S7>/Output' */
+  devkit_MPC5744P_coder_RgbLed__T obj_h5;/* '<S2>/BlueLed' */
+  devkit_MPC5744P_coder_Flexpwm_T obj_i;/* '<S3>/Pwm2Out' */
+  devkit_MPC5744P_coder_Flexpwm_T obj_na;/* '<S3>/Pwm1Out' */
+  devkit_MPC5744P_coder_Flexpwm_T obj_g;/* '<S3>/Pwm0Out' */
+  devkit_MPC5744P_coder_XcpCan__T obj_b;/* '<Root>/XcpCan' */
+  devkit_MPC5744P_coder_XcpUart_T obj_o;/* '<Root>/XcpUart' */
+  real32_T PhaseDelay_DSTATE;          /* '<S16>/PhaseDelay' */
+  uint8_T Output_DSTATE;               /* '<S12>/Output' */
+  uint8_T Output_DSTATE_e;             /* '<S7>/Output' */
   boolean_T objisempty;                /* '<Root>/XcpUart' */
-  boolean_T objisempty_o;              /* '<Root>/XcpCan' */
-  boolean_T objisempty_og;             /* '<S3>/Pwm2Out' */
-  boolean_T objisempty_h;              /* '<S3>/Pwm1Out' */
-  boolean_T objisempty_c;              /* '<S3>/Pwm0Out' */
+  boolean_T objisempty_d;              /* '<Root>/XcpCan' */
+  boolean_T objisempty_c;              /* '<S3>/Pwm2Out' */
+  boolean_T objisempty_o;              /* '<S3>/Pwm1Out' */
+  boolean_T objisempty_g;              /* '<S3>/Pwm0Out' */
   boolean_T objisempty_b;              /* '<S2>/RedLed' */
-  boolean_T objisempty_d;              /* '<S2>/GreenLed' */
-  boolean_T objisempty_e;              /* '<S2>/BlueLed' */
-  boolean_T objisempty_a;              /* '<S1>/TxHb' */
+  boolean_T objisempty_do;             /* '<S2>/GreenLed' */
+  boolean_T objisempty_i;              /* '<S2>/BlueLed' */
+  boolean_T objisempty_m;              /* '<S1>/TxHb' */
 } DW_XCPTest_T;
 
 /* Parameters (default storage) */
 struct P_XCPTest_T_ {
+  uint8_T High_const;                  /* Mask Parameter: High_const
+                                        * Referenced by: '<S11>/Constant'
+                                        */
   uint8_T Counter_uplimit;             /* Mask Parameter: Counter_uplimit
                                         * Referenced by: '<S9>/FixPt Switch'
                                         */
+  uint8_T Step_uplimit;                /* Mask Parameter: Step_uplimit
+                                        * Referenced by: '<S14>/FixPt Switch'
+                                        */
   real32_T DutyLimit0_UpperSat;       /* Computed Parameter: DutyLimit0_UpperSat
-                                       * Referenced by: '<S10>/DutyLimit0'
+                                       * Referenced by: '<S15>/DutyLimit0'
                                        */
   real32_T DutyLimit0_LowerSat;       /* Computed Parameter: DutyLimit0_LowerSat
-                                       * Referenced by: '<S10>/DutyLimit0'
+                                       * Referenced by: '<S15>/DutyLimit0'
                                        */
   real32_T DutyLimit1_UpperSat;       /* Computed Parameter: DutyLimit1_UpperSat
-                                       * Referenced by: '<S10>/DutyLimit1'
+                                       * Referenced by: '<S15>/DutyLimit1'
                                        */
   real32_T DutyLimit1_LowerSat;       /* Computed Parameter: DutyLimit1_LowerSat
-                                       * Referenced by: '<S10>/DutyLimit1'
+                                       * Referenced by: '<S15>/DutyLimit1'
                                        */
   real32_T DutyLimit2_UpperSat;       /* Computed Parameter: DutyLimit2_UpperSat
-                                       * Referenced by: '<S10>/DutyLimit2'
+                                       * Referenced by: '<S15>/DutyLimit2'
                                        */
   real32_T DutyLimit2_LowerSat;       /* Computed Parameter: DutyLimit2_LowerSat
-                                       * Referenced by: '<S10>/DutyLimit2'
+                                       * Referenced by: '<S15>/DutyLimit2'
                                        */
   real32_T PhaseDelay_InitialCondition;/* Expression: single(0)
-                                        * Referenced by: '<S11>/PhaseDelay'
+                                        * Referenced by: '<S16>/PhaseDelay'
                                         */
   uint32_T FreqLimit0_UpperSat;       /* Computed Parameter: FreqLimit0_UpperSat
-                                       * Referenced by: '<S10>/FreqLimit0'
+                                       * Referenced by: '<S15>/FreqLimit0'
                                        */
   uint32_T FreqLimit0_LowerSat;       /* Computed Parameter: FreqLimit0_LowerSat
-                                       * Referenced by: '<S10>/FreqLimit0'
+                                       * Referenced by: '<S15>/FreqLimit0'
                                        */
   uint32_T FreqLimit1_UpperSat;       /* Computed Parameter: FreqLimit1_UpperSat
-                                       * Referenced by: '<S10>/FreqLimit1'
+                                       * Referenced by: '<S15>/FreqLimit1'
                                        */
   uint32_T FreqLimit1_LowerSat;       /* Computed Parameter: FreqLimit1_LowerSat
-                                       * Referenced by: '<S10>/FreqLimit1'
+                                       * Referenced by: '<S15>/FreqLimit1'
                                        */
   uint32_T FreqLimit2_UpperSat;       /* Computed Parameter: FreqLimit2_UpperSat
-                                       * Referenced by: '<S10>/FreqLimit2'
+                                       * Referenced by: '<S15>/FreqLimit2'
                                        */
   uint32_T FreqLimit2_LowerSat;       /* Computed Parameter: FreqLimit2_LowerSat
-                                       * Referenced by: '<S10>/FreqLimit2'
+                                       * Referenced by: '<S15>/FreqLimit2'
                                        */
   uint8_T Constant_Value;              /* Computed Parameter: Constant_Value
                                         * Referenced by: '<S9>/Constant'
@@ -131,6 +138,16 @@ struct P_XCPTest_T_ {
   uint8_T Output_InitialCondition;/* Computed Parameter: Output_InitialCondition
                                    * Referenced by: '<S7>/Output'
                                    */
+  uint8_T Constant_Value_j;            /* Computed Parameter: Constant_Value_j
+                                        * Referenced by: '<S14>/Constant'
+                                        */
+  uint8_T Output_InitialCondition_g;
+                                /* Computed Parameter: Output_InitialCondition_g
+                                 * Referenced by: '<S12>/Output'
+                                 */
+  uint8_T FixPtConstant_Value_c;    /* Computed Parameter: FixPtConstant_Value_c
+                                     * Referenced by: '<S13>/FixPt Constant'
+                                     */
 };
 
 /* Real-time Model Data Structure */
@@ -164,12 +181,13 @@ extern DW_XCPTest_T XCPTest_DW;
  * these signals and export their symbols.
  *
  */
-extern real32_T sineOut;               /* '<S11>/Scale' */
-extern real32_T sinePhase;             /* '<S11>/PhaseStep' */
+extern real32_T sineOut;               /* '<S16>/Scale' */
+extern real32_T sinePhase;             /* '<S16>/PhaseStep' */
 extern uint8_T pwm2Status;             /* '<S3>/Pwm2Out' */
 extern uint8_T pwm1Status;             /* '<S3>/Pwm1Out' */
 extern uint8_T pwm0Status;             /* '<S3>/Pwm0Out' */
 extern uint8_T heartbeat;              /* '<S5>/ToU8' */
+extern boolean_T greenLed;             /* '<S10>/Gate' */
 
 /*
  * Exported Global Parameters
@@ -189,10 +207,10 @@ extern real32_T pwm2Duty;              /* Variable: pwm2Duty
                                         * Referenced by: '<S3>/pwm2Duty'
                                         */
 extern real32_T sineAmp;               /* Variable: sineAmp
-                                        * Referenced by: '<S11>/Amp'
+                                        * Referenced by: '<S16>/Amp'
                                         */
 extern real32_T sineFreqHz;            /* Variable: sineFreqHz
-                                        * Referenced by: '<S11>/Freq'
+                                        * Referenced by: '<S16>/Freq'
                                         */
 extern uint32_T pwm0FreqHz;            /* Variable: pwm0FreqHz
                                         * Referenced by: '<S3>/pwm0Freq'
@@ -247,8 +265,13 @@ extern RT_MODEL_XCPTest_T *const XCPTest_M;
  * '<S7>'   : 'XCPTest/Heartbeat/HeartbeatAlgorithm/Counter'
  * '<S8>'   : 'XCPTest/Heartbeat/HeartbeatAlgorithm/Counter/Increment Real World'
  * '<S9>'   : 'XCPTest/Heartbeat/HeartbeatAlgorithm/Counter/Wrap To Zero'
- * '<S10>'  : 'XCPTest/Pwm/PwmLimits'
- * '<S11>'  : 'XCPTest/Sine/SineAlgorithm'
- * '<S12>'  : 'XCPTest/Sine/SineAlgorithm/PhaseStep'
+ * '<S10>'  : 'XCPTest/Leds/GreenBlink'
+ * '<S11>'  : 'XCPTest/Leds/GreenBlink/High'
+ * '<S12>'  : 'XCPTest/Leds/GreenBlink/Step'
+ * '<S13>'  : 'XCPTest/Leds/GreenBlink/Step/Increment Real World'
+ * '<S14>'  : 'XCPTest/Leds/GreenBlink/Step/Wrap To Zero'
+ * '<S15>'  : 'XCPTest/Pwm/PwmLimits'
+ * '<S16>'  : 'XCPTest/Sine/SineAlgorithm'
+ * '<S17>'  : 'XCPTest/Sine/SineAlgorithm/PhaseStep'
  */
 #endif                                 /* XCPTest_h_ */
