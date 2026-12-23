@@ -42,6 +42,9 @@ buildButtons(m, L, [40 540]);
 % FlexCAN_0 bit rate for the heartbeat frames (HW-01-6).
 add_block([L 'FlexCAN Config'], [m '/FlexCanConfig'], 'Position', [300 40 450 110], ...
     'module', 'FlexCAN_0 (PB0 TX, PB1 RX)', 'bitrate', '500 kbit/s');
+% ADC_1 settings for the potentiometer (HW-03-2): fastest clock, longest sample phase, 0..4095.
+add_block([L 'ADC Config'], [m '/AdcConfig'], 'Position', [300 140 450 210], ...
+    'module', 'ADC_1', 'clock', '80 MHz (fastest)', 'align', 'Right, 12 bits (0 to 4095)');
 
 if ~isfolder(outDir)
     mkdir(outDir);
