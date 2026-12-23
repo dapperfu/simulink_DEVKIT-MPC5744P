@@ -14,7 +14,6 @@ add_executable(HelloWorld_coder
   "/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c/xcp-c/xcp_symbols.c"
   "/projects/simulink_DEVKIT-MPC5744P-2/examples/HelloWorld_coder/HelloWorld_coder_grt_rtw/HelloWorld_coder.c"
   "/projects/simulink_DEVKIT-MPC5744P-2/examples/HelloWorld_coder/HelloWorld_coder_grt_rtw/HelloWorld_coder_data.c"
-  "/projects/simulink_DEVKIT-MPC5744P-2/examples/HelloWorld_coder/HelloWorld_coder_grt_rtw/HelloWorld_coder_xcp.c"
   "/projects/simulink_DEVKIT-MPC5744P-2/examples/HelloWorld_coder/HelloWorld_coder_grt_rtw/rt_nonfinite.c"
   "/projects/simulink_DEVKIT-MPC5744P-2/examples/HelloWorld_coder/HelloWorld_coder_grt_rtw/rtmodel.c"
   "/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/flashrchw.c"

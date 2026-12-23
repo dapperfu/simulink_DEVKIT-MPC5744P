@@ -2,7 +2,7 @@
 ## Makefile generated for component 'HelloWorld_coder'. 
 ## 
 ## Makefile     : HelloWorld_coder.mk
-## Generated on : Tue Dec 22 22:59:56 2026
+## Generated on : Tue Dec 22 23:13:31 2026
 ## Final product: $(RELATIVE_PATH_TO_ANCHOR)/HelloWorld_coder.elf
 ## Product type : executable
 ## 
@@ -182,7 +182,7 @@ DEFINES = $(DEFINES_) $(DEFINES_BUILD_ARGS) $(DEFINES_CUSTOM) $(DEFINES_DK_RUNTI
 ## SOURCE FILES
 ###########################################################################
 
-SRCS = /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/blocks/c/dk_blocks.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/blocks/c/dk_blocks_planned.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/src/dk_coder_release.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/drivers/target/dk_hal_mpc5744p.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c/dk_xcp.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c/xcp-c/xcp_core.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c/xcp-c/xcp_symbols.c $(START_DIR)/HelloWorld_coder_grt_rtw/HelloWorld_coder.c $(START_DIR)/HelloWorld_coder_grt_rtw/HelloWorld_coder_data.c $(START_DIR)/HelloWorld_coder_grt_rtw/HelloWorld_coder_xcp.c $(START_DIR)/HelloWorld_coder_grt_rtw/rt_nonfinite.c $(START_DIR)/HelloWorld_coder_grt_rtw/rtmodel.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/flashrchw.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/MPC57xx__Interrupt_Init.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/mode_entry.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/Vector.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/dk_rt_board.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/tasks.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/queue.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/list.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/MemMang/heap_4.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/GCC/MPC5744P/port.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/freertos/dk_rt_freertos.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/startup.S /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/GCC/MPC5744P/portasm.S
+SRCS = /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/blocks/c/dk_blocks.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/blocks/c/dk_blocks_planned.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/src/dk_coder_release.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/drivers/target/dk_hal_mpc5744p.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c/dk_xcp.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c/xcp-c/xcp_core.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c/xcp-c/xcp_symbols.c $(START_DIR)/HelloWorld_coder_grt_rtw/HelloWorld_coder.c $(START_DIR)/HelloWorld_coder_grt_rtw/HelloWorld_coder_data.c $(START_DIR)/HelloWorld_coder_grt_rtw/rt_nonfinite.c $(START_DIR)/HelloWorld_coder_grt_rtw/rtmodel.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/flashrchw.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/MPC57xx__Interrupt_Init.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/mode_entry.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/Vector.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/dk_rt_board.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/tasks.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/queue.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/list.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/MemMang/heap_4.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/GCC/MPC5744P/port.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/freertos/dk_rt_freertos.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/startup.S /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/GCC/MPC5744P/portasm.S
 
 MAIN_SRC = $(START_DIR)/HelloWorld_coder_grt_rtw/ert_main.c
 
@@ -192,7 +192,7 @@ ALL_SRCS = $(SRCS) $(MAIN_SRC)
 ## OBJECTS
 ###########################################################################
 
-OBJS = dk_blocks.o dk_blocks_planned.o dk_coder_release.o dk_hal_mpc5744p.o dk_xcp.o xcp_core.o xcp_symbols.o HelloWorld_coder.o HelloWorld_coder_data.o HelloWorld_coder_xcp.o rt_nonfinite.o rtmodel.o flashrchw.o intc_SW_mode_isr_vectors_MPC5744P.o MPC57xx__Interrupt_Init.o mode_entry.o Vector.o dk_rt_board.o tasks.o queue.o list.o heap_4.o port.o dk_rt_freertos.o startup.o portasm.o
+OBJS = dk_blocks.o dk_blocks_planned.o dk_coder_release.o dk_hal_mpc5744p.o dk_xcp.o xcp_core.o xcp_symbols.o HelloWorld_coder.o HelloWorld_coder_data.o rt_nonfinite.o rtmodel.o flashrchw.o intc_SW_mode_isr_vectors_MPC5744P.o MPC57xx__Interrupt_Init.o mode_entry.o Vector.o dk_rt_board.o tasks.o queue.o list.o heap_4.o port.o dk_rt_freertos.o startup.o portasm.o
 
 MAIN_OBJ = ert_main.o
 
@@ -396,10 +396,6 @@ HelloWorld_coder.o : $(START_DIR)/HelloWorld_coder_grt_rtw/HelloWorld_coder.c
 
 
 HelloWorld_coder_data.o : $(START_DIR)/HelloWorld_coder_grt_rtw/HelloWorld_coder_data.c
-	$(CC) $(CFLAGS) -o "$@" "$<"
-
-
-HelloWorld_coder_xcp.o : $(START_DIR)/HelloWorld_coder_grt_rtw/HelloWorld_coder_xcp.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
