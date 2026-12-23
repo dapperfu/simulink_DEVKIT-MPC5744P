@@ -8,3 +8,5 @@ HelloWorld2_coder_grt_rtw/*.dmr
 HelloWorld2_coder_grt_rtw/*.tmw
 HelloWorld2_coder_grt_rtw/html/
 HelloWorld2_coder_grt_rtw/tmwinternal/
+# Simulation build of the MATLAB Function blocks (harness and sim runs).
+*_cgxe.mexa64
