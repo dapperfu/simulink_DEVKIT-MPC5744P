@@ -66,8 +66,13 @@ classdef tSil < matlab.unittest.TestCase
                 save_system(m);
                 evalc('slbuild(m)');
                 code = fileread(fullfile(tc.Work, [m '_grt_rtw'], [m '.c']));
-                tc.verifyTrue(contains(code, ['dk_blk_' b.name '_step(']), b.name);
-                tc.verifyTrue(contains(code, ['dk_blk_' b.name '_init(']), b.name);
+                if isequal(b.path_a, 'fcncall')
+                    % A function-call handler (HW-11-2) registers its subsystem instead of stepping.
+                    tc.verifyTrue(contains(code, 'dk_swi_init('), b.name);
+                else
+                    tc.verifyTrue(contains(code, ['dk_blk_' b.name '_step(']), b.name);
+                    tc.verifyTrue(contains(code, ['dk_blk_' b.name '_init(']), b.name);
+                end
                 tc.verifyEmpty(regexp(code, 'sfun_dk5744p_\w+\s*\(', 'once'), [b.name ': S-Function not inlined']);
                 tc.verifyFalse(contains(code, 'devkit_MPC5744P_coder'), [b.name ': Path B reference in Path A code']);
                 close_system(m, 0);
