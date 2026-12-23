@@ -1,14 +1,15 @@
 /*
  * Purpose: MPC5744P peripheral base addresses and register offsets used by dk_hal_mpc5744p.c.
  * Rationale: One table keeps every hardware address in a single reviewable place.
- * Assumptions: UNVERIFIED. Values were written from memory of the MPC5744P reference manual and
- *              NXP device header and have not been checked against RM rev 6 or run on a board.
- *              Every value must be confirmed before bench use (open item OI-04).
+ * Assumptions: Base addresses and register offsets are checked against NXP MPC5744P.h by
+ *              tests/test_regs_map.c. Bit values and clock rates are checked per peripheral
+ *              against MPC5744PRM Rev 6.1 as each driver is corrected.
  * Reference: Req: HW-01, plans/20261222_125834_path-a-sfunction-tlc-target.md
  * Reference: Req: HW-03, plans/20261222_125834_path-a-sfunction-tlc-target.md
  * Reference: Req: HW-05, plans/20261222_125834_path-a-sfunction-tlc-target.md
  * Reference: Req: HW-06, plans/20261222_125834_path-a-sfunction-tlc-target.md
  * Reference: Req: HW-07, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Reference: Req: HW-01-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
  */
 #ifndef DK_MPC5744P_REGS_H
 #define DK_MPC5744P_REGS_H
@@ -53,36 +54,36 @@
 #define DK_RGM_DES         DK_REG32(DK_RGM_BASE + 0x000UL)
 #define DK_RGM_FES         DK_REG32(DK_RGM_BASE + 0x300UL)
 /* FlexPWM (bases, offsets and clock UNVERIFIED against the reference manual) */
-#define DK_PWM_BASE0       0xFFE24000UL
-#define DK_PWM_BASE1       0xFFE28000UL
+#define DK_PWM_BASE0       0xFBC00000UL
+#define DK_PWM_BASE1       0xFFC04000UL
 #define DK_PWM_SUB_STRIDE  0x50UL
 #define DK_PWM_INIT_OFF    0x02UL
 #define DK_PWM_CTRL1_OFF   0x06UL
 #define DK_PWM_VAL1_OFF    0x0AUL
 #define DK_PWM_VAL2_OFF    0x0CUL
 #define DK_PWM_VAL3_OFF    0x0EUL
-#define DK_PWM_OUTEN_OFF   0x180UL
-#define DK_PWM_MCTRL_OFF   0x188UL
+#define DK_PWM_OUTEN_OFF   0x140UL
+#define DK_PWM_MCTRL_OFF   0x148UL
 #define DK_PWM_CTRL1_FULL  0x0400U
 #define DK_PWM_CLK_HZ      80000000UL
 /* eTimer (bases, offsets and bits UNVERIFIED against the reference manual) */
-#define DK_ETM_BASE0       0xFFE18000UL
-#define DK_ETM_BASE1       0xFFE1C000UL
-#define DK_ETM_BASE2       0xFFE20000UL
+#define DK_ETM_BASE0       0xFBC20000UL
+#define DK_ETM_BASE1       0xFFC24000UL
+#define DK_ETM_BASE2       0xFBC28000UL
 #define DK_ETM_CH_STRIDE   0x20UL
-#define DK_ETM_CAPT1_OFF   0x0CUL
+#define DK_ETM_CAPT1_OFF   0x04UL
 #define DK_ETM_CTRL1_OFF   0x0EUL
 #define DK_ETM_STS_OFF     0x14UL
-#define DK_ETM_CCCTRL_OFF  0x16UL
-#define DK_ETM_ENBL_OFF    0x100UL
+#define DK_ETM_CCCTRL_OFF  0x1CUL
+#define DK_ETM_ENBL_OFF    0x10CUL
 #define DK_ETM_CTRL1_RUN   0x3000U   /* count rising edges of the primary clock (IP bus /1) */
 #define DK_ETM_CCCTRL_CPT1 0x0141U   /* capture 1 on rising edge, free-running, ARM */
 #define DK_ETM_STS_ICF1    0x0040U
 /* DSPI_0..3 (bases, offsets and bits UNVERIFIED against the reference manual) */
 #define DK_SPI_BASE0       0xFFE70000UL
 #define DK_SPI_BASE1       0xFFE74000UL
-#define DK_SPI_BASE2       0xFFE78000UL
-#define DK_SPI_BASE3       0xFFE7C000UL
+#define DK_SPI_BASE2       0xFBE70000UL
+#define DK_SPI_BASE3       0xFBE74000UL
 #define DK_SPI_MCR_OFF     0x00UL
 #define DK_SPI_CTAR0_OFF   0x0CUL
 #define DK_SPI_SR_OFF      0x2CUL
@@ -100,14 +101,14 @@
 #define DK_SRX_GBL_CTRL    DK_REG32(DK_SRX_BASE + 0x00UL)
 #define DK_SRX_CHNL_EN     DK_REG32(DK_SRX_BASE + 0x04UL)
 #define DK_SRX_FDMI        DK_REG32(DK_SRX_BASE + 0x0CUL)   /* fast message ready flags */
-#define DK_SRX_DATA(n)     DK_REG32(DK_SRX_BASE + 0x80UL + (8UL * (uint32_t)(n)))
-#define DK_SRX_CS(n)       DK_REG32(DK_SRX_BASE + 0x84UL + (8UL * (uint32_t)(n)))
+#define DK_SRX_DATA(n)     DK_REG32(DK_SRX_BASE + 0x160UL + (0x18UL * (uint32_t)(n)))
+#define DK_SRX_CS(n)       DK_REG32(DK_SRX_BASE + 0x164UL + (0x18UL * (uint32_t)(n)))
 #define DK_SRX_CS_CRC_ERR  0x00008000UL
 /* eDMA (base, TCD layout and bits UNVERIFIED against the reference manual) */
 #define DK_EDMA_BASE       0xFC0A0000UL
 #define DK_EDMA_ERR        DK_REG32(DK_EDMA_BASE + 0x2CUL)
-#define DK_EDMA_SSRT       DK_REG8(DK_EDMA_BASE + 0x1DUL)
-#define DK_EDMA_CDNE       DK_REG8(DK_EDMA_BASE + 0x1CUL)
+#define DK_EDMA_SSRT       DK_REG8(DK_EDMA_BASE + 0x1EUL)
+#define DK_EDMA_CDNE       DK_REG8(DK_EDMA_BASE + 0x1FUL)
 #define DK_EDMA_TCD(ch)    (DK_EDMA_BASE + 0x1000UL + (32UL * (uint32_t)(ch)))
 #define DK_TCD_SADDR       0x00UL
 #define DK_TCD_ATTR_SOFF   0x04UL   /* SMOD/SSIZE/DMOD/DSIZE (16) | SOFF (16) */
@@ -177,8 +178,8 @@
 #define DK_CAN_ESR1_BOFF   0x00000020UL  /* FLTCONF bit 1: bus off */
 
 /* LINFlexD_0..1 */
-#define DK_LIN_BASE0       0xFFE8C000UL
-#define DK_LIN_BASE1       0xFBE8C000UL
+#define DK_LIN_BASE0       0xFBE84000UL
+#define DK_LIN_BASE1       0xFFE90000UL
 #define DK_LIN_LINCR1_OFF  0x00UL
 #define DK_LIN_LINSR_OFF   0x08UL
 #define DK_LIN_UARTCR_OFF  0x10UL
