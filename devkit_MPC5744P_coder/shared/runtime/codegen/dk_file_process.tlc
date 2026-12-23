@@ -1,20 +1,20 @@
-%% Purpose: ERT custom file processing template that writes ert_main.c: a rate
+%% Purpose: Custom file processing template that writes ert_main.c: a rate
 %%   table for the model and a main() that hands it to the runtime (dk_rt.h).
 %% Rationale: The main is generated from the model (plan decision 1), so the
 %%   rate list always matches the generated step functions. Scheduling is the
 %%   runtime's job; this file only describes the rates.
-%% Assumptions: ERT, nonreusable code (CodeInterfacePackaging), fixed-step
-%%   discrete solver, GenerateSampleERTMain off. Step functions follow the ERT
+%% Assumptions: GRT (included through the CustomFileTemplate TLC variable) or
+%%   ERT (ERTCustomFileTemplate with GenerateSampleERTMain off); nonreusable code
+%%   (CodeInterfacePackaging), fixed-step discrete solver. Step functions use the
 %%   names: <model>_step for single tasking or a single rate, <model>_step<tid>
 %%   for multitasking. Rates are whole multiples of the 1 ms runtime tick
 %%   (DK_RT_TICK_HZ in dk_rt.h).
 %% Constraints: At most 6 rates (DK_RT_MAX_RATES); no sample time offsets.
-%%   Not run in the authoring environment: Embedded Coder is not installed.
 %% Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
 %%
 %selectfile NULL_FILE
 
-%if !GenerateSampleERTMain
+%if !EXISTS(GenerateSampleERTMain) || !GenerateSampleERTMain
   %assign dkMdl      = LibGetModelName()
   %assign dkTickSec  = 0.001
   %assign dkMaxRates = 6
