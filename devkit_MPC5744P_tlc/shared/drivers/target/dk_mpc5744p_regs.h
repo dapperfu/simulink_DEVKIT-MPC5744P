@@ -118,14 +118,25 @@
 #define DK_SPI_SR_RFDF     0x00020000UL
 #define DK_SPI_CTAR_FMSZ8  0x38000000UL
 #define DK_CLK_SPI_HZ      40000000UL   /* PBRIDGEx_CLK = 160 MHz / 4 (mode_entry.c); DSPI has no own clock */
-/* SRX (SENT receiver): presence on this device, base, offsets and bits all UNVERIFIED */
+/* SRX_0 SENT receiver (MPC5744PRM Rev 6.1 chapter 51; offsets checked by tests/test_regs_map.c) */
 #define DK_SRX_BASE        0xFFE5C000UL
 #define DK_SRX_GBL_CTRL    DK_REG32(DK_SRX_BASE + 0x00UL)
 #define DK_SRX_CHNL_EN     DK_REG32(DK_SRX_BASE + 0x04UL)
-#define DK_SRX_FDMI        DK_REG32(DK_SRX_BASE + 0x0CUL)   /* fast message ready flags */
+#define DK_SRX_FMSG_RDY    DK_REG32(DK_SRX_BASE + 0x0CUL)   /* F_RDY bit n = channel n */
+#define DK_SRX_DATA_CTRL1  DK_REG32(DK_SRX_BASE + 0x18UL)
+#define DK_SRX_CLK_CTRL(n) DK_REG32(DK_SRX_BASE + 0x60UL + (0x10UL * (uint32_t)(n)))
+#define DK_SRX_STATUS(n)   DK_REG32(DK_SRX_BASE + 0x64UL + (0x10UL * (uint32_t)(n)))
 #define DK_SRX_DATA(n)     DK_REG32(DK_SRX_BASE + 0x160UL + (0x18UL * (uint32_t)(n)))
-#define DK_SRX_CS(n)       DK_REG32(DK_SRX_BASE + 0x164UL + (0x18UL * (uint32_t)(n)))
-#define DK_SRX_CS_CRC_ERR  0x00008000UL
+#define DK_SRX_CRC(n)      DK_REG32(DK_SRX_BASE + 0x164UL + (0x18UL * (uint32_t)(n)))
+#define DK_SRX_TS(n)       DK_REG32(DK_SRX_BASE + 0x168UL + (0x18UL * (uint32_t)(n)))
+#define DK_SRX_GBL_SENT_EN 0x00000001UL
+#define DK_SRX_GBL_DBG_FRZ 0x00000004UL
+#define DK_SRX_GBL_FAST_CLR 0x00000010UL
+#define DK_SRX_TSPRSC_1US  (79UL << 24)      /* 80 MHz / (79 + 1) = 1 MHz time stamp */
+#define DK_SRX_COMP_EN     0x00008000UL
+/* CH_STATUS fast-message errors: FMSG_OFLW, PP_DIAG, CAL_LEN, CAL_DIAG, NIB_VAL, FMSG_CRC, NUM_EDGES */
+#define DK_SRX_ST_FMSG_ERR 0x017B0000UL
+#define DK_CLK_SENT_HZ     80000000UL
 /* eDMA (MPC5744PRM Rev 6.1, chapter 22; layout checked by tests/test_regs_map.c) */
 #define DK_EDMA_BASE       0xFC0A0000UL
 #define DK_EDMA_ERR        DK_REG32(DK_EDMA_BASE + 0x2CUL)

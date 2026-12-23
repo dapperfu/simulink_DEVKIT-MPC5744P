@@ -1054,19 +1054,38 @@ dk_status_t dk_spi_xfer(uint8_t module, uint8_t cs, const uint8_t tx[8], uint8_t
 }
 
 /*
- * Purpose: SENT fast-channel receive through the SRX module, polled.
- * Assumptions: Clock tick and pad routing preconfigured; the SRX map is UNVERIFIED and the module
- *              may not exist on this device, in which case the block must be dropped.
- * Reference: Req: HW-09, plans/20261222_125834_path-a-sfunction-tlc-target.md
+ * Purpose: SENT (SAE J2716) fast-message receive on SRX_0 channel 0 or 1, polled.
+ * Rationale: Channel n is set up before it is enabled, as the RM requires: input pad routed
+ *            (IMCR 205+n), 6 data nibbles (DATA_CTRL1), receive tick prescaler = 3 us * SENT_CLK
+ *            with clock compensation on, so a sensor clock within the J2716 +/-25 % still decodes.
+ *            Fast clear: reading DATA, CRC and TS releases the message. Errors are taken from
+ *            CH_STATUS and cleared (w1c); F_RDY is only set for error-free messages.
+ * Assumptions: SENT_CLK = 80 MHz (AC1_DC1, dk_rt_board.c). Default pads PD5 (ch0, IMCR205 SSS1) and
+ *              PA9 (ch1, IMCR206 SSS3), the lowest-MSCR 144 LQFP pads in blocks/pins.json, until the
+ *              SENT configuration block selects pad and tick (HW-01-6). Recommended CRC (reset).
+ * Reference: Req: HW-09-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
+ * Reference: MPC5744PRM Rev 6.1, chapter 51 (SRX): GBL_CTRL, DATA_CTRL1, CHn_CLK_CTRL, FMSG_RDY
  */
+#define DK_SENT_TICK_NS 3000UL
+static const dk_in_route_t k_sent_pad[DK_SENT_CHANNELS] = { { 53U, 1U }, { 9U, 3U } };
 static uint8_t g_sent_on[DK_SENT_CHANNELS];
 static uint8_t g_sent_nib[DK_SENT_CHANNELS][6];
 
 dk_status_t dk_sent_init(uint8_t channel)
 {
+    uint32_t bit;
     if (channel >= DK_SENT_CHANNELS) { return DK_E_PARAM; }
-    DK_SRX_CHNL_EN |= (1UL << channel);
-    DK_SRX_GBL_CTRL |= 1UL;
+    if (g_sent_on[channel] != 0U) { return DK_OK; }
+    bit = 1UL << channel;
+    DK_SRX_CHNL_EN &= ~bit;                                          /* PRSC writable only while off */
+    DK_SIUL2_MSCR(k_sent_pad[channel].pad) = DK_MSCR_IBE;
+    DK_SIUL2_IMCR(205U + channel) = k_sent_pad[channel].sss;
+    DK_SRX_GBL_CTRL = DK_SRX_TSPRSC_1US | DK_SRX_GBL_FAST_CLR | DK_SRX_GBL_DBG_FRZ | DK_SRX_GBL_SENT_EN;
+    DK_SRX_DATA_CTRL1 = (DK_SRX_DATA_CTRL1 & ~(0x7UL << (28U - (4U * channel)))) | (6UL << (28U - (4U * channel)));
+    DK_SRX_CLK_CTRL(channel) = (DK_CLK_SENT_HZ / 1000000UL) * DK_SENT_TICK_NS / 1000UL;   /* PRSC = 240 */
+    DK_SRX_CLK_CTRL(channel) |= DK_SRX_COMP_EN;                       /* after PRSC (RM) */
+    DK_SRX_STATUS(channel) = 0xFFFFFFFFUL;
+    DK_SRX_CHNL_EN |= bit;
     g_sent_on[channel] = 1U;
     return DK_OK;
 }
@@ -1074,20 +1093,23 @@ dk_status_t dk_sent_init(uint8_t channel)
 dk_status_t dk_sent_read(uint8_t channel, uint8_t nibbles[6], uint8_t *fresh)
 {
     uint32_t data;
+    uint32_t st;
     uint8_t i;
     dk_status_t s = DK_OK;
     if ((channel >= DK_SENT_CHANNELS) || (nibbles == 0) || (fresh == 0)) { return DK_E_PARAM; }
     if (g_sent_on[channel] == 0U) { return DK_E_DEVICE; }
     *fresh = 0U;
-    if ((DK_SRX_FDMI & (1UL << channel)) != 0UL) {
-        uint32_t cs = DK_SRX_CS(channel);
-        data = DK_SRX_DATA(channel);                        /* reading DATA clears the ready flag */
-        if ((cs & DK_SRX_CS_CRC_ERR) != 0UL) {
-            s = DK_E_DEVICE;
-        } else {
-            for (i = 0U; i < 6U; i++) { g_sent_nib[channel][i] = (uint8_t)((data >> (20U - (4U * i))) & 0xFUL); }
-            *fresh = 1U;
-        }
+    st = DK_SRX_STATUS(channel) & DK_SRX_ST_FMSG_ERR;
+    if (st != 0UL) {
+        DK_SRX_STATUS(channel) = st;                                /* w1c */
+        s = DK_E_DEVICE;                                            /* CRC, nibble, pulse or overflow */
+    }
+    if ((DK_SRX_FMSG_RDY & (1UL << channel)) != 0UL) {
+        data = DK_SRX_DATA(channel);
+        (void)DK_SRX_CRC(channel);
+        (void)DK_SRX_TS(channel);                                   /* third read releases (FAST_CLR) */
+        for (i = 0U; i < 6U; i++) { g_sent_nib[channel][i] = (uint8_t)((data >> (20U - (4U * i))) & 0xFUL); }
+        *fresh = 1U;
     }
     for (i = 0U; i < 6U; i++) { nibbles[i] = g_sent_nib[channel][i]; }
     return s;

@@ -144,7 +144,7 @@ are re-checked as the first step of their TODO before any edit.
       frame; abort (ABRQ) on timeout.
 - [x] **DSPI:** correct DSPI_2/3 bases (0xFBE70000/0xFBE74000); `DK_CLK_SPI_HZ` = 40 MHz;
       route SIN/SOUT/SCK/CS pins; CLR_TXF/CLR_RXF on init; limit CS to 4 on DSPI_2/3.
-- [ ] **SENT:** fix the SRX map, prescaler, F_RDY clear and pin, or mark planned.
+- [x] **SENT:** fix the SRX map, prescaler, F_RDY clear and pin, or mark planned.
 - [ ] **Configuration blocks:** add one config block per module to `devkit_blocks.json`
       (both generators), a `dk_<periph>_config_t` per HAL init, readable dropdown option
       sets, and the build checks "module used without config block" / "module configured
