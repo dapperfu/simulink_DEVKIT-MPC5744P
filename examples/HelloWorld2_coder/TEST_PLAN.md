@@ -42,5 +42,5 @@ CAN layout: `HelloWorld2.dbc`. Parameters and signals: `HelloWorld2_init.m`.
 | HW2-HW-04 | Red LED | on while SW2 is held |
 | HW2-HW-05 | Green LED | pot full left about 0.5 Hz, full right about 10 Hz |
 | HW2-HW-06 | Blue LED | send 0x0C0 `01`: on; stop sending: stays on; send `00`: off |
-| HW2-HW-07 | XCP on CAN (0x7F0/0x7F1) | connect, measure all test points, calibrate `tauFast` and see 0x0A1 change |
+| HW2-HW-07 | XCP on CAN (0x7E0/0x7E1) | connect, measure all test points, calibrate `tauFast` and see 0x0A1 change |
 | HW2-HW-08 | XCP on UART (LINFlexD 0, 115200) | same as HW2-HW-07 over the USB serial port |
