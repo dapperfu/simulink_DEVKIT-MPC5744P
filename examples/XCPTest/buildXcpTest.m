@@ -147,17 +147,41 @@ testPoint(a, 'Scale', 1, 'sineOut');
 end
 
 function buildLeds(m, lib, xy)
-% Each RGB channel follows its boolean XCP calibration.
+% Red and blue follow their boolean XCP calibrations; green blinks at 1 Hz
+% while greenLedOn is true.
 s = newSub(m, 'Leds', [xy xy + [180 70]], 0, 0);
 colors = {'Red', 'Green', 'Blue'};
 for k = 1:3
     c = colors{k};
     constant(s, [c 'On'], [lower(c) 'LedOn'], 'boolean', 'TsApp', 0, k - 1);
-    blk(s, [lib 'Board RGB LED Channel'], [c 'Led'], at(1, k - 1, 120, 50), ...
+    blk(s, [lib 'Board RGB LED Channel'], [c 'Led'], at(2, k - 1, 120, 50), ...
         'color', c, 'sample_time', 'TsApp');
-    wire(s, [c 'On/1'], [c 'Led/1']);
-    term(s, [c 'Led/1'], 2, k - 1);
+    if strcmp(c, 'Green')
+        buildGreenBlink(s, at(1, k - 1, 120, 50));
+        wire(s, [c 'On/1'], 'GreenBlink/1');
+        wire(s, 'GreenBlink/1', [c 'Led/1']);
+    else
+        wire(s, [c 'On/1'], [c 'Led/1']);
+    end
+    term(s, [c 'Led/1'], 3, k - 1);
 end
+end
+
+function buildGreenBlink(s, pos)
+% 1 Hz square wave (0.5 s high, 0.5 s low) gated by the enable input.
+a = newSub(s, 'GreenBlink', pos, 1, 1);
+half = round(0.5 / evalin('base', 'TsApp'));        % steps per half period
+blk(a, 'simulink/Sources/Counter Limited', 'Step', at(1, 1, 60, 40), ...
+    'uplimit', num2str(2 * half - 1), 'tsamp', 'TsApp');
+blk(a, 'simulink/Logic and Bit Operations/Compare To Constant', 'High', at(2, 1, 80, 40), ...
+    'relop', '<', 'const', num2str(half));
+blk(a, 'simulink/Logic and Bit Operations/Logical Operator', 'Gate', at(3, 0, 50, 60), ...
+    'Operator', 'AND');
+wire(a, 'Step/1', 'High/1');
+wire(a, 'In1/1', 'Gate/1');
+wire(a, 'High/1', 'Gate/2');
+wire(a, 'Gate/1', 'Out1/1');
+testPoint(a, 'Gate', 1, 'greenLed');
 end
 
 function buildHeartbeat(m, lib, xy)
