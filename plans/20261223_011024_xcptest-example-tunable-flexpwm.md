@@ -96,7 +96,7 @@ Calibrations: `sineFreqHz`, `sineAmp`, `redLedOn`, `greenLedOn`, `blueLedOn`, `p
 - Green LED: blinks at 1 Hz (0.5 s on, 0.5 s off) while `greenLedOn` is true; `greenLedOn`
   defaults to true. New test point `greenLed`.
 
-- [ ] `XCPTest_init.m`: `greenLedOn` default true, `greenLed` signal
+- [x] `XCPTest_init.m`: `greenLedOn` default true, `greenLed` signal
 - [ ] `buildXcpTest.m` + `XCPTest.slx`: GreenBlink subsystem in Leds
 - [ ] `TEST_PLAN.md` and `tXcpTest.m`: XT-TC-10 green blink
 - [ ] Rebuild ELF, rerun harness and QEMU CONNECT check, regenerate XCP files

@@ -18,7 +18,7 @@ params = {
     'sineFreqHz', 1,      'single',  0,     10,     'Sine frequency (Hz); Nyquist at TsApp is 10 Hz'
     'sineAmp',    1,      'single',  0,     1000,   'Sine amplitude'
     'redLedOn',   false,  'boolean', [],    [],     'Red LED on'
-    'greenLedOn', false,  'boolean', [],    [],     'Green LED on'
+    'greenLedOn', true,   'boolean', [],    [],     'Green LED blinks at 1 Hz when true'
     'blueLedOn',  false,  'boolean', [],    [],     'Blue LED on'
     'pwm0FreqHz', 10000,  'uint32',  10000, 100000, 'J1-01 PA11 PWM0_A0 frequency (Hz)'
     'pwm0Duty',   0.5,    'single',  0,     1,      'J1-01 PA11 PWM0_A0 duty fraction'
@@ -45,6 +45,7 @@ signals = {
     'pwm0Status', 'uint8',  'PWM0_A0 driver status (0 = OK)'
     'pwm1Status', 'uint8',  'PWM0_B3 driver status (0 = OK)'
     'pwm2Status', 'uint8',  'PWM1_A2 driver status (0 = OK)'
+    'greenLed',   'boolean', 'Green LED drive level, 1 Hz square wave while greenLedOn'
     };
 for k = 1:size(signals, 1)
     s = Simulink.Signal;
