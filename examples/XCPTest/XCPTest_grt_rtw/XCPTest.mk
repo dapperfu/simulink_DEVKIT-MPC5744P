@@ -2,7 +2,7 @@
 ## Makefile generated for component 'XCPTest'. 
 ## 
 ## Makefile     : XCPTest.mk
-## Generated on : Wed Dec 23 05:04:44 2026
+## Generated on : Wed Dec 23 05:11:25 2026
 ## Final product: $(RELATIVE_PATH_TO_ANCHOR)/XCPTest.elf
 ## Product type : executable
 ## 
@@ -46,7 +46,7 @@ CPP_STANDARD_OPTS         =
 #-----------
 
 DK_LLVM      = /opt/e200-toolchain
-DK_XCP_TOOLS = /opt/e200-tooling
+DK_XCP_TOOLS = /opt/xcp-tools
 
 TOOLCHAIN_SRCS = 
 TOOLCHAIN_INCS = 

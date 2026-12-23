@@ -117,5 +117,5 @@ target_link_options(XCPTest PRIVATE
   "-Wl,--end-group"
 )
 add_custom_command(TARGET XCPTest POST_BUILD
-  COMMAND "${DK_XCP_TOOLS}/bin/xcp-a2l" -q --elf $<TARGET_FILE:XCPTest> -o "${CMAKE_CURRENT_BINARY_DIR}/XCPTest.a2l"
+  COMMAND "${DK_XCP_A2L}" -q --elf $<TARGET_FILE:XCPTest> -o "${CMAKE_CURRENT_BINARY_DIR}/XCPTest.a2l"
   COMMENT "xcp-a2l: XCPTest.a2l")
