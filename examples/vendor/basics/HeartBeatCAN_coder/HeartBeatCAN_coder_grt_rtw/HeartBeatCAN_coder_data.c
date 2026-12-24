@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Wed Dec 23 13:33:44 2026
+ * C source code generated on : Wed Dec 23 23:19:17 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -21,10 +21,10 @@
 
 /* Block parameters (default storage) */
 P_HeartBeatCAN_coder_T HeartBeatCAN_coder_P = {
-  /* Computed Parameter: TmpRTBAtPottask20msOutport1_Ini
-   * Referenced by:
+  /* Expression: uint32(65536)
+   * Referenced by: '<Root>/Rate 20 ms to 2 ms'
    */
-  0U,
+  65536U,
 
   /* Expression: false
    * Referenced by: '<S7>/Off'

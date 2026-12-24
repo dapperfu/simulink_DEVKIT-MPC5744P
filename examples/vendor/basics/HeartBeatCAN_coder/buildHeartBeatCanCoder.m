@@ -102,7 +102,14 @@ vendorPopup(pwm, 'active_low', 'Active low');
 add_line(l, 'Breath/1', 'Green PWM/1');
 add_block('simulink/Sinks/Terminator', [l '/PWM status'], 'Position', [440 55 460 75]);
 add_line(l, 'Green PWM/1', 'PWM status/1');
-add_line(m, 'Pot task 20 ms/1', 'LED task 2 ms/1', 'autorouting', 'on');
+% The 20 ms to 2 ms hand-over starts at 1 Hz, as the vendor's led_frequency_q16 does. Without this
+% block Simulink inserts one whose initial value is 0, and the LED holds dark until the second read
+% at 22 ms.
+rt = [m '/Rate 20 ms to 2 ms'];
+add_block('simulink/Signal Attributes/Rate Transition', rt, 'Position', [200 250 240 290]);
+set_param(rt, 'InitialCondition', 'uint32(65536)', 'OutPortSampleTime', '0.002');
+add_line(m, 'Pot task 20 ms/1', 'Rate 20 ms to 2 ms/1', 'autorouting', 'on');
+add_line(m, 'Rate 20 ms to 2 ms/1', 'LED task 2 ms/1', 'autorouting', 'on');
 
 % leds_off: red and blue held off.
 o = vendorRate(m, 'Red and blue off', [40 400], '1');

@@ -117,3 +117,7 @@ target_link_options(HeartBeatCAN_coder PRIVATE
 add_custom_command(TARGET HeartBeatCAN_coder POST_BUILD
   COMMAND "${DK_XCP_A2L}" -q --elf $<TARGET_FILE:HeartBeatCAN_coder> -o "${CMAKE_CURRENT_BINARY_DIR}/HeartBeatCAN_coder.a2l"
   COMMENT "xcp-a2l: HeartBeatCAN_coder.a2l")
+# Intel HEX image beside the ELF, with the same base name (flash programmers).
+add_custom_command(TARGET HeartBeatCAN_coder POST_BUILD
+  COMMAND "${CMAKE_OBJCOPY}" -O ihex $<TARGET_FILE:HeartBeatCAN_coder> "$<TARGET_FILE_DIR:HeartBeatCAN_coder>/$<TARGET_FILE_BASE_NAME:HeartBeatCAN_coder>.hex"
+  COMMENT "objcopy: HeartBeatCAN_coder.hex")

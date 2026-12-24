@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Wed Dec 23 13:33:44 2026
+ * C source code generated on : Wed Dec 23 23:19:17 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -591,19 +591,18 @@ void HeartBeatCAN_coder_step0(void)    /* Sample time: [0.002s, 0.0s] */
     HeartBeatCAN_coder_M->Timing.RateInteraction.TID0_1 = 0;
   }
 
-  /* RateTransition generated from: '<Root>/Pot task 20 ms' */
+  /* RateTransition: '<Root>/Rate 20 ms to 2 ms' */
   if (HeartBeatCAN_coder_M->Timing.RateInteraction.TID0_1 == 1) {
-    /* RateTransition generated from: '<Root>/Pot task 20 ms' */
-    HeartBeatCAN_coder_B.TmpRTBAtPottask20msOutport1 =
-      HeartBeatCAN_coder_DW.TmpRTBAtPottask20msOutport1_Buf;
+    /* RateTransition: '<Root>/Rate 20 ms to 2 ms' */
+    HeartBeatCAN_coder_B.Rate20msto2ms =
+      HeartBeatCAN_coder_DW.Rate20msto2ms_Buffer0;
   }
 
-  /* End of RateTransition generated from: '<Root>/Pot task 20 ms' */
+  /* End of RateTransition: '<Root>/Rate 20 ms to 2 ms' */
 
   /* Outputs for Atomic SubSystem: '<Root>/LED task 2 ms' */
   /* MATLAB Function: '<S5>/Breath' */
-  uLong2MultiWord(HeartBeatCAN_coder_B.TmpRTBAtPottask20msOutport1,
-                  &tmp_4.chunks[0U], 2);
+  uLong2MultiWord(HeartBeatCAN_coder_B.Rate20msto2ms, &tmp_4.chunks[0U], 2);
   tmp_5 = tmp_b;
   uMultiWordMul(&tmp_4.chunks[0U], 2, &tmp_b.chunks[0U], 2, &tmp_3.chunks[0U], 3);
   uMultiWord2MultiWord(&tmp_3.chunks[0U], 3, &tmp_2.chunks[0U], 2);
@@ -702,12 +701,12 @@ void HeartBeatCAN_coder_step1(void)    /* Sample time: [0.02s, 0.0s] */
   }
 
   if (q0 >= 4095U) {
-    /* RateTransition generated from: '<Root>/Pot task 20 ms' */
-    HeartBeatCAN_coder_DW.TmpRTBAtPottask20msOutport1_Buf = 655360U;
+    /* RateTransition: '<Root>/Rate 20 ms to 2 ms' */
+    HeartBeatCAN_coder_DW.Rate20msto2ms_Buffer0 = 655360U;
   } else {
-    /* RateTransition generated from: '<Root>/Pot task 20 ms' */
-    HeartBeatCAN_coder_DW.TmpRTBAtPottask20msOutport1_Buf = (q0 << 16) / 4095U *
-      9U + 65536U;
+    /* RateTransition: '<Root>/Rate 20 ms to 2 ms' */
+    HeartBeatCAN_coder_DW.Rate20msto2ms_Buffer0 = (q0 << 16) / 4095U * 9U +
+      65536U;
   }
 
   /* End of MATLAB Function: '<S6>/Rate' */
@@ -870,13 +869,13 @@ void HeartBeatCAN_coder_initialize(void)
   (void) memset((void *)&HeartBeatCAN_coder_DW, 0,
                 sizeof(DW_HeartBeatCAN_coder_T));
 
-  /* Start for RateTransition generated from: '<Root>/Pot task 20 ms' */
-  HeartBeatCAN_coder_B.TmpRTBAtPottask20msOutport1 =
-    HeartBeatCAN_coder_P.TmpRTBAtPottask20msOutport1_Ini;
+  /* Start for RateTransition: '<Root>/Rate 20 ms to 2 ms' */
+  HeartBeatCAN_coder_B.Rate20msto2ms =
+    HeartBeatCAN_coder_P.Rate20msto2ms_InitialCondition;
 
-  /* InitializeConditions for RateTransition generated from: '<Root>/Pot task 20 ms' */
-  HeartBeatCAN_coder_DW.TmpRTBAtPottask20msOutport1_Buf =
-    HeartBeatCAN_coder_P.TmpRTBAtPottask20msOutport1_Ini;
+  /* InitializeConditions for RateTransition: '<Root>/Rate 20 ms to 2 ms' */
+  HeartBeatCAN_coder_DW.Rate20msto2ms_Buffer0 =
+    HeartBeatCAN_coder_P.Rate20msto2ms_InitialCondition;
 
   /* SystemInitialize for Atomic SubSystem: '<Root>/LED task 2 ms' */
   /* SystemInitialize for MATLAB Function: '<S5>/Breath' */
@@ -919,7 +918,7 @@ void HeartBeatCAN_coder_initialize(void)
 
   /* Start for MATLABSystem: '<S1>/CAN TX' */
   HeartBeatCAN_coder_DW.obj_h.matlabCodegenIsDeleted = false;
-  HeartBeatCAN_coder_DW.objisempty_ed = true;
+  HeartBeatCAN_coder_DW.objisempty_e = true;
   HeartBeatCAN_coder_DW.obj_h.isInitialized = 1;
 
   /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
@@ -978,22 +977,22 @@ void HeartBeatCAN_coder_initialize(void)
 
   /* SystemInitialize for Atomic SubSystem: '<Root>/Red and blue off' */
   /* Start for MATLABSystem: '<S7>/Blue' */
-  HeartBeatCAN_coder_DW.obj_e.matlabCodegenIsDeleted = false;
-  HeartBeatCAN_coder_DW.objisempty_e = true;
-  HeartBeatCAN_coder_DW.obj_e.isInitialized = 1;
+  HeartBeatCAN_coder_DW.obj_g.matlabCodegenIsDeleted = false;
+  HeartBeatCAN_coder_DW.objisempty_l = true;
+  HeartBeatCAN_coder_DW.obj_g.isInitialized = 1;
 
   /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-  HeartBeatCAN_coder_DW.obj_e.InitStatus = dk_blk_rgb_led_init(2);
-  HeartBeatCAN_coder_DW.obj_e.isSetupComplete = true;
+  HeartBeatCAN_coder_DW.obj_g.InitStatus = dk_blk_rgb_led_init(2);
+  HeartBeatCAN_coder_DW.obj_g.isSetupComplete = true;
 
   /* Start for MATLABSystem: '<S7>/Red' */
-  HeartBeatCAN_coder_DW.obj_h0.matlabCodegenIsDeleted = false;
+  HeartBeatCAN_coder_DW.obj_nv.matlabCodegenIsDeleted = false;
   HeartBeatCAN_coder_DW.objisempty = true;
-  HeartBeatCAN_coder_DW.obj_h0.isInitialized = 1;
+  HeartBeatCAN_coder_DW.obj_nv.isInitialized = 1;
 
   /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-  HeartBeatCAN_coder_DW.obj_h0.InitStatus = dk_blk_rgb_led_init(0);
-  HeartBeatCAN_coder_DW.obj_h0.isSetupComplete = true;
+  HeartBeatCAN_coder_DW.obj_nv.InitStatus = dk_blk_rgb_led_init(0);
+  HeartBeatCAN_coder_DW.obj_nv.isSetupComplete = true;
 
   /* End of SystemInitialize for SubSystem: '<Root>/Red and blue off' */
 }
@@ -1081,10 +1080,10 @@ void HeartBeatCAN_coder_terminate(void)
 
   /* Terminate for Atomic SubSystem: '<Root>/Red and blue off' */
   /* Terminate for MATLABSystem: '<S7>/Blue' */
-  if (!HeartBeatCAN_coder_DW.obj_e.matlabCodegenIsDeleted) {
-    HeartBeatCAN_coder_DW.obj_e.matlabCodegenIsDeleted = true;
-    if ((HeartBeatCAN_coder_DW.obj_e.isInitialized == 1) &&
-        HeartBeatCAN_coder_DW.obj_e.isSetupComplete) {
+  if (!HeartBeatCAN_coder_DW.obj_g.matlabCodegenIsDeleted) {
+    HeartBeatCAN_coder_DW.obj_g.matlabCodegenIsDeleted = true;
+    if ((HeartBeatCAN_coder_DW.obj_g.isInitialized == 1) &&
+        HeartBeatCAN_coder_DW.obj_g.isSetupComplete) {
       dk_coder_release();
     }
   }
@@ -1092,10 +1091,10 @@ void HeartBeatCAN_coder_terminate(void)
   /* End of Terminate for MATLABSystem: '<S7>/Blue' */
 
   /* Terminate for MATLABSystem: '<S7>/Red' */
-  if (!HeartBeatCAN_coder_DW.obj_h0.matlabCodegenIsDeleted) {
-    HeartBeatCAN_coder_DW.obj_h0.matlabCodegenIsDeleted = true;
-    if ((HeartBeatCAN_coder_DW.obj_h0.isInitialized == 1) &&
-        HeartBeatCAN_coder_DW.obj_h0.isSetupComplete) {
+  if (!HeartBeatCAN_coder_DW.obj_nv.matlabCodegenIsDeleted) {
+    HeartBeatCAN_coder_DW.obj_nv.matlabCodegenIsDeleted = true;
+    if ((HeartBeatCAN_coder_DW.obj_nv.isInitialized == 1) &&
+        HeartBeatCAN_coder_DW.obj_nv.isSetupComplete) {
       dk_coder_release();
     }
   }

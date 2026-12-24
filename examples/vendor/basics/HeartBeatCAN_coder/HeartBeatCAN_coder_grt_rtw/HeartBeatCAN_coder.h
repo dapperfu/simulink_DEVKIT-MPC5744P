@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Wed Dec 23 13:33:44 2026
+ * C source code generated on : Wed Dec 23 23:19:17 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -53,7 +53,7 @@
 
 /* Block signals (default storage) */
 typedef struct {
-  uint32_T TmpRTBAtPottask20msOutport1;/* '<Root>/Pot task 20 ms' */
+  uint32_T Rate20msto2ms;              /* '<Root>/Rate 20 ms to 2 ms' */
 } B_HeartBeatCAN_coder_T;
 
 /* Block states (default storage) for system '<Root>' */
@@ -64,9 +64,9 @@ typedef struct {
   devkit_MPC5744P_coder_CanTran_T obj_h;/* '<S1>/CAN TX' */
   devkit_MPC5744P_coder_EtimerP_T obj_a;/* '<S5>/Green PWM' */
   devkit_MPC5744P_coder_Potenti_T obj_c;/* '<S6>/Pot' */
-  devkit_MPC5744P_coder_RgbLed__T obj_h0;/* '<S7>/Red' */
-  devkit_MPC5744P_coder_RgbLed__T obj_e;/* '<S7>/Blue' */
-  uint32_T TmpRTBAtPottask20msOutport1_Buf;/* synthesized block */
+  devkit_MPC5744P_coder_RgbLed__T obj_nv;/* '<S7>/Red' */
+  devkit_MPC5744P_coder_RgbLed__T obj_g;/* '<S7>/Blue' */
+  uint32_T Rate20msto2ms_Buffer0;      /* '<Root>/Rate 20 ms to 2 ms' */
   uint32_T history[4];                 /* '<S6>/Rate' */
   uint32_T count;                      /* '<S6>/Rate' */
   uint32_T index;                      /* '<S6>/Rate' */
@@ -76,21 +76,20 @@ typedef struct {
   uint8_T c_e;                         /* '<S4>/Counter' */
   uint8_T c_a;                         /* '<S3>/Counter' */
   boolean_T objisempty;                /* '<S7>/Red' */
-  boolean_T objisempty_e;              /* '<S7>/Blue' */
+  boolean_T objisempty_l;              /* '<S7>/Blue' */
   boolean_T objisempty_c;              /* '<S6>/Pot' */
   boolean_T objisempty_n;              /* '<S5>/Green PWM' */
   boolean_T objisempty_b;              /* '<S4>/CAN TX' */
   boolean_T objisempty_g;              /* '<S3>/CAN TX' */
   boolean_T objisempty_bi;             /* '<S2>/CAN TX' */
-  boolean_T objisempty_ed;             /* '<S1>/CAN TX' */
+  boolean_T objisempty_e;              /* '<S1>/CAN TX' */
 } DW_HeartBeatCAN_coder_T;
 
 /* Parameters (default storage) */
 struct P_HeartBeatCAN_coder_T_ {
-  uint32_T TmpRTBAtPottask20msOutport1_Ini;
-                          /* Computed Parameter: TmpRTBAtPottask20msOutport1_Ini
-                           * Referenced by:
-                           */
+  uint32_T Rate20msto2ms_InitialCondition;/* Expression: uint32(65536)
+                                           * Referenced by: '<Root>/Rate 20 ms to 2 ms'
+                                           */
   boolean_T Off_Value;                 /* Expression: false
                                         * Referenced by: '<S7>/Off'
                                         */
