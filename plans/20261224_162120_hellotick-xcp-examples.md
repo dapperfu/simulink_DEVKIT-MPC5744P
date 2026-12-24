@@ -40,15 +40,21 @@ xcp-client.
 - [x] Add DP-012-10 (runtime tick from the model base rate)
 - [x] Make both paths' runtimes run the DP-012-10 tick (bare metal, FreeRTOS; Trampoline refuses)
 - [x] Generate the four models and build their ELF and A2L
-- [ ] Write the model-only SIL test (pyxcp + xcp-client) and its spec
+- [x] Write the model-only SIL test (pyxcp + xcp-client) and its spec
 - [ ] Run SIL for all four examples with both XCP clients and record the results
-- [ ] Add a README per example with the XCP objects and test results
+- [x] Add a README per example with the XCP objects and test results
 
 ## Decision 9 (after the first build)
 
 The runtimes ran a fixed 1 ms tick, so a 50 us rate could not build. The user chose a
 configurable tick: the tick follows the model's fundamental step when it is under 1 ms
 (DP-012-10).
+
+## SIL results (2026-12-24)
+
+Bare metal TLC and Coder: 32/32. FreeRTOS TLC and Coder: 31/32. Blue (10 kHz) misses 1 tick
+in 11 at the harness's 62.5 MHz icount model (5 % at 125 MHz, none at 250 MHz); the run TODO
+stays open until the user decides how to treat this.
 
 ## Risks
 

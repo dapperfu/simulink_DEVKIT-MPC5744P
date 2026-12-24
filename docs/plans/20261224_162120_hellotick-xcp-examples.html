@@ -113,18 +113,23 @@ run the DP-012-10 tick (bare metal, FreeRTOS; Trampoline
 refuses)</label></li>
 <li><label><input type="checkbox" checked="" />Generate the four models
 and build their ELF and A2L</label></li>
-<li><label><input type="checkbox" />Write the model-only SIL test (pyxcp
-+ xcp-client) and its spec</label></li>
+<li><label><input type="checkbox" checked="" />Write the model-only SIL
+test (pyxcp + xcp-client) and its spec</label></li>
 <li><label><input type="checkbox" />Run SIL for all four examples with
 both XCP clients and record the results</label></li>
-<li><label><input type="checkbox" />Add a README per example with the
-XCP objects and test results</label></li>
+<li><label><input type="checkbox" checked="" />Add a README per example
+with the XCP objects and test results</label></li>
 </ul>
 <h2 id="decision-9-after-the-first-build">Decision 9 (after the first
 build)</h2>
 <p>The runtimes ran a fixed 1 ms tick, so a 50 us rate could not build.
 The user chose a configurable tick: the tick follows the model’s
 fundamental step when it is under 1 ms (DP-012-10).</p>
+<h2 id="sil-results-2026-12-24">SIL results (2026-12-24)</h2>
+<p>Bare metal TLC and Coder: 32/32. FreeRTOS TLC and Coder: 31/32. Blue
+(10 kHz) misses 1 tick in 11 at the harness’s 62.5 MHz icount model (5 %
+at 125 MHz, none at 250 MHz); the run TODO stays open until the user
+decides how to treat this.</p>
 <h2 id="risks">Risks</h2>
 <ul>
 <li>A 50 us base rate may overrun in QEMU or on target; the build
