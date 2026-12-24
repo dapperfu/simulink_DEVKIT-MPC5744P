@@ -366,6 +366,7 @@ def probe_run(elf: Path, out: Path, spec: dict[str, Any], side: str) -> list[dic
         s.xcp = None
         for p in spec.get("probes", []):
             s.step_to(p.get("t_ms", s.now_ms))
+            s.can_cursor = len(s.frames)  # a probe's CAN checks start with its own frames
             ops = []
             for op in p["ops"]:
                 o = pick(op, side)
