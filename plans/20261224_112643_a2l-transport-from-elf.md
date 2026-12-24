@@ -25,7 +25,7 @@ Prompt: Would it be possible to embed the CRO/DTO addresses in the A2L for multi
 - [x] Add requirements XCP-014.. (transport record in ELF, A2L XCP_ON_CAN/XCP_ON_SCI/PROTOCOL_LAYER, failure rules) and test plan entries
 - [x] Define the `dk_xcp_transport_cfg` record type (header) in both runtime copies
 - [x] Emit the record from the XCP CAN/UART blocks (TLC files and coder System objects) and read it in `dk_blocks.c` / `dk_xcp.c`
-- [ ] xcp-tools-rs: read the record from the ELF symbol table plus `.rodata` and emit `XCP_ON_CAN`, `XCP_ON_SCI` and `PROTOCOL_LAYER` in `client/xcp-a2l/src/emit.rs`
+- [x] xcp-tools-rs: read the record from the ELF symbol table plus `.rodata` and emit `XCP_ON_CAN`, `XCP_ON_SCI` and `PROTOCOL_LAYER` in `client/xcp-a2l/src/emit.rs`
 - [ ] xcp-tools-rs: Rust fixture-ELF test (valid CAN, valid UART, extended ID, missing record, bad version)
 - [ ] MATLAB build test: HelloWorld2-style model with XCP on CAN, A2L IDs match the block settings (runs after the user installs the new `.deb`)
 - [ ] Update the XCP docs (connection settings, multi-ECU notes)
