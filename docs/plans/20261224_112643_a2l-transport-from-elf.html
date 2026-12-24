@@ -97,9 +97,11 @@ record from the ELF symbol table plus <code>.rodata</code> and emit
 <li><label><input type="checkbox" checked="" />xcp-tools-rs: Rust
 fixture-ELF test (valid CAN, valid UART, extended ID, missing record,
 bad version)</label></li>
-<li><label><input type="checkbox" />MATLAB build test: HelloWorld2-style
-model with XCP on CAN, A2L IDs match the block settings (runs after the
-user installs the new <code>.deb</code>)</label></li>
+<li><label><input type="checkbox" checked="" />MATLAB build test:
+HelloWorld2-style model with XCP on CAN, A2L IDs match the block
+settings (passed 2/2 with xcp-a2l built from xcp-tools-rs 1161dbe via
+DK_XCP_TOOLS; fails as expected with the installed pre-change
+<code>.deb</code>)</label></li>
 <li><label><input type="checkbox" />Update the XCP docs (connection
 settings, multi-ECU notes)</label></li>
 </ul>
