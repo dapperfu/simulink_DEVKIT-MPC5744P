@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>dbc-generator</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<div class="site-nav"><a href="../index.html">&larr; simulink_DEVKIT-MPC5744P docs</a></div>
+<header id="title-block-header">
+<h1 class="title">dbc-generator</h1>
+</header>
+<h1 id="dbc-generator-from-can-transmit-blocks">DBC generator from CAN
+Transmit blocks</h1>
+<p>Prompt: Create a script to generate dbc files from parsing raw CAN
+blocks and the signals going into them. Throw an error if a signal isn’t
+named directly before going into a CAN send block. Should be tlc/obj
+method agnostic and in a scripts tool, adequately named dbcGenerator.
+Add it as a checkbox in the tlc to enable or disable this. Shall be tied
+into code generation blocks and saved to the _rtw directory with the
+same name as the emitted elf, but with dbc extension.</p>
+<h2 id="decisions-defaults-taken-the-request-was-explicit">Decisions
+(defaults taken; the request was explicit)</h2>
+<ol type="1">
+<li>Location: <code>tools/dbcGenerator/dbcGenerator.m</code>, added to
+the path by <code>devkit_MPC5744P_init</code> for both targets.</li>
+<li>Blocks: Path A S-Function <code>sfun_dk5744p_can_transmit</code> and
+Path B MATLAB System <code>devkit_MPC5744P_coder.CanTransmit</code>;
+both give module, id, extended, dlc.</li>
+<li>Name rule: the line into the CAN Transmit data port must have a
+name, else error <code>devkit_MPC5744P:dbc:unnamedSignal</code> naming
+the block.</li>
+<li>Layout: if the data line comes from a Mux, Concatenate, Bus Creator
+or Byte Pack, each input is one DBC signal (each input line must be
+named too), packed Intel little endian, in port order, sized by its
+compiled type and width. Otherwise the named line is the signal; a
+vector becomes <code>&lt;name&gt;_&lt;k&gt;</code>.</li>
+<li>Overflow of the DLC is an error.</li>
+<li>Output: <code>&lt;build dir&gt;/&lt;buildName&gt;.dbc</code>, the
+same stem as the ELF.</li>
+<li>Hook: <code>dk_add_runtime</code> (PostCodeGenCommand, both paths)
+calls <code>dbcGenerator</code> when enabled.</li>
+<li>Enable: Path A checkbox <code>DkGenerateDbc</code> (default off, so
+existing models with unnamed CAN lines still build); Path B
+<code>dbc=on</code> in the configuration set description.</li>
+<li>Node: <code>DK5744P</code> transmitter; bus nodes per FlexCAN module
+are noted in comments.</li>
+<li>Standalone use: <code>dbcGenerator(model)</code> compiles the model
+itself and writes next to the build dir.</li>
+</ol>
+<h2 id="todos">TODOs</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />Save this plan to
+<code>plans/</code></label></li>
+<li><label><input type="checkbox" checked="" />Add
+<code>tools/dbcGenerator/dbcGenerator.m</code></label></li>
+<li><label><input type="checkbox" checked="" />Add
+<code>tools/dbcGenerator</code> to the path in
+<code>devkit_MPC5744P_init.m</code></label></li>
+<li><label><input type="checkbox" checked="" />Add the
+<code>DkGenerateDbc</code> checkbox to
+<code>devkit_MPC5744P_tlc.tlc</code></label></li>
+<li><label><input type="checkbox" checked="" />Call
+<code>dbcGenerator</code> from both copies of
+<code>dk_add_runtime.m</code></label></li>
+<li><label><input type="checkbox" checked="" />Test on a model with
+named and unnamed CAN lines</label></li>
+<li><label><input type="checkbox" checked="" />Trace bit-packed packer
+inputs back to each named bit (follow-up prompt: “For bit packed
+messages, trace back to find the bit being packed in the mux and it
+shall be named.”)</label></li>
+</ul>
+<h2 id="bit-packing-follow-up">Bit packing (follow-up)</h2>
+<p>A packer input that comes from a Bitwise Operator OR, a Sum of only
+<code>+</code> inputs, a Shift Arithmetic left shift, a Gain of a power
+of two or a Data Type Conversion is a bit-packed field. dbcGenerator
+walks that tree upstream: OR and Sum branch at the same bit offset, a
+left shift or power-of-two gain adds its shift, a conversion passes
+through. Any other block is a leaf, one DBC signal, and the line out of
+it shall be named, else <code>devkit_MPC5744P:dbc:unnamedBit</code>. A
+boolean leaf is 1 bit; an integer leaf runs to the next field’s offset,
+its type width or the end of the container, whichever comes first.
+Overlapping fields are an error
+(<code>devkit_MPC5744P:dbc:bitOverlap</code>). The packed byte’s own
+line needs no name.</p>
+<h2 id="test-result-2026-12-24">Test result (2026-12-24)</h2>
+<p>Path B scratch model (two named lines into a Mux into CAN Transmit
+0x150, DLC 3) with <code>dbc=on</code>: <code>slbuild</code> wrote
+<code>dbcTest_grt_rtw/dbcTest.dbc</code> beside
+<code>dbcTest.elf</code>; cantools loads it and encodes
+<code>01 02 03</code>. Removing the line name gives
+<code>devkit_MPC5744P:dbc:unnamedSignal</code>. Path A was not built:
+its S-Function MEX files are not compiled in this checkout.</p>
+<p>Bit packing: flagA (boolean), flagB &lt;&lt; 1 and mode (uint8)
+&lt;&lt; 4 into a Bitwise OR, then Mux with gear (uint8[2]), built with
+<code>dbc=on</code>: the DBC lists flagA 0|1, flagB 1|1, mode 4|4,
+gear_0 8|8, gear_1 16|8; cantools encodes 1, 0, 3, 2, 3 as
+<code>310203</code>, the byte the OR tree makes. Clearing flagB’s name
+gives <code>devkit_MPC5744P:dbc:unnamedBit</code>.</p>
+</body>
+</html>

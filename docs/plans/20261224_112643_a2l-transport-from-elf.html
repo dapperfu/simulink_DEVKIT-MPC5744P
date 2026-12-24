@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>a2l-transport-from-elf</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<div class="site-nav"><a href="../index.html">&larr; simulink_DEVKIT-MPC5744P docs</a></div>
+<header id="title-block-header">
+<h1 class="title">a2l-transport-from-elf</h1>
+</header>
+<h1 id="a2l-transport-settings-read-from-the-elf">A2L transport settings
+read from the ELF</h1>
+<p>Prompt: Would it be possible to embed the CRO/DTO addresses in the
+A2L for multi-ECU setups? / Is it possible for xcp-a2l to parse out
+DTO/CRO addresses from the elf itself? / Read from ELF</p>
+<h2 id="decisions">Decisions</h2>
+<ol type="1">
+<li>Config record: each XCP block emits a named, versioned
+<code>const</code> record in <code>.rodata</code>, marked
+<code>used</code>. <code>dk_blk_xcp_can_init</code> /
+<code>dk_blk_xcp_uart_init</code> read their settings from that record
+instead of immediate literals. One record type is shared by the TLC and
+coder paths.</li>
+<li>Discovery: <code>xcp-a2l</code> looks up a fixed symbol name
+(<code>dk_xcp_transport_cfg</code>, an array with a count) and checks a
+magic value and a version field.</li>
+<li>No record found: emit no <code>XCP_ON_*</code> block and don’t fail.
+UART-only, no-XCP and old ELFs stay valid.</li>
+<li>Malformed record (bad magic or version, CRO == DTO, ID out of
+range): <code>xcp-a2l</code> fails the build.</li>
+<li>UART: the same mechanism emits <code>XCP_ON_SCI</code> (baud rate,
+framing).</li>
+<li>Several XCP blocks: one <code>XCP_ON_*</code> per array entry inside
+the module <code>IF_DATA XCP</code>.</li>
+<li>Bitrate is copied into the record, so <code>xcp-a2l</code> reads one
+symbol only.</li>
+<li><code>PROTOCOL_LAYER</code> is emitted from max_cto, max_dto and the
+firmware’s timeouts, all stored in the record.</li>
+<li>xcp-tools-rs changes are committed and pushed in
+<code>/projects/xcp-tools-rs</code> under its own rules. The user builds
+and installs the <code>.deb</code>.</li>
+<li>All vendored copies (<code>_tlc</code>, <code>_coder</code>,
+xcp-tools-rs <code>server-c</code> if it is the upstream) change
+together and stay identical.</li>
+<li>Tests: a Rust unit test in xcp-a2l with a fixture ELF, plus a MATLAB
+build test that checks <code>CAN_ID_MASTER</code> /
+<code>CAN_ID_SLAVE</code> / <code>BAUDRATE</code> against the block
+settings.</li>
+<li>New requirements go into
+<code>reqs/sss/SSS-003_xcp_calibration_measurement.sdoc</code> (XCP-014
+onward) and the test plan, in a commit before any code.</li>
+<li>29-bit IDs set bit 31 (0x80000000) in <code>CAN_ID_MASTER</code> /
+<code>CAN_ID_SLAVE</code>, per ASAM.</li>
+<li>Record layout is big-endian (the target’s byte order).
+<code>xcp-a2l</code> uses the ELF header’s endianness.</li>
+</ol>
+<h2 id="todos">TODOs</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />Save this plan to
+<code>plans/</code></label></li>
+<li><label><input type="checkbox" />Add requirements XCP-014..
+(transport record in ELF, A2L XCP_ON_CAN/XCP_ON_SCI/PROTOCOL_LAYER,
+failure rules) and test plan entries</label></li>
+<li><label><input type="checkbox" />Define the
+<code>dk_xcp_transport_cfg</code> record type (header) in both runtime
+copies</label></li>
+<li><label><input type="checkbox" />Emit the record from the XCP
+CAN/UART blocks (TLC files and coder System objects) and read it in
+<code>dk_blocks.c</code> / <code>dk_xcp.c</code></label></li>
+<li><label><input type="checkbox" />xcp-tools-rs: read the record from
+the ELF symbol table plus <code>.rodata</code> and emit
+<code>XCP_ON_CAN</code>, <code>XCP_ON_SCI</code> and
+<code>PROTOCOL_LAYER</code> in
+<code>client/xcp-a2l/src/emit.rs</code></label></li>
+<li><label><input type="checkbox" />xcp-tools-rs: Rust fixture-ELF test
+(valid CAN, valid UART, extended ID, missing record, bad
+version)</label></li>
+<li><label><input type="checkbox" />MATLAB build test: HelloWorld2-style
+model with XCP on CAN, A2L IDs match the block settings (runs after the
+user installs the new <code>.deb</code>)</label></li>
+<li><label><input type="checkbox" />Update the XCP docs (connection
+settings, multi-ECU notes)</label></li>
+</ul>
+</body>
+</html>
