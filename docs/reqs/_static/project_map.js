@@ -7,7 +7,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"None-SRS-001-DEVKIT-MPC5744P-Dual-path-Embedded-Coder-System-Requirements" },
 
-  {"_LINK":"68a670f0387a4baa97191ec6e0648533" },
+  {"_LINK":"19dd45a8fa7e4a99a9fcedbc7b40a4ae" },
 
   {"_LINK":"1-Required-outcome" },
 
@@ -71,6 +71,8 @@ window.StrictDoc.project.map = {
 
   {"UID":"DP-012-9","_LINK":"DP-012-9" },
 
+  {"UID":"DP-012-10","_LINK":"DP-012-10" },
+
   {"UID":"DP-013","_LINK":"DP-013" },
 
   {"_LINK":"4-Verification-and-release" },
@@ -99,7 +101,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"None-SRS-002-MPC5744P-Minimum-Hardware-Capability-Matrix" },
 
-  {"_LINK":"1984dd923a8c43c7a466c6a4f687288a" },
+  {"_LINK":"5676d4454fc244b39c40eddd87b180e1" },
 
   {"_LINK":"1-Capability-rows" },
 
@@ -191,7 +193,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"None-SRS-003-HelloTick-XCP-Examples" },
 
-  {"_LINK":"f2bfa93bd7ea4774a06811a6b9037ef0" },
+  {"_LINK":"473a4ea4f034457c800781bc7fbca175" },
 
   {"_LINK":"1-HelloTick-behaviour" },
 
@@ -213,7 +215,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"None-SSS-001-Libraries-Installation-and-Software-in-the-loop" },
 
-  {"_LINK":"2cf2a621685e4c3d8db978da9af3be14" },
+  {"_LINK":"dcd4293888de4668b7e89026baf8609b" },
 
   {"_LINK":"1-Libraries-and-layout" },
 
@@ -251,7 +253,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"None-SSS-002-Processor-in-the-loop-Support" },
 
-  {"_LINK":"49326741c57f4132969cc7f1501f9f61" },
+  {"_LINK":"26e41687425f4591838bbd75c17f2483" },
 
   {"_LINK":"1-PIL-requirements" },
 
@@ -277,7 +279,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"None-SSS-003-Automatic-XCP-Calibration-and-Measurement-Annex-A" },
 
-  {"_LINK":"2ebee4705d7b4ab09bc664e787d24f2b" },
+  {"_LINK":"1ba67a8c70dd4c04868aee1cfb7f1bf0" },
 
   {"_LINK":"1-Scope" },
 
@@ -345,7 +347,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"None-TP-001-Dual-path-Verification-and-Acceptance-Tests" },
 
-  {"_LINK":"e28725ae80644c96b5a8c5aaca42eec7" },
+  {"_LINK":"d2672d03cc77406cb5d17b9ac95cc95b" },
 
   {"_LINK":"1-SIL-tests" },
 
@@ -369,7 +371,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"3-PIL-tests" },
 
-  {"_LINK":"15d4f7271ef44649b47ce33709291ad9" },
+  {"_LINK":"4c4103c8ef0949cdb94bad7b84f53996" },
 
   {"UID":"PT-01","_LINK":"PT-01" },
 
@@ -399,7 +401,7 @@ window.StrictDoc.project.map = {
 
   {"_LINK":"5-Annex-A-XCP-acceptance-tests" },
 
-  {"_LINK":"f622a87fe1ba4bffabec340b4b7de0ef" },
+  {"_LINK":"f2f228c77727421085df988714dd3b0e" },
 
   {"UID":"AT-01","_LINK":"AT-01" },
 

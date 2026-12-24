@@ -364,6 +364,21 @@ RELATIONS:
   VALUE: DP-012
 
 [REQUIREMENT]
+UID: DP-012-10
+STATUS: Draft
+TAGS: derived
+TITLE: Runtime tick from the model base rate
+STATEMENT: >>>
+On both paths the runtime tick shall be 1 ms, unless the model's fundamental step is shorter, in which case the tick shall equal the fundamental step. The step shall then be a whole number of microseconds, at least 20 us, and divide one second into a whole number of ticks; otherwise code generation shall fail and name the step. The bare-metal and FreeRTOS runtimes shall run at the chosen tick and the generated main shall fail to compile if the runtime is built for a different tick. Runtimes that cannot run the chosen tick shall fail code generation with a message naming the runtime.
+<<<
+RATIONALE: >>>
+Models with rates faster than 1 ms, such as software-toggled outputs at kilohertz rates, can then be scheduled while every existing model keeps its 1 ms tick.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-012
+
+[REQUIREMENT]
 UID: DP-013
 STATUS: Draft
 TITLE: XCP parity across paths
