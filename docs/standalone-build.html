@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Standalone build folder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <p><a href="index.html">&larr; simulink_DEVKIT-MPC5744P</a></p>
+  <h1>Standalone build folder</h1>
+  <p>Each code generation, on the Coder path and the TLC path, makes the model's build folder a self-contained source tree (<a href="reqs/index.html">DP-012-8</a>). Keep the model folder as its own repository: after a clone, <code>make</code> builds the flash image with no MATLAB and no copy of this toolbox.</p>
+
+  <h2>Use it</h2>
+<pre><code>git clone &lt;model repository&gt;
+cd &lt;model repository&gt;
+make                                   # build/&lt;model&gt;.elf, .hex, .a2l in the build folder
+make flash DK_FLASH_CMD='&lt;flash command with %s for the ELF&gt;'
+make clean</code></pre>
+  <p>The model folder's <code>Makefile</code> forwards each target to the build folder, which also builds on its own: <code>make -C &lt;model&gt;_grt_rtw</code>. CMake works too: <code>cmake -S &lt;model&gt;_grt_rtw -B &lt;model&gt;_grt_rtw/build/cmake &amp;&amp; cmake --build &lt;model&gt;_grt_rtw/build/cmake</code>.</p>
+  <table>
+    <tr><th>Needs</th><th>Where it is looked for</th></tr>
+    <tr><td>LLVM PowerPC VLE toolchain</td><td><code>DK_LLVM</code>, else <code>/opt/e200-toolchain</code></td></tr>
+    <tr><td><code>xcp-a2l</code> (the build fails without it)</td><td><code>DK_XCP_TOOLS/bin</code>, then the <code>PATH</code>, then <code>/opt/xcp-tools/bin</code></td></tr>
+    <tr><td>GNU make; CMake 3.20 for the CMake build</td><td><code>PATH</code></td></tr>
+  </table>
+
+  <h2>What is in the build folder</h2>
+  <table>
+    <tr><th>Path</th><th>Contents</th></tr>
+    <tr><td><code>*.c</code>, <code>*.h</code></td><td>Generated model code, as before</td></tr>
+    <tr><td><code>devkit/</code></td><td>The HAL, block glue, XCP server, startup code and linker scripts the build uses, in the toolbox's own tree</td></tr>
+    <tr><td><code>third_party/FreeRTOS/</code></td><td>The FreeRTOS kernel files of the FreeRTOS runtime</td></tr>
+    <tr><td><code>third_party/e200_ewl2/</code></td><td>EWL C, math and runtime library sources; the build compiles <code>libc99.a</code>, <code>libm.a</code> and <code>librt.a</code> from them</td></tr>
+    <tr><td><code>matlab/</code></td><td>Only the MATLAB headers the generated code includes</td></tr>
+    <tr><td><code>Makefile</code>, <code>CMakeLists.txt</code>, <code>dk_vle_toolchain.cmake</code></td><td>The standalone builds, with paths relative to the folder</td></tr>
+    <tr><td><code>.gitignore</code>, <code>.dk_export_manifest</code></td><td>MATLAB-only files and build outputs left out of git; the list of copies, so the next build removes ones it no longer uses</td></tr>
+  </table>
+  <p>Only the files the build actually reads are copied: sources, linker scripts and startup files from the build information, and headers from the compiler's own dependency output. Simulink's <code>&lt;model&gt;.mk</code> stays as it is for Simulink's own build.</p>
+
+  <h2>How it is checked</h2>
+  <ul>
+    <li>Code generation fails if the emitted <code>Makefile</code> or CMake files name a path into this repository, MATLAB or the model folder.</li>
+    <li>Test AT-11 (<code>devkit_MPC5744P_coder/tests/ExportStandaloneTest.m</code>) copies each example's build folder alone outside the repository and builds it with make and with CMake under an empty environment. It checks that the HEX equals the Simulink build's byte for byte and that the build fails without <code>xcp-a2l</code>. It also runs the standalone HelloWorld2 ELF in QEMU against the Simulink ELF.</li>
+  </ul>
+  <p class="muted">A model folder holding several models gets a forwarding <code>Makefile</code> for the last one built. A <code>Makefile</code> without the generated marker is never overwritten.</p>
+</body>
+</html>
