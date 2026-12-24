@@ -2,7 +2,7 @@
 ## Makefile generated for component 'FreeRTOS_XCP_MPC5744P_coder'. 
 ## 
 ## Makefile     : FreeRTOS_XCP_MPC5744P_coder.mk
-## Generated on : Wed Dec 23 23:05:09 2026
+## Generated on : Thu Dec 24 16:39:41 2026
 ## Final product: $(RELATIVE_PATH_TO_ANCHOR)/FreeRTOS_XCP_MPC5744P_coder.elf
 ## Product type : executable
 ## 
@@ -100,6 +100,9 @@ MEX = "$(MEX_PATH)/mex"
 # XCP A2L generator: xcp-a2l
 XCP_A2L = $(DK_XCP_TOOLS)/bin/xcp-a2l
 
+# Intel HEX converter: llvm-objcopy
+DK_OBJCOPY = $(DK_LLVM)/bin/powerpc-unknown-eabi-llvm-objcopy
+
 # Download: Download
 DOWNLOAD =
 
@@ -138,6 +141,7 @@ ASFLAGS              = -c -g $(CFLAGS_DK_RUNTIME) $(DEFINES) $(INCLUDES)
 CFLAGS               = -c -Os -g
 DOWNLOAD_FLAGS       =
 EXECUTE_FLAGS        =
+DK_OBJCOPY_FLAGS     = -O ihex $(PRODUCT) $(basename $(PRODUCT)).hex
 LDFLAGS              =
 MEX_CPPFLAGS         =
 MEX_CPPLDFLAGS       =
@@ -161,7 +165,7 @@ BUILD_TYPE = "Top-Level Standalone Executable"
 ## INCLUDE PATHS
 ###########################################################################
 
-INCLUDES_BUILDINFO = -I$(START_DIR) -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/drivers/include -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/blocks/c -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/src -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/drivers/target -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c/xcp-c -I$(START_DIR)/FreeRTOS_XCP_MPC5744P_coder_grt_rtw -I$(MATLAB_ROOT)/extern/include -I$(MATLAB_ROOT)/simulink/include -I$(MATLAB_ROOT)/rtw/c/src -I$(MATLAB_ROOT)/rtw/c/src/ext_mode/common -I$(START_DIR)/slprj/grt/_sharedutils -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/include -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/e200_ewl2/EWL_C/include -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/e200_ewl2/EWL_C/include/pa -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime/freertos -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/include -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/GCC/MPC5744P
+INCLUDES_BUILDINFO = -I$(START_DIR) -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/drivers/include -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/blocks/c -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/src -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/drivers/target -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c/xcp-c -I$(START_DIR)/FreeRTOS_XCP_MPC5744P_coder_grt_rtw -I$(MATLAB_ROOT)/extern/include -I$(MATLAB_ROOT)/simulink/include -I$(MATLAB_ROOT)/rtw/c/src -I$(MATLAB_ROOT)/rtw/c/src/ext_mode/common -I$(START_DIR)/slprj/grt/_sharedutils -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/include -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/drivers/include -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/xcp/c/xcp-c -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/e200_ewl2/EWL_C/include -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/e200_ewl2/EWL_C/include/pa -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/freertos -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/include -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/GCC/MPC5744P
 
 INCLUDES = $(INCLUDES_BUILDINFO)
 
@@ -182,7 +186,7 @@ DEFINES = $(DEFINES_) $(DEFINES_BUILD_ARGS) $(DEFINES_CUSTOM) $(DEFINES_DK_RUNTI
 ## SOURCE FILES
 ###########################################################################
 
-SRCS = /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/blocks/c/dk_blocks.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/blocks/c/dk_blocks_planned.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/src/dk_coder_release.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/drivers/target/dk_hal_mpc5744p.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c/dk_xcp.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c/xcp-c/xcp_core.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c/xcp-c/xcp_symbols.c $(START_DIR)/FreeRTOS_XCP_MPC5744P_coder_grt_rtw/FreeRTOS_XCP_MPC5744P_coder.c $(START_DIR)/FreeRTOS_XCP_MPC5744P_coder_grt_rtw/rtmodel.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/src/flashrchw.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/src/MPC57xx__Interrupt_Init.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/src/mode_entry.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/src/Vector.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime/dk_rt_board.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/tasks.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/queue.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/list.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/MemMang/heap_4.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/GCC/MPC5744P/port.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime/freertos/dk_rt_freertos.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/src/startup.S /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/GCC/MPC5744P/portasm.S
+SRCS = /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/blocks/c/dk_blocks.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/blocks/c/dk_blocks_planned.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/src/dk_coder_release.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/drivers/target/dk_hal_mpc5744p.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c/dk_xcp.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c/xcp-c/xcp_core.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c/xcp-c/xcp_symbols.c $(START_DIR)/FreeRTOS_XCP_MPC5744P_coder_grt_rtw/FreeRTOS_XCP_MPC5744P_coder.c $(START_DIR)/FreeRTOS_XCP_MPC5744P_coder_grt_rtw/rtmodel.c $(START_DIR)/FreeRTOS_XCP_MPC5744P_coder_grt_rtw/dk_xcp_transport_cfg.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/flashrchw.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/MPC57xx__Interrupt_Init.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/mode_entry.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/Vector.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/dk_rt_board.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/tasks.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/queue.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/list.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/MemMang/heap_4.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/GCC/MPC5744P/port.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/freertos/dk_rt_freertos.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/startup.S /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/GCC/MPC5744P/portasm.S
 
 MAIN_SRC = $(START_DIR)/FreeRTOS_XCP_MPC5744P_coder_grt_rtw/ert_main.c
 
@@ -192,7 +196,7 @@ ALL_SRCS = $(SRCS) $(MAIN_SRC)
 ## OBJECTS
 ###########################################################################
 
-OBJS = dk_blocks.o dk_blocks_planned.o dk_coder_release.o dk_hal_mpc5744p.o dk_xcp.o xcp_core.o xcp_symbols.o FreeRTOS_XCP_MPC5744P_coder.o rtmodel.o flashrchw.o intc_SW_mode_isr_vectors_MPC5744P.o MPC57xx__Interrupt_Init.o mode_entry.o Vector.o dk_rt_board.o tasks.o queue.o list.o heap_4.o port.o dk_rt_freertos.o startup.o portasm.o
+OBJS = dk_blocks.o dk_blocks_planned.o dk_coder_release.o dk_hal_mpc5744p.o dk_xcp.o xcp_core.o xcp_symbols.o FreeRTOS_XCP_MPC5744P_coder.o rtmodel.o dk_xcp_transport_cfg.o flashrchw.o intc_SW_mode_isr_vectors_MPC5744P.o MPC57xx__Interrupt_Init.o mode_entry.o Vector.o dk_rt_board.o tasks.o queue.o list.o heap_4.o port.o dk_rt_freertos.o startup.o portasm.o
 
 MAIN_OBJ = ert_main.o
 
@@ -224,7 +228,7 @@ SYSTEM_LIBS =
 # C Compiler
 #---------------
 
-CFLAGS_DK_RUNTIME = --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -std=c99 -fsigned-char -ffunction-sections -fdata-sections -nostdinc -include /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime/dk_ewl_fp.h -include lib_c99.prefix -fno-builtin-fmaxf -fno-builtin-fminf
+CFLAGS_DK_RUNTIME = --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -std=c99 -fsigned-char -ffunction-sections -fdata-sections -nostdinc -include /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/dk_ewl_fp.h -include lib_c99.prefix -fno-builtin-fmaxf -fno-builtin-fminf
 CFLAGS_BASIC = $(DEFINES) $(INCLUDES)
 
 CFLAGS += $(CFLAGS_DK_RUNTIME) $(CFLAGS_BASIC)
@@ -233,7 +237,7 @@ CFLAGS += $(CFLAGS_DK_RUNTIME) $(CFLAGS_BASIC)
 # Linker
 #-----------
 
-LDFLAGS_DK_RUNTIME = --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -nostartfiles -nostdlib -Wl,--gc-sections -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/ld/libs.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/ld/57xx_flash.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime/region_flash.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime/xcp_symbols.ld -Wl,--start-group /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/libc99.a /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/libm.a /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/librt.a /opt/e200-toolchain/lib/llvm/bin/../lib/clang-runtimes/e200z4251n3/lib/libclang_rt.builtins.a -Wl,--end-group
+LDFLAGS_DK_RUNTIME = --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -nostartfiles -nostdlib -Wl,--gc-sections -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/ld/libs.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/ld/57xx_flash.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/region_flash.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/xcp_symbols.ld -Wl,--start-group /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/libc99.a /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/libm.a /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/librt.a /opt/e200-toolchain/lib/llvm/bin/../lib/clang-runtimes/e200z4251n3/lib/libclang_rt.builtins.a -Wl,--end-group
 
 LDFLAGS += $(LDFLAGS_DK_RUNTIME)
 
@@ -241,7 +245,7 @@ LDFLAGS += $(LDFLAGS_DK_RUNTIME)
 # Shared Library Linker
 #--------------------------
 
-SHAREDLIB_LDFLAGS_DK_RUNTIME = --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -nostartfiles -nostdlib -Wl,--gc-sections -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/ld/libs.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/ld/57xx_flash.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime/region_flash.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime/xcp_symbols.ld -Wl,--start-group /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/libc99.a /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/libm.a /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/librt.a /opt/e200-toolchain/lib/llvm/bin/../lib/clang-runtimes/e200z4251n3/lib/libclang_rt.builtins.a -Wl,--end-group
+SHAREDLIB_LDFLAGS_DK_RUNTIME = --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -nostartfiles -nostdlib -Wl,--gc-sections -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/ld/libs.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/ld/57xx_flash.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/region_flash.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/xcp_symbols.ld -Wl,--start-group /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/libc99.a /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/libm.a /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/librt.a /opt/e200-toolchain/lib/llvm/bin/../lib/clang-runtimes/e200z4251n3/lib/libclang_rt.builtins.a -Wl,--end-group
 
 SHAREDLIB_LDFLAGS += $(SHAREDLIB_LDFLAGS_DK_RUNTIME)
 
@@ -273,6 +277,9 @@ prebuild :
 postbuild : $(PRODUCT)
 	@echo $(call FORMAT_FOR_ECHO,### Invoking postbuild tool xcp-a2l ...)
 	$(XCP_A2L) $(XCP_A2L_FLAGS)
+	@echo $(call FORMAT_FOR_ECHO,### Done invoking postbuild tool.)
+	@echo $(call FORMAT_FOR_ECHO,### Invoking postbuild tool llvm-objcopy ...)
+	$(DK_OBJCOPY) $(DK_OBJCOPY_FLAGS)
 	@echo $(call FORMAT_FOR_ECHO,### Done invoking postbuild tool.)
 
 
@@ -403,27 +410,31 @@ rtmodel.o : $(START_DIR)/FreeRTOS_XCP_MPC5744P_coder_grt_rtw/rtmodel.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-flashrchw.o : /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/src/flashrchw.c
+dk_xcp_transport_cfg.o : $(START_DIR)/FreeRTOS_XCP_MPC5744P_coder_grt_rtw/dk_xcp_transport_cfg.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-intc_SW_mode_isr_vectors_MPC5744P.o : /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.c
+flashrchw.o : /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/flashrchw.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-MPC57xx__Interrupt_Init.o : /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/src/MPC57xx__Interrupt_Init.c
+intc_SW_mode_isr_vectors_MPC5744P.o : /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-mode_entry.o : /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/src/mode_entry.c
+MPC57xx__Interrupt_Init.o : /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/MPC57xx__Interrupt_Init.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-Vector.o : /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/src/Vector.c
+mode_entry.o : /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/mode_entry.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-dk_rt_board.o : /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime/dk_rt_board.c
+Vector.o : /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/Vector.c
+	$(CC) $(CFLAGS) -o "$@" "$<"
+
+
+dk_rt_board.o : /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/dk_rt_board.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
@@ -447,11 +458,11 @@ port.o : /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/GCC/
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-dk_rt_freertos.o : /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime/freertos/dk_rt_freertos.c
+dk_rt_freertos.o : /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/freertos/dk_rt_freertos.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-startup.o : /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/src/startup.S
+startup.o : /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/src/startup.S
 	$(AS) $(ASFLAGS) -o "$@" "$<"
 
 
@@ -492,6 +503,7 @@ info :
 	@echo $(call FORMAT_FOR_ECHO,### MEX_LDFLAGS = $(MEX_LDFLAGS))
 	@echo $(call FORMAT_FOR_ECHO,### MEX_CPPLDFLAGS = $(MEX_CPPLDFLAGS))
 	@echo $(call FORMAT_FOR_ECHO,### XCP_A2L_FLAGS = $(XCP_A2L_FLAGS))
+	@echo $(call FORMAT_FOR_ECHO,### DK_OBJCOPY_FLAGS = $(DK_OBJCOPY_FLAGS))
 	@echo $(call FORMAT_FOR_ECHO,### DOWNLOAD_FLAGS = $(DOWNLOAD_FLAGS))
 	@echo $(call FORMAT_FOR_ECHO,### EXECUTE_FLAGS = $(EXECUTE_FLAGS))
 	@echo $(call FORMAT_FOR_ECHO,### MAKE_FLAGS = $(MAKE_FLAGS))
