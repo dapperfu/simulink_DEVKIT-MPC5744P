@@ -41,7 +41,7 @@ xcp-client.
 - [x] Make both paths' runtimes run the DP-012-10 tick (bare metal, FreeRTOS; Trampoline refuses)
 - [x] Generate the four models and build their ELF and A2L
 - [x] Write the model-only SIL test (pyxcp + xcp-client) and its spec
-- [ ] Run SIL for all four examples with both XCP clients and record the results
+- [x] Run SIL for all four examples with both XCP clients and record the results
 - [x] Add a README per example with the XCP objects and test results
 
 ## Decision 9 (after the first build)
@@ -55,6 +55,9 @@ configurable tick: the tick follows the model's fundamental step when it is unde
 Bare metal TLC and Coder: 32/32. FreeRTOS TLC and Coder: 31/32. Blue (10 kHz) misses 1 tick
 in 11 at the harness's 62.5 MHz icount model (5 % at 125 MHz, none at 250 MHz); the run TODO
 stays open until the user decides how to treat this.
+
+Update: the user chose to optimize the FreeRTOS tick. Under a sub-millisecond tick the base
+rate now steps from the tick hook; both FreeRTOS examples pass 32/32, so all four pass.
 
 ## Risks
 

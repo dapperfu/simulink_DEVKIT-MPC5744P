@@ -115,8 +115,8 @@ refuses)</label></li>
 and build their ELF and A2L</label></li>
 <li><label><input type="checkbox" checked="" />Write the model-only SIL
 test (pyxcp + xcp-client) and its spec</label></li>
-<li><label><input type="checkbox" />Run SIL for all four examples with
-both XCP clients and record the results</label></li>
+<li><label><input type="checkbox" checked="" />Run SIL for all four
+examples with both XCP clients and record the results</label></li>
 <li><label><input type="checkbox" checked="" />Add a README per example
 with the XCP objects and test results</label></li>
 </ul>
@@ -130,6 +130,9 @@ fundamental step when it is under 1 ms (DP-012-10).</p>
 (10 kHz) misses 1 tick in 11 at the harness’s 62.5 MHz icount model (5 %
 at 125 MHz, none at 250 MHz); the run TODO stays open until the user
 decides how to treat this.</p>
+<p>Update: the user chose to optimize the FreeRTOS tick. Under a
+sub-millisecond tick the base rate now steps from the tick hook; both
+FreeRTOS examples pass 32/32, so all four pass.</p>
 <h2 id="risks">Risks</h2>
 <ul>
 <li>A 50 us base rate may overrun in QEMU or on target; the build
