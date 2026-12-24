@@ -42,6 +42,22 @@ dkEmitCmake(buildInfo);
 % Wrap each XCP object's definition, then require a wrapper for each (XCP-008).
 dkWrapXcpDefinitions(buildInfo);
 dkCheckXcpRecords(buildInfo);
+% The DBC shares the ELF's name and folder (DkGenerateDbc, or dbc=on in Path B).
+% Reference: plans/20261224_110320_dbc-generator.md
+if dbcEnabled(buildInfo.ModelName)
+    dbcGenerator(buildInfo.ModelName, fullfile(RTW.getBuildDir(buildInfo.ModelName).BuildDirectory, ...
+        [getBuildName(buildInfo) '.dbc']));
+end
+end
+
+function tf = dbcEnabled(model)
+% Path A: the DkGenerateDbc checkbox. Path B: dbc=on in the configuration set description.
+cs = getActiveConfigSet(model);
+if strcmp(get_param(cs, 'SystemTargetFile'), 'devkit_MPC5744P_tlc.tlc')
+    tf = strcmp(get_param(cs, 'DkGenerateDbc'), 'on');
+else
+    tf = strcmp(field(get_param(cs, 'Description'), 'dbc', 'off'), 'on');
+end
 end
 
 function [runtime, memory] = selection(model)
