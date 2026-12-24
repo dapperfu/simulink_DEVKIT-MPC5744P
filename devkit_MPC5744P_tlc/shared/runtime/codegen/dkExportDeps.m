@@ -38,12 +38,19 @@ ewlMk = fullfile(devkit, 'shared', 'platform', 'MPC5744P', 'make', 'ewl.mk');
 map = {
     x.rtw,                                    '<R>',               false
     fullfile(root, 'build', 'e200_ewl2', 'lib'), '<R>/build/ewl/lib', false
-    devkit,                                   '<R>/devkit',        true
     fullfile(root, 'third_party'),            '<R>/third_party',   true
     matlabroot,                               '<R>/matlab',        true
     anchor,                                   '<R>/model',         true
     llvm,                                     '<LLVM>',            false
     };
+% Both toolbox trees hold this function and both are on the path, so the
+% copy that runs may belong to the other path than the model: map either
+% tree to devkit/. A build uses only one of them.
+trees = dir(fullfile(root, 'devkit_MPC5744P_*'));
+trees = trees([trees.isdir]);
+for k = 1:numel(trees)
+    map(end + 1, :) = {fullfile(root, trees(k).name), '<R>/devkit', true}; %#ok<AGROW> % one row per toolbox tree
+end
 [~, order] = sort(cellfun(@numel, map(:, 1)), 'descend');
 map = map(order, :);
 
