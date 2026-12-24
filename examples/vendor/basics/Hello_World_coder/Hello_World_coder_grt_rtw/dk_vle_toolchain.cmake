@@ -11,6 +11,7 @@ find_program(DK_XCP_A2L xcp-a2l HINTS "$ENV{DK_XCP_TOOLS}/bin" PATHS /opt/xcp-to
 set(CMAKE_C_COMPILER "${DK_LLVM}/bin/powerpc-unknown-eabi-clang")
 set(CMAKE_ASM_COMPILER "${DK_LLVM}/bin/powerpc-unknown-eabi-clang")
 set(CMAKE_AR "${DK_LLVM}/bin/powerpc-unknown-eabi-llvm-ar")
+set(CMAKE_OBJCOPY "${DK_LLVM}/bin/powerpc-unknown-eabi-llvm-objcopy")
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 set(CMAKE_C_FLAGS_INIT "-Os -g")
 set(CMAKE_ASM_FLAGS_INIT "-g")
