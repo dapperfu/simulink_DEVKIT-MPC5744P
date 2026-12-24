@@ -1,0 +1,543 @@
+{
+ "example": "applications/Fault_Manager_MPC5744P",
+ "vendor_elf": "$VENDOR/examples/applications/Fault_Manager_MPC5744P/Fault_Manager_MPC5744P.elf",
+ "model_elf": "examples/vendor/applications/Fault_Manager_MPC5744P_coder/Fault_Manager_MPC5744P_coder.elf",
+ "can": true,
+ "summary": "The potentiometer is a sensor with a range of 200 to 3900. Two monitors (below and above the range) run a timer up while out of range and down while in range; at 500 ms the fault is confirmed and the program uses a substitute value (limp home), until the sensor has been in range for 2000 ms (healing). The LED shows ok (green, yellow with a fault in memory), pending (blue), limp home (red) and healing (magenta). SW1 clears the fault memory and SW2 toggles a simulated open circuit (the sensor reads 4095). Every 100 ms FAULT_IO (0x150), FAULT_STATUS (0x151) and a text line on LINFlexD_1 (19200 8N1) report the state. An XCP server on FlexCAN_0 (0x7E0/0x7E1) measures sixteen signals and calibrates seven values, two of which press the buttons.",
+ "timing": {
+  "ms": 6500,
+  "tol_ms": 2.0,
+  "settle_ms": 5.0,
+  "can_compare": true,
+  "nets": [
+   "net:LED_RED",
+   "net:LED_GREEN",
+   "net:LED_BLUE"
+  ],
+  "about": "No XCP master. RV1 goes below the range (low fault, limp home) and back (healing, then yellow); SW1 clears the memory; SW2 switches the open circuit on (high fault, limp home); SW1 during limp home ends it, and the fault is confirmed again 500 ms later; SW2 switches the open circuit off (healing). Frames the firmware must ignore arrive in between: an unknown identifier, an extended identifier on the XCP command ID, an empty and a non-CONNECT XCP command before any CONNECT, and a frame on its own 0x150.",
+  "steps": [
+   {
+    "t_ms": 0,
+    "drive": "part:RV1",
+    "value": 2000
+   },
+   {
+    "t_ms": 300,
+    "drive": "part:RV1",
+    "value": 100
+   },
+   {
+    "t_ms": 1200,
+    "drive": "part:RV1",
+    "value": 2000
+   },
+   {
+    "t_ms": 1500,
+    "can": {
+     "id": "123",
+     "data": "0102030405060708"
+    }
+   },
+   {
+    "t_ms": 1700,
+    "can": {
+     "id": "7E0",
+     "data": "FF00",
+     "ext": true
+    }
+   },
+   {
+    "t_ms": 2300,
+    "can": {
+     "id": "7E0",
+     "data": ""
+    }
+   },
+   {
+    "t_ms": 2900,
+    "can": {
+     "id": "7E0",
+     "data": "FD"
+    }
+   },
+   {
+    "t_ms": 3500,
+    "drive": "part:SW1",
+    "value": 1
+   },
+   {
+    "t_ms": 3600,
+    "drive": "part:SW1",
+    "value": 0
+   },
+   {
+    "t_ms": 3800,
+    "drive": "part:SW2",
+    "value": 1
+   },
+   {
+    "t_ms": 3900,
+    "drive": "part:SW2",
+    "value": 0
+   },
+   {
+    "t_ms": 4600,
+    "drive": "part:SW1",
+    "value": 1
+   },
+   {
+    "t_ms": 4700,
+    "drive": "part:SW1",
+    "value": 0
+   },
+   {
+    "t_ms": 5400,
+    "drive": "part:SW2",
+    "value": 1
+   },
+   {
+    "t_ms": 5500,
+    "drive": "part:SW2",
+    "value": 0
+   },
+   {
+    "t_ms": 5700,
+    "can": {
+     "id": "150",
+     "data": "AA"
+    }
+   }
+  ]
+ },
+ "probes": [
+  {
+   "id": "xcp-defaults",
+   "t_ms": 0,
+   "same": true,
+   "method": "XCP upload",
+   "what": "With RV1 at 2000 from reset, XCP CONNECT and SHORT_UPLOAD give the vendor calibration defaults (200, 3900, 500, 2000, 1000, 0, 0) and state ok with the sensor value 2000 and no fault counted",
+   "ops": [
+    {
+     "op": "drive",
+     "id": "part:RV1",
+     "value": 2000
+    },
+    {
+     "op": "until",
+     "t_ms": 300
+    },
+    {
+     "op": "xcp_connect",
+     "cro": "7E0",
+     "dto": "7E1",
+     "daq": [
+      "fault_state",
+      "dtc_high_status",
+      "dtc_high_timer_ms",
+      "heal_timer_ms",
+      "sensor_value"
+     ],
+     "vendor": {
+      "a2l": "$VENDOR/examples/applications/Fault_Manager_MPC5744P/Fault_Manager_MPC5744P.a2l",
+      "event": 0
+     },
+     "model": {
+      "a2l": "examples/vendor/applications/Fault_Manager_MPC5744P_coder/Fault_Manager_MPC5744P_coder.a2l",
+      "event": 0
+     }
+    },
+    {
+     "op": "xcp_upload",
+     "name": "cal_limit_low",
+     "expect": 200
+    },
+    {
+     "op": "xcp_upload",
+     "name": "cal_limit_high",
+     "expect": 3900
+    },
+    {
+     "op": "xcp_upload",
+     "name": "cal_confirm_ms",
+     "expect": 500
+    },
+    {
+     "op": "xcp_upload",
+     "name": "cal_heal_ms",
+     "expect": 2000
+    },
+    {
+     "op": "xcp_upload",
+     "name": "cal_substitute",
+     "expect": 1000
+    },
+    {
+     "op": "xcp_upload",
+     "name": "sim_enable",
+     "expect": 0
+    },
+    {
+     "op": "xcp_upload",
+     "name": "sim_buttons",
+     "expect": 0
+    },
+    {
+     "op": "xcp_upload",
+     "name": "fault_state",
+     "expect": 0
+    },
+    {
+     "op": "xcp_upload",
+     "name": "fault_count",
+     "expect": 0
+    },
+    {
+     "op": "xcp_upload",
+     "name": "sensor_raw",
+     "expect": 2000
+    },
+    {
+     "op": "xcp_upload",
+     "name": "sensor_value",
+     "expect": 2000
+    }
+   ]
+  },
+  {
+   "id": "xcp-sim-open-circuit",
+   "t_ms": 600,
+   "same": true,
+   "method": "XCP download, candump, UART text, XCP upload, SIL",
+   "what": "A sim_buttons SW2 press written over XCP switches the simulated open circuit on: FAULT_STATUS (0x151) shows pending with the high fault failed and pending and the last good value 2000, then after 500 ms limp home with the high fault confirmed and active, the substitute 1000 and one fault counted; the UART line says the same and the red LED is on",
+   "ops": [
+    {
+     "op": "xcp_download",
+     "name": "sim_enable",
+     "value": 1
+    },
+    {
+     "op": "xcp_download",
+     "name": "sim_buttons",
+     "value": 2
+    },
+    {
+     "op": "wait",
+     "ms": 50
+    },
+    {
+     "op": "xcp_download",
+     "name": "sim_buttons",
+     "value": 0
+    },
+    {
+     "op": "can_expect",
+     "can_id": "151",
+     "regex": "05300fff07d000",
+     "within_ms": 250,
+     "search": true,
+     "max_stale": 3
+    },
+    {
+     "op": "can_expect",
+     "can_id": "151",
+     "regex": "06d00fff03e801",
+     "within_ms": 700,
+     "search": true,
+     "max_stale": 8
+    },
+    {
+     "op": "uart_expect",
+     "regex": "sw1=0 sw2=0 pot=2000 red=1 green=0 blue=0 state=limp inject=1 raw=4095 value=1000 low=0 high=13 count=1\\r\\n",
+     "within_ms": 250
+    },
+    {
+     "op": "xcp_upload",
+     "name": "fault_count",
+     "expect": 1
+    },
+    {
+     "op": "sample",
+     "id": "net:LED_RED",
+     "expect": "low"
+    },
+    {
+     "op": "sample",
+     "id": "net:LED_GREEN",
+     "expect": "high"
+    }
+   ]
+  },
+  {
+   "id": "xcp-daq-healing",
+   "t_ms": 2000,
+   "same": true,
+   "method": "XCP download, XCP DAQ, candump, SIL",
+   "what": "A second SW2 press over XCP ends the open circuit; a DAQ list of fault_state, dtc_high_status, dtc_high_timer_ms, heal_timer_ms and sensor_value (1 ms event on both) records the high timer running down, healing for 2000 ms with the heal timer ramp and then ok, the same on both ELFs; the state is then ok with the fault in memory, yellow (red and green on)",
+   "ops": [
+    {
+     "op": "xcp_download",
+     "name": "sim_buttons",
+     "value": 2
+    },
+    {
+     "op": "wait",
+     "ms": 50
+    },
+    {
+     "op": "xcp_download",
+     "name": "sim_buttons",
+     "value": 0
+    },
+    {
+     "op": "xcp_daq",
+     "ms": 2500,
+     "tol_ms": 3.0,
+     "tol_about": "Both sample on a 1 ms event; the values change on the 10 ms app task."
+    },
+    {
+     "op": "can_expect",
+     "can_id": "151",
+     "regex": "004007d007d001",
+     "within_ms": 300,
+     "search": true,
+     "max_stale": 3
+    },
+    {
+     "op": "sample",
+     "id": "net:LED_RED",
+     "expect": "low"
+    },
+    {
+     "op": "sample",
+     "id": "net:LED_GREEN",
+     "expect": "low"
+    },
+    {
+     "op": "sample",
+     "id": "net:LED_BLUE",
+     "expect": "high"
+    }
+   ]
+  },
+  {
+   "id": "xcp-cal-limit-high",
+   "t_ms": 5000,
+   "same": true,
+   "method": "XCP download, candump, GDB and SIL verify",
+   "what": "cal_limit_high = 1500 written over XCP makes the sensor at 2000 a high fault: after 500 ms FAULT_STATUS shows limp home with the second fault counted, the debugger reads 1500 and the LED is red; 3900 is written back and healing starts",
+   "ops": [
+    {
+     "op": "xcp_download",
+     "name": "cal_limit_high",
+     "value": 1500
+    },
+    {
+     "op": "can_expect",
+     "can_id": "151",
+     "regex": "02d007d003e802",
+     "within_ms": 800,
+     "search": true,
+     "max_stale": 10
+    },
+    {
+     "op": "lldb",
+     "commands": [
+      "target variable cal_limit_high"
+     ],
+     "expect": [
+      "cal_limit_high = 1500"
+     ]
+    },
+    {
+     "op": "sample",
+     "id": "net:LED_RED",
+     "expect": "low"
+    },
+    {
+     "op": "sample",
+     "id": "net:LED_GREEN",
+     "expect": "high"
+    },
+    {
+     "op": "xcp_download",
+     "name": "cal_limit_high",
+     "value": 3900
+    },
+    {
+     "op": "can_expect",
+     "can_id": "151",
+     "regex": "03c007d003e802",
+     "within_ms": 250,
+     "search": true,
+     "max_stale": 3
+    }
+   ]
+  },
+  {
+   "id": "gdb-cal-confirm",
+   "t_ms": 8000,
+   "same": true,
+   "method": "GDB write, XCP upload, candump and SIL verify",
+   "what": "cal_confirm_ms = 2000 written with the debugger reads 2000 over XCP; RV1 at 100 (below the range) is then pending for 2 s rather than 0.5 s: blue, the last good value 2000 kept, and only then limp home with the low fault confirmed and active and the third fault counted; 500 is written back",
+   "ops": [
+    {
+     "op": "lldb",
+     "commands": [
+      "expression cal_confirm_ms = 2000",
+      "target variable cal_confirm_ms"
+     ]
+    },
+    {
+     "op": "xcp_upload",
+     "name": "cal_confirm_ms",
+     "expect": 2000
+    },
+    {
+     "op": "drive",
+     "id": "part:RV1",
+     "value": 100
+    },
+    {
+     "op": "can_expect",
+     "can_id": "151",
+     "regex": "0143006407d002",
+     "within_ms": 250,
+     "search": true,
+     "max_stale": 3
+    },
+    {
+     "op": "wait",
+     "ms": 1000
+    },
+    {
+     "op": "sample",
+     "id": "net:LED_BLUE",
+     "expect": "low"
+    },
+    {
+     "op": "can_expect",
+     "can_id": "151",
+     "regex": "0143006407d002",
+     "within_ms": 150,
+     "search": true,
+     "max_stale": 0
+    },
+    {
+     "op": "can_expect",
+     "can_id": "151",
+     "regex": "024d006403e803",
+     "within_ms": 1200,
+     "search": true,
+     "max_stale": 30
+    },
+    {
+     "op": "lldb",
+     "commands": [
+      "expression cal_confirm_ms = 500"
+     ]
+    },
+    {
+     "op": "xcp_upload",
+     "name": "cal_confirm_ms",
+     "expect": 500
+    },
+    {
+     "op": "drive",
+     "id": "part:RV1",
+     "value": 2000
+    }
+   ]
+  },
+  {
+   "id": "gdb-fault-count",
+   "t_ms": 12500,
+   "same": true,
+   "method": "GDB write, candump, UART text and XCP verify",
+   "what": "The fault count set to 254 with the debugger is reported on FAULT_STATUS, counts to 255 with the next limp home (UART count=255) and stays at 255 with the one after (it saturates). The model's count is its App state, the vendor's the measured global.",
+   "ops": [
+    {
+     "op": "lldb",
+     "vendor": {
+      "commands": [
+       "expression fault_count = 254",
+       "target variable fault_count"
+      ]
+     },
+     "model": {
+      "commands": [
+       "expression Fault_Manager_MPC5744P_coder_DW.cnt = 254",
+       "target variable Fault_Manager_MPC5744P_coder_DW.cnt"
+      ]
+     }
+    },
+    {
+     "op": "can_expect",
+     "can_id": "151",
+     "regex": "00[0-9a-f]{10}fe",
+     "within_ms": 250,
+     "search": true,
+     "max_stale": 3
+    },
+    {
+     "op": "drive",
+     "id": "part:RV1",
+     "value": 100
+    },
+    {
+     "op": "can_expect",
+     "can_id": "151",
+     "regex": "02[0-9a-f]{10}ff",
+     "within_ms": 800,
+     "search": true,
+     "max_stale": 10
+    },
+    {
+     "op": "uart_expect",
+     "regex": "state=limp inject=0 raw=100 value=1000 low=13 high=4 count=255\\r\\n",
+     "within_ms": 250
+    },
+    {
+     "op": "drive",
+     "id": "part:RV1",
+     "value": 2000
+    },
+    {
+     "op": "wait",
+     "ms": 2300
+    },
+    {
+     "op": "drive",
+     "id": "part:RV1",
+     "value": 100
+    },
+    {
+     "op": "can_expect",
+     "can_id": "151",
+     "regex": "02[0-9a-f]{10}ff",
+     "within_ms": 800,
+     "search": true,
+     "max_stale": 40
+    },
+    {
+     "op": "xcp_upload",
+     "name": "fault_count",
+     "expect": 255
+    }
+   ]
+  }
+ ],
+ "not_verifiable": [
+  {
+   "item": "CAN bit timing at 500 kbit/s and the 19200 baud UART bit timing",
+   "reason": "QEMU's FlexCAN passes frames to SocketCAN without bit timing, and its LINFlexD writes bytes to the serial file without line timing."
+  },
+  {
+   "item": "The 160 MHz PLL lock",
+   "reason": "QEMU's PLLDIG reports lock at once; instruction timing comes from -icount, not the clock tree."
+  },
+  {
+   "item": "A real open sensor line and ADC noise",
+   "reason": "SIL drives the ADC channel with exact values; the open circuit is the firmware's simulated one (SW2), and noise near the limits is not modelled."
+  }
+ ]
+}
