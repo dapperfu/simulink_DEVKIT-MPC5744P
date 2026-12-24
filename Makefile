@@ -7,6 +7,7 @@
 #   (default: xcp-a2l on the PATH, from the xcp-tools package in /opt/xcp-tools).
 #
 #   make              generate code and build all examples
+#   make third_party  build the third_party libraries (EWL libc99/libm/librt)
 #   make models       regenerate the example .slx files from their scripts
 #   make <model>      generate code and build one example
 #   make test         run the HelloWorld2 harness
@@ -28,13 +29,20 @@ GEN_HelloWorld2_coder   := buildHelloWorld2Coder
 # $(call matlab,<commands>): one headless MATLAB session with the target on the path.
 matlab = $(MATLAB) $(MATLAB_FLAGS) "cd('$(ROOT)'); devkit_MPC5744P_init; $(1)"
 
-.PHONY: all models test clean $(EXAMPLES) $(EXAMPLES:%=model-%)
+.PHONY: all third_party models test clean $(EXAMPLES) $(EXAMPLES:%=model-%)
 
 all: $(EXAMPLES)
 
+# The prebuilt libraries every example links against. FreeRTOS and xcp-c are
+# compiled from source in each example build; only the EWL is a library.
+# runtime.mk owns the EWL build so the Simulink hook and this target agree.
+RUNTIME_MK := $(ROOT)/devkit_MPC5744P_coder/shared/runtime/runtime.mk
+third_party:
+	$(MAKE) -f $(RUNTIME_MK) ewl
+
 # Generate code and build (ForceTopModelBuild so template changes are picked up),
 # then write the XCP setup files from the new A2L into <example>/xcp.
-$(EXAMPLES):
+$(EXAMPLES): third_party
 	$(call matlab,cd('$(DIR_$@)'); load_system('$@.slx'); slbuild('$@', 'ForceTopModelBuild', true); dkXcpSetup('$@'))
 
 models: $(EXAMPLES:%=model-%)
