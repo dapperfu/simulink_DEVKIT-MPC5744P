@@ -154,15 +154,24 @@ Turn_Signal_MPC5744P.</label></li>
 <li><label><input type="checkbox" />Remake, verify and report
 Fault_Manager_MPC5744P.</label></li>
 </ul>
-<h2 id="basics-results-2026-12-23">Basics results (2026-12-23)</h2>
-<p>PASS: Heartbeat (7/7), HeartBeatCAN (7/7), Hello_World (5/5),
-Hello_World_PLL (5/5). FAIL with DFMEA: Blink5 (12/13) and
-Hello_World_FreeRTOS (8/9), SIUL2 MSCR written whole by the Path B HAL
-(OBE|IBE) where the vendor keeps SMC/HYS and sets SRC;
+<h2
+id="basics-results-2026-12-23-re-run-on-qemu-system-e200-e200-vle-v3-135c0af589">Basics
+results (2026-12-23, re-run on qemu-system-e200 e200-vle-v3
+135c0af589)</h2>
+<p>PASS: Heartbeat (7/7), Hello_World_PLL (5/5). FAIL with DFMEA: Blink5
+(12/13) and Hello_World_FreeRTOS (8/9), SIUL2 MSCR written whole by the
+Path B HAL (OBE|IBE) where the vendor keeps SMC/HYS and sets SRC;
 Hello_World_PLL_Interrupt (8/9), the Path B runtime uses one 1 ms PIT0
-tick with FRZ instead of the vendor’s three PIT channels. Open harness
-defect: a gdbstub resume releases QEMU lockstep (the machine free runs
-until the next harness step), so debugger-resuming probes run last in
-each spec.</p>
+tick with FRZ instead of the vendor’s three PIT channels; Hello_World
+(4/5), the Path B board init turns XOSC on and re-enters DRUN (MC_ME.GS,
+MC_CGM.SC_SS), which the old qemu-system-ppc read as 0; HeartBeatCAN
+(6/7), the vendor eTimer PWM starts with COMP2 = 0 and LENGTH = 1, so it
+never reaches COMP1 and the vendor green LED never changes (a vendor
+defect, the model breathes it). The QEMU harness defects found on the
+way are fixed in e200-vle-v3: a gdbstub resume no longer releases
+lockstep (0489843411), the eTimer no longer arms its timer every count
+for a stuck channel (cd85cc1798), and a breakpoint hit inside a harness
+quantum is reported to the debugger (135c0af589); debugger probes now
+stop at exact machine times.</p>
 </body>
 </html>
