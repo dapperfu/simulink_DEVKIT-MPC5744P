@@ -138,6 +138,7 @@ target_link_options(LED_Blink_XCP_MPC5744P_coder PRIVATE
   "${DK_LLVM}/lib/llvm/lib/clang-runtimes/e200z4251n3/lib/libclang_rt.builtins.a"
   "-Wl,--end-group"
 )
+
 add_custom_command(TARGET LED_Blink_XCP_MPC5744P_coder POST_BUILD
   COMMAND "${DK_XCP_A2L}" -q --elf $<TARGET_FILE:LED_Blink_XCP_MPC5744P_coder> -o "${CMAKE_CURRENT_BINARY_DIR}/LED_Blink_XCP_MPC5744P_coder.a2l"
   COMMENT "xcp-a2l: LED_Blink_XCP_MPC5744P_coder.a2l")

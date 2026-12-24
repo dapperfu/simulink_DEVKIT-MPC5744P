@@ -31,6 +31,7 @@ PPCASMF( .globl IVOR14_Vector );
 PPCASMF( .globl IVOR15_Vector );
 
 PPCASMF( .extern     IVOR4_Handler);
+PPCASMF( .weak       IVOR8_Handler);
 PPCASMF2( .section    .core_exceptions_table, "axv" );
 
 VEC_ALIGN;
@@ -68,8 +69,10 @@ PPCASMF( e_b   IVOR7_Vector );
 
 VEC_ALIGN;
 PPCASMF( IVOR8_Vector: );
-PPCASMF( se_illegal );  /* for semihosting support  */
-PPCASMF( se_rfi );
+/* The e200z4251n3 vectors sit at fixed IVPR offsets, so a kernel cannot move
+ * IVOR8: it branches to IVOR8_Handler, which an RTOS port (Trampoline system
+ * call, Req: DP-012-9) overrides. The weak default below keeps semihosting. */
+PPCASMF( e_b   IVOR8_Handler );
 
 VEC_ALIGN;
 PPCASMF( IVOR9_Vector: );
@@ -99,4 +102,9 @@ VEC_ALIGN;
 PPCASMF( IVOR15_Vector: );
 PPCASMF( e_b   IVOR15_Vector );
 
-
+/* Default IVOR8 handler: semihosting stub, as the vector held before. */
+PPCASMF2( .section    .text.IVOR8_Handler, "axv" );
+PPCASMF( .align 2 );
+PPCASMF( IVOR8_Handler: );
+PPCASMF( se_illegal );  /* for semihosting support  */
+PPCASMF( se_rfi );

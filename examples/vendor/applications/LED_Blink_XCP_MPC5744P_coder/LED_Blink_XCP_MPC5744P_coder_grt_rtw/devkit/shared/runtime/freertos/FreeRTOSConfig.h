@@ -15,7 +15,11 @@
 #include "dk_clock.h"
 #define configCPU_CLOCK_HZ                       DK_CLK_SYS_HZ
 #define configPIT_CLOCK_HZ                       DK_CLK_PBRIDGE_HZ
-#define configTICK_RATE_HZ                       1000U
+/* Follows the runtime tick (DP-012-10); 1 kHz unless the model's base rate is faster. */
+#ifndef DK_RT_TICK_HZ
+#define DK_RT_TICK_HZ                            1000U
+#endif
+#define configTICK_RATE_HZ                       DK_RT_TICK_HZ
 
 #define configUSE_PREEMPTION                     1
 #define configUSE_TIME_SLICING                   0     /* one task per priority */
@@ -39,7 +43,12 @@
 #define configTOTAL_HEAP_SIZE                    ( 32U * 1024U )
 
 #define configUSE_IDLE_HOOK                      0
+/* Sub-millisecond tick (DP-012-10): the base rate steps from the tick hook. */
+#if DK_RT_TICK_HZ > 1000U
+#define configUSE_TICK_HOOK                      1
+#else
 #define configUSE_TICK_HOOK                      0
+#endif
 #define configUSE_MALLOC_FAILED_HOOK             1
 #define configCHECK_FOR_STACK_OVERFLOW           2
 
