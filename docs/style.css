@@ -79,3 +79,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule);
 .badge.na { background: #eceef2; color: #5b6475; }
 h1 .badge { font-size: 0.8rem; margin-left: 0.5rem; }
 td .badge { white-space: normal; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; margin: 1rem 0 2rem; }
+.gallery figure { margin: 0; border: 1px solid #ddd; border-radius: 6px; padding: .5rem; background: #fff; }
+.gallery img { width: 100%; height: 12rem; object-fit: contain; display: block; }
+.gallery figcaption { font-size: .85rem; text-align: center; margin-top: .4rem; }
