@@ -79,6 +79,18 @@ tc.addPostbuildTool('XCP A2L generator', a2l);
 tc.addBuildConfigurationOption('XCP A2L generator', a2l);
 tc.setBuildConfigurationOption('all', 'XCP A2L generator', '-q --elf $(PRODUCT) -o $(basename $(PRODUCT)).a2l');
 
+% Post-build: write <model>.hex beside the ELF, same base name, for flash
+% programmers that take Intel HEX. The CMake path does the same (dkEmitCmake).
+hex = coder.make.BuildTool('Intel HEX converter');
+hex.setName('llvm-objcopy');
+hex.setCommand(coder.make.BuildItem('DK_OBJCOPY', '$(DK_LLVM)/bin/powerpc-unknown-eabi-llvm-objcopy'));
+hex.OptionsRegistry = {'Intel HEX converter', 'DK_OBJCOPY_FLAGS'};
+hex.SupportedOutputs = {coder.make.enum.BuildOutput.EXECUTABLE};
+hex.CommandPattern = '|>TOOL<| |>TOOL_OPTIONS<|';
+tc.addPostbuildTool('Intel HEX converter', hex);
+tc.addBuildConfigurationOption('Intel HEX converter', hex);
+tc.setBuildConfigurationOption('all', 'Intel HEX converter', '-O ihex $(PRODUCT) $(basename $(PRODUCT)).hex');
+
 tc.setBuildConfigurationOption('all', 'C Compiler', '-c -Os -g');
 % The CPU flags come from runtime.mk through the DK_RUNTIME compile group
 % (dk_add_runtime), which reaches only CFLAGS; startup.S and portasm.S need
