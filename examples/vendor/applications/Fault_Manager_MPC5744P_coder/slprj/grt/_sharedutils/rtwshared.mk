@@ -2,7 +2,7 @@
 ## Makefile generated for component 'rtwshared'. 
 ## 
 ## Makefile     : rtwshared.mk
-## Generated on : Thu Dec 24 00:40:13 2026
+## Generated on : Thu Dec 24 17:03:09 2026
 ## Final product: ./rtwshared.a
 ## Product type : static library
 ## 
@@ -167,7 +167,7 @@ BUILD_TYPE = "Model Reference Library"
 ## INCLUDE PATHS
 ###########################################################################
 
-INCLUDES_BUILDINFO = -I$(START_DIR) -I$(START_DIR)/slprj/grt/_sharedutils -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/drivers/include -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/blocks/c -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/src -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/drivers/target -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c/xcp-c -I$(MATLAB_ROOT)/extern/include -I$(MATLAB_ROOT)/simulink/include -I$(MATLAB_ROOT)/rtw/c/src -I$(MATLAB_ROOT)/rtw/c/src/ext_mode/common -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/include -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/e200_ewl2/EWL_C/include -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/e200_ewl2/EWL_C/include/pa -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime/freertos -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/include -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/GCC/MPC5744P
+INCLUDES_BUILDINFO = -I$(START_DIR) -I$(START_DIR)/slprj/grt/_sharedutils -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/drivers/include -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/blocks/c -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/src -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/drivers/target -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c/xcp-c -I$(MATLAB_ROOT)/extern/include -I$(MATLAB_ROOT)/simulink/include -I$(MATLAB_ROOT)/rtw/c/src -I$(MATLAB_ROOT)/rtw/c/src/ext_mode/common -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/include -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/drivers/include -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/xcp/c/xcp-c -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/e200_ewl2/EWL_C/include -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/e200_ewl2/EWL_C/include/pa -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/freertos -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/include -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/GCC/MPC5744P
 
 INCLUDES = $(INCLUDES_BUILDINFO)
 
@@ -225,7 +225,7 @@ SYSTEM_LIBS =
 # C Compiler
 #---------------
 
-CFLAGS_DK_RUNTIME = --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -std=c99 -fsigned-char -ffunction-sections -fdata-sections -nostdinc -include /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime/dk_ewl_fp.h -include lib_c99.prefix -fno-builtin-fmaxf -fno-builtin-fminf
+CFLAGS_DK_RUNTIME = --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -std=c99 -fsigned-char -ffunction-sections -fdata-sections -nostdinc -include /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/dk_ewl_fp.h -include lib_c99.prefix -fno-builtin-fmaxf -fno-builtin-fminf
 CFLAGS_BASIC = $(DEFINES) $(INCLUDES)
 
 CFLAGS += $(CFLAGS_DK_RUNTIME) $(CFLAGS_BASIC)
@@ -234,7 +234,7 @@ CFLAGS += $(CFLAGS_DK_RUNTIME) $(CFLAGS_BASIC)
 # Linker
 #-----------
 
-LDFLAGS_DK_RUNTIME = --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -nostartfiles -nostdlib -Wl,--gc-sections -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/ld/libs.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/ld/57xx_flash.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime/region_flash.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime/xcp_symbols.ld -Wl,--start-group /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/libc99.a /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/libm.a /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/librt.a /opt/e200-toolchain/lib/llvm/bin/../lib/clang-runtimes/e200z4251n3/lib/libclang_rt.builtins.a -Wl,--end-group
+LDFLAGS_DK_RUNTIME = --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -nostartfiles -nostdlib -Wl,--gc-sections -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/ld/libs.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/ld/57xx_flash.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/region_flash.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/xcp_symbols.ld -Wl,--start-group /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/libc99.a /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/libm.a /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/librt.a /opt/e200-toolchain/lib/llvm/bin/../lib/clang-runtimes/e200z4251n3/lib/libclang_rt.builtins.a -Wl,--end-group
 
 LDFLAGS += $(LDFLAGS_DK_RUNTIME)
 
@@ -242,7 +242,7 @@ LDFLAGS += $(LDFLAGS_DK_RUNTIME)
 # Shared Library Linker
 #--------------------------
 
-SHAREDLIB_LDFLAGS_DK_RUNTIME = --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -nostartfiles -nostdlib -Wl,--gc-sections -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/ld/libs.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/ld/57xx_flash.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime/region_flash.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime/xcp_symbols.ld -Wl,--start-group /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/libc99.a /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/libm.a /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/librt.a /opt/e200-toolchain/lib/llvm/bin/../lib/clang-runtimes/e200z4251n3/lib/libclang_rt.builtins.a -Wl,--end-group
+SHAREDLIB_LDFLAGS_DK_RUNTIME = --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -nostartfiles -nostdlib -Wl,--gc-sections -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/ld/libs.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/platform/MPC5744P/ld/57xx_flash.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/region_flash.ld -T/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_tlc/shared/runtime/xcp_symbols.ld -Wl,--start-group /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/libc99.a /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/libm.a /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/librt.a /opt/e200-toolchain/lib/llvm/bin/../lib/clang-runtimes/e200z4251n3/lib/libclang_rt.builtins.a -Wl,--end-group
 
 SHAREDLIB_LDFLAGS += $(SHAREDLIB_LDFLAGS_DK_RUNTIME)
 
