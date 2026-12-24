@@ -72,7 +72,7 @@ DTO 0x7E1, 500 kbit/s) and its 10 ms DAQ event, so one probe spec addresses both
 - [x] Remake applications/LED_Blink_XCP_MPC5744P as LED_Blink_XCP_MPC5744P_coder.
 - [x] Verify and report LED_Blink_XCP_MPC5744P (XCP DAQ, XCP calibration with SIL and GDB checks).
 - [x] Remake, verify and report FreeRTOS_XCP_MPC5744P (PASS 10/10: UART, CAN, XCP DAQ and calibration with debugger and SIL checks).
-- [ ] Remake, verify and report Turn_Signal_MPC5744P.
+- [x] Remake, verify and report Turn_Signal_MPC5744P (PASS 10/10: stalk and hazard timing on the pins, sim_buttons, DAQ, period, on time and flash count round trips through XCP, debugger, CAN, UART and SIL).
 - [ ] Remake, verify and report Fault_Manager_MPC5744P.
 
 ## Basics results (2026-12-23, re-run on qemu-system-e200 e200-vle-v3 135c0af589)
