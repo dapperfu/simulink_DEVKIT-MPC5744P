@@ -106,12 +106,12 @@ class XcpLink:
             raise box["error"]
         return box.get("value")
 
-    def connect(self, daq_names: list[str] | None = None) -> dict[str, Any]:
-        """CONNECT (and prepare one DAQ list on event 0 for daq_names); return the slave's answer."""
+    def connect(self, daq_names: list[str] | None = None, event: int = 0) -> dict[str, Any]:
+        """CONNECT (and prepare one DAQ list on event for daq_names); return the slave's answer."""
         policy = None
         if daq_names:
             meas = [(n, self.objects[n][0], 0, TYPES[self.objects[n][1]][0]) for n in daq_names]
-            daq = DaqList(name="verify", event_num=0, stim=False, enable_timestamps=False,
+            daq = DaqList(name="verify", event_num=event, stim=False, enable_timestamps=False,
                           measurements=meas, priority=0, prescaler=1)
             self.collector = policy = _Collector([daq], lambda: self.s.now_ms)
         with own_argv():

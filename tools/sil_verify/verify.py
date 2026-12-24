@@ -228,8 +228,8 @@ def xcp_op(s: Session, op: dict[str, Any]) -> tuple[bool, Any, str]:
     kind = op["op"]
     if kind == "xcp_connect":
         s.xcp = XcpLink(s, elf_path(op["a2l"]), int(op["cro"], 16), int(op["dto"], 16))
-        info = s.xcp.connect(op.get("daq", []))
-        return True, None, f"CONNECT {info}, DAQ list {op.get('daq', [])}"
+        info = s.xcp.connect(op.get("daq", []), op.get("event", 0))
+        return True, None, f"CONNECT {info}, DAQ list {op.get('daq', [])} on event {op.get('event', 0)}"
     if kind == "xcp_upload":
         val = s.xcp.upload(op["name"])
         ok = "expect" not in op or val == op["expect"]
