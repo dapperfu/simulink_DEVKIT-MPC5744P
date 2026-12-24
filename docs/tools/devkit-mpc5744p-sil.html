@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>devkit-mpc5744p-sil</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <p><a href="../development-tools.html">&larr; Development tools</a> &middot; <a href="../index.html">Home</a></p>
+  <h1>devkit-mpc5744p-sil</h1>
+  <p>A Rust desktop view of the DEVKIT-MPC5744P. Load the ELF you would flash and it runs on the emulated e200z4. Every input and output populated on the board is there: RGB LED D7, buttons SW1/SW2, the potentiometer, and FlexCAN exchanged with host SocketCAN in a candump-style list.</p>
+  <pre><code>devkit-mpc5744p-sil app.elf --can vcan0</code></pre>
+  <p><strong>Replaces:</strong> the physical board for demonstrations and quick checks.</p>
+  <p><img src="images/sil-board-running.png" alt="Board view running firmware" style="max-width:100%"><br><span class="muted">Board view running firmware</span></p>
+  <p><img src="images/sil-board-can.png" alt="CAN frames exchanged with SocketCAN" style="max-width:100%"><br><span class="muted">CAN frames exchanged with SocketCAN</span></p>
+  <p><img src="images/sil-d7-states.png" alt="LED D7 states" style="max-width:100%"><br><span class="muted">LED D7 states</span></p>
+  <ul>
+    <li><a href="https://dapperfu.github.io/DEVKIT-MPC5744P-SIL/">Documentation</a></li>
+    <li><a href="https://github.com/dapperfu/DEVKIT-MPC5744P-SIL">Source</a></li>
+  </ul>
+</body>
+</html>
