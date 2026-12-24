@@ -106,6 +106,10 @@ requirements to <code>reqs/</code> and commit them first</label></li>
 runtime)</label></li>
 <li><label><input type="checkbox" checked="" />Write the four
 <code>buildHelloTick*.m</code> wrappers</label></li>
+<li><label><input type="checkbox" checked="" />Add DP-012-10 (runtime
+tick from the model base rate)</label></li>
+<li><label><input type="checkbox" />Make both paths’ runtimes run the
+DP-012-10 tick (bare metal, FreeRTOS; Trampoline refuses)</label></li>
 <li><label><input type="checkbox" />Generate the four models and build
 their ELF and A2L</label></li>
 <li><label><input type="checkbox" />Write the model-only SIL test (pyxcp
@@ -115,6 +119,11 @@ both XCP clients and record the results</label></li>
 <li><label><input type="checkbox" />Add a README per example with the
 XCP objects and test results</label></li>
 </ul>
+<h2 id="decision-9-after-the-first-build">Decision 9 (after the first
+build)</h2>
+<p>The runtimes ran a fixed 1 ms tick, so a 50 us rate could not build.
+The user chose a configurable tick: the tick follows the model’s
+fundamental step when it is under 1 ms (DP-012-10).</p>
 <h2 id="risks">Risks</h2>
 <ul>
 <li>A 50 us base rate may overrun in QEMU or on target; the build

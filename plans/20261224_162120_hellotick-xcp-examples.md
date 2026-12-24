@@ -37,10 +37,18 @@ xcp-client.
 - [x] Add the HelloTick requirements to `reqs/` and commit them first
 - [x] Write `examples/hellotick_build.m` (one spec, backend x runtime)
 - [x] Write the four `buildHelloTick*.m` wrappers
+- [x] Add DP-012-10 (runtime tick from the model base rate)
+- [ ] Make both paths' runtimes run the DP-012-10 tick (bare metal, FreeRTOS; Trampoline refuses)
 - [ ] Generate the four models and build their ELF and A2L
 - [ ] Write the model-only SIL test (pyxcp + xcp-client) and its spec
 - [ ] Run SIL for all four examples with both XCP clients and record the results
 - [ ] Add a README per example with the XCP objects and test results
+
+## Decision 9 (after the first build)
+
+The runtimes ran a fixed 1 ms tick, so a 50 us rate could not build. The user chose a
+configurable tick: the tick follows the model's fundamental step when it is under 1 ms
+(DP-012-10).
 
 ## Risks
 
