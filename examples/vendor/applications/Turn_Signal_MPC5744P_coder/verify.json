@@ -1,0 +1,569 @@
+{
+ "example": "applications/Turn_Signal_MPC5744P",
+ "vendor_elf": "$VENDOR/examples/applications/Turn_Signal_MPC5744P/Turn_Signal_MPC5744P.elf",
+ "model_elf": "examples/vendor/applications/Turn_Signal_MPC5744P_coder/Turn_Signal_MPC5744P_coder.elf",
+ "can": true,
+ "summary": "SW1 and SW2 are a turn signal stalk and the RGB LED the lamps (red left, blue right, green ready); a hold flashes until pressed again, a tap is a three-flash lane change, the other button changes side and both together are the hazard lights. The potentiometer sets the period (1000 to 500 ms). An io task (1 ms) debounces over 10 ms, an app task (10 ms) runs the stalk and flasher, and every 100 ms TURN_IO (0x140), TURN_STATUS (0x141) and a text line on LINFlexD_1 (19200 8N1) report the state. An XCP server on FlexCAN_0 (0x7E0/0x7E1) measures twelve signals and calibrates seven values, two of which press the buttons.",
+ "timing": {
+  "ms": 5500,
+  "tol_ms": 2.0,
+  "settle_ms": 5.0,
+  "can_compare": true,
+  "nets": [
+   "net:LED_RED",
+   "net:LED_GREEN",
+   "net:LED_BLUE"
+  ],
+  "about": "No XCP master. The buttons are pressed on the pins: a hold (left), a tap of the other side (a right lane change), RV1 to 4095 (500 ms period), both together (hazard on), a single press under hazard (ignored), both again (off), a left tap and a second press that cancels it. Frames the firmware must ignore arrive in between: an unknown identifier, an extended identifier on the XCP command ID, an empty and a non-CONNECT XCP command before any CONNECT, and a frame on its own 0x140.",
+  "steps": [
+   {
+    "t_ms": 0,
+    "drive": "part:RV1",
+    "value": 0
+   },
+   {
+    "t_ms": 200,
+    "drive": "part:SW1",
+    "value": 1
+   },
+   {
+    "t_ms": 450,
+    "can": {
+     "id": "123",
+     "data": "0102030405060708"
+    }
+   },
+   {
+    "t_ms": 800,
+    "drive": "part:SW1",
+    "value": 0
+   },
+   {
+    "t_ms": 1200,
+    "drive": "part:SW2",
+    "value": 1
+   },
+   {
+    "t_ms": 1300,
+    "drive": "part:SW2",
+    "value": 0
+   },
+   {
+    "t_ms": 1500,
+    "drive": "part:RV1",
+    "value": 4095
+   },
+   {
+    "t_ms": 1700,
+    "can": {
+     "id": "7E0",
+     "data": "FF00",
+     "ext": true
+    }
+   },
+   {
+    "t_ms": 2300,
+    "can": {
+     "id": "7E0",
+     "data": ""
+    }
+   },
+   {
+    "t_ms": 2900,
+    "drive": "part:SW1",
+    "value": 1
+   },
+   {
+    "t_ms": 2900,
+    "drive": "part:SW2",
+    "value": 1
+   },
+   {
+    "t_ms": 3100,
+    "drive": "part:SW1",
+    "value": 0
+   },
+   {
+    "t_ms": 3100,
+    "drive": "part:SW2",
+    "value": 0
+   },
+   {
+    "t_ms": 3300,
+    "can": {
+     "id": "7E0",
+     "data": "FD"
+    }
+   },
+   {
+    "t_ms": 3400,
+    "drive": "part:SW1",
+    "value": 1
+   },
+   {
+    "t_ms": 3500,
+    "drive": "part:SW1",
+    "value": 0
+   },
+   {
+    "t_ms": 3900,
+    "drive": "part:SW1",
+    "value": 1
+   },
+   {
+    "t_ms": 3900,
+    "drive": "part:SW2",
+    "value": 1
+   },
+   {
+    "t_ms": 4100,
+    "drive": "part:SW1",
+    "value": 0
+   },
+   {
+    "t_ms": 4100,
+    "drive": "part:SW2",
+    "value": 0
+   },
+   {
+    "t_ms": 4200,
+    "drive": "part:RV1",
+    "value": 2000
+   },
+   {
+    "t_ms": 4300,
+    "drive": "part:SW1",
+    "value": 1
+   },
+   {
+    "t_ms": 4400,
+    "drive": "part:SW1",
+    "value": 0
+   },
+   {
+    "t_ms": 4600,
+    "drive": "part:SW1",
+    "value": 1
+   },
+   {
+    "t_ms": 4700,
+    "drive": "part:SW1",
+    "value": 0
+   },
+   {
+    "t_ms": 4800,
+    "can": {
+     "id": "140",
+     "data": "AA"
+    }
+   }
+  ]
+ },
+ "probes": [
+  {
+   "id": "xcp-defaults",
+   "t_ms": 300,
+   "same": true,
+   "method": "XCP upload",
+   "what": "XCP CONNECT on 0x7E0/0x7E1 and SHORT_UPLOAD give the vendor calibration defaults (1000, 500, 50, 3, 300, 0, 0) and the idle state: no signal, green on",
+   "ops": [
+    {
+     "op": "xcp_connect",
+     "cro": "7E0",
+     "dto": "7E1",
+     "daq": [
+      "led_red",
+      "led_blue",
+      "turn_mode",
+      "flash_timer_ms"
+     ],
+     "vendor": {
+      "a2l": "$VENDOR/examples/applications/Turn_Signal_MPC5744P/Turn_Signal_MPC5744P.a2l",
+      "event": 0
+     },
+     "model": {
+      "a2l": "examples/vendor/applications/Turn_Signal_MPC5744P_coder/Turn_Signal_MPC5744P_coder.a2l",
+      "event": 0
+     }
+    },
+    {
+     "op": "xcp_upload",
+     "name": "cal_period_slow_ms",
+     "expect": 1000
+    },
+    {
+     "op": "xcp_upload",
+     "name": "cal_period_fast_ms",
+     "expect": 500
+    },
+    {
+     "op": "xcp_upload",
+     "name": "cal_on_percent",
+     "expect": 50
+    },
+    {
+     "op": "xcp_upload",
+     "name": "cal_lane_change_flashes",
+     "expect": 3
+    },
+    {
+     "op": "xcp_upload",
+     "name": "cal_tap_ms",
+     "expect": 300
+    },
+    {
+     "op": "xcp_upload",
+     "name": "sim_enable",
+     "expect": 0
+    },
+    {
+     "op": "xcp_upload",
+     "name": "sim_buttons",
+     "expect": 0
+    },
+    {
+     "op": "xcp_upload",
+     "name": "turn_mode",
+     "expect": 0
+    },
+    {
+     "op": "xcp_upload",
+     "name": "led_green",
+     "expect": 1
+    }
+   ]
+  },
+  {
+   "id": "xcp-sim-lane-change",
+   "t_ms": 600,
+   "same": true,
+   "method": "XCP download, candump, UART text, XCP upload",
+   "what": "sim_enable = 1 and a 100 ms sim_buttons = 2 tap written over XCP start a right lane change: TURN_STATUS (0x141) carries mode 2, lane 1, 3 flashes left and a 1000 ms period, the UART line says the same, and after three flashes the signal is off again with the flash count the same on both",
+   "ops": [
+    {
+     "op": "drive",
+     "id": "part:RV1",
+     "value": 0
+    },
+    {
+     "op": "xcp_download",
+     "name": "sim_enable",
+     "value": 1
+    },
+    {
+     "op": "xcp_download",
+     "name": "sim_buttons",
+     "value": 2
+    },
+    {
+     "op": "wait",
+     "ms": 100
+    },
+    {
+     "op": "xcp_download",
+     "name": "sim_buttons",
+     "value": 0
+    },
+    {
+     "op": "can_expect",
+     "can_id": "141",
+     "regex": "060303e8[0-9a-f]{2}",
+     "within_ms": 250,
+     "search": true,
+     "max_stale": 3
+    },
+    {
+     "op": "uart_expect",
+     "regex": "sw1=0 sw2=0 pot=0 red=0 green=0 blue=[01] mode=right lane=1 left=3 period=1000 count=\\d+\\r\\n",
+     "within_ms": 250
+    },
+    {
+     "op": "can_expect",
+     "can_id": "141",
+     "regex": "000003e8[0-9a-f]{2}",
+     "within_ms": 3300,
+     "search": true,
+     "max_stale": 40
+    },
+    {
+     "op": "xcp_upload",
+     "name": "turn_mode",
+     "expect": 0
+    },
+    {
+     "op": "xcp_upload",
+     "name": "lane_change",
+     "expect": 0
+    },
+    {
+     "op": "xcp_upload",
+     "name": "flash_count"
+    }
+   ]
+  },
+  {
+   "id": "xcp-daq-hazard",
+   "t_ms": 4300,
+   "same": true,
+   "method": "XCP download, XCP DAQ, candump",
+   "what": "Both buttons pressed through sim_buttons switch the hazard lights on; a DAQ list of led_red, led_blue, turn_mode and flash_timer_ms (1 ms event on both) records red and blue flashing together, 500 ms on and 500 ms off, with the same timer sawtooth on both ELFs; both again switch them off",
+   "ops": [
+    {
+     "op": "xcp_download",
+     "name": "sim_buttons",
+     "value": 3
+    },
+    {
+     "op": "wait",
+     "ms": 50
+    },
+    {
+     "op": "xcp_download",
+     "name": "sim_buttons",
+     "value": 0
+    },
+    {
+     "op": "xcp_daq",
+     "ms": 1200,
+     "tol_ms": 3.0,
+     "tol_about": "Both sample on a 1 ms event; the values change on the 10 ms app task."
+    },
+    {
+     "op": "xcp_download",
+     "name": "sim_buttons",
+     "value": 3
+    },
+    {
+     "op": "wait",
+     "ms": 50
+    },
+    {
+     "op": "xcp_download",
+     "name": "sim_buttons",
+     "value": 0
+    },
+    {
+     "op": "can_expect",
+     "can_id": "141",
+     "regex": "000003e8[0-9a-f]{2}",
+     "within_ms": 250,
+     "search": true,
+     "max_stale": 5
+    }
+   ]
+  },
+  {
+   "id": "xcp-cal-period",
+   "t_ms": 6200,
+   "same": true,
+   "method": "XCP download, candump, GDB and SIL verify",
+   "what": "cal_period_slow_ms = 200 written over XCP sets the flash period with RV1 at 0: TURN_STATUS carries 200 ms (0x00c8), the debugger reads 200 and SIL counts 10 red edges a second for a held left signal; a second press switches it off and 1000 is written back",
+   "ops": [
+    {
+     "op": "xcp_download",
+     "name": "cal_period_slow_ms",
+     "value": 200
+    },
+    {
+     "op": "xcp_download",
+     "name": "sim_buttons",
+     "value": 1
+    },
+    {
+     "op": "wait",
+     "ms": 400
+    },
+    {
+     "op": "xcp_download",
+     "name": "sim_buttons",
+     "value": 0
+    },
+    {
+     "op": "can_expect",
+     "can_id": "141",
+     "regex": "010000c8[0-9a-f]{2}",
+     "within_ms": 250,
+     "search": true,
+     "max_stale": 5
+    },
+    {
+     "op": "lldb",
+     "commands": [
+      "target variable cal_period_slow_ms"
+     ],
+     "expect": [
+      "cal_period_slow_ms = 200"
+     ]
+    },
+    {
+     "op": "sil_count",
+     "id": "net:LED_RED",
+     "ms": 1000,
+     "expect": [
+      9,
+      11
+     ]
+    },
+    {
+     "op": "xcp_download",
+     "name": "sim_buttons",
+     "value": 1
+    },
+    {
+     "op": "wait",
+     "ms": 50
+    },
+    {
+     "op": "xcp_download",
+     "name": "sim_buttons",
+     "value": 0
+    },
+    {
+     "op": "xcp_download",
+     "name": "cal_period_slow_ms",
+     "value": 1000
+    },
+    {
+     "op": "can_expect",
+     "can_id": "141",
+     "regex": "000003e8[0-9a-f]{2}",
+     "within_ms": 250,
+     "search": true,
+     "max_stale": 5
+    }
+   ]
+  },
+  {
+   "id": "gdb-cal-on-percent",
+   "t_ms": 7800,
+   "same": true,
+   "method": "GDB write, XCP upload, candump and SIL verify",
+   "what": "cal_on_percent = 100 written with the debugger reads 100 over XCP and keeps the left lamp lit for a held signal: no red edges in SIL, the red pad low (on) and TURN_IO (0x140) carrying red only; 50 is written back the same way",
+   "ops": [
+    {
+     "op": "xcp_download",
+     "name": "sim_buttons",
+     "value": 1
+    },
+    {
+     "op": "wait",
+     "ms": 400
+    },
+    {
+     "op": "xcp_download",
+     "name": "sim_buttons",
+     "value": 0
+    },
+    {
+     "op": "lldb",
+     "commands": [
+      "expression cal_on_percent = 100",
+      "target variable cal_on_percent"
+     ]
+    },
+    {
+     "op": "xcp_upload",
+     "name": "cal_on_percent",
+     "expect": 100
+    },
+    {
+     "op": "can_expect",
+     "can_id": "140",
+     "data": "040000",
+     "within_ms": 1100,
+     "search": true,
+     "max_stale": 12
+    },
+    {
+     "op": "sil_count",
+     "id": "net:LED_RED",
+     "ms": 1000,
+     "expect": [
+      0,
+      0
+     ]
+    },
+    {
+     "op": "sample",
+     "id": "net:LED_RED",
+     "expect": "low"
+    },
+    {
+     "op": "lldb",
+     "commands": [
+      "expression cal_on_percent = 50"
+     ]
+    },
+    {
+     "op": "xcp_upload",
+     "name": "cal_on_percent",
+     "expect": 50
+    }
+   ]
+  },
+  {
+   "id": "gdb-flash-count",
+   "t_ms": 9800,
+   "same": true,
+   "method": "GDB write, candump, UART text and XCP verify",
+   "what": "The flash count set to 254 with the debugger counts on with the held left signal: TURN_STATUS carries 255 after the next flash and 0 after the one after (it wraps after 255), the UART line says count=255, and XCP reads 0. The model's count is its App state, the vendor's the measured global.",
+   "ops": [
+    {
+     "op": "lldb",
+     "vendor": {
+      "commands": [
+       "expression flash_count = 254",
+       "target variable flash_count"
+      ]
+     },
+     "model": {
+      "commands": [
+       "expression Turn_Signal_MPC5744P_coder_DW.fc = 254",
+       "target variable Turn_Signal_MPC5744P_coder_DW.fc"
+      ]
+     }
+    },
+    {
+     "op": "can_expect",
+     "can_id": "141",
+     "regex": "010003e8ff",
+     "within_ms": 1100,
+     "search": true,
+     "max_stale": 12
+    },
+    {
+     "op": "uart_expect",
+     "regex": "mode=left lane=0 left=0 period=1000 count=255\\r\\n",
+     "within_ms": 150
+    },
+    {
+     "op": "can_expect",
+     "can_id": "141",
+     "regex": "010003e800",
+     "within_ms": 1100,
+     "search": true,
+     "max_stale": 12
+    },
+    {
+     "op": "xcp_upload",
+     "name": "flash_count",
+     "expect": 0
+    }
+   ]
+  }
+ ],
+ "not_verifiable": [
+  {
+   "item": "CAN bit timing at 500 kbit/s and the 19200 baud UART bit timing",
+   "reason": "QEMU's FlexCAN passes frames to SocketCAN without bit timing, and its LINFlexD writes bytes to the serial file without line timing."
+  },
+  {
+   "item": "The 160 MHz PLL lock",
+   "reason": "QEMU's PLLDIG reports lock at once; instruction timing comes from -icount, not the clock tree."
+  },
+  {
+   "item": "Button contact bounce",
+   "reason": "SIL drives the switch pins with clean edges; the 10 ms debounce is checked only as the delay between a pin edge and the state change."
+  }
+ ]
+}
