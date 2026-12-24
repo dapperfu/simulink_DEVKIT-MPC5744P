@@ -2,7 +2,7 @@
 ## Makefile generated for component 'Hello_World_PLL_Interrupt_coder'. 
 ## 
 ## Makefile     : Hello_World_PLL_Interrupt_coder.mk
-## Generated on : Wed Dec 23 11:46:49 2026
+## Generated on : Thu Dec 24 16:44:00 2026
 ## Final product: $(RELATIVE_PATH_TO_ANCHOR)/Hello_World_PLL_Interrupt_coder.elf
 ## Product type : executable
 ## 
@@ -100,6 +100,9 @@ MEX = "$(MEX_PATH)/mex"
 # XCP A2L generator: xcp-a2l
 XCP_A2L = $(DK_XCP_TOOLS)/bin/xcp-a2l
 
+# Intel HEX converter: llvm-objcopy
+DK_OBJCOPY = $(DK_LLVM)/bin/powerpc-unknown-eabi-llvm-objcopy
+
 # Download: Download
 DOWNLOAD =
 
@@ -138,6 +141,7 @@ ASFLAGS              = -c -g $(CFLAGS_DK_RUNTIME) $(DEFINES) $(INCLUDES)
 CFLAGS               = -c -Os -g
 DOWNLOAD_FLAGS       =
 EXECUTE_FLAGS        =
+DK_OBJCOPY_FLAGS     = -O ihex $(PRODUCT) $(basename $(PRODUCT)).hex
 LDFLAGS              =
 MEX_CPPFLAGS         =
 MEX_CPPLDFLAGS       =
@@ -273,6 +277,9 @@ prebuild :
 postbuild : $(PRODUCT)
 	@echo $(call FORMAT_FOR_ECHO,### Invoking postbuild tool xcp-a2l ...)
 	$(XCP_A2L) $(XCP_A2L_FLAGS)
+	@echo $(call FORMAT_FOR_ECHO,### Done invoking postbuild tool.)
+	@echo $(call FORMAT_FOR_ECHO,### Invoking postbuild tool llvm-objcopy ...)
+	$(DK_OBJCOPY) $(DK_OBJCOPY_FLAGS)
 	@echo $(call FORMAT_FOR_ECHO,### Done invoking postbuild tool.)
 
 
@@ -496,6 +503,7 @@ info :
 	@echo $(call FORMAT_FOR_ECHO,### MEX_LDFLAGS = $(MEX_LDFLAGS))
 	@echo $(call FORMAT_FOR_ECHO,### MEX_CPPLDFLAGS = $(MEX_CPPLDFLAGS))
 	@echo $(call FORMAT_FOR_ECHO,### XCP_A2L_FLAGS = $(XCP_A2L_FLAGS))
+	@echo $(call FORMAT_FOR_ECHO,### DK_OBJCOPY_FLAGS = $(DK_OBJCOPY_FLAGS))
 	@echo $(call FORMAT_FOR_ECHO,### DOWNLOAD_FLAGS = $(DOWNLOAD_FLAGS))
 	@echo $(call FORMAT_FOR_ECHO,### EXECUTE_FLAGS = $(EXECUTE_FLAGS))
 	@echo $(call FORMAT_FOR_ECHO,### MAKE_FLAGS = $(MAKE_FLAGS))
