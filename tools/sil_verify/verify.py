@@ -235,6 +235,7 @@ def xcp_op(s: Session, op: dict[str, Any]) -> tuple[bool, Any, str]:
         ok = "expect" not in op or val == op["expect"]
         return ok, val, f"SHORT_UPLOAD {op['name']} = {val}"
     if kind == "xcp_download":
+        s.can_cursor = len(s.frames)  # as for a debugger write: later checks look after it
         s.xcp.download(op["name"], op["value"])
         return True, None, f"DOWNLOAD {op['name']} = {op['value']}"
     if kind == "xcp_daq":
