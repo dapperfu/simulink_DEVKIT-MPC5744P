@@ -63,11 +63,19 @@ save_for_release(m, file);
 end
 
 function s = paramScript()
-% PreLoadFcn text defining the six XCP calibrations as exported globals.
+% PreLoadFcn text defining the six XCP measurements and six calibrations as exported globals.
 defs = {'redEnable', 'false', 'boolean'; 'greenEnable', 'false', 'boolean'; ...
     'blueEnable', 'false', 'boolean'; 'sineAmp', '1', 'single'; ...
     'sineFreqHz', '1', 'single'; 'tau', '1', 'single'};
+% XCP measurements: exported Simulink.Signal objects the test-pointed lines resolve to.
+sigs = {'sine', 'single'; 'pot', 'single'; 'potFiltered', 'single'; ...
+    'redLed', 'boolean'; 'greenLed', 'boolean'; 'blueLed', 'boolean'};
 s = '';
+for k = 1:size(sigs, 1)
+    s = [s sprintf(['%s = Simulink.Signal; %s.DataType = ''%s''; ' ...
+        '%s.StorageClass = ''ExportedGlobal''; '], sigs{k, 1}, sigs{k, 1}, sigs{k, 2}, ...
+        sigs{k, 1})]; %#ok<AGROW>
+end
 for k = 1:size(defs, 1)
     s = [s sprintf(['%s = Simulink.Parameter(%s); %s.DataType = ''%s''; ' ...
         '%s.StorageClass = ''ExportedGlobal''; '], defs{k, 1}, defs{k, 2}, defs{k, 1}, ...
@@ -104,9 +112,10 @@ add_line(s, port, [name '/1']);
 end
 
 function testPoint(s, block, port, name)
-% Name and test-point a signal so xcp-a2l lists it as a measurement.
+% Name a signal after its Simulink.Signal object and test-point it, so it is an exported
+% global that xcp-a2l lists as a measurement.
 ph = get_param([s '/' block], 'PortHandles');
-set_param(ph.Outport(port), 'Name', name, 'TestPoint', 'on');
+set_param(ph.Outport(port), 'Name', name, 'MustResolveToSignalObject', 'on', 'TestPoint', 'on');
 end
 
 function buildBlink(m, L, color, enable, half, xy)
