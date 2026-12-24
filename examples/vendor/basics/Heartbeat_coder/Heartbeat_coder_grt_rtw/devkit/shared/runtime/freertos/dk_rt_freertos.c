@@ -1,0 +1,105 @@
+/*
+ * Purpose: FreeRTOS runtime: one task per model rate and a background task.
+ * Rationale: Rate-monotonic priorities (plan decision 2); each task waits with
+ *   xTaskDelayUntil on the 1 kHz tick (decision 3); a late step is counted
+ *   and the task re-aligns to its next period instead of running the missed
+ *   steps back to back (decision 4); the XCP background task runs below
+ *   every rate (decision 10). Each task records its run time and stack
+ *   high-water mark in dk_rt_prof (decision 13).
+ * Assumptions: rates[0] is the fastest rate. At one tick where several rates
+ *   are due, the faster task runs first because it has the higher priority,
+ *   which is the order ERT multitasking expects (model_step0 before stepN).
+ * Constraints: Tasks are created once from heap_4 and never deleted.
+ *   UNVERIFIED on hardware.
+ * Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
+ */
+#include "FreeRTOS.h"
+#include "task.h"
+
+#include "dk_rt.h"
+
+#if configTICK_RATE_HZ != DK_RT_TICK_HZ
+#error "FreeRTOSConfig.h tick rate differs from DK_RT_TICK_HZ, which the generated rate table uses"
+#endif
+
+#define DK_RT_STACK_WORDS    512U
+#define DK_RT_BG_PRIORITY    (tskIDLE_PRIORITY + 1U)
+#define DK_RT_TOP_PRIORITY   (configMAX_PRIORITIES - 1U)
+
+static dk_rt_rate_t g_rates[DK_RT_MAX_RATES];
+
+static void prv_profile_stack(uint32_t idx)
+{
+    dk_rt_prof[idx].stack_free_words = (uint32_t)uxTaskGetStackHighWaterMark(NULL);
+}
+
+static void prv_rate_task(void *arg)
+{
+    const uint32_t idx = (uint32_t)arg;
+    const TickType_t period = (TickType_t)g_rates[idx].period_ticks;
+    TickType_t last = xTaskGetTickCount();
+
+    for (;;) {
+        uint32_t start = dk_rt_time();
+        TickType_t late;
+
+        g_rates[idx].step();
+        dk_rt_prof_step(idx, start);
+        prv_profile_stack(idx);
+
+        /* Periods that ended while this step ran: count them and skip them. */
+        late = xTaskGetTickCount() - last;
+        if (late >= period) {
+            TickType_t missed = late / period;
+            dk_rt_prof[idx].overruns += (uint32_t)missed;
+            last += missed * period;
+        }
+        (void)xTaskDelayUntil(&last, period);
+    }
+}
+
+static void prv_background_task(void *arg)
+{
+    (void)arg;
+    for (;;) {
+        uint32_t start = dk_rt_time();
+
+        dk_rt_background();
+        dk_rt_prof_step(DK_RT_BACKGROUND, start);
+        prv_profile_stack(DK_RT_BACKGROUND);
+        vTaskDelay(1U);     /* let the idle task run */
+    }
+}
+
+void dk_rt_run(const dk_rt_rate_t *rates, uint32_t n)
+{
+    static const char *const names[DK_RT_MAX_RATES] = { "rate0", "rate1", "rate2", "rate3", "rate4", "rate5" };
+    uint32_t i;
+
+    if ((rates == NULL) || (n == 0U) || (n > DK_RT_MAX_RATES)) { dk_rt_fatal(); }
+    for (i = 0U; i < n; i++) {
+        if ((rates[i].step == NULL) || (rates[i].period_ticks == 0U)) { dk_rt_fatal(); }
+        g_rates[i] = rates[i];
+        if (xTaskCreate(prv_rate_task, names[i], DK_RT_STACK_WORDS, (void *)i,
+                        (UBaseType_t)(DK_RT_TOP_PRIORITY - i), NULL) != pdPASS) {
+            dk_rt_fatal();
+        }
+    }
+    if (xTaskCreate(prv_background_task, "bg", DK_RT_STACK_WORDS, NULL, DK_RT_BG_PRIORITY, NULL) != pdPASS) {
+        dk_rt_fatal();
+    }
+    vTaskStartScheduler();  /* does not return */
+    dk_rt_fatal();
+}
+
+void vApplicationMallocFailedHook(void)
+{
+    dk_rt_fatal();
+}
+
+void vApplicationStackOverflowHook(TaskHandle_t task, char *name)
+{
+    (void)task;
+    (void)name;
+    dk_rt_fatal();
+}
