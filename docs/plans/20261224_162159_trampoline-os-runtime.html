@@ -136,17 +136,18 @@ port <code>machines/ppc/mpc5744p</code> (startup, context switch,
 syscall, INTC ISR2 entry, PIT tick, SWT) and goil templates</label></li>
 <li><label><input type="checkbox" checked="" /><code>dkOilEmit.m</code>:
 model rates and used interrupts to OIL text, with unit test</label></li>
-<li><label><input type="checkbox" /><code>dkTrampolineGen.m</code>: run
-goil and copy <code>tpl_*</code> into
-<code>_rtw/trampoline</code></label></li>
+<li><label><input type="checkbox"
+checked="" /><code>dkTrampolineGen.m</code>: run goil and copy
+<code>tpl_*</code> into <code>_rtw/trampoline</code></label></li>
 <li><label><input type="checkbox" checked="" /><code>runtime.mk</code>
 and <code>dk_rt_trampoline.c</code>: the <code>trampoline</code> runtime
 branch (both copies)</label></li>
 <li><label><input type="checkbox" /><code>Runtime</code> option:
 <code>trampoline</code> in <code>targetConfig.m</code> and the TLC
 popup/callback</label></li>
-<li><label><input type="checkbox" />Hook goil fetch, OIL emit and goil
-run into <code>dk_add_runtime.m</code> (both paths)</label></li>
+<li><label><input type="checkbox" checked="" />Hook goil fetch, OIL emit
+and goil run into <code>dk_add_runtime.m</code> (both
+paths)</label></li>
 <li><label><input type="checkbox" />HelloWorld2 and LED_Blink_XCP
 Trampoline builds on both paths: ELF/HEX/A2L</label></li>
 <li><label><input type="checkbox" />Standalone clone build of the

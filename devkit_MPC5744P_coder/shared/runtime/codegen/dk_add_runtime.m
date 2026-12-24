@@ -1,5 +1,5 @@
 function dk_add_runtime(buildInfo)
-% Purpose: Add the selected runtime (FreeRTOS or bare metal), the MPC5744P
+% Purpose: Add the selected runtime (FreeRTOS, Trampoline or bare metal), the MPC5744P
 %   board support and the link map to a generated model's build.
 % Rationale: Runs as PostCodeGenCommand for both paths. The file lists come
 %   from runtime.mk (`make print`), the same lists target-runtime links, so
@@ -10,13 +10,14 @@ function dk_add_runtime(buildInfo)
 % Constraints: Builds the EWL C library once into build/e200_ewl2.
 % Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
 % Reference: Req: HW-11-2, plans/20261223_025308_vendor-example-coder-remakes.md
+% Reference: Req: DP-012-9, plans/20261224_162159_trampoline-os-runtime.md
 [runtime, memory] = selection(buildInfo.ModelName);
 % A Path A Software Interrupt runs its subsystem from an ISR; bare metal keeps MSR[EE] clear (HW-11-2).
 swi = find_system(buildInfo.ModelName, 'LookUnderMasks', 'all', 'FollowLinks', 'on', ...
     'BlockType', 'S-Function', 'FunctionName', 'sfun_dk5744p_software_interrupt');
 if strcmp(runtime, 'baremetal') && ~isempty(swi)
-    error('devkit_MPC5744P:runtime:swi', ['%s needs the FreeRTOS runtime: the bare-metal runtime keeps ' ...
-        'external interrupts disabled, so its handler would never run. Select FreeRTOS.'], swi{1});
+    error('devkit_MPC5744P:runtime:swi', ['%s needs the FreeRTOS or Trampoline runtime: the bare-metal ' ...
+        'runtime keeps external interrupts disabled, so its handler would never run.'], swi{1});
 end
 % Module config blocks: check them and write dk_cfg_model.h (HW-01-6).
 dkConfigEmit(buildInfo.ModelName, buildInfo);
@@ -29,7 +30,12 @@ mainNames = arrayfun(@(s) s.FileName, buildInfo.Src.Files, 'UniformOutput', fals
 removeSourceFiles(buildInfo, mainNames(strcmp(mainNames, 'rt_main.c')));
 mk = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'runtime.mk');
 make(mk, 'ewl', '');
-vars = make(mk, 'print', sprintf('DK_RUNTIME=%s DK_MEMORY=%s', runtime, memory));
+% Trampoline: write the OIL from the model and run goil into the build folder (DP-012-9).
+tplGen = '';
+if strcmp(runtime, 'trampoline')
+    tplGen = dkTrampolineGen(buildInfo.ModelName, RTW.getBuildDir(buildInfo.ModelName).BuildDirectory);
+end
+vars = make(mk, 'print', sprintf('DK_RUNTIME=%s DK_MEMORY=%s DK_TPL_GEN="%s"', runtime, memory, tplGen));
 
 for f = [vars.DK_RT_SRCS, vars.DK_RT_ASM]
     [folder, name, ext] = fileparts(f{1});
