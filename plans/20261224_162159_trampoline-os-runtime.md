@@ -46,7 +46,7 @@ The `_rtw` folder keeps its Makefile and CMakeLists.txt and builds without MATLA
 
 - [x] Save this plan to `plans/`
 - [x] Add requirement DP-012-9 and its test plan entries
-- [ ] `dkGoilFetch.m`: download goil from the README link, check MD5, unzip to `build/tools/goil`
+- [x] `dkGoilFetch.m`: download goil from the README link, check MD5, unzip to `build/tools/goil`
 - [ ] Trampoline submodule: VLE port `machines/ppc/mpc5744p` (startup, context switch, syscall, INTC ISR2 entry, PIT tick, SWT) and goil templates
 - [ ] `dkOilEmit.m`: model rates and used interrupts to OIL text, with unit test
 - [ ] `dkTrampolineGen.m`: run goil and copy `tpl_*` into `_rtw/trampoline`
