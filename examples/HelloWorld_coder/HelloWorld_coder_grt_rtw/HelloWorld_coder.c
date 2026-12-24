@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Wed Dec 23 00:34:36 2026
+ * C source code generated on : Thu Dec 24 16:33:23 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -138,7 +138,7 @@ void HelloWorld_coder_step1(void)      /* Sample time: [0.05s, 0.0s] */
   /* End of Constant: '<S2>/Pad' */
 
   /* MATLABSystem: '<S2>/CanTx' */
-  dk_blk_can_transmit_step(0, 500000U, 467U, 0, 1, &rtb_Payload[0], &c_status);
+  dk_blk_can_transmit_step(0, 467U, 0, 1, &rtb_Payload[0], &c_status);
 
   /* UnitDelay: '<S7>/Output' */
   HelloWorld_coder_B.counter50 = HelloWorld_coder_DW.Output_DSTATE;
@@ -161,7 +161,7 @@ void HelloWorld_coder_step1(void)      /* Sample time: [0.05s, 0.0s] */
   /* End of Constant: '<S3>/Pad' */
 
   /* MATLABSystem: '<S3>/CanTx' */
-  dk_blk_can_transmit_step(0, 500000U, 466U, 0, 2, &rtb_Payload[0], &c_status);
+  dk_blk_can_transmit_step(0, 466U, 0, 2, &rtb_Payload[0], &c_status);
 
   /* Sum: '<S8>/FixPt Sum1' incorporates:
    *  Constant: '<S8>/FixPt Constant'
@@ -212,7 +212,7 @@ void HelloWorld_coder_step2(void)      /* Sample time: [0.1s, 0.0s] */
   /* End of Constant: '<S5>/Pad' */
 
   /* MATLABSystem: '<S5>/CanTx' */
-  dk_blk_can_transmit_step(0, 500000U, 464U, 0, 2, &rtb_Payload[0], &c_status);
+  dk_blk_can_transmit_step(0, 464U, 0, 2, &rtb_Payload[0], &c_status);
 
   /* DataTypeConversion: '<S5>/Duty' incorporates:
    *  DataTypeConversion: '<S5>/ToDouble'
@@ -283,7 +283,7 @@ void HelloWorld_coder_step4(void)      /* Sample time: [0.5s, 0.0s] */
   /* End of Constant: '<S4>/Pad' */
 
   /* MATLABSystem: '<S4>/CanTx' */
-  dk_blk_can_transmit_step(0, 500000U, 465U, 0, 1, &rtb_Payload[0], &c_status);
+  dk_blk_can_transmit_step(0, 465U, 0, 1, &rtb_Payload[0], &c_status);
 
   /* Sum: '<S11>/FixPt Sum1' incorporates:
    *  Constant: '<S11>/FixPt Constant'
@@ -401,8 +401,7 @@ void HelloWorld_coder_initialize(void)
   HelloWorld_coder_DW.obj_ep.isInitialized = 1;
 
   /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-  HelloWorld_coder_DW.obj_ep.InitStatus = dk_blk_can_transmit_init(0, 500000U,
-    467U, 0, 1);
+  HelloWorld_coder_DW.obj_ep.InitStatus = dk_blk_can_transmit_init(0, 467U, 0, 1);
   HelloWorld_coder_DW.obj_ep.isSetupComplete = true;
 
   /* Start for MATLABSystem: '<S3>/CanTx' */
@@ -411,8 +410,7 @@ void HelloWorld_coder_initialize(void)
   HelloWorld_coder_DW.obj_f.isInitialized = 1;
 
   /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-  HelloWorld_coder_DW.obj_f.InitStatus = dk_blk_can_transmit_init(0, 500000U,
-    466U, 0, 2);
+  HelloWorld_coder_DW.obj_f.InitStatus = dk_blk_can_transmit_init(0, 466U, 0, 2);
   HelloWorld_coder_DW.obj_f.isSetupComplete = true;
 
   /* Start for MATLABSystem: '<S5>/Pot' */
@@ -430,8 +428,7 @@ void HelloWorld_coder_initialize(void)
   HelloWorld_coder_DW.obj_b.isInitialized = 1;
 
   /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-  HelloWorld_coder_DW.obj_b.InitStatus = dk_blk_can_transmit_init(0, 500000U,
-    464U, 0, 2);
+  HelloWorld_coder_DW.obj_b.InitStatus = dk_blk_can_transmit_init(0, 464U, 0, 2);
   HelloWorld_coder_DW.obj_b.isSetupComplete = true;
 
   /* Start for MATLABSystem: '<S1>/LED' */
@@ -449,8 +446,7 @@ void HelloWorld_coder_initialize(void)
   HelloWorld_coder_DW.obj_e.isInitialized = 1;
 
   /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-  HelloWorld_coder_DW.obj_e.InitStatus = dk_blk_can_transmit_init(0, 500000U,
-    465U, 0, 1);
+  HelloWorld_coder_DW.obj_e.InitStatus = dk_blk_can_transmit_init(0, 465U, 0, 1);
   HelloWorld_coder_DW.obj_e.isSetupComplete = true;
 
   /* Start for MATLABSystem: '<S6>/LED' */
