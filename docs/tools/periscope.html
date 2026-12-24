@@ -15,6 +15,11 @@
   <p><img src="images/periscope-breakpoints.png" alt="Breakpoints" style="max-width:100%"><br><span class="muted">Breakpoints</span></p>
   <p><img src="images/periscope-registers.png" alt="Registers" style="max-width:100%"><br><span class="muted">Registers</span></p>
   <p><img src="images/periscope-memory.png" alt="Memory" style="max-width:100%"><br><span class="muted">Memory</span></p>
+  <h2>HelloWorld2</h2>
+  <p>Stopped at <code>HelloWorld2_coder.c:229</code>, the red LED call <code>dk_blk_rgb_led_step(0, sw2Pressed, ...)</code>, in <code>examples/HelloWorld2_coder</code> on QEMU:</p>
+  <pre><code>periscope build --screenshots out --break ../HelloWorld2_coder.c:229</code></pre>
+  <p><img src="images/periscope-hw2-overview.png" alt="Disassembly at the red LED call" style="max-width:100%"><br><span class="muted">Disassembly at the red LED call</span></p>
+  <p><img src="images/periscope-hw2-locals.png" alt="Locals in the model step" style="max-width:100%"><br><span class="muted">Locals in the model step</span></p>
   <p class="muted">Not yet published on GitHub; the documentation lives in the lldb-gui-rs repository's docs/ folder.</p>
 </body>
 </html>
