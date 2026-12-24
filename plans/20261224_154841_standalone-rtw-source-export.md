@@ -23,13 +23,13 @@ Today `dkEmitCmake.m` and Simulink's `<model>.mk` both point by absolute path at
 11. Ignore file: emit `_rtw/.gitignore` for MATLAB-only artifacts (`buildInfo.mat`, `codeInfo.mat`, `rtw_proj.tmw`, `html/`, `*.obj`/`*.o`, `build/`, the built EWL libraries) and for build outputs.
 12. Repository creation (git init, submodules) is out of scope. Examples in this repo stay tracked as they are.
 13. No absolute paths: after export, a scan of `Makefile`, `CMakeLists.txt` and the toolchain file fails the build if any path resolves outside `_rtw`. Toolchain variables are the only exception.
-14. Reproducibility: build with `-ffile-prefix-map` so the exported ELF and the Simulink-built ELF can be compared (DP-012-5).
+14. Comparison: the standalone build and the Simulink build are compared by their Intel HEX images, the bytes that are flashed. The ELFs differ in DWARF source paths, and changing the Simulink build's flags to hide that is out of scope.
 15. Requirements: add DP-012-8 (standalone export) and its test plan entries in a commit before any code.
 
 ## TODOs
 
 - [x] Save this plan to `plans/`
-- [ ] Add requirement DP-012-8 to `reqs/srs/SRS-001_dual_path_system.sdoc` and its test plan entries to `reqs/tp/TP-001_verification_plan.sdoc`
+- [x] Add requirement DP-012-8 to `reqs/srs/SRS-001_dual_path_system.sdoc` and its test plan entries to `reqs/tp/TP-001_verification_plan.sdoc`
 - [ ] `dkExportDeps.m`: list every file the build uses (buildInfo files and linker scripts plus the `clang -MM` header scan) and map each to its place in the export
 - [ ] `dkExportCopy.m`: copy the mapped files into `_rtw`, add the EWL library sources, and write `.gitignore`
 - [ ] `dkEmitMakefile.m`: write `_rtw/Makefile` (relative paths, EWL library rules, ELF/HEX/A2L, `flash`, `clean`) and the root forwarder

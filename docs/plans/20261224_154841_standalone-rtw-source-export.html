@@ -100,8 +100,10 @@ in this repo stay tracked as they are.</li>
 <code>CMakeLists.txt</code> and the toolchain file fails the build if
 any path resolves outside <code>_rtw</code>. Toolchain variables are the
 only exception.</li>
-<li>Reproducibility: build with <code>-ffile-prefix-map</code> so the
-exported ELF and the Simulink-built ELF can be compared (DP-012-5).</li>
+<li>Comparison: the standalone build and the Simulink build are compared
+by their Intel HEX images, the bytes that are flashed. The ELFs differ
+in DWARF source paths, and changing the Simulink build’s flags to hide
+that is out of scope.</li>
 <li>Requirements: add DP-012-8 (standalone export) and its test plan
 entries in a commit before any code.</li>
 </ol>
@@ -109,8 +111,8 @@ entries in a commit before any code.</li>
 <ul class="task-list">
 <li><label><input type="checkbox" checked="" />Save this plan to
 <code>plans/</code></label></li>
-<li><label><input type="checkbox" />Add requirement DP-012-8 to
-<code>reqs/srs/SRS-001_dual_path_system.sdoc</code> and its test plan
+<li><label><input type="checkbox" checked="" />Add requirement DP-012-8
+to <code>reqs/srs/SRS-001_dual_path_system.sdoc</code> and its test plan
 entries to
 <code>reqs/tp/TP-001_verification_plan.sdoc</code></label></li>
 <li><label><input type="checkbox" /><code>dkExportDeps.m</code>: list
