@@ -32,7 +32,7 @@ Today `dkEmitCmake.m` and Simulink's `<model>.mk` both point by absolute path at
 - [x] Add requirement DP-012-8 to `reqs/srs/SRS-001_dual_path_system.sdoc` and its test plan entries to `reqs/tp/TP-001_verification_plan.sdoc`
 - [x] `dkExportDeps.m`: list every file the build uses (buildInfo files and linker scripts plus the `clang -MM` header scan) and map each to its place in the export
 - [x] `dkExportCopy.m`: copy the mapped files into `_rtw`, add the EWL library sources, and write `.gitignore`
-- [ ] `dkEmitMakefile.m`: write `_rtw/Makefile` (relative paths, EWL library rules, ELF/HEX/A2L, `flash`, `clean`) and the root forwarder
+- [x] `dkEmitMakefile.m`: write `_rtw/Makefile` (relative paths, EWL library rules, ELF/HEX/A2L, `flash`, `clean`) and the root forwarder
 - [ ] `dkEmitCmake.m`: write relative paths and add the EWL library target
 - [ ] Hook the export into `dk_add_runtime.m` on both paths, plus the no-absolute-path check
 - [ ] Clone test: copy `_rtw` to a temp dir outside the repo; `make` and `cmake` both build ELF/HEX/A2L there
