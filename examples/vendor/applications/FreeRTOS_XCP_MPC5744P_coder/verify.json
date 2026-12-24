@@ -1,0 +1,399 @@
+{
+ "example": "applications/FreeRTOS_XCP_MPC5744P",
+ "vendor_elf": "$VENDOR/examples/applications/FreeRTOS_XCP_MPC5744P/FreeRTOS_XCP_MPC5744P.elf",
+ "model_elf": "examples/vendor/applications/FreeRTOS_XCP_MPC5744P_coder/FreeRTOS_XCP_MPC5744P_coder.elf",
+ "can": true,
+ "summary": "A 1 s counter task writes \"counter=<n>\" on LINFlexD_1 (19200 8N1) and sends it on CAN 0x100; a 100 ms ADC task reads the potentiometer (ADC_1 AN6), shows its top three bits on the RGB LED masked by three RAM enables, and sends CAN 0x101 (colour, raw MSB first); an XCP server on FlexCAN_0 (CRO 0x7E0, DTO 0x7E1, 500 kbit/s) measures counter, adc_raw and led_color and calibrates led_red_enable, led_green_enable and led_blue_enable.",
+ "timing": {
+  "ms": 3500,
+  "tol_ms": 2.0,
+  "settle_ms": 5.0,
+  "can_compare": true,
+  "nets": [
+   "net:LED_RED",
+   "net:LED_GREEN",
+   "net:LED_BLUE"
+  ],
+  "about": "No XCP master: RV1 is swept through the eight colours while frames the firmware must ignore or reject arrive: an unknown identifier, an extended identifier on the XCP command ID, an empty and a non-CONNECT XCP command before any CONNECT (an XCP slave answers only CONNECT then), and a frame on its own 0x100.",
+  "steps": [
+   {
+    "t_ms": 0,
+    "drive": "part:RV1",
+    "value": 0
+   },
+   {
+    "t_ms": 250,
+    "drive": "part:RV1",
+    "value": 600
+   },
+   {
+    "t_ms": 450,
+    "can": {
+     "id": "123",
+     "data": "0102030405060708"
+    }
+   },
+   {
+    "t_ms": 650,
+    "drive": "part:RV1",
+    "value": 1100
+   },
+   {
+    "t_ms": 850,
+    "can": {
+     "id": "7E0",
+     "data": "FF00",
+     "ext": true
+    }
+   },
+   {
+    "t_ms": 1050,
+    "drive": "part:RV1",
+    "value": 1600
+   },
+   {
+    "t_ms": 1250,
+    "can": {
+     "id": "7E0",
+     "data": ""
+    }
+   },
+   {
+    "t_ms": 1450,
+    "drive": "part:RV1",
+    "value": 2100
+   },
+   {
+    "t_ms": 1650,
+    "can": {
+     "id": "7E0",
+     "data": "FD"
+    }
+   },
+   {
+    "t_ms": 1850,
+    "drive": "part:RV1",
+    "value": 2600
+   },
+   {
+    "t_ms": 2050,
+    "can": {
+     "id": "100",
+     "data": "AA"
+    }
+   },
+   {
+    "t_ms": 2250,
+    "drive": "part:RV1",
+    "value": 3100
+   },
+   {
+    "t_ms": 2650,
+    "drive": "part:RV1",
+    "value": 3700
+   },
+   {
+    "t_ms": 3050,
+    "drive": "part:RV1",
+    "value": 4095
+   }
+  ]
+ },
+ "probes": [
+  {
+   "id": "xcp-defaults",
+   "t_ms": 300,
+   "same": true,
+   "method": "XCP upload",
+   "what": "XCP CONNECT on 0x7E0/0x7E1 and SHORT_UPLOAD give the vendor defaults: the three LED enables are 1 and counter is 0 before its first second",
+   "ops": [
+    {
+     "op": "xcp_connect",
+     "cro": "7E0",
+     "dto": "7E1",
+     "daq": [
+      "adc_raw",
+      "led_color"
+     ],
+     "vendor": {
+      "a2l": "$VENDOR/examples/applications/FreeRTOS_XCP_MPC5744P/FreeRTOS_XCP_MPC5744P.a2l",
+      "event": 1
+     },
+     "model": {
+      "a2l": "examples/vendor/applications/FreeRTOS_XCP_MPC5744P_coder/FreeRTOS_XCP_MPC5744P_coder.a2l",
+      "event": 0
+     }
+    },
+    {
+     "op": "xcp_upload",
+     "name": "led_red_enable",
+     "expect": 1
+    },
+    {
+     "op": "xcp_upload",
+     "name": "led_green_enable",
+     "expect": 1
+    },
+    {
+     "op": "xcp_upload",
+     "name": "led_blue_enable",
+     "expect": 1
+    },
+    {
+     "op": "xcp_upload",
+     "name": "counter",
+     "expect": 0
+    }
+   ]
+  },
+  {
+   "id": "counter-three-ways",
+   "t_ms": 2500,
+   "same": true,
+   "method": "candump, UART text, XCP upload",
+   "what": "The counter value sent at 3 s is the same on CAN 0x100 (03), on the UART (\"counter=3\") and over XCP (counter = 3)",
+   "ops": [
+    {
+     "op": "can_expect",
+     "can_id": "100",
+     "data": "03",
+     "within_ms": 1100,
+     "search": true,
+     "max_stale": 0
+    },
+    {
+     "op": "uart_expect",
+     "regex": "counter=3\\r\\n",
+     "within_ms": 100
+    },
+    {
+     "op": "xcp_upload",
+     "name": "counter",
+     "expect": 3
+    }
+   ]
+  },
+  {
+   "id": "xcp-daq-potentiometer",
+   "t_ms": 3600,
+   "same": true,
+   "method": "SIL drive, XCP DAQ, candump",
+   "what": "A DAQ list of adc_raw and led_color (vendor 100 ms event, model 10 ms event) records RV1 stepped from 0 to 3000 to 1200 at fixed machine times: the same changes on both ELFs, and CAN 0x101 carries the last colour and raw value",
+   "ops": [
+    {
+     "op": "drive",
+     "id": "part:RV1",
+     "value": 0
+    },
+    {
+     "op": "until",
+     "t_ms": 3800
+    },
+    {
+     "op": "xcp_daq",
+     "ms": 1000,
+     "drives": [
+      {
+       "t_ms": 4250,
+       "id": "part:RV1",
+       "value": 3000
+      },
+      {
+       "t_ms": 4550,
+       "id": "part:RV1",
+       "value": 1200
+      }
+     ],
+     "tol_ms": 11.0,
+     "tol_about": "The model samples DAQ on its 10 ms XCP event, the vendor on its 100 ms event right at the ADC read, so a change can show up to one model event (10 ms) plus a step later."
+    },
+    {
+     "op": "can_expect",
+     "can_id": "101",
+     "within_ms": 150
+    }
+   ]
+  },
+  {
+   "id": "xcp-cal-red-enable",
+   "t_ms": 5000,
+   "same": true,
+   "method": "XCP download, candump, GDB and SIL verify",
+   "what": "With RV1 at 3000 (raw 0x0BB8, colour 5: red and blue), led_red_enable = 0 written over XCP clears red: CAN 0x101 carries colour 4, the debugger reads 0 and the red pad is high (off); set to 1 over XCP, colour 5 comes back",
+   "ops": [
+    {
+     "op": "drive",
+     "id": "part:RV1",
+     "value": 3000
+    },
+    {
+     "op": "until",
+     "t_ms": 5200
+    },
+    {
+     "op": "wait",
+     "ms": 200
+    },
+    {
+     "op": "xcp_download",
+     "name": "led_red_enable",
+     "value": 0
+    },
+    {
+     "op": "can_expect",
+     "can_id": "101",
+     "data": "040bb8",
+     "within_ms": 250,
+     "search": true,
+     "max_stale": 3
+    },
+    {
+     "op": "lldb",
+     "commands": [
+      "target variable led_red_enable"
+     ],
+     "expect": [
+      "led_red_enable = (0|'\\\\0')"
+     ]
+    },
+    {
+     "op": "sample",
+     "id": "net:LED_RED",
+     "expect": "high"
+    },
+    {
+     "op": "xcp_download",
+     "name": "led_red_enable",
+     "value": 1
+    },
+    {
+     "op": "can_expect",
+     "can_id": "101",
+     "data": "050bb8",
+     "within_ms": 250,
+     "search": true,
+     "max_stale": 3
+    }
+   ]
+  },
+  {
+   "id": "gdb-cal-blue-enable",
+   "t_ms": 5900,
+   "same": true,
+   "method": "GDB write, XCP, candump and SIL verify",
+   "what": "led_blue_enable = 0 written with the debugger reads 0 over XCP, CAN 0x101 carries colour 1 (red only) and the blue pad is high (off); set to 1 with the debugger, colour 5 comes back",
+   "ops": [
+    {
+     "op": "lldb",
+     "commands": [
+      "expression led_blue_enable = 0",
+      "target variable led_blue_enable"
+     ]
+    },
+    {
+     "op": "xcp_upload",
+     "name": "led_blue_enable",
+     "expect": 0
+    },
+    {
+     "op": "can_expect",
+     "can_id": "101",
+     "data": "010bb8",
+     "within_ms": 250,
+     "search": true,
+     "max_stale": 3
+    },
+    {
+     "op": "sample",
+     "id": "net:LED_BLUE",
+     "expect": "high"
+    },
+    {
+     "op": "lldb",
+     "commands": [
+      "expression led_blue_enable = 1"
+     ]
+    },
+    {
+     "op": "can_expect",
+     "can_id": "101",
+     "data": "050bb8",
+     "within_ms": 250,
+     "search": true,
+     "max_stale": 3
+    }
+   ]
+  },
+  {
+   "id": "gdb-counter-to-uart-can-xcp",
+   "t_ms": 6700,
+   "same": true,
+   "method": "GDB write, candump, UART and XCP verify",
+   "what": "The next counter value set to 200 with the debugger comes out at the next second on CAN 0x100 (c8), on the UART (\"counter=200\") and over XCP, and the second after carries 201. The vendor keeps the value in a local and copies it back after each delay, so its write is made at a breakpoint on the read at the top of the loop (main.c:103); the model's next value is its Counter state.",
+   "ops": [
+    {
+     "op": "lldb",
+     "vendor": {
+      "commands": [
+       "breakpoint set -f main.c -l 103",
+       "process continue",
+       "expression counter = 200",
+       "target variable counter",
+       "breakpoint delete -f"
+      ],
+      "expect": [
+       "stop reason = breakpoint"
+      ]
+     },
+     "model": {
+      "commands": [
+       "expression FreeRTOS_XCP_MPC5744P_coder_DW.v = 200",
+       "target variable FreeRTOS_XCP_MPC5744P_coder_DW.v"
+      ]
+     }
+    },
+    {
+     "op": "can_expect",
+     "can_id": "100",
+     "data": "c8",
+     "within_ms": 1100,
+     "search": true,
+     "max_stale": 0
+    },
+    {
+     "op": "uart_expect",
+     "regex": "counter=200\\r\\n",
+     "within_ms": 100
+    },
+    {
+     "op": "xcp_upload",
+     "name": "counter",
+     "expect": 200
+    },
+    {
+     "op": "can_expect",
+     "can_id": "100",
+     "data": "c9",
+     "within_ms": 1100,
+     "search": true,
+     "max_stale": 0
+    },
+    {
+     "op": "uart_expect",
+     "regex": "counter=201\\r\\n",
+     "within_ms": 100
+    }
+   ]
+  }
+ ],
+ "not_verifiable": [
+  {
+   "item": "CAN bit timing at 500 kbit/s and the 19200 baud UART bit timing",
+   "reason": "QEMU's FlexCAN passes frames to SocketCAN without bit timing, and its LINFlexD writes bytes to the serial file without line timing."
+  },
+  {
+   "item": "The 160 MHz PLL lock",
+   "reason": "QEMU's PLLDIG reports lock at once; instruction timing comes from -icount, not the clock tree."
+  }
+ ]
+}
