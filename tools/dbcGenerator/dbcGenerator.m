@@ -46,8 +46,7 @@ a = find_system(model, opts{:}, 'BlockType', 'S-Function', ...
     'FunctionName', 'sfun_dk5744p_can_transmit');
 b = find_system(model, opts{:}, 'BlockType', 'MATLABSystem', ...
     'System', 'devkit_MPC5744P_coder.CanTransmit');
-% The Path A S-Function sits under its masked subsystem; read the mask.
-a = cellfun(@(p) get_param(p, 'Parent'), a, 'UniformOutput', false);
+% The Path A S-Function carries the mask itself, so it is read directly.
 blocks = sort([a; b]);
 end
 
@@ -58,7 +57,7 @@ msg.module = get_param(block, 'module');
 msg.id = double(slResolve(get_param(block, 'id'), block));
 msg.extended = startsWith(get_param(block, 'extended'), 'Extended');
 msg.dlc = sscanf(get_param(block, 'dlc'), '%d');
-ph = get_param(dataPortBlock(block), 'PortHandles');
+ph = get_param(block, 'PortHandles');
 line = get_param(ph.Inport(1), 'Line');
 if line == -1
     error('devkit_MPC5744P:dbc:unconnected', 'CAN Transmit %s has no data input.', block);
@@ -88,17 +87,6 @@ end
 if bits > 8 * msg.dlc
     error('devkit_MPC5744P:dbc:overflow', '%s packs %d bytes into %s, whose DLC is %d.', ...
         msg.name, bits / 8, block, msg.dlc);
-end
-end
-
-function b = dataPortBlock(block)
-% The block whose input port 1 is the data port (the S-Function under a Path A mask).
-if strcmp(get_param(block, 'BlockType'), 'SubSystem')
-    s = find_system(block, 'LookUnderMasks', 'all', 'FollowLinks', 'on', 'SearchDepth', 1, ...
-        'BlockType', 'S-Function', 'FunctionName', 'sfun_dk5744p_can_transmit');
-    b = s{1};
-else
-    b = block;
 end
 end
 
