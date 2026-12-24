@@ -38,5 +38,5 @@ Today `dkEmitCmake.m` and Simulink's `<model>.mk` both point by absolute path at
 - [x] Clone test: copy `_rtw` to a temp dir outside the repo; `make` and `cmake` both build ELF/HEX/A2L there
 - [x] ELF comparison test: the exported build matches the Simulink build apart from listed fields
 - [x] QEMU test: the exported HelloWorld2 ELF boots and shows the LED and CAN behavior
-- [ ] Regenerate all Coder and TLC examples and run the clone test on each
+- [x] Regenerate all Coder and TLC examples and run the clone test on each
 - [x] Document the export (README and docs site page)
