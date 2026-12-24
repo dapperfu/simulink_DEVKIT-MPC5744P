@@ -235,6 +235,58 @@ RELATIONS:
 - TYPE: Parent
   VALUE: DP-013
 
+[REQUIREMENT]
+UID: XCP-014
+STATUS: Draft
+TITLE: Transport settings in the A2L read from the ELF
+STATEMENT: >>>
+The A2L of XCP-009 shall carry, inside the module IF_DATA XCP, one transport layer block per XCP server block in the model: XCP_ON_CAN for an XCP server on CAN and XCP_ON_SCI for an XCP server on UART, plus one PROTOCOL_LAYER. The values shall be read from the linked ELF, not from the model, so that the A2L describes the transport the flashed firmware actually uses.
+<<<
+RATIONALE: >>>
+In a multi-ECU setup each ECU's A2L must identify its own CAN identifiers so that a master can connect to several ECUs on one bus without hand-entered settings. Reading them from the ELF keeps the A2L and the firmware in step, as XCP-010 does for addresses.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-010
+- TYPE: Parent
+  VALUE: XCP-012
+
+[REQUIREMENT]
+UID: XCP-014-1
+STATUS: Draft
+TAGS: derived
+TITLE: Transport configuration record in flash
+STATEMENT: >>>
+The generated firmware shall hold the settings of every XCP server block in one constant array object, dk_xcp_transport_cfg, placed in read-only memory and kept by the linker. Each entry shall carry a magic value, a layout version, the transport kind, the peripheral instance, the bit or baud rate, MAX_CTO, MAX_DTO and the protocol timeouts, and for CAN the CRO and DTO identifiers and the extended-identifier flag. The XCP server shall be initialised from this object, so that the values in the ELF are the values in use.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-014
+
+[REQUIREMENT]
+UID: XCP-014-2
+STATUS: Draft
+TAGS: derived
+TITLE: A2L transport block contents
+STATEMENT: >>>
+XCP_ON_CAN shall give CAN_ID_MASTER as the CRO identifier and CAN_ID_SLAVE as the DTO identifier, each with bit 31 set when the identifier is extended (29-bit), and BAUDRATE as the FlexCAN bit rate. XCP_ON_SCI shall give the LINFlexD baud rate and framing. PROTOCOL_LAYER shall give the timeouts, MAX_CTO and MAX_DTO from the record, byte order MSB_FIRST.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-014
+
+[REQUIREMENT]
+UID: XCP-014-3
+STATUS: Draft
+TAGS: derived
+TITLE: Missing and malformed transport records
+STATEMENT: >>>
+When the ELF has no dk_xcp_transport_cfg object, the A2L generator shall emit no transport layer block and shall not fail. When the object is present but an entry has a wrong magic value, an unknown layout version or transport kind, equal CRO and DTO identifiers, or an identifier out of range for its format, the A2L generator shall fail the build with a diagnostic naming the entry and the field.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-014
+
 [[/SECTION]]
 
 [[SECTION]]
