@@ -68,7 +68,7 @@
 </aside>
 <main>
 <p class="crumbs"><a href="../index.html">Vendor examples</a> / applications</p>
-<h1>Fault_Manager_MPC5744P <span class="badge plan">Planned, wave 2</span></h1>
+<h1>Fault_Manager_MPC5744P <span class="badge ok">Model built</span></h1>
 <table class="facts"><tr><th>Peripherals</th><td>SW1/SW2, pot, RGB, CAN, UART, XCP</td></tr>
 <tr><th>Vendor SIL verdict (2026-12-09)</th><td>PASS</td></tr>
 <tr><th>Existing blocks</th><td>same as Turn_Signal</td></tr>
@@ -76,7 +76,7 @@
 <tr><th>QEMU gap (survey)</th><td>none</td></tr>
 <tr><th>Vendor source</th><td><code>/projects/DEVKIT-MPC5744P-Examples/examples/applications/Fault_Manager_MPC5744P</code></td></tr>
 <tr><th>Vendor ELF</th><td>present</td></tr>
-<tr><th>Model</th><td>not built yet (<code>examples/vendor/applications/Fault_Manager_MPC5744P_coder/</code>)</td></tr></table>
+<tr><th>Model</th><td><code>examples/vendor/applications/Fault_Manager_MPC5744P_coder/Fault_Manager_MPC5744P_coder.elf</code></td></tr></table>
 <h2>SIL pair test</h2>
 <p>The NXP C ELF and the Simulink (Path B) model ELF each run for 3000 ms of virtual time on the
 e200 QEMU <code>devkit-mpc5744p</code> machine in strict lockstep, under the same stimulus. The
@@ -88,6 +88,8 @@ the vendor's. Stimulus edges are dropped; board reactions (switches, LEDs behind
 <p><strong>Extra stimulus:</strong> Potentiometer outside its valid range for longer than the confirmation time</p>
 <h3>Limits</h3>
 <p>Fault logic lives in the model; the pair checks the confirmation time within tolerance.</p>
+<h3>Full verification report</h3>
+<p><a href="Fault_Manager_MPC5744P/report.html">PASS: 10 of 10 checks</a> (SIL, debugger and CAN round trips on both ELFs).</p>
 
 <h3>Shared stimulus</h3>
 <table><tr><th>Time</th><th>Action</th></tr>
