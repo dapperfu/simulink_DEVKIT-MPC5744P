@@ -57,34 +57,34 @@
 <tr><td>0x102</td><td>25</td><td>100.0 / 0.0</td><td>25</td><td>100.0 / 0.0</td></tr>
 <tr><td>0x103</td><td>50</td><td>50.0 / 0.0</td><td>50</td><td>50.0 / 0.0</td></tr>
 </table>
-<h4>candump, vendor (first lines, <a href='vendor-candump.log'>full log</a>)</h4><pre>(1798084517.997192) vcan7 100#00
-(1798084517.998117) vcan7 101#FF
-(1798084517.998209) vcan7 102#0000
-(1798084517.998271) vcan7 103#FFFF
-(1798084518.187936) vcan7 103#FEFF
-(1798084518.384761) vcan7 102#0100
-(1798084518.385293) vcan7 103#FDFF
-(1798084518.596818) vcan7 103#FCFF
-(1798084518.761423) vcan7 102#0200
-(1798084518.761797) vcan7 103#FBFF
-(1798084518.950653) vcan7 103#FAFF
-(1798084519.138572) vcan7 102#0300
-(1798084519.139218) vcan7 103#F9FF
-(1798084519.375418) vcan7 103#F8FF</pre>
-<h4>candump, model (first lines, <a href='model-candump.log'>full log</a>)</h4><pre>(1798084533.640500) vcan7 103#FFFF
-(1798084533.641109) vcan7 102#0000
-(1798084533.641368) vcan7 101#FF
-(1798084533.641655) vcan7 100#00
-(1798084533.761258) vcan7 103#FEFF
-(1798084533.946281) vcan7 103#FDFF
-(1798084533.947186) vcan7 102#0100
-(1798084534.118933) vcan7 103#FCFF
-(1798084534.286806) vcan7 103#FBFF
-(1798084534.287562) vcan7 102#0200
-(1798084534.478843) vcan7 103#FAFF
-(1798084534.672495) vcan7 103#F9FF
-(1798084534.673776) vcan7 102#0300
-(1798084534.864101) vcan7 103#F8FF</pre>
+<h4>candump, vendor (first lines, <a href='vendor-candump.log'>full log</a>)</h4><pre>(1798086622.264928) vcan7 100#00
+(1798086622.266132) vcan7 101#FF
+(1798086622.266310) vcan7 102#0000
+(1798086622.266523) vcan7 103#FFFF
+(1798086622.386247) vcan7 103#FEFF
+(1798086622.530671) vcan7 102#0100
+(1798086622.531248) vcan7 103#FDFF
+(1798086622.718341) vcan7 103#FCFF
+(1798086622.879339) vcan7 102#0200
+(1798086622.879732) vcan7 103#FBFF
+(1798086623.050899) vcan7 103#FAFF
+(1798086623.195430) vcan7 102#0300
+(1798086623.195768) vcan7 103#F9FF
+(1798086623.382282) vcan7 103#F8FF</pre>
+<h4>candump, model (first lines, <a href='model-candump.log'>full log</a>)</h4><pre>(1798086631.470028) vcan7 103#FFFF
+(1798086631.470676) vcan7 102#0000
+(1798086631.470982) vcan7 101#FF
+(1798086631.471202) vcan7 100#00
+(1798086631.605374) vcan7 103#FEFF
+(1798086631.744600) vcan7 103#FDFF
+(1798086631.745060) vcan7 102#0100
+(1798086631.894020) vcan7 103#FCFF
+(1798086632.018261) vcan7 103#FBFF
+(1798086632.018767) vcan7 102#0200
+(1798086632.137404) vcan7 103#FAFF
+(1798086632.246216) vcan7 103#F9FF
+(1798086632.246626) vcan7 102#0300
+(1798086632.354257) vcan7 103#F8FF</pre>
 <h2>Probe run</h2>
 <h3 id="probe:sil-rv1-3000-to-adc">probe:sil-rv1-3000-to-adc: PASS</h3><p>RV1 driven to 3000 through the SIL harness reaches ADC_1 CDR[6] (PE12, AN6) as the debugger reads it, equal on both ELFs <em>(SIL drive, GDB read)</em></p>
 <details><summary>vendor transcript</summary>
@@ -93,7 +93,7 @@
 <p><code>lldb</code> at 230.0 ms: PASS, captured <code>0x0bb8</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
 no target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/HeartBeatCAN/HeartBeatCAN.elf
 no target │ Parsing symbol table: HeartBeatCAN.elf                              no target                                                                       no target │ Locating external symbol fil ...
-(lldb) gdb-remote 127.0.0.1:37997
+(lldb) gdb-remote 127.0.0.1:60673
 (lldb) memory read -s 2 -c 1 -f x 0xFFE0411A
 Process 1 stopped
 * thread #1, stop reason = signal SIGTRAP
@@ -109,13 +109,14 @@ HeartBeatCAN.elf │ signal SIGTRAP                                             
 <p><code>drive</code> at 200.0 ms: PASS</p><pre>drive part:RV1 = 3000</pre>
 <p><code>wait</code> at 230.0 ms: PASS</p><pre>ran to 230.0 ms</pre>
 <p><code>lldb</code> at 230.0 ms: PASS, captured <code>0x0bb8</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
+
 no target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/HeartBeatCAN_coder/HeartBeatCAN_coder.elf
 no target │ Parsing symbol table: HeartBeatCAN_coder.elf                        no target                                                                       no target │ Locating external symbol fil ...
-(lldb) gdb-remote 127.0.0.1:51047
+(lldb) gdb-remote 127.0.0.1:33565
 (lldb) memory read -s 2 -c 1 -f x 0xFFE0411A
 Process 1 stopped
 * thread #1, stop reason = signal SIGTRAP
-       frame #0: 0x01006038 HeartBeatCAN_coder.elf`prvIdleTask(pvParameters=&lt;unavailable&gt;) at tasks.c:5850:87 [opt]
+       frame #0: 0x01005fee HeartBeatCAN_coder.elf`prvIdleTask(pvParameters=&lt;unavailable&gt;) at tasks.c:5850:87 [opt]
    5847	             * the ready list at the idle priority contains one more task than the
    5848	             * number of idle tasks, which is equal to the configured numbers of cores
    5849	             * then a task other than the idle task is ready to execute. */
@@ -130,10 +131,10 @@ HeartBeatCAN_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                   
 <h3 id="probe:gdb-gpio-red-to-sil">probe:gdb-gpio-red-to-sil: PASS</h3><p>Writing the SIUL2 GPDO byte of PC11 with the debugger moves net:LED_RED at the pad as the SIL harness samples it, both levels <em>(GDB write, SIL verify)</em></p>
 <details><summary>vendor transcript</summary>
 <p><code>lldb</code> at 250.0 ms: PASS</p><pre>(lldb) settings set target.process.disable-memory-cache true
-(lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/HeartBeatCAN/HeartBeatCAN.elf
+no target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/HeartBeatCAN/HeartBeatCAN.elf
 no target │ Parsing symbol table: HeartBeatCAN.elf                              no target                                                                       no target │ Locating external symbol fil ...
-(lldb) gdb-remote 127.0.0.1:37997
-no target                                                                       (lldb) memory write -s 1 0xFFFC132B 1
+(lldb) gdb-remote 127.0.0.1:60673
+(lldb) memory write -s 1 0xFFFC132B 1
 Process 1 stopped
 * thread #1, stop reason = signal SIGTRAP
        frame #0: 0x010062a4 HeartBeatCAN.elf`hbc_wait_insn at wait.S:20
@@ -154,11 +155,11 @@ HeartBeatCAN.elf │ signal SIGTRAP                                             
 <p><code>lldb</code> at 250.0 ms: PASS</p><pre>(lldb) settings set target.process.disable-memory-cache true
 no target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/HeartBeatCAN_coder/HeartBeatCAN_coder.elf
 no target │ Parsing symbol table: HeartBeatCAN_coder.elf                        no target                                                                       no target │ Locating external symbol fil ...
-(lldb) gdb-remote 127.0.0.1:51047
+(lldb) gdb-remote 127.0.0.1:33565
 (lldb) memory write -s 1 0xFFFC132B 1
 Process 1 stopped
 * thread #1, stop reason = signal SIGTRAP
-       frame #0: 0x01006038 HeartBeatCAN_coder.elf`prvIdleTask(pvParameters=&lt;unavailable&gt;) at tasks.c:5850:87 [opt]
+       frame #0: 0x01005fee HeartBeatCAN_coder.elf`prvIdleTask(pvParameters=&lt;unavailable&gt;) at tasks.c:5850:87 [opt]
    5847	             * the ready list at the idle priority contains one more task than the
    5848	             * number of idle tasks, which is equal to the configured numbers of cores
    5849	             * then a task other than the idle task is ready to execute. */
@@ -212,7 +213,7 @@ HeartBeatCAN.elf │ heartbeat.c:34:61 │ breakpoint 1.1 │ Running expression
 <p><code>can_expect</code> at 402.6 ms: PASS, captured <code>3512</code></p><pre>first 0x102 frame at 402.6 ms: 3512</pre>
 </details>
 <details><summary>model transcript</summary>
-<p><code>lldb</code> at 302.5 ms: PASS</p><pre>       frame #0: 0x01006038 HeartBeatCAN_coder.elf`prvIdleTask(pvParameters=&lt;unavailable&gt;) at tasks.c:5850:87 [opt]
+<p><code>lldb</code> at 302.5 ms: PASS</p><pre>       frame #0: 0x01005fee HeartBeatCAN_coder.elf`prvIdleTask(pvParameters=&lt;unavailable&gt;) at tasks.c:5850:87 [opt]
    5847	             * the ready list at the idle priority contains one more task than the
    5848	             * number of idle tasks, which is equal to the configured numbers of cores
    5849	             * then a task other than the idle task is ready to execute. */
@@ -225,23 +226,23 @@ HeartBeatCAN_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                   
 HeartBeatCAN_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                       HeartBeatCAN_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                       HeartBeatCAN_coder.elf │ tasks.c:5850:87 ...
 (lldb) process continue
 Process 1 resuming
-harness: SYNC stopped=debug at 302.542656 ms; lldb: stop reason = breakpoint 1.1
+harness: SYNC stopped=debug at 302.540192 ms; lldb: stop reason = breakpoint 1.1
 (lldb) frame info
 
-       frame #0: 0x0100516a HeartBeatCAN_coder.elf`HeartBeatCAN_coder_step3 at HeartBeatCAN_coder.c:760:51 [opt]
-   757 	    rtb_data_h[i] = 0U;
-   758 	  }
-   759 	
--&gt; 760 	  rtb_data_h[0] = (uint8_T)(HeartBeatCAN_coder_DW.c &amp; 255U);
+       frame #0: 0x0100512c HeartBeatCAN_coder.elf`HeartBeatCAN_coder_step3 at HeartBeatCAN_coder.c:744:51 [opt]
+   741 	    rtb_data_h[i] = 0U;
+   742 	  }
+   743 	
+-&gt; 744 	  rtb_data_h[0] = (uint8_T)(HeartBeatCAN_coder_DW.c &amp; 255U);
     	                                                  ^
-   761 	  rtb_data_h[1] = (uint8_T)((uint32_T)HeartBeatCAN_coder_DW.c &gt;&gt; 8);
-   762 	  i = (int32_T)fmod((real_T)HeartBeatCAN_coder_DW.c + 1.0, 65536.0);
-   763 	  if (i &lt; 65536) {
-HeartBeatCAN_coder.elf │ HeartBeatCAN_coder.c:760:51 │ breakpoint 1.1           frame #0: 0x0100516a HeartBeatCAN_coder.elf`HeartBeatCAN_coder_step3 at HeartBeatCAN_coder.c:760:51 [opt]
+   745 	  rtb_data_h[1] = (uint8_T)((uint32_T)HeartBeatCAN_coder_DW.c &gt;&gt; 8);
+   746 	  i = (int32_T)fmod((real_T)HeartBeatCAN_coder_DW.c + 1.0, 65536.0);
+   747 	  if (i &lt; 65536) {
+HeartBeatCAN_coder.elf │ HeartBeatCAN_coder.c:744:51 │ breakpoint 1.1           frame #0: 0x0100512c HeartBeatCAN_coder.elf`HeartBeatCAN_coder_step3 at HeartBeatCAN_coder.c:744:51 [opt]
 (lldb) expression HeartBeatCAN_coder_DW.c = 0x1234
-HeartBeatCAN_coder.elf │ HeartBeatCAN_coder.c:760:51 │ breakpoint 1.1 │ Running HeartBeatCAN_coder.elf │ HeartBeatCAN_coder.c:760:51 │ breakpoint 1.1           (uint16_T) $0 = 4660
+(uint16_T) $0 = 4660
 (lldb) breakpoint delete -f
-All breakpoints removed. (1 breakpoint)</pre>
+HeartBeatCAN_coder.elf │ HeartBeatCAN_coder.c:744:51 │ breakpoint 1.1 │ Running HeartBeatCAN_coder.elf │ HeartBeatCAN_coder.c:744:51 │ breakpoint 1.1           All breakpoints removed. (1 breakpoint)</pre>
 <p><code>can_expect</code> at 303.5 ms: PASS, captured <code>3412</code></p><pre>0x102 3412 at 303.5 ms after 0 queued frame(s) []</pre>
 <p><code>can_expect</code> at 403.5 ms: PASS, captured <code>3512</code></p><pre>first 0x102 frame at 403.5 ms: 3512</pre>
 </details>
