@@ -46,5 +46,5 @@ ppc:
 # Link a stand-in two-rate model with each runtime and memory layout (DP-012); needs /opt/e200-toolchain.
 target-runtime:
 	$(MAKE) -s -f runtime/runtime.mk ewl
-	for rt in freertos baremetal; do for mem in flash ram; do runtime/tests/link_runtime.sh $(OUT)/rt_$$rt-$$mem $$rt $$mem || exit 1; done; done
+	for rt in freertos baremetal trampoline; do for mem in flash ram; do runtime/tests/link_runtime.sh $(OUT)/rt_$$rt-$$mem $$rt $$mem || exit 1; done; done
 .PHONY: check test-regs test-hal test-xcp test-xcp-link xcp-vendor test-pil test-stream test-pty test-rtio test-bridge target-rtio ppc target-runtime

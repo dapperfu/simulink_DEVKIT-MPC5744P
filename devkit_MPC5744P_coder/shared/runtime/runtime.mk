@@ -3,7 +3,8 @@
 # Rationale: The shared check (../Makefile target-runtime) and the Simulink
 #   build hook (dk_add_runtime.m, via `make -f runtime.mk print`) both read it,
 #   so the two cannot list different files (plan decision 7).
-# Usage: make -f runtime.mk print DK_RUNTIME=freertos|baremetal DK_MEMORY=flash|ram
+# Usage: make -f runtime.mk print DK_RUNTIME=freertos|baremetal|trampoline DK_MEMORY=flash|ram
+#        (trampoline also needs DK_TPL_GEN, the folder with goil's output and dk_tpl_app.c)
 #        make -f runtime.mk ewl      (build the EWL C library once)
 # Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
 
@@ -11,16 +12,17 @@ DK_SHARED   := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
 DK_ROOT     ?= $(abspath $(DK_SHARED)/../..)
 DK_LLVM     ?= /opt/e200-toolchain
 DK_FREERTOS ?= $(DK_ROOT)/third_party/FreeRTOS
+DK_TRAMPOLINE ?= $(DK_ROOT)/third_party/trampoline-e200
 DK_EWL_SRC  ?= $(DK_ROOT)/third_party/e200_ewl2
 DK_EWL_OUT  ?= $(DK_ROOT)/build/e200_ewl2
 DK_RUNTIME  ?= freertos
 DK_MEMORY   ?= flash
 
 # The rtwoption popups give FreeRTOS/BareMetal and Flash/RAM.
-override DK_RUNTIME := $(subst FreeRTOS,freertos,$(subst BareMetal,baremetal,$(DK_RUNTIME)))
+override DK_RUNTIME := $(subst Trampoline,trampoline,$(subst FreeRTOS,freertos,$(subst BareMetal,baremetal,$(DK_RUNTIME))))
 override DK_MEMORY  := $(subst Flash,flash,$(subst RAM,ram,$(DK_MEMORY)))
-ifeq ($(filter freertos baremetal,$(DK_RUNTIME)),)
-$(error DK_RUNTIME=$(DK_RUNTIME): use freertos or baremetal)
+ifeq ($(filter freertos baremetal trampoline,$(DK_RUNTIME)),)
+$(error DK_RUNTIME=$(DK_RUNTIME): use freertos, baremetal or trampoline)
 endif
 ifeq ($(filter flash ram,$(DK_MEMORY)),)
 $(error DK_MEMORY=$(DK_MEMORY): use flash or ram)
@@ -44,6 +46,25 @@ DK_RT_SRCS += $(addprefix $(DK_FREERTOS)/,tasks.c queue.c list.c portable/MemMan
                 portable/GCC/MPC5744P/port.c) $(RT)/freertos/dk_rt_freertos.c
 DK_RT_ASM  += $(DK_FREERTOS)/portable/GCC/MPC5744P/portasm.S
 DK_RT_INCS += $(RT)/freertos $(DK_FREERTOS)/include $(DK_FREERTOS)/portable/GCC/MPC5744P
+else ifeq ($(DK_RUNTIME),trampoline)
+# Reference: Req: DP-012-9, plans/20261224_162159_trampoline-os-runtime.md
+ifeq ($(DK_TPL_GEN),)
+$(error DK_RUNTIME=trampoline needs DK_TPL_GEN, the folder with goil's output)
+endif
+DK_TPL_MACH := $(DK_TRAMPOLINE)/machines/ppc
+DK_RT_SRCS += $(addprefix $(DK_TRAMPOLINE)/os/,tpl_os_action.c tpl_os_alarm_kernel.c tpl_os_error.c \
+                tpl_os_interrupt_kernel.c tpl_os_kernel.c tpl_os_os.c tpl_os_os_kernel.c \
+                tpl_os_resource_kernel.c tpl_os_task_kernel.c tpl_os_timeobj_kernel.c) \
+              $(addprefix $(DK_TRAMPOLINE)/autosar/,tpl_as_action.c tpl_as_counter_kernel.c \
+                tpl_as_isr_kernel.c tpl_as_protec_hook.c tpl_as_st_kernel.c tpl_as_gt_kernel.c) \
+              $(addprefix $(DK_TPL_MACH)/multicore/,tpl_machine_ppc.c tpl_init_term.c tpl_timers.c) \
+              $(DK_TPL_MACH)/mpc5744p/tpl_stack_check.c \
+              $(addprefix $(DK_TPL_GEN)/,tpl_app_config.c tpl_dispatch_table.c dk_tpl_app.c) \
+              $(RT)/trampoline/dk_rt_trampoline.c
+DK_RT_ASM  += $(DK_TPL_GEN)/tpl_invoque.S $(addprefix $(RT)/trampoline/,tpl_ctx_switch_vle.S tpl_dispatch_vle.S \
+                tpl_it_handler_vle.S tpl_it_management_vle.S tpl_os_it_vle.S tpl_tick_vle.S tpl_init_vle.S tpl_board_vectors_vle.S)
+DK_RT_INCS += $(RT)/trampoline $(DK_TPL_GEN) $(DK_TRAMPOLINE)/os $(DK_TRAMPOLINE)/autosar $(DK_TRAMPOLINE)/debug \
+              $(DK_TPL_MACH)/multicore $(DK_TPL_MACH)/mpc5744p
 else
 DK_RT_SRCS += $(RT)/dk_rt_baremetal.c
 endif

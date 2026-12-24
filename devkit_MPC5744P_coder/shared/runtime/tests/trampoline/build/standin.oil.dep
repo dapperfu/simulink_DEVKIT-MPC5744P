@@ -1,0 +1,11 @@
+standin.oil: \
+ /projects/simulink_DEVKIT-MPC5744P-2/third_party/trampoline-e200/goil/templates/config/config.oil \
+ /projects/simulink_DEVKIT-MPC5744P-2/third_party/trampoline-e200/goil/templates/config/kernel.oil \
+ /projects/simulink_DEVKIT-MPC5744P-2/third_party/trampoline-e200/goil/templates/config/api.oil \
+ /projects/simulink_DEVKIT-MPC5744P-2/third_party/trampoline-e200/goil/templates/config/api_ioc.oil \
+ /projects/simulink_DEVKIT-MPC5744P-2/third_party/trampoline-e200/goil/templates/config/ppc/config.oil \
+ /projects/simulink_DEVKIT-MPC5744P-2/third_party/trampoline-e200/goil/templates/config/ppc/mpc5744p/config.oil \
+ /projects/simulink_DEVKIT-MPC5744P-2/third_party/trampoline-e200/goil/templates/config/config4.0.oil \
+ /projects/simulink_DEVKIT-MPC5744P-2/third_party/trampoline-e200/goil/templates/config/config3.1.oil \
+ /projects/simulink_DEVKIT-MPC5744P-2/third_party/trampoline-e200/goil/templates/config/autosar_common.oil \
+ /projects/simulink_DEVKIT-MPC5744P-2/third_party/trampoline-e200/goil/templates/config/autosar_multicore.oil
