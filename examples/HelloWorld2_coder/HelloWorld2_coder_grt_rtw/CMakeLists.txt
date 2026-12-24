@@ -115,5 +115,9 @@ target_link_options(HelloWorld2_coder PRIVATE
   "-Wl,--end-group"
 )
 add_custom_command(TARGET HelloWorld2_coder POST_BUILD
-  COMMAND "${DK_XCP_TOOLS}/bin/xcp-a2l" -q --elf $<TARGET_FILE:HelloWorld2_coder> -o "${CMAKE_CURRENT_BINARY_DIR}/HelloWorld2_coder.a2l"
+  COMMAND "${DK_XCP_A2L}" -q --elf $<TARGET_FILE:HelloWorld2_coder> -o "${CMAKE_CURRENT_BINARY_DIR}/HelloWorld2_coder.a2l"
   COMMENT "xcp-a2l: HelloWorld2_coder.a2l")
+# Intel HEX image beside the ELF, with the same base name (flash programmers).
+add_custom_command(TARGET HelloWorld2_coder POST_BUILD
+  COMMAND "${CMAKE_OBJCOPY}" -O ihex $<TARGET_FILE:HelloWorld2_coder> "$<TARGET_FILE_DIR:HelloWorld2_coder>/$<TARGET_FILE_BASE_NAME:HelloWorld2_coder>.hex"
+  COMMENT "objcopy: HelloWorld2_coder.hex")

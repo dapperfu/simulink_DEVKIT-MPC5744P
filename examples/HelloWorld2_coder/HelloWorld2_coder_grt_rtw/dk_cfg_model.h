@@ -9,4 +9,9 @@
 #define DK_CFG_UART1_BAUD 115200U
 #define DK_CFG_UART1_PARITY 0U
 #define DK_CFG_UART1_STOP_BITS 1U
+/* HelloWorld2_coder/AdcConfig */
+#define DK_CFG_ADC1_USED 1U
+#define DK_CFG_ADC1_CLOCK 0U
+#define DK_CFG_ADC1_SAMPLE 255U
+#define DK_CFG_ADC1_ALIGN 0U
 #endif
