@@ -13,7 +13,7 @@ Each ELF runs twice through session.Session:
   edge-case frames the firmware must ignore) with no debugger attached. Firmware edges on the
   listed nets and the CAN frames the firmware sends must match between vendor and model, event
   for event within tol_ms. Frame counts and period jitter per identifier are reported only.
-* probe run: the spec's probes, each a list of ops (drive, sample, lldb, cansend, can_expect, wait). Every op
+* probe run: the spec's probes, each a list of ops (drive, sample, lldb, cansend, can_expect, uart_expect, wait). Every op
   with an expectation must hold on both ELFs; a probe marked "same" also needs equal captured values
   from vendor and model. A probe edits a value one way (SIL or the debugger) and verifies it the
   other way.
@@ -106,6 +106,62 @@ def timing_run(elf: Path, out: Path, spec: dict[str, Any]) -> dict[str, Any]:
     return rec
 
 
+# Purpose: Reduce a PWM net to its duty envelope: the fraction of each window the pin is active.
+# Rationale: Two PWM drivers can place the pulse anywhere in the carrier period and start a few
+#   milliseconds apart, so their edges never pair up; what the eye sees is the windowed duty.
+# Constraints: The level before the first firmware edge is taken as inactive.
+# Reference: plans/20261223_141016_vendor-example-full-verification-reports.md
+def duty_envelope(edges: list[tuple[float, Any]], active: str, window_ms: float,
+                  ms: float) -> list[float]:
+    """Active fraction of each window_ms window from 0 to ms."""
+    n = int(ms // window_ms)
+    on = [0.0] * n
+    level, since = False, 0.0
+    for t, v in list(edges) + [(ms, None)]:
+        t = min(t, ms)
+        if level:
+            a = since
+            while a < t:
+                i = int(a // window_ms)
+                if i >= n:
+                    break
+                b = min(t, (i + 1) * window_ms)
+                on[i] += b - a
+                a = b
+        if v is not None:
+            level, since = (v == active), t
+    return [x / window_ms for x in on]
+
+
+def compare_envelope(ven: dict[str, Any], mod: dict[str, Any], env: dict[str, Any],
+                     ms: float) -> dict[str, Any]:
+    """Duty envelopes of one net agree within tol_duty after the best lag up to lag_ms."""
+    net, w = env["net"], env.get("window_ms", 5.0)
+    tol, lag_ms, start = env.get("tol_duty", 0.05), env.get("lag_ms", 0.0), env.get("settle_ms", 0.0)
+
+    def curve(rec: dict[str, Any]) -> list[float]:
+        e = [(x[0], x[1]) for x in rec["edges"].get(net, []) if x[2] not in sil_diff.STIMULUS_CAUSES]
+        return duty_envelope(e, env.get("active", "high"), w, ms)
+    a, b = curve(ven), curve(mod)
+    first, max_lag = int(start // w), int(lag_ms // w)
+    best = (float("inf"), 0)
+    for k in range(-max_lag, max_lag + 1):
+        idx = [i for i in range(first, len(a)) if 0 <= i + k < len(b)]
+        if idx:
+            best = min(best, (max(abs(a[i] - b[i + k]) for i in idx), k))
+    diff, k = best
+    errs = [] if diff <= tol else [f"net {net}: duty envelopes differ by {diff:.3f} (tol {tol}) "
+                                   f"at the best lag {k * w:+.1f} ms"]
+    if max(a, default=0) < tol or max(b, default=0) < tol:
+        errs.append(f"net {net}: no duty (peak {max(a, default=0):.3f} vendor, {max(b, default=0):.3f} model)")
+    pts = lambda c: [[round(i * w, 3), round(x, 4)] for i, x in enumerate(c)]
+    return {"id": f"envelope:{net}",
+            "what": f"Duty envelope of {net} in {w} ms windows matches within {tol} after a lag of at most {lag_ms} ms",
+            "method": "SIL", "pass": not errs,
+            "detail": errs or [f"net {net}: largest duty difference {diff:.3f} at lag {k * w:+.1f} ms (model behind vendor)"],
+            "evidence": {"vendor": pts(a), "model": pts(b), "lag_ms": k * w, "max_diff": diff}}
+
+
 def compare_timing(ven: dict[str, Any], mod: dict[str, Any], t: dict[str, Any]) -> list[dict[str, Any]]:
     """One check per listed net, and one for the CAN frames (identifier, length, data, order)."""
     checks = []
@@ -129,6 +185,8 @@ def compare_timing(ven: dict[str, Any], mod: dict[str, Any], t: dict[str, Any]) 
         checks.append({"id": f"edges:{net}", "what": f"Firmware edges on {net} match within {tol} ms",
                        "method": "SIL", "pass": not errs, "detail": errs,
                        "evidence": {"vendor": a, "model": b, "counts": [len(a), len(b)]}})
+    for env in t.get("envelopes", []):
+        checks.append(compare_envelope(ven, mod, env, t["ms"]))
     if t.get("can_compare", False):
         # Purpose: Compare the frames of each identifier in order, with times within tolerance.
         # Rationale: Rates the model runs in separate tasks may leave a burst up to a step apart, which
@@ -244,6 +302,8 @@ def run_op(s: Session, op: dict[str, Any]) -> tuple[bool, Any, str]:
                 return ok, val, f"first 0x{want:x} frame at {hit[0]['t_ms']:.1f} ms: {val}"
             s.step_to(s.now_ms + 1)
         return False, None, f"no 0x{want:x} frame within {op.get('within_ms', 50)} ms"
+    if kind == "uart_expect":
+        return uart_expect(s, op)
     if kind == "sample":
         r = s.sample(op["id"])
         val = r.get("value")
@@ -268,6 +328,30 @@ def run_op(s: Session, op: dict[str, Any]) -> tuple[bool, Any, str]:
             ok = ok and m is not None
         return ok, val, text
     raise ValueError(f"unknown op {kind!r}")
+
+
+# Purpose: Check text the firmware writes on a UART, as QEMU logs it to serial<n>.bin.
+# Rationale: The text is the firmware's own output, a second way to read a value next to CAN, XCP
+#   and the debugger; the search starts after the text a previous uart_expect matched.
+# Constraints: QEMU writes the file as the guest transmits, so the run is stepped until the
+#   pattern shows up or within_ms of machine time pass.
+# Reference: plans/20261223_141016_vendor-example-full-verification-reports.md
+def uart_expect(s: Session, op: dict[str, Any]) -> tuple[bool, Any, str]:
+    """Step until regex matches the new UART text; return (matched, match, evidence)."""
+    path = s.out / f"{op.get('serial', 'serial1')}.bin"
+    cursors = s.__dict__.setdefault("uart_cursor", {})
+    start = cursors.get(path.name, 0)
+    end = s.now_ms + op.get("within_ms", 1000)
+    while True:
+        text = path.read_bytes()[start:].decode("latin-1")
+        m = re.search(op["regex"], text)
+        if m:
+            cursors[path.name] = start + m.end()
+            return True, m.group(op.get("group", 0)), (f"{path.name} at {s.now_ms:.1f} ms: "
+                                                       f"{m.group(0)!r}")
+        if s.now_ms >= end:
+            return False, None, f"{path.name}: no {op['regex']!r} within {op.get('within_ms', 1000)} ms in {text[-200:]!r}"
+        s.step_to(s.now_ms + 1)
 
 
 def probe_run(elf: Path, out: Path, spec: dict[str, Any], side: str) -> list[dict[str, Any]]:
