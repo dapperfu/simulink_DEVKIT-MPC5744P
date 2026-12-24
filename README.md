@@ -65,6 +65,14 @@ Downstream of code generation, every tool is open source and was built with agen
 
 Once Embedded Coder has generated C, the firmware rebuilds without a MATLAB installation or license.
 
+Every build makes the model's build folder (`<model>_grt_rtw` or `<model>_dk5744p_tlc_rtw`) a self-contained source tree (DP-012-8). The folder holds copies of every source, header, linker script and startup file the build uses, plus the EWL C library sources, the used MATLAB headers, a plain `Makefile` and a CMake project. The model folder gets a `Makefile` that forwards to it, so a model folder kept as its own repository builds after a clone with only the LLVM toolchain and `xcp-a2l` installed:
+
+```bash
+git clone <model repository> && cd <model repository> && make
+```
+
+`make` writes `build/<model>.elf`, `.hex` and `.a2l` in the build folder. `make flash DK_FLASH_CMD='<OpenSDA flash command with %s for the ELF>'` programs the board. `cmake -S . -B build/cmake && cmake --build build/cmake` does the same with CMake. `DK_LLVM` and `DK_XCP_TOOLS` override the tool locations. The standalone image is byte-identical to the Simulink build's HEX (test AT-11). See [the standalone build page](https://dapperfu.github.io/simulink_DEVKIT-MPC5744P/standalone-build.html).
+
 ### Try it
 
 ```matlab
