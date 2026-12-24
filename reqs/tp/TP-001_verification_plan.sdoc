@@ -456,4 +456,18 @@ RELATIONS:
 - TYPE: Parent
   VALUE: XCP-014-3
 
+[REQUIREMENT]
+UID: AT-11
+STATUS: Draft
+TAGS: derived
+TITLE: Standalone build folder
+STATEMENT: >>>
+For every Coder and TLC example, generate code, then copy the build folder alone to an empty directory outside the repository and run make, and separately cmake, with no MATLAB on the PATH. Both must produce the ELF, the Intel HEX image and the A2L. Scan the emitted Makefile, CMakeLists.txt and toolchain file and verify that no path leads outside the folder. Verify that the HEX image from the standalone build equals the one from the Simulink build. Remove xcp-a2l from the search paths and verify the build fails. Boot the standalone HelloWorld2 ELF in QEMU and verify its LED and CAN behaviour.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-012-8
+- TYPE: Parent
+  VALUE: DP-012-7
+
 [[/SECTION]]
