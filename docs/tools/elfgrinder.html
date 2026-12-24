@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ElfGrinder</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <p><a href="../development-tools.html">&larr; Development tools</a> &middot; <a href="../index.html">Home</a></p>
+  <h1>ElfGrinder</h1>
+  <p>A lite ELF calibration editor in pure Rust (egui). Open an ELF, edit every XCP-exposed calibration parameter, and export a patched ELF (no relink), Intel HEX, Motorola S19, an ASAP2 A2L, a DCM parameter set and a change log.</p>
+  <h2>Alternatives</h2>
+  <table>
+    <tr><th>Product</th><th>Notes</th></tr>
+    <tr><td>Vector vCDMstudio</td><td>Calibration data management, DCM/CDF/HEX editing</td></tr>
+    <tr><td>Vector CANape (offline)</td><td>Offline calibration on HEX/A2L</td></tr>
+    <tr><td>ETAS INCA / MDA</td><td>Offline working pages, data set compare and merge</td></tr>
+    <tr><td>ATI VISION</td><td>Offline calibration on HEX/A2L</td></tr>
+    <tr><td>Accurate Technologies / Kvaser DCM tools, HEXview</td><td>HEX patching and conversion only</td></tr>
+  </table>
+  <p><img src="images/elfgrinder-editor.png" alt="Parameter editor" style="max-width:100%"><br><span class="muted">Parameter editor</span></p>
+  <p><img src="images/elfgrinder-edited.png" alt="Edited values ready to export" style="max-width:100%"><br><span class="muted">Edited values ready to export</span></p>
+  <ul>
+    <li><a href="https://dapperfu.github.io/ElfGrinder/">Documentation</a> (includes a browser build)</li>
+    <li><a href="https://github.com/dapperfu/ElfGrinder">Source</a></li>
+  </ul>
+</body>
+</html>
