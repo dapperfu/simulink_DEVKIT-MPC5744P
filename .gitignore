@@ -1,11 +1,12 @@
 /build/
 *.slxc
 # slprj/ is Simulink build state, except the shared utility headers
-# (rtwtypes.h, ...) that a model with Simulink Functions generates there and
+# and shared functions (rtwtypes.h, num_*.c, ...) that a model generates there and
 # its committed CMakeLists.txt includes.
 **/slprj/**
 !**/slprj/**/
 !**/slprj/grt/_sharedutils/*.h
+!**/slprj/grt/_sharedutils/*.c
 *.slx.r2018b
 
 # Generated code folders (<model>_*_rtw) hold only source: C files, headers,
