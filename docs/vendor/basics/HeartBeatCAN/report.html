@@ -17,14 +17,14 @@
 </nav>
 <main>
 <h1>basics/HeartBeatCAN: vendor C against Path B model</h1>
-<p class="verdict pass"><strong>PASS</strong>: 7 of 7 checks pass. Generated 2026-12-23 by <code>tools/sil_verify</code>.</p>
+<p class="verdict pass"><strong>PASS</strong>: 7 of 7 checks pass. Generated 2026-12-24 by <code>tools/sil_verify</code>.</p>
 <p>Four little-endian counters on FlexCAN_0 at 500 kbit/s (0x100 u8 up 1000 ms, 0x101 u8 down 500 ms, 0x102 u16 up 100 ms, 0x103 u16 down 50 ms) and the green LED breathing through eTimer_0 PWM on PC12 at 1 to 10 Hz set by the potentiometer.</p>
 <table><tr><th>Side</th><th>ELF</th></tr><tr><td>vendor</td><td><code>DEVKIT-MPC5744P-Examples/examples/basics/HeartBeatCAN/HeartBeatCAN.elf</code></td></tr><tr><td>model</td><td><code>examples/vendor/basics/HeartBeatCAN_coder/HeartBeatCAN_coder.elf</code></td></tr></table>
 <h2>How it was verified</h2><p>Each ELF runs twice on the QEMU devkit-mpc5744p machine in lockstep. The <em>timing run</em> applies the stimulus with no debugger attached and compares firmware edges and CAN frames event for event. The <em>probe run</em> edits values one way and verifies them another way: SIL harness (<code>e200_sil.py</code>), the debugger (<code>powerpc-unknown-eabi-lldb</code> on the QEMU gdbstub) and the CAN bus (<code>cansend</code>, <code>candump</code>). Every check must pass.</p>
 <h2>Checks</h2><table><tr><th>Check</th><th>What</th><th>Method</th><th>Result</th></tr>
 <tr><td><a href="#edges:net:LED_RED">edges:net:LED_RED</a></td><td>Firmware edges on net:LED_RED match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
 <tr><td><a href="#edges:net:LED_BLUE">edges:net:LED_BLUE</a></td><td>Firmware edges on net:LED_BLUE match within 2.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
-<tr><td><a href="#envelope:net:LED_GREEN">envelope:net:LED_GREEN</a></td><td>Duty envelope of net:LED_GREEN in 1.0 ms windows matches within 0.05 after a lag of at most 40.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
+<tr><td><a href="#envelope:net:LED_GREEN">envelope:net:LED_GREEN</a></td><td>Duty envelope of net:LED_GREEN in 1.0 ms windows matches within 0.05 after a lag of at most 5.0 ms</td><td>SIL</td><td class="pass">PASS</td></tr>
 <tr><td><a href="#can:frames">can:frames</a></td><td>Firmware CAN frames match per identifier: length, data, order and time</td><td>candump</td><td class="pass">PASS</td></tr>
 <tr><td><a href="#probe:sil-rv1-3000-to-adc">probe:sil-rv1-3000-to-adc</a></td><td>RV1 driven to 3000 through the SIL harness reaches ADC_1 CDR[6] (PE12, AN6) as the debugger reads it, equal on both ELFs</td><td>SIL drive, GDB read</td><td class="pass">PASS</td></tr>
 <tr><td><a href="#probe:gdb-gpio-red-to-sil">probe:gdb-gpio-red-to-sil</a></td><td>Writing the SIUL2 GPDO byte of PC11 with the debugger moves net:LED_RED at the pad as the SIL harness samples it, both levels</td><td>GDB write, SIL verify</td><td class="pass">PASS</td></tr>
@@ -57,34 +57,34 @@
 <tr><td>0x102</td><td>25</td><td>100.0 / 0.0</td><td>25</td><td>100.0 / 0.0</td></tr>
 <tr><td>0x103</td><td>50</td><td>50.0 / 0.0</td><td>50</td><td>50.0 / 0.0</td></tr>
 </table>
-<h4>candump, vendor (first lines, <a href='vendor-candump.log'>full log</a>)</h4><pre>(1798086622.264928) vcan7 100#00
-(1798086622.266132) vcan7 101#FF
-(1798086622.266310) vcan7 102#0000
-(1798086622.266523) vcan7 103#FFFF
-(1798086622.386247) vcan7 103#FEFF
-(1798086622.530671) vcan7 102#0100
-(1798086622.531248) vcan7 103#FDFF
-(1798086622.718341) vcan7 103#FCFF
-(1798086622.879339) vcan7 102#0200
-(1798086622.879732) vcan7 103#FBFF
-(1798086623.050899) vcan7 103#FAFF
-(1798086623.195430) vcan7 102#0300
-(1798086623.195768) vcan7 103#F9FF
-(1798086623.382282) vcan7 103#F8FF</pre>
-<h4>candump, model (first lines, <a href='model-candump.log'>full log</a>)</h4><pre>(1798086631.470028) vcan7 103#FFFF
-(1798086631.470676) vcan7 102#0000
-(1798086631.470982) vcan7 101#FF
-(1798086631.471202) vcan7 100#00
-(1798086631.605374) vcan7 103#FEFF
-(1798086631.744600) vcan7 103#FDFF
-(1798086631.745060) vcan7 102#0100
-(1798086631.894020) vcan7 103#FCFF
-(1798086632.018261) vcan7 103#FBFF
-(1798086632.018767) vcan7 102#0200
-(1798086632.137404) vcan7 103#FAFF
-(1798086632.246216) vcan7 103#F9FF
-(1798086632.246626) vcan7 102#0300
-(1798086632.354257) vcan7 103#F8FF</pre>
+<h4>candump, vendor (first lines, <a href='vendor-candump.log'>full log</a>)</h4><pre>(1798089326.064015) vcan7 100#00
+(1798089326.065032) vcan7 101#FF
+(1798089326.065090) vcan7 102#0000
+(1798089326.065126) vcan7 103#FFFF
+(1798089326.203048) vcan7 103#FEFF
+(1798089326.337683) vcan7 102#0100
+(1798089326.338133) vcan7 103#FDFF
+(1798089326.498453) vcan7 103#FCFF
+(1798089326.738101) vcan7 102#0200
+(1798089326.738594) vcan7 103#FBFF
+(1798089326.913573) vcan7 103#FAFF
+(1798089327.065986) vcan7 102#0300
+(1798089327.066382) vcan7 103#F9FF
+(1798089327.205224) vcan7 103#F8FF</pre>
+<h4>candump, model (first lines, <a href='model-candump.log'>full log</a>)</h4><pre>(1798089335.758837) vcan7 103#FFFF
+(1798089335.759251) vcan7 102#0000
+(1798089335.759541) vcan7 101#FF
+(1798089335.759791) vcan7 100#00
+(1798089335.903863) vcan7 103#FEFF
+(1798089336.124257) vcan7 103#FDFF
+(1798089336.125851) vcan7 102#0100
+(1798089336.317535) vcan7 103#FCFF
+(1798089336.516664) vcan7 103#FBFF
+(1798089336.517384) vcan7 102#0200
+(1798089336.663212) vcan7 103#FAFF
+(1798089336.806622) vcan7 103#F9FF
+(1798089336.807132) vcan7 102#0300
+(1798089336.978844) vcan7 103#F8FF</pre>
 <h2>Probe run</h2>
 <h3 id="probe:sil-rv1-3000-to-adc">probe:sil-rv1-3000-to-adc: PASS</h3><p>RV1 driven to 3000 through the SIL harness reaches ADC_1 CDR[6] (PE12, AN6) as the debugger reads it, equal on both ELFs <em>(SIL drive, GDB read)</em></p>
 <details><summary>vendor transcript</summary>
@@ -93,7 +93,7 @@
 <p><code>lldb</code> at 230.0 ms: PASS, captured <code>0x0bb8</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
 no target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/HeartBeatCAN/HeartBeatCAN.elf
 no target │ Parsing symbol table: HeartBeatCAN.elf                              no target                                                                       no target │ Locating external symbol fil ...
-(lldb) gdb-remote 127.0.0.1:60673
+(lldb) gdb-remote 127.0.0.1:38057
 (lldb) memory read -s 2 -c 1 -f x 0xFFE0411A
 Process 1 stopped
 * thread #1, stop reason = signal SIGTRAP
@@ -109,10 +109,9 @@ HeartBeatCAN.elf │ signal SIGTRAP                                             
 <p><code>drive</code> at 200.0 ms: PASS</p><pre>drive part:RV1 = 3000</pre>
 <p><code>wait</code> at 230.0 ms: PASS</p><pre>ran to 230.0 ms</pre>
 <p><code>lldb</code> at 230.0 ms: PASS, captured <code>0x0bb8</code></p><pre>(lldb) settings set target.process.disable-memory-cache true
-
 no target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/HeartBeatCAN_coder/HeartBeatCAN_coder.elf
 no target │ Parsing symbol table: HeartBeatCAN_coder.elf                        no target                                                                       no target │ Locating external symbol fil ...
-(lldb) gdb-remote 127.0.0.1:33565
+(lldb) gdb-remote 127.0.0.1:36077
 (lldb) memory read -s 2 -c 1 -f x 0xFFE0411A
 Process 1 stopped
 * thread #1, stop reason = signal SIGTRAP
@@ -131,9 +130,9 @@ HeartBeatCAN_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                   
 <h3 id="probe:gdb-gpio-red-to-sil">probe:gdb-gpio-red-to-sil: PASS</h3><p>Writing the SIUL2 GPDO byte of PC11 with the debugger moves net:LED_RED at the pad as the SIL harness samples it, both levels <em>(GDB write, SIL verify)</em></p>
 <details><summary>vendor transcript</summary>
 <p><code>lldb</code> at 250.0 ms: PASS</p><pre>(lldb) settings set target.process.disable-memory-cache true
-no target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/HeartBeatCAN/HeartBeatCAN.elf
+(lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/basics/HeartBeatCAN/HeartBeatCAN.elf
 no target │ Parsing symbol table: HeartBeatCAN.elf                              no target                                                                       no target │ Locating external symbol fil ...
-(lldb) gdb-remote 127.0.0.1:60673
+(lldb) gdb-remote 127.0.0.1:38057
 (lldb) memory write -s 1 0xFFFC132B 1
 Process 1 stopped
 * thread #1, stop reason = signal SIGTRAP
@@ -155,7 +154,7 @@ HeartBeatCAN.elf │ signal SIGTRAP                                             
 <p><code>lldb</code> at 250.0 ms: PASS</p><pre>(lldb) settings set target.process.disable-memory-cache true
 no target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/basics/HeartBeatCAN_coder/HeartBeatCAN_coder.elf
 no target │ Parsing symbol table: HeartBeatCAN_coder.elf                        no target                                                                       no target │ Locating external symbol fil ...
-(lldb) gdb-remote 127.0.0.1:33565
+(lldb) gdb-remote 127.0.0.1:36077
 (lldb) memory write -s 1 0xFFFC132B 1
 Process 1 stopped
 * thread #1, stop reason = signal SIGTRAP
@@ -187,9 +186,9 @@ HeartBeatCAN_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                   
    19  	    .long   0x7C00007C
 -&gt; 20  	    wrteei  0
    21  	    se_blr
-HeartBeatCAN.elf │ signal SIGTRAP                                               HeartBeatCAN.elf │ signal SIGTRAP                                               Breakpoint 1: where = HeartBeatCAN.elf`h ...
+HeartBeatCAN.elf │ signal SIGTRAP                                               HeartBeatCAN.elf │ signal SIGTRAP                                               HeartBeatCAN.elf │ signal SIGTRAP        ...
 (lldb) process continue
-HeartBeatCAN.elf │ signal SIGTRAP                                               Process 1 resuming
+Process 1 resuming
 harness: SYNC stopped=debug at 301.639971 ms; lldb: stop reason = breakpoint 1.1
 (lldb) frame info
 
@@ -226,7 +225,7 @@ HeartBeatCAN_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                   
 HeartBeatCAN_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                       HeartBeatCAN_coder.elf │ tasks.c:5850:87 │ signal SIGTRAP                       HeartBeatCAN_coder.elf │ tasks.c:5850:87 ...
 (lldb) process continue
 Process 1 resuming
-harness: SYNC stopped=debug at 302.540192 ms; lldb: stop reason = breakpoint 1.1
+HeartBeatCAN_coder.elf                                                          harness: SYNC stopped=debug at 302.540192 ms; lldb: stop reason = breakpoint 1.1
 (lldb) frame info
 
        frame #0: 0x0100512c HeartBeatCAN_coder.elf`HeartBeatCAN_coder_step3 at HeartBeatCAN_coder.c:744:51 [opt]
