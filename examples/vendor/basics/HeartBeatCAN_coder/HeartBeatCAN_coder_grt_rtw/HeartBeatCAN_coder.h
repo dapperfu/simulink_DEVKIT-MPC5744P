@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Wed Dec 23 23:19:17 2026
+ * C source code generated on : Wed Dec 23 23:29:39 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -28,6 +28,7 @@
 #endif                                 /* HeartBeatCAN_coder_COMMON_INCLUDES_ */
 
 #include "HeartBeatCAN_coder_types.h"
+#include <stddef.h>
 #include <string.h>
 
 /* Macros for accessing real-time model data structure */
@@ -51,11 +52,6 @@
 #define rtmTaskCounter(rtm, idx)       ((rtm)->Timing.TaskCounters.TID[(idx)])
 #endif
 
-/* Block signals (default storage) */
-typedef struct {
-  uint32_T Rate20msto2ms;              /* '<Root>/Rate 20 ms to 2 ms' */
-} B_HeartBeatCAN_coder_T;
-
 /* Block states (default storage) for system '<Root>' */
 typedef struct {
   devkit_MPC5744P_coder_CanTran_T obj; /* '<S4>/CAN TX' */
@@ -66,7 +62,7 @@ typedef struct {
   devkit_MPC5744P_coder_Potenti_T obj_c;/* '<S6>/Pot' */
   devkit_MPC5744P_coder_RgbLed__T obj_nv;/* '<S7>/Red' */
   devkit_MPC5744P_coder_RgbLed__T obj_g;/* '<S7>/Blue' */
-  uint32_T Rate20msto2ms_Buffer0;      /* '<Root>/Rate 20 ms to 2 ms' */
+  volatile uint32_T Rate20msto2ms_Buffer0;/* '<Root>/Rate 20 ms to 2 ms' */
   uint32_T history[4];                 /* '<S6>/Rate' */
   uint32_T count;                      /* '<S6>/Rate' */
   uint32_T index;                      /* '<S6>/Rate' */
@@ -109,18 +105,11 @@ struct tag_RTM_HeartBeatCAN_coder_T {
       uint16_T TID[6];
       uint16_T cLimit[6];
     } TaskCounters;
-
-    struct {
-      uint16_T TID0_1;
-    } RateInteraction;
   } Timing;
 };
 
 /* Block parameters (default storage) */
 extern P_HeartBeatCAN_coder_T HeartBeatCAN_coder_P;
-
-/* Block signals (default storage) */
-extern B_HeartBeatCAN_coder_T HeartBeatCAN_coder_B;
 
 /* Block states (default storage) */
 extern DW_HeartBeatCAN_coder_T HeartBeatCAN_coder_DW;

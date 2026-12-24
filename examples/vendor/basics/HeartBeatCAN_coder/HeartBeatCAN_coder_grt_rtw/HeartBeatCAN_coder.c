@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Wed Dec 23 23:19:17 2026
+ * C source code generated on : Wed Dec 23 23:29:39 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -20,14 +20,11 @@
 #include "HeartBeatCAN_coder.h"
 #include "dk_blocks.h"
 #include "dk_coder_release.h"
-#include "multiword_types.h"
 #include "rtwtypes.h"
+#include "multiword_types.h"
 #include <math.h>
 #include "HeartBeatCAN_coder_private.h"
 #include <string.h>
-
-/* Block signals (default storage) */
-B_HeartBeatCAN_coder_T HeartBeatCAN_coder_B;
 
 /* Block states (default storage) */
 DW_HeartBeatCAN_coder_T HeartBeatCAN_coder_DW;
@@ -550,6 +547,7 @@ void HeartBeatCAN_coder_step0(void)    /* Sample time: [0.002s, 0.0s] */
   uint96m_T tmp_3;
   uint96m_T tmp_7;
   uint96m_T tmp_8;
+  uint32_T rtb_Rate20msto2ms;
   uint8_T c_status;
   static const uint64m_T tmp_b = { { 80000U, 0U }/* chunks */
   };
@@ -584,25 +582,12 @@ void HeartBeatCAN_coder_step0(void)    /* Sample time: [0.002s, 0.0s] */
     595U, 544U, 496U, 449U, 405U, 363U, 324U, 286U, 251U, 218U, 187U, 158U, 132U,
     108U, 87U, 68U, 51U, 36U, 24U, 15U, 8U, 3U, 0U };
 
-  /* Update the flag to indicate when data transfers from
-   *  Sample time: [0.002s, 0.0s] to Sample time: [0.02s, 0.0s]  */
-  (HeartBeatCAN_coder_M->Timing.RateInteraction.TID0_1)++;
-  if ((HeartBeatCAN_coder_M->Timing.RateInteraction.TID0_1) > 9) {
-    HeartBeatCAN_coder_M->Timing.RateInteraction.TID0_1 = 0;
-  }
-
   /* RateTransition: '<Root>/Rate 20 ms to 2 ms' */
-  if (HeartBeatCAN_coder_M->Timing.RateInteraction.TID0_1 == 1) {
-    /* RateTransition: '<Root>/Rate 20 ms to 2 ms' */
-    HeartBeatCAN_coder_B.Rate20msto2ms =
-      HeartBeatCAN_coder_DW.Rate20msto2ms_Buffer0;
-  }
-
-  /* End of RateTransition: '<Root>/Rate 20 ms to 2 ms' */
+  rtb_Rate20msto2ms = HeartBeatCAN_coder_DW.Rate20msto2ms_Buffer0;
 
   /* Outputs for Atomic SubSystem: '<Root>/LED task 2 ms' */
   /* MATLAB Function: '<S5>/Breath' */
-  uLong2MultiWord(HeartBeatCAN_coder_B.Rate20msto2ms, &tmp_4.chunks[0U], 2);
+  uLong2MultiWord(rtb_Rate20msto2ms, &tmp_4.chunks[0U], 2);
   tmp_5 = tmp_b;
   uMultiWordMul(&tmp_4.chunks[0U], 2, &tmp_b.chunks[0U], 2, &tmp_3.chunks[0U], 3);
   uMultiWord2MultiWord(&tmp_3.chunks[0U], 3, &tmp_2.chunks[0U], 2);
@@ -849,10 +834,6 @@ void HeartBeatCAN_coder_initialize(void)
 {
   /* Registration code */
 
-  /* initialize real-time model */
-  (void) memset((void *)HeartBeatCAN_coder_M, 0,
-                sizeof(RT_MODEL_HeartBeatCAN_coder_T));
-
   /* Set task counter limit used by the static main program */
   (HeartBeatCAN_coder_M)->Timing.TaskCounters.cLimit[0] = 1;
   (HeartBeatCAN_coder_M)->Timing.TaskCounters.cLimit[1] = 10;
@@ -861,17 +842,12 @@ void HeartBeatCAN_coder_initialize(void)
   (HeartBeatCAN_coder_M)->Timing.TaskCounters.cLimit[4] = 250;
   (HeartBeatCAN_coder_M)->Timing.TaskCounters.cLimit[5] = 500;
 
-  /* block I/O */
-  (void) memset(((void *) &HeartBeatCAN_coder_B), 0,
-                sizeof(B_HeartBeatCAN_coder_T));
+  /* initialize error status */
+  rtmSetErrorStatus(HeartBeatCAN_coder_M, (NULL));
 
   /* states (dwork) */
   (void) memset((void *)&HeartBeatCAN_coder_DW, 0,
                 sizeof(DW_HeartBeatCAN_coder_T));
-
-  /* Start for RateTransition: '<Root>/Rate 20 ms to 2 ms' */
-  HeartBeatCAN_coder_B.Rate20msto2ms =
-    HeartBeatCAN_coder_P.Rate20msto2ms_InitialCondition;
 
   /* InitializeConditions for RateTransition: '<Root>/Rate 20 ms to 2 ms' */
   HeartBeatCAN_coder_DW.Rate20msto2ms_Buffer0 =

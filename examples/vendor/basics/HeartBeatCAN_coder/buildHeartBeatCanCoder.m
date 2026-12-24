@@ -104,10 +104,13 @@ add_block('simulink/Sinks/Terminator', [l '/PWM status'], 'Position', [440 55 46
 add_line(l, 'Green PWM/1', 'PWM status/1');
 % The 20 ms to 2 ms hand-over starts at 1 Hz, as the vendor's led_frequency_q16 does. Without this
 % block Simulink inserts one whose initial value is 0, and the LED holds dark until the second read
-% at 22 ms.
+% at 22 ms. Data integrity without determinism lets the LED task read the newest rate on its next
+% step, as the vendor's shared variable does; a deterministic transfer holds it for one more 20 ms
+% period, and each late rate change leaves the breath phase behind the vendor's.
 rt = [m '/Rate 20 ms to 2 ms'];
 add_block('simulink/Signal Attributes/Rate Transition', rt, 'Position', [200 250 240 290]);
-set_param(rt, 'InitialCondition', 'uint32(65536)', 'OutPortSampleTime', '0.002');
+set_param(rt, 'InitialCondition', 'uint32(65536)', 'OutPortSampleTime', '0.002', ...
+    'Integrity', 'on', 'Deterministic', 'off');
 add_line(m, 'Pot task 20 ms/1', 'Rate 20 ms to 2 ms/1', 'autorouting', 'on');
 add_line(m, 'Rate 20 ms to 2 ms/1', 'LED task 2 ms/1', 'autorouting', 'on');
 
