@@ -352,6 +352,18 @@ RELATIONS:
   VALUE: DP-012
 
 [REQUIREMENT]
+UID: DP-012-9
+STATUS: Draft
+TAGS: derived
+TITLE: TrampolineOS runtime
+STATEMENT: >>>
+Both paths shall offer a Trampoline runtime next to the bare-metal and FreeRTOS runtimes. With it selected, code generation shall obtain goil from the download link in the Trampoline README, verify the MD5 given there, write an OIL file with one task and one alarm per model rate on a counter driven by a PIT channel at the base rate and one ISR2 per peripheral interrupt the model uses, run goil, and place the OIL and the generated kernel configuration in the build folder. Stack monitoring and the SWT watchdog shall be enabled. The build folder shall build with its Makefile and CMake project without goil, and the XCP server and every peripheral driver shall work as on the other runtimes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-012
+
+[REQUIREMENT]
 UID: DP-013
 STATUS: Draft
 TITLE: XCP parity across paths
