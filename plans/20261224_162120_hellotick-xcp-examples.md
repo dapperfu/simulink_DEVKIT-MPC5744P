@@ -33,8 +33,8 @@ xcp-client.
 
 ## TODO
 
-- [ ] Save this plan to `plans/` and commit it
-- [ ] Add the HelloTick requirements to `reqs/` and commit them first
+- [x] Save this plan to `plans/` and commit it
+- [x] Add the HelloTick requirements to `reqs/` and commit them first
 - [ ] Write `examples/hellotick_build.m` (one spec, backend x runtime)
 - [ ] Write the four `build_HelloTick_*.m` wrappers
 - [ ] Generate the four models and build their ELF and A2L
