@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>hellotick-xcp-examples</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<div class="site-nav"><a href="../index.html">&larr; simulink_DEVKIT-MPC5744P docs</a></div>
+<header id="title-block-header">
+<h1 class="title">hellotick-xcp-examples</h1>
+</header>
+<h1
+id="hellotick-xcp-examples-freertos-and-bare-metal-tlc-and-coder">HelloTick
+XCP examples (FreeRTOS and bare metal, TLC and Coder)</h1>
+<h2 id="goal">Goal</h2>
+<p>Four examples generated from one specification,
+<code>examples/hellotick_build.m</code>:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Example</th>
+<th>Backend</th>
+<th>Runtime</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>HelloTick_FreeRTOS_tlc</code></td>
+<td>devkit_MPC5744P_tlc</td>
+<td>FreeRTOS</td>
+</tr>
+<tr class="even">
+<td><code>HelloTick_FreeRTOS_coder</code></td>
+<td>devkit_MPC5744P_coder</td>
+<td>FreeRTOS</td>
+</tr>
+<tr class="odd">
+<td><code>HelloTick_BareMetal_tlc</code></td>
+<td>devkit_MPC5744P_tlc</td>
+<td>bare metal</td>
+</tr>
+<tr class="even">
+<td><code>HelloTick_BareMetal_coder</code></td>
+<td>devkit_MPC5744P_coder</td>
+<td>bare metal</td>
+</tr>
+</tbody>
+</table>
+<p>Each has an XCP server on CAN and is built and tested in QEMU SIL
+with both pyxcp and xcp-client.</p>
+<h2 id="decisions-from-the-planning-questions">Decisions (from the
+planning questions)</h2>
+<ol type="1">
+<li>Blink frequencies are square-wave frequencies: red 100 Hz, green 1
+kHz, blue 10 kHz.</li>
+<li>Base rate 50 us (20 kHz). Each LED toggles in software: blue every
+step, green every 10, red every 100 steps.</li>
+<li>One XCP enable per LED: <code>redEnable</code>,
+<code>greenEnable</code>, <code>blueEnable</code> (boolean, default 0).
+A disabled LED is held off.</li>
+<li>XCP on CAN only: FlexCAN_0, 500 kbit/s, CRO 0x7E0, DTO 0x7E1, DAQ
+event 10 ms.</li>
+<li>Slow task 10 ms:
+<code>sine = sineAmp * sin(2*pi*sineFreqHz*t)</code>, t from the model
+clock. <code>sineAmp</code> default 1, <code>sineFreqHz</code> default 1
+(single, tunable).</li>
+<li><code>pot</code> = raw ADC_1 counts as single (0..4095).
+<code>potFiltered</code> = first-order low pass,
+<code>alpha = Ts/(tau+Ts)</code>, <code>tau</code> single default 1 s,
+tunable; tau &lt;= 0 gives alpha = 1.</li>
+<li>SIL checks reuse <code>tools/sil_verify</code> Session (model-only,
+no vendor ELF): edge counts on <code>net:LED_RED/GREEN/BLUE</code> act
+as the logic analyser.</li>
+<li>The same probes run through pyxcp and xcp-client: connect, upload
+and download each calibration, read <code>sine</code>, <code>pot</code>,
+<code>potFiltered</code>.</li>
+</ol>
+<h2 id="todo">TODO</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Save this plan to
+<code>plans/</code> and commit it</label></li>
+<li><label><input type="checkbox" />Add the HelloTick requirements to
+<code>reqs/</code> and commit them first</label></li>
+<li><label><input type="checkbox" />Write
+<code>examples/hellotick_build.m</code> (one spec, backend x
+runtime)</label></li>
+<li><label><input type="checkbox" />Write the four
+<code>build_HelloTick_*.m</code> wrappers</label></li>
+<li><label><input type="checkbox" />Generate the four models and build
+their ELF and A2L</label></li>
+<li><label><input type="checkbox" />Write the model-only SIL test (pyxcp
++ xcp-client) and its spec</label></li>
+<li><label><input type="checkbox" />Run SIL for all four examples with
+both XCP clients and record the results</label></li>
+<li><label><input type="checkbox" />Add a README per example with the
+XCP objects and test results</label></li>
+</ul>
+<h2 id="risks">Risks</h2>
+<ul>
+<li>A 50 us base rate may overrun in QEMU or on target; the build
+reports overruns. If it does, stop and ask.</li>
+<li>xcp-client headless scripting of downloads may be limited; then it
+gets a connect, upload and measure check and the result says so.</li>
+</ul>
+</body>
+</html>
