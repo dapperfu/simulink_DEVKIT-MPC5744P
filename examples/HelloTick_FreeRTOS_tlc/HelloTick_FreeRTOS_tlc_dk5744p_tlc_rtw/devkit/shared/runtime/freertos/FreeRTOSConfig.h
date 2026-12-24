@@ -43,7 +43,12 @@
 #define configTOTAL_HEAP_SIZE                    ( 32U * 1024U )
 
 #define configUSE_IDLE_HOOK                      0
+/* Sub-millisecond tick (DP-012-10): the base rate steps from the tick hook. */
+#if DK_RT_TICK_HZ > 1000U
+#define configUSE_TICK_HOOK                      1
+#else
 #define configUSE_TICK_HOOK                      0
+#endif
 #define configUSE_MALLOC_FAILED_HOOK             1
 #define configCHECK_FOR_STACK_OVERFLOW           2
 

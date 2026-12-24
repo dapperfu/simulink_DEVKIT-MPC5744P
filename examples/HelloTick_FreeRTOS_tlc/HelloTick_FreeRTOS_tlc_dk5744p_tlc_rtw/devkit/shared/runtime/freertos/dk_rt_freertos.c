@@ -17,6 +17,23 @@
 #include "task.h"
 
 #include "dk_rt.h"
+#include "derivative.h"
+
+/*
+ * Purpose: Under a sub-millisecond tick, step the base rate from the tick hook
+ *   instead of a task.
+ * Rationale: A base-rate task costs two interrupts and two context switches
+ *   per tick (tick ISR, then the xTaskDelayUntil yield), more than a 50 us tick
+ *   leaves. In the tick interrupt the base rate still runs before every slower
+ *   rate task, the order ERT multitasking expects. At the 1 ms tick every rate
+ *   keeps its own task.
+ * Assumptions: With a sub-millisecond tick the tick equals the fundamental step
+ *   (dk_file_process.tlc), so rates[0] has a period of one tick.
+ * Constraints: model_step0 runs with external interrupts disabled; its stack is
+ *   the start-up stack, so its stack_free_words stays 0.
+ * Reference: Req: DP-012-10, plans/20261224_162120_hellotick-xcp-examples.md
+ */
+#define DK_RT_BASE_IN_TICK   (configUSE_TICK_HOOK != 0)
 
 #if configTICK_RATE_HZ != DK_RT_TICK_HZ
 #error "FreeRTOSConfig.h tick rate differs from DK_RT_TICK_HZ, which the generated rate table uses"
@@ -93,11 +110,16 @@ void dk_rt_run(const dk_rt_rate_t *rates, uint32_t n)
 {
     static const char *const names[DK_RT_MAX_RATES] = { "rate0", "rate1", "rate2", "rate3", "rate4", "rate5" };
     uint32_t i;
+    uint32_t first = DK_RT_BASE_IN_TICK ? 1U : 0U;
 
     if ((rates == NULL) || (n == 0U) || (n > DK_RT_MAX_RATES)) { dk_rt_fatal(); }
     for (i = 0U; i < n; i++) {
         if ((rates[i].step == NULL) || (rates[i].period_ticks == 0U)) { dk_rt_fatal(); }
         g_rates[i] = rates[i];
+        if (i < first) {
+            if (rates[i].period_ticks != 1U) { dk_rt_fatal(); }
+            continue;   /* stepped by vApplicationTickHook */
+        }
         if (xTaskCreate(prv_rate_task, names[i], DK_RT_STACK_WORDS, (void *)i,
                         (UBaseType_t)(DK_RT_TOP_PRIORITY - i), NULL) != pdPASS) {
             dk_rt_fatal();
@@ -109,6 +131,18 @@ void dk_rt_run(const dk_rt_rate_t *rates, uint32_t n)
     vTaskStartScheduler();  /* does not return */
     dk_rt_fatal();
 }
+
+#if DK_RT_BASE_IN_TICK
+void vApplicationTickHook(void)
+{
+    uint32_t start = dk_rt_time();
+
+    g_rates[0].step();
+    dk_rt_prof_step(0U, start);
+    /* The next tick already came due: this step overran its period. */
+    if (PIT_0.TIMER[0].TFLG.R != 0UL) { dk_rt_prof[0].overruns++; }
+}
+#endif
 
 void vApplicationMallocFailedHook(void)
 {
