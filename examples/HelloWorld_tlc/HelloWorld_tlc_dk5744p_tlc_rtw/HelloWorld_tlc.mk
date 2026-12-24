@@ -2,7 +2,7 @@
 ## Makefile generated for component 'HelloWorld_tlc'. 
 ## 
 ## Makefile     : HelloWorld_tlc.mk
-## Generated on : Wed Dec 23 00:33:15 2026
+## Generated on : Thu Dec 24 16:28:42 2026
 ## Final product: $(RELATIVE_PATH_TO_ANCHOR)/HelloWorld_tlc.elf
 ## Product type : executable
 ## 
@@ -46,7 +46,7 @@ CPP_STANDARD_OPTS         =
 #-----------
 
 DK_LLVM      = /opt/e200-toolchain
-DK_XCP_TOOLS = /opt/e200-tooling
+DK_XCP_TOOLS = /opt/xcp-tools
 
 TOOLCHAIN_SRCS = 
 TOOLCHAIN_INCS = 
@@ -100,6 +100,9 @@ MEX = "$(MEX_PATH)/mex"
 # XCP A2L generator: xcp-a2l
 XCP_A2L = $(DK_XCP_TOOLS)/bin/xcp-a2l
 
+# Intel HEX converter: llvm-objcopy
+DK_OBJCOPY = $(DK_LLVM)/bin/powerpc-unknown-eabi-llvm-objcopy
+
 # Download: Download
 DOWNLOAD =
 
@@ -138,6 +141,7 @@ ASFLAGS              = -c -g $(CFLAGS_DK_RUNTIME) $(DEFINES) $(INCLUDES)
 CFLAGS               = -c -Os -g
 DOWNLOAD_FLAGS       =
 EXECUTE_FLAGS        =
+DK_OBJCOPY_FLAGS     = -O ihex $(PRODUCT) $(basename $(PRODUCT)).hex
 LDFLAGS              =
 MEX_CPPFLAGS         =
 MEX_CPPLDFLAGS       =
@@ -171,7 +175,7 @@ INCLUDES = $(INCLUDES_BUILDINFO)
 
 DEFINES_BUILD_ARGS = -DCLASSIC_INTERFACE=0 -DALLOCATIONFCN=0 -DMAT_FILE=0 -DONESTEPFCN=1 -DTERMFCN=1 -DMULTI_INSTANCE_CODE=0 -DINTEGER_CODE=0 -DMT=1
 DEFINES_CUSTOM = 
-DEFINES_DK_RUNTIME = -DMPC574xP -D__PPC_EABI__ -DSTART_FROM_FLASH
+DEFINES_DK_RUNTIME = -DDK_CFG_MODEL -DMPC574xP -D__PPC_EABI__ -DSTART_FROM_FLASH
 DEFINES_OPTS = -DTID01EQ=0
 DEFINES_STANDARD = -DMODEL=HelloWorld_tlc -DNUMST=5 -DNCSTATES=0 -DHAVESTDIO -DRT -DUSE_RTMODEL
 
@@ -272,6 +276,9 @@ prebuild :
 postbuild : $(PRODUCT)
 	@echo $(call FORMAT_FOR_ECHO,### Invoking postbuild tool xcp-a2l ...)
 	$(XCP_A2L) $(XCP_A2L_FLAGS)
+	@echo $(call FORMAT_FOR_ECHO,### Done invoking postbuild tool.)
+	@echo $(call FORMAT_FOR_ECHO,### Invoking postbuild tool llvm-objcopy ...)
+	$(DK_OBJCOPY) $(DK_OBJCOPY_FLAGS)
 	@echo $(call FORMAT_FOR_ECHO,### Done invoking postbuild tool.)
 
 
@@ -531,6 +538,7 @@ info :
 	@echo $(call FORMAT_FOR_ECHO,### MEX_LDFLAGS = $(MEX_LDFLAGS))
 	@echo $(call FORMAT_FOR_ECHO,### MEX_CPPLDFLAGS = $(MEX_CPPLDFLAGS))
 	@echo $(call FORMAT_FOR_ECHO,### XCP_A2L_FLAGS = $(XCP_A2L_FLAGS))
+	@echo $(call FORMAT_FOR_ECHO,### DK_OBJCOPY_FLAGS = $(DK_OBJCOPY_FLAGS))
 	@echo $(call FORMAT_FOR_ECHO,### DOWNLOAD_FLAGS = $(DOWNLOAD_FLAGS))
 	@echo $(call FORMAT_FOR_ECHO,### EXECUTE_FLAGS = $(EXECUTE_FLAGS))
 	@echo $(call FORMAT_FOR_ECHO,### MAKE_FLAGS = $(MAKE_FLAGS))

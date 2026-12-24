@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Wed Dec 23 00:33:04 2026
+ * C source code generated on : Thu Dec 24 16:28:17 2026
  *
  * Target selection: devkit_MPC5744P_tlc.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -142,9 +142,9 @@ void HelloWorld_tlc_step1(void)        /* Sample time: [0.05s, 0.0s] */
 
   /* S-Function (sfun_dk5744p_can_transmit): '<S2>/CanTx' */
   /* DK-0009 FlexCAN Transmit */
-  dk_blk_can_transmit_step((uint8_t)0U, (uint32_t)500000U, (uint32_t)467U,
-    (uint8_t)0U, (uint8_t)1U, (const uint8_t *)&HelloWorld_tlc_B.Payload[0],
-    (uint8_t *)&HelloWorld_tlc_B.CanTx);
+  dk_blk_can_transmit_step((uint8_t)0U, (uint32_t)467U, (uint8_t)0U, (uint8_t)1U,
+    (const uint8_t *)&HelloWorld_tlc_B.Payload[0], (uint8_t *)
+    &HelloWorld_tlc_B.CanTx);
 
   /* UnitDelay: '<S7>/Output' */
   HelloWorld_tlc_B.counter50 = HelloWorld_tlc_DW.Output_DSTATE;
@@ -173,9 +173,9 @@ void HelloWorld_tlc_step1(void)        /* Sample time: [0.05s, 0.0s] */
 
   /* S-Function (sfun_dk5744p_can_transmit): '<S3>/CanTx' */
   /* DK-0009 FlexCAN Transmit */
-  dk_blk_can_transmit_step((uint8_t)0U, (uint32_t)500000U, (uint32_t)466U,
-    (uint8_t)0U, (uint8_t)2U, (const uint8_t *)&HelloWorld_tlc_B.Payload_e[0],
-    (uint8_t *)&HelloWorld_tlc_B.CanTx_j);
+  dk_blk_can_transmit_step((uint8_t)0U, (uint32_t)466U, (uint8_t)0U, (uint8_t)2U,
+    (const uint8_t *)&HelloWorld_tlc_B.Payload_e[0], (uint8_t *)
+    &HelloWorld_tlc_B.CanTx_j);
 
   /* Sum: '<S8>/FixPt Sum1' incorporates:
    *  Constant: '<S8>/FixPt Constant'
@@ -232,9 +232,9 @@ void HelloWorld_tlc_step2(void)        /* Sample time: [0.1s, 0.0s] */
 
   /* S-Function (sfun_dk5744p_can_transmit): '<S5>/CanTx' */
   /* DK-0009 FlexCAN Transmit */
-  dk_blk_can_transmit_step((uint8_t)0U, (uint32_t)500000U, (uint32_t)464U,
-    (uint8_t)0U, (uint8_t)2U, (const uint8_t *)&HelloWorld_tlc_B.Payload_j[0],
-    (uint8_t *)&HelloWorld_tlc_B.CanTx_c);
+  dk_blk_can_transmit_step((uint8_t)0U, (uint32_t)464U, (uint8_t)0U, (uint8_t)2U,
+    (const uint8_t *)&HelloWorld_tlc_B.Payload_j[0], (uint8_t *)
+    &HelloWorld_tlc_B.CanTx_c);
 
   /* DataTypeConversion: '<S5>/Duty' incorporates:
    *  DataTypeConversion: '<S5>/ToDouble'
@@ -311,9 +311,9 @@ void HelloWorld_tlc_step4(void)        /* Sample time: [0.5s, 0.0s] */
 
   /* S-Function (sfun_dk5744p_can_transmit): '<S4>/CanTx' */
   /* DK-0009 FlexCAN Transmit */
-  dk_blk_can_transmit_step((uint8_t)0U, (uint32_t)500000U, (uint32_t)465U,
-    (uint8_t)0U, (uint8_t)1U, (const uint8_t *)&HelloWorld_tlc_B.Payload_f[0],
-    (uint8_t *)&HelloWorld_tlc_B.CanTx_a);
+  dk_blk_can_transmit_step((uint8_t)0U, (uint32_t)465U, (uint8_t)0U, (uint8_t)1U,
+    (const uint8_t *)&HelloWorld_tlc_B.Payload_f[0], (uint8_t *)
+    &HelloWorld_tlc_B.CanTx_a);
 
   /* Sum: '<S11>/FixPt Sum1' incorporates:
    *  Constant: '<S11>/FixPt Constant'
@@ -398,14 +398,14 @@ void HelloWorld_tlc_initialize(void)
   /* Start for S-Function (sfun_dk5744p_can_transmit): '<S2>/CanTx' */
 
   /* DK-0009 FlexCAN Transmit: initialize before the first output (DP-010) */
-  (void)dk_blk_can_transmit_init((uint8_t)0U, (uint32_t)500000U, (uint32_t)467U,
-    (uint8_t)0U, (uint8_t)1U);
+  (void)dk_blk_can_transmit_init((uint8_t)0U, (uint32_t)467U, (uint8_t)0U,
+    (uint8_t)1U);
 
   /* Start for S-Function (sfun_dk5744p_can_transmit): '<S3>/CanTx' */
 
   /* DK-0009 FlexCAN Transmit: initialize before the first output (DP-010) */
-  (void)dk_blk_can_transmit_init((uint8_t)0U, (uint32_t)500000U, (uint32_t)466U,
-    (uint8_t)0U, (uint8_t)2U);
+  (void)dk_blk_can_transmit_init((uint8_t)0U, (uint32_t)466U, (uint8_t)0U,
+    (uint8_t)2U);
 
   /* Start for S-Function (sfun_dk5744p_potentiometer): '<S5>/Pot' */
 
@@ -415,8 +415,8 @@ void HelloWorld_tlc_initialize(void)
   /* Start for S-Function (sfun_dk5744p_can_transmit): '<S5>/CanTx' */
 
   /* DK-0009 FlexCAN Transmit: initialize before the first output (DP-010) */
-  (void)dk_blk_can_transmit_init((uint8_t)0U, (uint32_t)500000U, (uint32_t)464U,
-    (uint8_t)0U, (uint8_t)2U);
+  (void)dk_blk_can_transmit_init((uint8_t)0U, (uint32_t)464U, (uint8_t)0U,
+    (uint8_t)2U);
 
   /* Start for S-Function (sfun_dk5744p_rgb_led): '<S1>/LED' */
 
@@ -426,8 +426,8 @@ void HelloWorld_tlc_initialize(void)
   /* Start for S-Function (sfun_dk5744p_can_transmit): '<S4>/CanTx' */
 
   /* DK-0009 FlexCAN Transmit: initialize before the first output (DP-010) */
-  (void)dk_blk_can_transmit_init((uint8_t)0U, (uint32_t)500000U, (uint32_t)465U,
-    (uint8_t)0U, (uint8_t)1U);
+  (void)dk_blk_can_transmit_init((uint8_t)0U, (uint32_t)465U, (uint8_t)0U,
+    (uint8_t)1U);
 
   /* Start for S-Function (sfun_dk5744p_rgb_led): '<S6>/LED' */
 
