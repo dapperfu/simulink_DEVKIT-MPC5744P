@@ -379,6 +379,21 @@ RELATIONS:
   VALUE: DP-012
 
 [REQUIREMENT]
+UID: DP-012-11
+STATUS: Draft
+TAGS: derived
+TITLE: Commit the generated source folder before the build
+STATEMENT: >>>
+On both paths, after the build folder has been exported (DP-012-8) and before the build runs, code generation shall commit the build folder's source files to the git repository that contains it. Files the repository's .gitignore files exclude shall not be committed, and the build folder's own generated .gitignore shall exclude MATLAB-only files and build outputs while allowing every file the standalone build reads. No commit shall be made when the build folder is not inside a git repository, when the folder itself is ignored, or when its sources have not changed, and the commit shall contain no file outside the build folder.
+<<<
+RATIONALE: >>>
+Each code generation leaves a reviewable commit of exactly the source the build compiled, separate from build artifacts.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-012
+
+[REQUIREMENT]
 UID: DP-013
 STATUS: Draft
 TITLE: XCP parity across paths
