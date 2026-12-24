@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Thu Dec 24 17:11:06 2026
+ * C source code generated on : Thu Dec 24 17:23:34 2026
  *
  * Target selection: devkit_MPC5744P_tlc.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -22,6 +22,14 @@
 #include "rtwtypes.h"
 #include <math.h>
 #include <string.h>
+
+/* Exported block signals */
+real32_T XCP_MEAS(pot, "xcp");                          /* '<S3>/Counts' */
+real32_T XCP_MEAS(sine, "xcp");                         /* '<S5>/Scale' */
+real32_T XCP_MEAS(potFiltered, "xcp");                  /* '<S3>/Lowpass' */
+boolean_T XCP_MEAS(blueLed, "xcp");                     /* '<S1>/Gate' */
+boolean_T XCP_MEAS(greenLed, "xcp");                    /* '<S2>/Gate' */
+boolean_T XCP_MEAS(redLed, "xcp");                      /* '<S4>/Gate' */
 
 /* Exported block parameters */
 extern __typeof__(sineAmp) XCP_CAL(sineAmp);
@@ -73,12 +81,12 @@ void HelloTick_FreeRTOS_tlc_step0(void) /* Sample time: [5e-05s, 0.0s] */
   /* Logic: '<S1>/Gate' incorporates:
    *  Constant: '<S1>/Enable'
    */
-  HelloTick_FreeRTOS_tlc_B.blueLed = (rtb_Toggle && blueEnable);
+  blueLed = (rtb_Toggle && blueEnable);
 
   /* S-Function (sfun_dk5744p_rgb_led): '<S1>/LED' */
   /* DK-0003 Board RGB LED Channel */
-  dk_blk_rgb_led_step((uint8_t)2U, (uint8_t)HelloTick_FreeRTOS_tlc_B.blueLed,
-                      (uint8_t *)&HelloTick_FreeRTOS_tlc_B.LED);
+  dk_blk_rgb_led_step((uint8_t)2U, (uint8_t)blueLed, (uint8_t *)
+                      &HelloTick_FreeRTOS_tlc_B.LED);
 
   /* Update for UnitDelay: '<S1>/State' */
   HelloTick_FreeRTOS_tlc_DW.State_DSTATE = rtb_Toggle;
@@ -97,12 +105,12 @@ void HelloTick_FreeRTOS_tlc_step1(void) /* Sample time: [0.0005s, 0.0s] */
   /* Logic: '<S2>/Gate' incorporates:
    *  Constant: '<S2>/Enable'
    */
-  HelloTick_FreeRTOS_tlc_B.greenLed = (rtb_Toggle && greenEnable);
+  greenLed = (rtb_Toggle && greenEnable);
 
   /* S-Function (sfun_dk5744p_rgb_led): '<S2>/LED' */
   /* DK-0003 Board RGB LED Channel */
-  dk_blk_rgb_led_step((uint8_t)1U, (uint8_t)HelloTick_FreeRTOS_tlc_B.greenLed,
-                      (uint8_t *)&HelloTick_FreeRTOS_tlc_B.LED_f);
+  dk_blk_rgb_led_step((uint8_t)1U, (uint8_t)greenLed, (uint8_t *)
+                      &HelloTick_FreeRTOS_tlc_B.LED_f);
 
   /* Update for UnitDelay: '<S2>/State' */
   HelloTick_FreeRTOS_tlc_DW.State_DSTATE_b = rtb_Toggle;
@@ -121,12 +129,12 @@ void HelloTick_FreeRTOS_tlc_step2(void) /* Sample time: [0.005s, 0.0s] */
   /* Logic: '<S4>/Gate' incorporates:
    *  Constant: '<S4>/Enable'
    */
-  HelloTick_FreeRTOS_tlc_B.redLed = (rtb_Toggle && redEnable);
+  redLed = (rtb_Toggle && redEnable);
 
   /* S-Function (sfun_dk5744p_rgb_led): '<S4>/LED' */
   /* DK-0003 Board RGB LED Channel */
-  dk_blk_rgb_led_step((uint8_t)0U, (uint8_t)HelloTick_FreeRTOS_tlc_B.redLed,
-                      (uint8_t *)&HelloTick_FreeRTOS_tlc_B.LED_k);
+  dk_blk_rgb_led_step((uint8_t)0U, (uint8_t)redLed, (uint8_t *)
+                      &HelloTick_FreeRTOS_tlc_B.LED_k);
 
   /* Update for UnitDelay: '<S4>/State' */
   HelloTick_FreeRTOS_tlc_DW.State_DSTATE_d = rtb_Toggle;
@@ -143,13 +151,13 @@ void HelloTick_FreeRTOS_tlc_step3(void) /* Sample time: [0.01s, 0.0s] */
     (uint8_t *)&HelloTick_FreeRTOS_tlc_B.Pot_o2);
 
   /* DataTypeConversion: '<S3>/Counts' */
-  HelloTick_FreeRTOS_tlc_B.pot = HelloTick_FreeRTOS_tlc_B.Pot_o1;
+  pot = HelloTick_FreeRTOS_tlc_B.Pot_o1;
 
   /* MATLAB Function: '<S3>/Lowpass' incorporates:
    *  Constant: '<S3>/Tau'
    */
   if (!HelloTick_FreeRTOS_tlc_DW.state_not_empty) {
-    HelloTick_FreeRTOS_tlc_DW.state = HelloTick_FreeRTOS_tlc_B.pot;
+    HelloTick_FreeRTOS_tlc_DW.state = pot;
     HelloTick_FreeRTOS_tlc_DW.state_not_empty = true;
   }
 
@@ -159,9 +167,9 @@ void HelloTick_FreeRTOS_tlc_step3(void) /* Sample time: [0.01s, 0.0s] */
     alpha = 0.01F / (tau + 0.01F);
   }
 
-  HelloTick_FreeRTOS_tlc_DW.state += (HelloTick_FreeRTOS_tlc_B.pot -
-    HelloTick_FreeRTOS_tlc_DW.state) * alpha;
-  HelloTick_FreeRTOS_tlc_B.potFiltered = HelloTick_FreeRTOS_tlc_DW.state;
+  HelloTick_FreeRTOS_tlc_DW.state += (pot - HelloTick_FreeRTOS_tlc_DW.state) *
+    alpha;
+  potFiltered = HelloTick_FreeRTOS_tlc_DW.state;
 
   /* End of MATLAB Function: '<S3>/Lowpass' */
 
@@ -175,10 +183,10 @@ void HelloTick_FreeRTOS_tlc_step3(void) /* Sample time: [0.01s, 0.0s] */
    *  Product: '<S5>/FT'
    *  Trigonometry: '<S5>/Sin'
    */
-  HelloTick_FreeRTOS_tlc_B.sine = (real32_T)sin
-    ((((HelloTick_FreeRTOS_tlc_M->Timing.clockTick3+
-        HelloTick_FreeRTOS_tlc_M->Timing.clockTickH3* 4294967296.0)) * 0.01) *
-     sineFreqHz * HelloTick_FreeRTOS_tlc_P.TwoPi_Gain) * sineAmp;
+  sine = (real32_T)sin((((HelloTick_FreeRTOS_tlc_M->Timing.clockTick3+
+    HelloTick_FreeRTOS_tlc_M->Timing.clockTickH3* 4294967296.0)) * 0.01) *
+                       sineFreqHz * HelloTick_FreeRTOS_tlc_P.TwoPi_Gain) *
+    sineAmp;
 
   /* S-Function (sfun_dk5744p_xcp_can): '<Root>/XcpCan' */
   /* DK-0027 XCP Server on CAN */
@@ -218,6 +226,14 @@ void HelloTick_FreeRTOS_tlc_initialize(void)
   /* block I/O */
   (void) memset(((void *) &HelloTick_FreeRTOS_tlc_B), 0,
                 sizeof(B_HelloTick_FreeRTOS_tlc_T));
+
+  /* exported global signals */
+  pot = 0.0F;
+  sine = 0.0F;
+  potFiltered = 0.0F;
+  blueLed = false;
+  greenLed = false;
+  redLed = false;
 
   /* states (dwork) */
   (void) memset((void *)&HelloTick_FreeRTOS_tlc_DW, 0,

@@ -134,6 +134,7 @@ target_link_options(HelloTick_FreeRTOS_tlc PRIVATE
   "${DK_LLVM}/lib/llvm/lib/clang-runtimes/e200z4251n3/lib/libclang_rt.builtins.a"
   "-Wl,--end-group"
 )
+
 add_custom_command(TARGET HelloTick_FreeRTOS_tlc POST_BUILD
   COMMAND "${DK_XCP_A2L}" -q --elf $<TARGET_FILE:HelloTick_FreeRTOS_tlc> -o "${CMAKE_CURRENT_BINARY_DIR}/HelloTick_FreeRTOS_tlc.a2l"
   COMMENT "xcp-a2l: HelloTick_FreeRTOS_tlc.a2l")

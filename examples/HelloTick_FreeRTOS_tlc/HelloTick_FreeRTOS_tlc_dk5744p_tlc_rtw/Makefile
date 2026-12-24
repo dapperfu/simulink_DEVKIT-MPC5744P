@@ -122,12 +122,39 @@ OBJS := \
   $(OUT)/startup.o \
   $(OUT)/portasm.o \
   $(OUT)/ert_main.o
+LIBS := 
+DEPS := \
+  $(OUT)/HelloTick_FreeRTOS_tlc.o \
+  $(OUT)/HelloTick_FreeRTOS_tlc_data.o \
+  $(OUT)/rt_nonfinite.o \
+  $(OUT)/rtmodel.o \
+  $(OUT)/dk_blocks.o \
+  $(OUT)/dk_hal_mpc5744p.o \
+  $(OUT)/dk_xcp.o \
+  $(OUT)/xcp_core.o \
+  $(OUT)/xcp_symbols.o \
+  $(OUT)/dk_xcp_transport_cfg.o \
+  $(OUT)/flashrchw.o \
+  $(OUT)/intc_SW_mode_isr_vectors_MPC5744P.o \
+  $(OUT)/MPC57xx__Interrupt_Init.o \
+  $(OUT)/mode_entry.o \
+  $(OUT)/Vector.o \
+  $(OUT)/dk_rt_board.o \
+  $(OUT)/tasks.o \
+  $(OUT)/queue.o \
+  $(OUT)/list.o \
+  $(OUT)/heap_4.o \
+  $(OUT)/port.o \
+  $(OUT)/dk_rt_freertos.o \
+  $(OUT)/startup.o \
+  $(OUT)/portasm.o \
+  $(OUT)/ert_main.o
 
 .PHONY: all flash clean
 all: $(ELF) $(ELF:.elf=.hex) $(ELF:.elf=.a2l)
 
-$(ELF): $(OBJS) $(EWL_LIB)/libc99.a
-	$(CC) $(LDFLAGS) -o $@ $(OBJS)
+$(ELF): $(OBJS) $(LIBS) $(EWL_LIB)/libc99.a
+	$(CC) $(LDFLAGS) -o $@ $(OBJS) $(LIBS)
 
 $(ELF:.elf=.hex): $(ELF)
 	$(OBJCOPY) -O ihex $< $@
@@ -226,4 +253,4 @@ flash: $(ELF)
 clean:
 	rm -rf $(OUT) build/ewl $(ELF) $(ELF:.elf=.hex) $(ELF:.elf=.a2l)
 
--include $(OBJS:.o=.d)
+-include $(DEPS:.o=.d)

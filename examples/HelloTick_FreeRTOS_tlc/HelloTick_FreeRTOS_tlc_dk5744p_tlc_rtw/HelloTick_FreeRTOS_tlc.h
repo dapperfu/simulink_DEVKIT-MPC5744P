@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Thu Dec 24 17:11:06 2026
+ * C source code generated on : Thu Dec 24 17:23:34 2026
  *
  * Target selection: devkit_MPC5744P_tlc.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -55,17 +55,11 @@
 
 /* Block signals (default storage) */
 typedef struct {
-  real32_T pot;                        /* '<S3>/Counts' */
-  real32_T sine;                       /* '<S5>/Scale' */
-  real32_T potFiltered;                /* '<S3>/Lowpass' */
   uint16_T Pot_o1;                     /* '<S3>/Pot' */
   uint8_T LED;                         /* '<S1>/LED' */
   uint8_T LED_f;                       /* '<S2>/LED' */
   uint8_T LED_k;                       /* '<S4>/LED' */
   uint8_T Pot_o2;                      /* '<S3>/Pot' */
-  boolean_T blueLed;                   /* '<S1>/Gate' */
-  boolean_T greenLed;                  /* '<S2>/Gate' */
-  boolean_T redLed;                    /* '<S4>/Gate' */
 } B_HelloTick_FreeRTOS_tlc_T;
 
 /* Block states (default storage) for system '<Root>' */
@@ -120,6 +114,21 @@ extern B_HelloTick_FreeRTOS_tlc_T HelloTick_FreeRTOS_tlc_B;
 
 /* Block states (default storage) */
 extern DW_HelloTick_FreeRTOS_tlc_T HelloTick_FreeRTOS_tlc_DW;
+
+/*
+ * Exported Global Signals
+ *
+ * Note: Exported global signals are block signals with an exported global
+ * storage class designation.  Code generation will declare the memory for
+ * these signals and export their symbols.
+ *
+ */
+extern real32_T pot;                   /* '<S3>/Counts' */
+extern real32_T sine;                  /* '<S5>/Scale' */
+extern real32_T potFiltered;           /* '<S3>/Lowpass' */
+extern boolean_T blueLed;              /* '<S1>/Gate' */
+extern boolean_T greenLed;             /* '<S2>/Gate' */
+extern boolean_T redLed;               /* '<S4>/Gate' */
 
 /*
  * Exported Global Parameters
