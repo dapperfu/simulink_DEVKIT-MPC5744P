@@ -470,4 +470,16 @@ RELATIONS:
 - TYPE: Parent
   VALUE: DP-012-7
 
+[REQUIREMENT]
+UID: AT-12
+STATUS: Draft
+TAGS: derived
+TITLE: Trampoline runtime
+STATEMENT: >>>
+On each path, build HelloWorld2 and LED_Blink_XCP with the Trampoline runtime. Verify that goil was fetched with a matching MD5, that the build folder holds the OIL with one task per rate and the generated kernel files, and that make and cmake build ELF, HEX and A2L there and in a copy outside the repository with goil off the PATH. Boot each ELF in QEMU and verify the LED and CAN behaviour of HelloWorld2 and an XCP connect and upload on LED_Blink_XCP.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-012-9
+
 [[/SECTION]]
