@@ -10,7 +10,7 @@ function file = buildFreeRtosXcpCoder()
 % Assumptions: devkit_MPC5744P_init('coder') has run.
 % Constraints: The XCP server answers commands and samples DAQ at its 10 ms step, where the vendor
 %   server answers each command as it arrives and samples on the "1s" and "100ms" events. The
-%   vendor start-up banner is sent at the first counter step instead of before the scheduler.
+%   vendor start-up banner goes out in model initialisation, before the rate tasks start.
 % Reference: plans/20261223_141016_vendor-example-full-verification-reports.md
 % Reference: /projects/DEVKIT-MPC5744P-Examples/examples/applications/FreeRTOS_XCP_MPC5744P/src/main.c
 here = fileparts(mfilename('fullpath'));
@@ -34,9 +34,78 @@ add_block([lib 'ADC Config'], [m '/AdcConfig'], 'Position', [620 240 780 300], .
 add_block([lib 'UART Config'], [m '/UartConfig'], 'Position', [620 440 780 500]);
 vendorPopup([m '/UartConfig'], 'baud', '19200');
 
+uartFunction(m, lib);
+bannerInit(m);
 counterTask(m, lib);
 adcTask(m, lib);
 file = vendorSave(m, here);
+end
+
+function bannerInit(m)
+% The vendor main writes its banner before the scheduler starts, which delays every task by the
+% time it takes at 19200 baud; an Initialize Function sends it in model initialisation, before the
+% rate tasks start.
+f = [m '/Banner'];
+add_block('simulink/User-Defined Functions/Initialize Function', f, 'Position', [320 40 520 100]);
+inner = find_system(f, 'SearchDepth', 1, 'Type', 'Block');
+for k = 1:numel(inner)
+    if ~strcmp(inner{k}, f) && ~strcmp(get_param(inner{k}, 'BlockType'), 'EventListener')
+        delete_block(inner{k});
+    end
+end
+delete_line(find_system(f, 'SearchDepth', 1, 'FindAll', 'on', 'Type', 'line'));
+mlFcn(f, 'Text', [ ...
+    'function [text, len, chunks] = Text()\n' ...
+    '%% The vendor start-up banner.\n' ...
+    'banner = uint8([13 10 ''FreeRTOS_XCP_MPC5744P: counter on UART and CAN 0x100, '' ...\n' ...
+    '    ''ADC on CAN 0x101, XCP on CAN 0x7E0/0x7E1'' 13 10]);\n' ...
+    'text = zeros(128, 1, ''uint8'');\n' ...
+    'text(1:numel(banner)) = banner;\n' ...
+    'len = uint8(numel(banner));\n' ...
+    'chunks = uint8(ceil(numel(banner) / 8));\n'], {}, [40 40 180 160]);
+uartCall(f, [260 60]);
+for k = 1:3
+    add_line(f, sprintf('Text/%d', k), sprintf('UART write/%d', k));
+end
+end
+
+function uartCall(parent, xy)
+% A caller of the one uartWrite function: the blockset allows one UART Transmit per instance.
+c = [parent '/UART write'];
+add_block('simulink/User-Defined Functions/Function Caller', c, 'Position', [xy xy + [160 60]], ...
+    'FunctionPrototype', 'uartWrite(text, len, chunks)', ...
+    'InputArgumentSpecifications', 'zeros(128, 1, ''uint8''), uint8(0), uint8(0)');
+end
+
+function uartFunction(m, lib)
+% The Simulink Function that owns the UART Transmit block; text, len and chunks come from callers.
+f = [m '/uartWrite'];
+add_block('simulink/User-Defined Functions/Simulink Function', f, 'Position', [320 140 520 200]);
+inner = find_system(f, 'SearchDepth', 1, 'Type', 'Block');
+for k = 1:numel(inner)
+    if ~strcmp(inner{k}, f) && ~any(strcmp(get_param(inner{k}, 'BlockType'), {'TriggerPort', 'ArgIn'}))
+        delete_block(inner{k});
+    end
+end
+delete_line(find_system(f, 'SearchDepth', 1, 'FindAll', 'on', 'Type', 'line'));
+trig = find_system(f, 'SearchDepth', 1, 'BlockType', 'TriggerPort');
+set_param(trig{1}, 'FunctionName', 'uartWrite');
+% the library has no Argument Inport of its own: the default one is renamed and copied
+argIn = find_system(f, 'SearchDepth', 1, 'BlockType', 'ArgIn');
+set_param(argIn{1}, 'Name', 'text');
+args = {'text', 'uint8', '128'; 'len', 'uint8', '1'; 'chunks', 'uint8', '1'};
+for k = 1:3
+    blk = [f '/' args{k, 1}];
+    if k > 1
+        add_block([f '/text'], blk);
+    end
+    set_param(blk, 'ArgumentName', args{k, 1}, 'OutDataTypeStr', args{k, 2}, ...
+        'PortDimensions', args{k, 3}, 'Position', [20 40 + 60 * k 60 60 + 60 * k]);
+end
+uartWrite(f, lib, [200 80]);
+for k = 1:3
+    add_line(f, [args{k, 1} '/1'], sprintf('UART write/%d', k));
+end
 end
 
 function counterTask(m, lib)
@@ -44,19 +113,14 @@ function counterTask(m, lib)
 c = vendorRate(m, 'Counter task 1 s', [40 40], '1');
 mlFcn(c, 'Counter', [ ...
     'function [value, data, text, len, chunks] = Counter()\n' ...
-    '%% Value before it advances; the first line carries the vendor start-up banner.\n' ...
-    'persistent v first\n' ...
+    '%% Value before it advances, as text filled the way the vendor format_counter does:\n' ...
+    '%% no leading zeros, CR LF.\n' ...
+    'persistent v\n' ...
     'if isempty(v)\n' ...
-    '    v = uint8(0); first = true;\n' ...
+    '    v = uint8(0);\n' ...
     'end\n' ...
-    '%% Fixed buffer filled as the vendor format_counter does: no leading zeros, CR LF.\n' ...
-    'banner = uint8([13 10 ''FreeRTOS_XCP_MPC5744P: counter on UART and CAN 0x100, '' ...\n' ...
-    '    ''ADC on CAN 0x101, XCP on CAN 0x7E0/0x7E1'' 13 10]);\n' ...
     'text = zeros(128, 1, ''uint8'');\n' ...
     'n = 0;\n' ...
-    'if first\n' ...
-    '    text(1:numel(banner)) = banner; n = numel(banner); first = false;\n' ...
-    'end\n' ...
     'prefix = uint8(''counter='');\n' ...
     'text(n + (1:8)) = prefix; n = n + 8;\n' ...
     'd = double(v);\n' ...
@@ -84,7 +148,7 @@ vendorPopup(tx, 'dlc', '1 bytes');
 add_line(c, 'Counter/2', 'CAN 0x100/1');
 add_block('simulink/Sinks/Terminator', [c '/CAN status'], 'Position', [420 100 440 120]);
 add_line(c, 'CAN 0x100/1', 'CAN status/1');
-uartWrite(c, lib, [260 160]);
+uartCall(c, [260 160]);
 add_line(c, 'Counter/3', 'UART write/1');
 add_line(c, 'Counter/4', 'UART write/2');
 add_line(c, 'Counter/5', 'UART write/3');
@@ -127,8 +191,27 @@ end
 end
 
 function adcTask(m, lib)
-% The vendor adc_task: potentiometer to the RGB LED (top three bits, masked) and CAN 0x101.
-a = vendorRate(m, 'ADC task 100 ms', [40 240], '0.1');
+% The vendor adc_task: potentiometer to the RGB LED (top three bits, masked) and CAN 0x101. Its
+% counter task has the higher priority and first blocks 5.7 ms writing "counter=0" at 19200 baud,
+% so the ADC task first runs, and keeps its 100 ms phase, 5 ms after the scheduler starts; rate
+% monotonic scheduling would run it first. The runtime takes no sample time offsets, so the task
+% body is an enabled subsystem of the 1 ms rate, enabled on tick 5 of every 100.
+r = vendorRate(m, 'ADC task 100 ms', [40 240], '0.001');
+mlFcn(r, 'Phase', [ ...
+    'function go = Phase()\n' ...
+    '%% True on ticks 5, 105, 205, ...: the vendor ADC task phase.\n' ...
+    'persistent k\n' ...
+    'if isempty(k)\n' ...
+    '    k = uint8(0);\n' ...
+    'end\n' ...
+    'go = k == 5;\n' ...
+    'k = uint8(mod(double(k) + 1, 100));\n'], {}, [40 40 160 100]);
+a = [r '/Every 100 ms'];
+add_block('simulink/Ports & Subsystems/Enabled Subsystem', a, 'Position', [220 40 400 120]);
+delete_line(a, 'In1/1', 'Out1/1');
+delete_block([a '/In1']);
+delete_block([a '/Out1']);
+add_line(r, 'Phase/1', 'Every 100 ms/Enable');
 add_block([lib 'Board Potentiometer'], [a '/Pot'], 'Position', [40 40 160 90]);
 set_param([a '/Pot'], 'sample_time', '-1');
 add_block('simulink/Sinks/Terminator', [a '/Pot status'], 'Position', [200 75 220 95]);

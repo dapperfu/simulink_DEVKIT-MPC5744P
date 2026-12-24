@@ -2,7 +2,7 @@
 ## Makefile generated for component 'FreeRTOS_XCP_MPC5744P_coder'. 
 ## 
 ## Makefile     : FreeRTOS_XCP_MPC5744P_coder.mk
-## Generated on : Wed Dec 23 18:54:49 2026
+## Generated on : Wed Dec 23 23:05:09 2026
 ## Final product: $(RELATIVE_PATH_TO_ANCHOR)/FreeRTOS_XCP_MPC5744P_coder.elf
 ## Product type : executable
 ## 
@@ -161,7 +161,7 @@ BUILD_TYPE = "Top-Level Standalone Executable"
 ## INCLUDE PATHS
 ###########################################################################
 
-INCLUDES_BUILDINFO = -I$(START_DIR) -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/drivers/include -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/blocks/c -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/src -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/drivers/target -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c/xcp-c -I$(START_DIR)/FreeRTOS_XCP_MPC5744P_coder_grt_rtw -I$(MATLAB_ROOT)/extern/include -I$(MATLAB_ROOT)/simulink/include -I$(MATLAB_ROOT)/rtw/c/src -I$(MATLAB_ROOT)/rtw/c/src/ext_mode/common -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/include -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/e200_ewl2/EWL_C/include -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/e200_ewl2/EWL_C/include/pa -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime/freertos -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/include -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/GCC/MPC5744P
+INCLUDES_BUILDINFO = -I$(START_DIR) -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/drivers/include -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/blocks/c -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/src -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/drivers/target -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/xcp/c/xcp-c -I$(START_DIR)/FreeRTOS_XCP_MPC5744P_coder_grt_rtw -I$(MATLAB_ROOT)/extern/include -I$(MATLAB_ROOT)/simulink/include -I$(MATLAB_ROOT)/rtw/c/src -I$(MATLAB_ROOT)/rtw/c/src/ext_mode/common -I$(START_DIR)/slprj/grt/_sharedutils -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/include -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/e200_ewl2/EWL_C/include -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/e200_ewl2/EWL_C/include/pa -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime/freertos -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/include -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/GCC/MPC5744P
 
 INCLUDES = $(INCLUDES_BUILDINFO)
 
@@ -174,7 +174,7 @@ DEFINES_BUILD_ARGS = -DCLASSIC_INTERFACE=0 -DALLOCATIONFCN=0 -DMAT_FILE=0 -DONES
 DEFINES_CUSTOM = 
 DEFINES_DK_RUNTIME = -DDK_CFG_MODEL -DMPC574xP -D__PPC_EABI__ -DSTART_FROM_FLASH
 DEFINES_OPTS = -DTID01EQ=0
-DEFINES_STANDARD = -DMODEL=FreeRTOS_XCP_MPC5744P_coder -DNUMST=4 -DNCSTATES=0 -DHAVESTDIO -DRT -DUSE_RTMODEL
+DEFINES_STANDARD = -DMODEL=FreeRTOS_XCP_MPC5744P_coder -DNUMST=3 -DNCSTATES=0 -DHAVESTDIO -DRT -DUSE_RTMODEL
 
 DEFINES = $(DEFINES_) $(DEFINES_BUILD_ARGS) $(DEFINES_CUSTOM) $(DEFINES_DK_RUNTIME) $(DEFINES_OPTS) $(DEFINES_STANDARD)
 

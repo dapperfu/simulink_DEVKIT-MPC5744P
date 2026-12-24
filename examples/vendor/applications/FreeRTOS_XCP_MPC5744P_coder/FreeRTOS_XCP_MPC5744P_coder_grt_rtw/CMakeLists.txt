@@ -43,6 +43,7 @@ target_include_directories(FreeRTOS_XCP_MPC5744P_coder PRIVATE
   "/opt/MATLAB/R2026b/simulink/include"
   "/opt/MATLAB/R2026b/rtw/c/src"
   "/opt/MATLAB/R2026b/rtw/c/src/ext_mode/common"
+  "/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/FreeRTOS_XCP_MPC5744P_coder/slprj/grt/_sharedutils"
   "/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/platform/MPC5744P/include"
   "/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/shared/runtime"
   "/projects/simulink_DEVKIT-MPC5744P-2/third_party/e200_ewl2/EWL_C/include"
@@ -54,7 +55,7 @@ target_include_directories(FreeRTOS_XCP_MPC5744P_coder PRIVATE
 target_compile_definitions(FreeRTOS_XCP_MPC5744P_coder PRIVATE
   "DK_DRIVER_IMPL_TARGET"
   "MODEL=FreeRTOS_XCP_MPC5744P_coder"
-  "NUMST=4"
+  "NUMST=3"
   "NCSTATES=0"
   "HAVESTDIO"
   "RT"
@@ -116,3 +117,7 @@ target_link_options(FreeRTOS_XCP_MPC5744P_coder PRIVATE
 add_custom_command(TARGET FreeRTOS_XCP_MPC5744P_coder POST_BUILD
   COMMAND "${DK_XCP_A2L}" -q --elf $<TARGET_FILE:FreeRTOS_XCP_MPC5744P_coder> -o "${CMAKE_CURRENT_BINARY_DIR}/FreeRTOS_XCP_MPC5744P_coder.a2l"
   COMMENT "xcp-a2l: FreeRTOS_XCP_MPC5744P_coder.a2l")
+# Intel HEX image beside the ELF, with the same base name (flash programmers).
+add_custom_command(TARGET FreeRTOS_XCP_MPC5744P_coder POST_BUILD
+  COMMAND "${CMAKE_OBJCOPY}" -O ihex $<TARGET_FILE:FreeRTOS_XCP_MPC5744P_coder> "$<TARGET_FILE_DIR:FreeRTOS_XCP_MPC5744P_coder>/$<TARGET_FILE_BASE_NAME:FreeRTOS_XCP_MPC5744P_coder>.hex"
+  COMMENT "objcopy: FreeRTOS_XCP_MPC5744P_coder.hex")

@@ -8,13 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Wed Dec 23 18:54:35 2026
- *
- * Target selection: grt.tlc
- * Note: GRT includes extra infrastructure and instrumentation for prototyping
- * Embedded hardware selection: Freescale->32-bit PowerPC
- * Code generation objectives: Unspecified
- * Validation result: Not run
+ * C source code generated on : Wed Dec 23 23:10:55 2026
  */
 
 #ifndef RTWTYPES_H

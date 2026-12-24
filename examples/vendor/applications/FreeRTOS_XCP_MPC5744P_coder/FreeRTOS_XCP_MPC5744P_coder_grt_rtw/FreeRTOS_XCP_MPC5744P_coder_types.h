@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Wed Dec 23 18:54:35 2026
+ * C source code generated on : Wed Dec 23 23:10:55 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -20,6 +20,26 @@
 #ifndef FreeRTOS_XCP_MPC5744P_coder_types_h_
 #define FreeRTOS_XCP_MPC5744P_coder_types_h_
 #include "rtwtypes.h"
+#ifndef struct_tag_GEYQ2RvaCRlE6rwokqK5iG
+#define struct_tag_GEYQ2RvaCRlE6rwokqK5iG
+
+struct tag_GEYQ2RvaCRlE6rwokqK5iG
+{
+  boolean_T matlabCodegenIsDeleted;
+  int32_T isInitialized;
+  boolean_T isSetupComplete;
+  uint8_T InitStatus;
+};
+
+#endif                                 /* struct_tag_GEYQ2RvaCRlE6rwokqK5iG */
+
+#ifndef typedef_devkit_MPC5744P_coder_UartTra_T
+#define typedef_devkit_MPC5744P_coder_UartTra_T
+
+typedef struct tag_GEYQ2RvaCRlE6rwokqK5iG devkit_MPC5744P_coder_UartTra_T;
+
+#endif                             /* typedef_devkit_MPC5744P_coder_UartTra_T */
+
 #ifndef struct_tag_ZyNgIzNLqHPNQ0i6zqUEk
 #define struct_tag_ZyNgIzNLqHPNQ0i6zqUEk
 
@@ -79,26 +99,6 @@ struct tag_hRTGkx71S11biwtX5rsabE
 typedef struct tag_hRTGkx71S11biwtX5rsabE devkit_MPC5744P_coder_Potenti_T;
 
 #endif                             /* typedef_devkit_MPC5744P_coder_Potenti_T */
-
-#ifndef struct_tag_GEYQ2RvaCRlE6rwokqK5iG
-#define struct_tag_GEYQ2RvaCRlE6rwokqK5iG
-
-struct tag_GEYQ2RvaCRlE6rwokqK5iG
-{
-  boolean_T matlabCodegenIsDeleted;
-  int32_T isInitialized;
-  boolean_T isSetupComplete;
-  uint8_T InitStatus;
-};
-
-#endif                                 /* struct_tag_GEYQ2RvaCRlE6rwokqK5iG */
-
-#ifndef typedef_devkit_MPC5744P_coder_UartTra_T
-#define typedef_devkit_MPC5744P_coder_UartTra_T
-
-typedef struct tag_GEYQ2RvaCRlE6rwokqK5iG devkit_MPC5744P_coder_UartTra_T;
-
-#endif                             /* typedef_devkit_MPC5744P_coder_UartTra_T */
 
 #ifndef struct_tag_pdSl7ugx5DOAnwpPJrsA3D
 #define struct_tag_pdSl7ugx5DOAnwpPJrsA3D
