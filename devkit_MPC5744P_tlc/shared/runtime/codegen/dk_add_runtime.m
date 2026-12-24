@@ -71,6 +71,9 @@ end
 % Reference: Req: DP-012-7
 % Reference: Req: DP-012-8, plans/20261224_154841_standalone-rtw-source-export.md
 dkExportBuild(buildInfo);
+% Then, as the last step before the build, commit the folder's source to git.
+% Reference: Req: DP-012-11
+dkCommitRtw(RTW.getBuildDir(buildInfo.ModelName).BuildDirectory, buildInfo.ModelName);
 end
 
 function hz = runtimeTickHz(buildInfo)
