@@ -134,13 +134,14 @@ the EWL library target</label></li>
 <li><label><input type="checkbox" checked="" />Hook the export into
 <code>dk_add_runtime.m</code> on both paths, plus the no-absolute-path
 check</label></li>
-<li><label><input type="checkbox" />Clone test: copy <code>_rtw</code>
-to a temp dir outside the repo; <code>make</code> and <code>cmake</code>
-both build ELF/HEX/A2L there</label></li>
-<li><label><input type="checkbox" />ELF comparison test: the exported
-build matches the Simulink build apart from listed fields</label></li>
-<li><label><input type="checkbox" />QEMU test: the exported HelloWorld2
-ELF boots and shows the LED and CAN behavior</label></li>
+<li><label><input type="checkbox" checked="" />Clone test: copy
+<code>_rtw</code> to a temp dir outside the repo; <code>make</code> and
+<code>cmake</code> both build ELF/HEX/A2L there</label></li>
+<li><label><input type="checkbox" checked="" />ELF comparison test: the
+exported build matches the Simulink build apart from listed
+fields</label></li>
+<li><label><input type="checkbox" checked="" />QEMU test: the exported
+HelloWorld2 ELF boots and shows the LED and CAN behavior</label></li>
 <li><label><input type="checkbox" />Regenerate all Coder and TLC
 examples and run the clone test on each</label></li>
 <li><label><input type="checkbox" />Document the export (README and docs
