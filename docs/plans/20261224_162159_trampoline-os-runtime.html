@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>trampoline-os-runtime</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<div class="site-nav"><a href="../index.html">&larr; simulink_DEVKIT-MPC5744P docs</a></div>
+<header id="title-block-header">
+<h1 class="title">trampoline-os-runtime</h1>
+</header>
+<h1 id="trampolineos-runtime-on-the-coder-and-tlc-paths">TrampolineOS
+runtime on the Coder and TLC paths</h1>
+<p>Prompt: In addition to bare metal, and freeRTOS, both paths shall
+support TrampolineOS (in third-party). Download tools in README within
+matlab and expand them to generate the OIL. Shall work with XCP server
+and all peripherals. Like with other builds, shall have a Cmake and
+Makefile for the _rtw, and the _rtw shall be buildable both cloned as
+its own repo and within a larger repo. Generate plans, and
+implement.</p>
+<h2 id="goal">Goal</h2>
+<p><code>Runtime</code> gets a third value, <code>trampoline</code>,
+next to <code>baremetal</code> and <code>freertos</code>, on both the
+Coder path (<code>targetConfig.m</code>) and the TLC path (the rtwoption
+popup). With it selected, code generation:</p>
+<ol type="1">
+<li>makes sure <code>goil</code> is present: MATLAB downloads
+<code>goil-linux-64.zip</code> from the link in
+<code>third_party/trampoline-e200/README.md</code>, checks the MD5 given
+there, and unzips it to <code>build/tools/goil/</code>;</li>
+<li>writes <code>&lt;model&gt;.oil</code> from the model (one task per
+rate, a counter fed by a PIT channel, one ISR2 per peripheral interrupt
+the model uses);</li>
+<li>runs goil on it and copies the generated <code>tpl_*</code> kernel
+configuration into <code>_rtw</code>;</li>
+<li>builds ELF, HEX and A2L through <code>runtime.mk</code>, with the
+same XCP server and peripheral drivers as the other runtimes.</li>
+</ol>
+<p>The <code>_rtw</code> folder keeps its Makefile and CMakeLists.txt
+and builds without MATLAB or goil, both as a clone of its own and in
+place in this repo.</p>
+<h2 id="findings">Findings</h2>
+<ul>
+<li><code>third_party/trampoline-e200</code> has MPC5744P requirements
+(<code>reqs/</code>, SRS001–SRS018) but no
+<code>machines/ppc/mpc5744p</code> port.</li>
+<li>The existing <code>machines/ppc</code> assembly is Book-E. The
+MPC5744P core, e200z4251n3, executes VLE only, so the port needs VLE
+assembly for context switch, system call, interrupt entry and
+startup.</li>
+<li><code>runtime.mk</code> is the one source list per runtime. A
+<code>trampoline</code> branch in it reaches both paths and the
+export.</li>
+</ul>
+<h2 id="answers-to-the-planning-questions">Answers to the planning
+questions</h2>
+<ol type="1">
+<li>Port location: in the <code>trampoline-e200</code> submodule
+(<code>machines/ppc/mpc5744p</code>, goil templates
+<code>config/ppc/mpc5744p</code>), committed and pushed there, then the
+submodule pointer is bumped here.</li>
+<li>goil: download from the README link and verify its MD5. No source
+build fallback.</li>
+<li>Ordering: in parallel with the standalone-export plan
+(<code>20261224_154841</code>). Trampoline adds its files to
+<code>runtime.mk</code> so the export picks them up when it lands.</li>
+<li>OIL: generated from the model at code generation.</li>
+<li>Rates: one basic task per Simulink rate, rate-monotonic priority,
+one alarm per task on a shared counter.</li>
+<li>Tick: a PIT channel at the base rate drives the system counter.</li>
+<li>Safety features in v1: stack monitoring and the SWT watchdog. Memory
+protection (SC3) is out of scope.</li>
+<li>Interrupts: each peripheral vector the model uses (FlexCAN,
+LINFlexD, ADC, eTimer, PIT for XCP) is an ISR2 in the generated OIL. The
+ISR2 calls the existing driver handler.</li>
+<li>Standalone: MATLAB runs goil. <code>_rtw</code> gets the OIL and the
+generated <code>tpl_*</code> files. make and CMake only compile
+them.</li>
+<li>Examples: Trampoline variants of HelloWorld2 (LED and CAN) and
+LED_Blink_XCP, on both paths.</li>
+<li>Verification: build-only (ELF/HEX/A2L and a standalone clone build)
+plus a QEMU SIL boot checking LED, CAN and XCP.</li>
+</ol>
+<h2 id="decisions">Decisions</h2>
+<ol type="1">
+<li>Mechanism and policy are split. <code>dkGoilFetch.m</code> only
+fetches and verifies goil. <code>dkOilEmit.m</code> only turns a model
+description struct into OIL text. <code>dkTrampolineGen.m</code> runs
+goil and copies its output. <code>dk_add_runtime.m</code> calls the
+three.</li>
+<li>The goil URL and MD5 are read from the README at run time, not
+copied into MATLAB code. A missing line or a wrong MD5 is an error
+naming the README line.</li>
+<li>Generated kernel files live in <code>_rtw/trampoline/</code> and the
+kernel sources are copied (via <code>runtime.mk</code> and the export)
+under <code>_rtw/third_party/trampoline/</code>.</li>
+<li><code>dk_rt_trampoline.c</code> gives the same <code>dk_rt.h</code>
+interface as <code>dk_rt_freertos.c</code>, so the generated
+<code>ert_main.c</code> and the drivers do not change.</li>
+<li>The two runtime copies (<code>devkit_MPC5744P_coder/shared</code>
+and <code>devkit_MPC5744P_tlc/shared</code>) stay identical.</li>
+<li>Requirements: DP-012-9 (Trampoline runtime) and test entries in
+TP-001, committed before code.</li>
+</ol>
+<h2 id="todos">TODOs</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />Save this plan to
+<code>plans/</code></label></li>
+<li><label><input type="checkbox" />Add requirement DP-012-9 and its
+test plan entries</label></li>
+<li><label><input type="checkbox" /><code>dkGoilFetch.m</code>: download
+goil from the README link, check MD5, unzip to
+<code>build/tools/goil</code></label></li>
+<li><label><input type="checkbox" />Trampoline submodule: VLE port
+<code>machines/ppc/mpc5744p</code> (startup, context switch, syscall,
+INTC ISR2 entry, PIT tick, SWT) and goil templates</label></li>
+<li><label><input type="checkbox" /><code>dkOilEmit.m</code>: model
+rates and used interrupts to OIL text, with unit test</label></li>
+<li><label><input type="checkbox" /><code>dkTrampolineGen.m</code>: run
+goil and copy <code>tpl_*</code> into
+<code>_rtw/trampoline</code></label></li>
+<li><label><input type="checkbox" /><code>runtime.mk</code> and
+<code>dk_rt_trampoline.c</code>: the <code>trampoline</code> runtime
+branch (both copies)</label></li>
+<li><label><input type="checkbox" /><code>Runtime</code> option:
+<code>trampoline</code> in <code>targetConfig.m</code> and the TLC
+popup/callback</label></li>
+<li><label><input type="checkbox" />Hook goil fetch, OIL emit and goil
+run into <code>dk_add_runtime.m</code> (both paths)</label></li>
+<li><label><input type="checkbox" />HelloWorld2 and LED_Blink_XCP
+Trampoline builds on both paths: ELF/HEX/A2L</label></li>
+<li><label><input type="checkbox" />Standalone clone build of the
+Trampoline <code>_rtw</code> with make and CMake</label></li>
+<li><label><input type="checkbox" />QEMU SIL boot: LED, CAN and XCP
+traces</label></li>
+<li><label><input type="checkbox" />Document the runtime (README and
+docs site)</label></li>
+</ul>
+</body>
+</html>
