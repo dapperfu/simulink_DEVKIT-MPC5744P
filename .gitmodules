@@ -4,3 +4,6 @@
 [submodule "third_party/e200_ewl2"]
 	path = third_party/e200_ewl2
 	url = https://github.com/dapperfu/e200_ewl2.git
+[submodule "third_party/trampoline-e200"]
+	path = third_party/trampoline-e200
+	url = https://github.com/dapperfu/trampoline-e200.git
