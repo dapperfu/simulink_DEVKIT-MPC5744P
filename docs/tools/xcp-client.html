@@ -20,6 +20,10 @@
     <li><code>XCP_ON_SCI</code> per XCP Server on UART: baud rate and the [LEN][CTR] word header.</li>
   </ul>
   <p><strong>Multi-ECU buses:</strong> load one A2L per ECU and the master takes each ECU's identifiers from its own file. Give every ECU its own CRO/DTO pair and its own model name, which is the A2L <code>MODULE</code> name. The build checks identifiers within one model only (XCP-012-2), not across ECUs. A build with no XCP block has no record, and its A2L has no transport blocks. A malformed record fails the build. Requirements XCP-014 to XCP-014-3; test AT-10.</p>
+  <h2>HelloWorld2</h2>
+  <p>Connected over SocketCAN (<code>vcan3</code>, CTO 0x7E0 / DTO 0x7E1) to HelloWorld2 running in <code>devkit-mpc5744p-sil</code>, with DAQ measuring <code>heartbeat</code>, <code>greenLed</code>, <code>sw2Pressed</code>, <code>squareWave</code> and <code>sw1Filt1s</code> while SW2 is toggled.</p>
+  <p><img src="images/xcp-client-hw2-connect.png" alt="Connected to HelloWorld2 over SocketCAN" style="max-width:100%"><br><span class="muted">Connected to HelloWorld2 over SocketCAN</span></p>
+  <p><img src="images/xcp-client-hw2-measure.png" alt="Live DAQ from HelloWorld2" style="max-width:100%"><br><span class="muted">Live DAQ from HelloWorld2</span></p>
   <ul>
     <li><a href="https://dapperfu.github.io/xcp-tools-rs/xcp-client.html">xcp-client documentation</a></li>
     <li><a href="https://dapperfu.github.io/xcp-tools-rs/">xcp-tooling documentation</a></li>
