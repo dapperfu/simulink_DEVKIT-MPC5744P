@@ -337,6 +337,21 @@ RELATIONS:
   VALUE: DP-012
 
 [REQUIREMENT]
+UID: DP-012-8
+STATUS: Draft
+TAGS: derived
+TITLE: Standalone source tree in the build folder
+STATEMENT: >>>
+Each code generation on either path shall make the model's build folder a self-contained source tree. The folder shall hold a copy of every source, header, linker script and startup file the build uses, including the used MATLAB headers and the EWL C library sources, kept in their original relative trees. It shall hold a GNU Makefile and a CMake project that build the EWL libraries, the ELF, the Intel HEX image and the A2L from those copies, using only paths inside the folder and the toolchain locations DK_LLVM and DK_XCP_TOOLS. The build shall fail when xcp-a2l is not found. The Makefile shall offer a flash target that runs the DK_FLASH_CMD template. A forwarding Makefile shall be written in the model folder unless a Makefile not written by the toolbox is already there. Code generation shall fail when any emitted build file names a path outside the build folder.
+<<<
+RATIONALE: >>>
+The model folder can then be cloned as its own repository and built with make, without MATLAB or this repository.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DP-012
+
+[REQUIREMENT]
 UID: DP-013
 STATUS: Draft
 TITLE: XCP parity across paths
