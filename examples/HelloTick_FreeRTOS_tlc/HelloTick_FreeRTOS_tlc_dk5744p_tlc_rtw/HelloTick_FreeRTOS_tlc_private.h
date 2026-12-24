@@ -1,0 +1,25 @@
+/*
+ * HelloTick_FreeRTOS_tlc_private.h
+ *
+ * Trial License - for use to evaluate programs for possible purchase as
+ * an end-user only.
+ *
+ * Code generation for model "HelloTick_FreeRTOS_tlc".
+ *
+ * Model version              : 1.0
+ * Simulink Coder version : 26.2 (R2026b) 22-May-2026
+ * C source code generated on : Thu Dec 24 17:11:06 2026
+ *
+ * Target selection: devkit_MPC5744P_tlc.tlc
+ * Note: GRT includes extra infrastructure and instrumentation for prototyping
+ * Embedded hardware selection: Freescale->32-bit PowerPC
+ * Code generation objectives: Unspecified
+ * Validation result: Not run
+ */
+
+#ifndef HelloTick_FreeRTOS_tlc_private_h_
+#define HelloTick_FreeRTOS_tlc_private_h_
+#include "rtwtypes.h"
+#include "multiword_types.h"
+#include "HelloTick_FreeRTOS_tlc_types.h"
+#endif                                 /* HelloTick_FreeRTOS_tlc_private_h_ */
