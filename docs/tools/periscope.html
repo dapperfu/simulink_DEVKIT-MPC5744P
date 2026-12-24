@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>lldb-gui-rs &ldquo;Periscope&rdquo;</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <p><a href="../development-tools.html">&larr; Development tools</a> &middot; <a href="../index.html">Home</a></p>
+  <h1>lldb-gui-rs &ldquo;Periscope&rdquo;</h1>
+  <p>An egui debugger frontend for LLVM's LLDB. Point it at a build folder and it finds the ELF, map file and sources. <strong>Run</strong> starts QEMU halted with a gdb stub and attaches <code>powerpc-unknown-eabi-lldb</code>; the OpenSDA target debugs and flashes the real board through <code>opensda</code>. Set breakpoints, step, and inspect registers, locals, memory and the call stack.</p>
+  <p><strong>Replaces:</strong> NXP S32 Design Studio, Lauterbach TRACE32, PLS UDE, iSYSTEM winIDEA, Green Hills MULTI debugger.</p>
+  <p><img src="images/periscope-overview.png" alt="Stopped at a breakpoint" style="max-width:100%"><br><span class="muted">Stopped at a breakpoint</span></p>
+  <p><img src="images/periscope-breakpoints.png" alt="Breakpoints" style="max-width:100%"><br><span class="muted">Breakpoints</span></p>
+  <p><img src="images/periscope-registers.png" alt="Registers" style="max-width:100%"><br><span class="muted">Registers</span></p>
+  <p><img src="images/periscope-memory.png" alt="Memory" style="max-width:100%"><br><span class="muted">Memory</span></p>
+  <p class="muted">Not yet published on GitHub; the documentation lives in the lldb-gui-rs repository's docs/ folder.</p>
+</body>
+</html>
