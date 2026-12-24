@@ -286,25 +286,26 @@ def run_op(s: Session, op: dict[str, Any]) -> tuple[bool, Any, str]:
         return lo <= n <= hi, n, f"{n} firmware edges on {op['id']} from {t0:.1f} to {s.now_ms:.1f} ms"
     if kind == "can_expect":
         start, want = getattr(s, "can_cursor", len(s.frames)), int(op["can_id"], 16)
+        pattern = op.get("regex", re.escape(op["data"].lower()) if "data" in op else None)
         if s.dbg is not None:
             s.step_to(s.now_ms + 1)  # detach first: the window starts where the machine resumes
         end = s.now_ms + op.get("within_ms", 50)
         while s.now_ms <= end:
             hit = [f for f in s.frames[start:] if f["id"] == want]
-            if op.get("search") and "data" in op:
+            if op.get("search") and pattern:
                 # frames already queued before a debugger write may still carry the old value
-                skipped = [f["data"] for f in hit if f["data"] != op["data"].lower()]
-                hit = [f for f in hit if f["data"] == op["data"].lower()]
+                skipped = [f["data"] for f in hit if not re.fullmatch(pattern, f["data"])]
+                hit = [f for f in hit if re.fullmatch(pattern, f["data"])]
                 if hit:
                     s.can_cursor = s.frames.index(hit[0]) + 1
                     return True, hit[0]["data"], (f"0x{want:x} {hit[0]['data']} at {hit[0]['t_ms']:.1f} ms"
                                                   f" after {len(skipped)} queued frame(s) {skipped}")
                 if len(skipped) > op.get("max_stale", 1):
-                    return False, None, f"0x{want:x} frames {skipped} never carried {op['data']}"
+                    return False, None, f"0x{want:x} frames {skipped} never matched {pattern}"
             elif hit:
                 s.can_cursor = s.frames.index(hit[0]) + 1
                 val = hit[0]["data"]
-                ok = "data" not in op or val == op["data"].lower()
+                ok = pattern is None or re.fullmatch(pattern, val) is not None
                 return ok, val, f"first 0x{want:x} frame at {hit[0]['t_ms']:.1f} ms: {val}"
             s.step_to(s.now_ms + 1)
         return False, None, f"no 0x{want:x} frame within {op.get('within_ms', 50)} ms"
