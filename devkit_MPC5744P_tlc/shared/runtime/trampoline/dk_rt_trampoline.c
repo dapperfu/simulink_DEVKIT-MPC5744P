@@ -21,6 +21,7 @@
 #include "derivative.h"
 #include "dk_rt_trampoline.h"
 #include "tpl_as_protec_hook.h"
+#include "dk_clock.h"
 
 /* SWT_0 runs from the 16 MHz IRC: 1 600 000 counts is 100 ms. */
 #define DK_TPL_SWT_TIMEOUT  1600000UL
@@ -72,6 +73,9 @@ void dk_rt_tpl_background(void)
 {
     uint32_t i;
 
+    /* The OIL gives goil a nominal PIT reload; the clock configuration of the
+     * model decides the bridge clock, so set the exact 1 ms reload here. */
+    PIT_0.TIMER[0].LDVAL.R = (DK_CLK_PBRIDGE_HZ / DK_RT_TICK_HZ) - 1UL;
     for (i = 0U; i < g_rate_count; i++) {
         TickType period = (TickType)g_rates[i].period_ticks;
         if (SetRelAlarm(*dk_tpl_alarms[i], period, period) != E_OK) { dk_rt_fatal(); }
