@@ -11,8 +11,18 @@
   "can_compare": true,
   "nets": [
    "net:LED_RED",
-   "net:LED_GREEN",
    "net:LED_BLUE"
+  ],
+  "envelopes": [
+   {
+    "net": "net:LED_GREEN",
+    "active": "low",
+    "window_ms": 5.0,
+    "tol_duty": 0.05,
+    "lag_ms": 40.0,
+    "settle_ms": 50.0,
+    "about": "The green LED breathes through two different eTimer PWM drivers: the vendor's pulse starts at a fixed point of the 20 kHz period and the library driver's ends at one, and the model boots about 20 ms later, so the duty seen in 5 ms windows is compared, allowing up to 40 ms of lag."
+   }
   ],
   "about": "Bus traffic the firmware must ignore (an unknown identifier, an extended identifier, a zero length frame spoofing its own 0x102, a burst), with RV1 swept so the breathing rate changes.",
   "steps": [
