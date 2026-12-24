@@ -11,6 +11,9 @@
   <h1>devkit-mpc5744p-sil</h1>
   <p>A Rust desktop view of the DEVKIT-MPC5744P. Load the ELF you would flash and it runs on the emulated e200z4. Every input and output populated on the board is there: RGB LED D7, buttons SW1/SW2, the potentiometer, and FlexCAN exchanged with host SocketCAN in a candump-style list.</p>
   <pre><code>devkit-mpc5744p-sil app.elf --can vcan0</code></pre>
+  <h2>HelloWorld2 in the SIL</h2>
+  <p>10 s of <code>examples/HelloWorld2_coder</code> running in the GUI with CAN on <code>vcan3</code>. The green LED blinks and the app frames scroll in the CAN log. At 5 s SW2 is toggled on and the red LED lights. At 7.5 s the blue LED is turned on over XCP on CAN: <code>xcp-client</code> writes 1 to the blue LED's latch (<code>HelloWorld2_coder_DW.last</code>, 0x40003984), because the model drives blue from CAN 0x0C0 and has no blue calibration.</p>
+  <video src="media/hw2-devkit-sil.mp4" controls muted loop playsinline style="max-width:100%"></video>
   <p><strong>Replaces:</strong> the physical board for demonstrations and quick checks.</p>
   <p><img src="images/sil-board-running.png" alt="Board view running firmware" style="max-width:100%"><br><span class="muted">Board view running firmware</span></p>
   <p><img src="images/sil-board-can.png" alt="CAN frames exchanged with SocketCAN" style="max-width:100%"><br><span class="muted">CAN frames exchanged with SocketCAN</span></p>
