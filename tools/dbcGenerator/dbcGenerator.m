@@ -11,7 +11,10 @@ function file = dbcGenerator(model, file)
 %   The line into a block's data port names the message. When that line
 %   comes from a Mux, Concatenate, Bus Creator or Byte Pack, each named
 %   input is one signal, packed Intel (little endian) in port order with
-%   byte alignment 1. Any other source gives one signal per element of
+%   byte alignment 1. An input built by Bitwise OR, an all-plus Sum, a
+%   left shift or a power-of-two Gain is bit packed: it is traced back
+%   to each leaf bit, which shall be named, and placed at its shifted
+%   offset inside that input's bytes. Any other source gives one signal per element of
 %   the named line (<name>_<k> for a vector).
 % Assumptions: Called from dk_add_runtime (PostCodeGenCommand) while the
 %   model is compiled; called alone it compiles the model itself.
@@ -62,24 +65,25 @@ if line == -1
 end
 msg.name = lineName(line, block);
 src = get_param(line, 'SrcBlockHandle');
+msg.signals = [];
+bits = 0;
 if isPacker(src)
     sph = get_param(src, 'PortHandles');
-    msg.signals = [];
     for k = 1:numel(sph.Inport)
-        in = get_param(sph.Inport(k), 'Line');
-        if in == -1
-            error('devkit_MPC5744P:dbc:unconnected', 'Input %d of %s (feeding %s) is not connected.', ...
-                k, getfullname(src), block);
+        in = inputLine(sph.Inport(k), block);
+        if isBitPacked(in)
+            [sigs, width] = bitFields(in, block);
+            sigs = shift(sigs, bits);
+        else
+            sigs = signalsOf(lineName(in, block), get_param(in, 'SrcPortHandle'), block);
+            [sigs, width] = sequential(sigs, 0);
+            sigs = shift(sigs, bits);
         end
-        msg.signals = [msg.signals, signalsOf(lineName(in, block), get_param(in, 'SrcPortHandle'), block)];
+        msg.signals = [msg.signals, sigs];
+        bits = bits + width;
     end
 else
-    msg.signals = signalsOf(msg.name, get_param(line, 'SrcPortHandle'), block);
-end
-bits = 0;
-for k = 1:numel(msg.signals)
-    msg.signals(k).start = bits;
-    bits = bits + msg.signals(k).bits;
+    [msg.signals, bits] = sequential(signalsOf(msg.name, get_param(line, 'SrcPortHandle'), block), 0);
 end
 if bits > 8 * msg.dlc
     error('devkit_MPC5744P:dbc:overflow', '%s packs %d bytes into %s, whose DLC is %d.', ...
@@ -98,14 +102,149 @@ else
 end
 end
 
-function name = lineName(line, block)
+function [sigs, bits] = sequential(sigs, bits)
+% Lay whole signals one after another from bit BITS; BITS returns the end.
+for k = 1:numel(sigs)
+    sigs(k).start = bits;
+    bits = bits + sigs(k).bits;
+end
+end
+
+function sigs = shift(sigs, bits)
+% Move bit fields by BITS, the start of their packed container.
+for k = 1:numel(sigs)
+    sigs(k).start = sigs(k).start + bits;
+end
+end
+
+function line = inputLine(port, block)
+% The line into an input port, which must be connected.
+line = get_param(port, 'Line');
+if line == -1
+    error('devkit_MPC5744P:dbc:unconnected', 'Input %d of %s (feeding %s) is not connected.', ...
+        get_param(port, 'PortNumber'), getfullname(get_param(port, 'Parent')), block);
+end
+end
+
+function tf = isBitPacked(line)
+% True when the line is built by OR, add, shift or scale of other signals.
+h = get_param(line, 'SrcBlockHandle');
+[kind, ~] = bitStage(h);
+while strcmp(kind, 'pass')
+    ph = get_param(h, 'PortHandles');
+    in = get_param(ph.Inport(1), 'Line');
+    if in == -1
+        break
+    end
+    h = get_param(in, 'SrcBlockHandle');
+    [kind, ~] = bitStage(h);
+end
+tf = any(strcmp(kind, {'branch', 'shift'}));
+end
+
+function [kind, n] = bitStage(h)
+% How a block moves bits: branch (OR, all-plus Sum), shift by N (left
+% shift, power-of-two gain), pass (type conversion) or leaf.
+% Reference: plans/20261224_110320_dbc-generator.md
+n = 0;
+kind = 'leaf';
+switch get_param(h, 'BlockType')
+    case 'S-Function'
+        if strcmp(get_param(h, 'Mask'), 'on') && strcmp(get_param(h, 'MaskType'), 'Bitwise Operator') ...
+                && strcmp(get_param(h, 'logicop'), 'OR') && strcmp(get_param(h, 'UseBitMask'), 'off')
+            kind = 'branch';
+        end
+    case 'Sum'
+        signs = regexprep(get_param(h, 'Inputs'), '\|', '');
+        if all(signs == '+') || ~isempty(regexp(signs, '^\d+$', 'once'))
+            kind = 'branch';
+        end
+    case 'ArithShift'
+        % Bidirectional (the default) shifts left for a positive count.
+        n = double(slResolve(get_param(h, 'BitShiftNumber'), h));
+        if strcmp(get_param(h, 'BitShiftNumberSource'), 'Dialog') && isscalar(n) && n >= 0 ...
+                && any(strcmp(get_param(h, 'BitShiftDirection'), {'Left', 'Bidirectional'}))
+            kind = 'shift';
+        end
+    case 'Gain'
+        g = double(slResolve(get_param(h, 'Gain'), h));
+        if isscalar(g) && g >= 1 && log2(g) == round(log2(g))
+            kind = 'shift';
+            n = log2(g);
+        end
+    case 'DataTypeConversion'
+        kind = 'pass';
+end
+end
+
+function [sigs, width] = bitFields(line, block)
+% One signal per named leaf bit of a bit-packed container line, with its
+% bit offset inside the container; WIDTH is the container's size in bits.
+width = typeInfo(get_param(get_param(line, 'SrcPortHandle'), 'CompiledPortDataType'), ...
+    get_param(line, 'Name'), block);
+leaves = walkBits(line, 0, block, struct('name', {}, 'type', {}, 'offset', {}));
+[~, order] = sort([leaves.offset]);
+leaves = leaves(order);
+sigs = struct('name', {}, 'bits', {}, 'signed', {}, 'float', {}, 'type', {}, 'start', {});
+for k = 1:numel(leaves)
+    leaf = leaves(k);
+    [bits, signed, float] = typeInfo(leaf.type, leaf.name, block);
+    if float
+        error('devkit_MPC5744P:dbc:type', 'Bit field %s into %s is %s; bit fields must be integer or boolean.', ...
+            leaf.name, block, leaf.type);
+    end
+    if strcmp(leaf.type, 'boolean')
+        bits = 1;
+    end
+    limit = width;
+    if k < numel(leaves)
+        limit = leaves(k + 1).offset;
+        if limit == leaf.offset
+            error('devkit_MPC5744P:dbc:bitOverlap', 'Bit fields %s and %s into %s both start at bit %d.', ...
+                leaf.name, leaves(k + 1).name, block, leaf.offset);
+        end
+    end
+    if leaf.offset >= width
+        error('devkit_MPC5744P:dbc:overflow', 'Bit field %s into %s starts at bit %d of a %d-bit container.', ...
+            leaf.name, block, leaf.offset, width);
+    end
+    bits = min(bits, limit - leaf.offset);
+    sigs(k) = struct('name', leaf.name, 'bits', bits, 'signed', signed, 'float', false, ...
+        'type', leaf.type, 'start', leaf.offset);
+end
+end
+
+function leaves = walkBits(line, offset, block, leaves)
+% Follow LINE upstream through OR, add, shift, gain and conversion blocks,
+% adding each named leaf line with its accumulated bit offset.
+h = get_param(line, 'SrcBlockHandle');
+[kind, n] = bitStage(h);
+if strcmp(kind, 'leaf')
+    name = lineName(line, block, 'devkit_MPC5744P:dbc:unnamedBit');
+    type = get_param(get_param(line, 'SrcPortHandle'), 'CompiledPortDataType');
+    leaves(end + 1) = struct('name', name, 'type', type, 'offset', offset);
+    return
+end
+ph = get_param(h, 'PortHandles');
+for k = 1:numel(ph.Inport)
+    leaves = walkBits(inputLine(ph.Inport(k), block), offset + n, block, leaves);
+end
+end
+
+function name = lineName(line, block, id)
 % The line's own name, which must be a DBC identifier.
+if nargin < 3
+    id = 'devkit_MPC5744P:dbc:unnamedSignal';
+end
 name = get_param(line, 'Name');
 src = getfullname(get_param(line, 'SrcBlockHandle'));
 if isempty(name)
-    error('devkit_MPC5744P:dbc:unnamedSignal', ...
-        'The signal from %s into CAN Transmit %s has no name. Name the line; it becomes the DBC name.', ...
-        src, block);
+    what = 'signal';
+    if endsWith(id, 'unnamedBit')
+        what = 'bit packed';
+    end
+    error(id, 'The %s from %s into CAN Transmit %s has no name. Name the line; it becomes the DBC name.', ...
+        what, src, block);
 end
 if isempty(regexp(name, '^[A-Za-z_][A-Za-z0-9_]*$', 'once'))
     error('devkit_MPC5744P:dbc:badName', ...
@@ -126,8 +265,9 @@ end
 function sigs = signalsOf(name, port, block)
 % One signal per element of the compiled signal on PORT.
 type = get_param(port, 'CompiledPortDataType');
-width = prod(get_param(port, 'CompiledPortDimensions'));
-width = max(width(end), 1);
+dims = get_param(port, 'CompiledPortDimensions');
+% CompiledPortDimensions is [number of dimensions, size of each].
+width = prod(dims(2:end));
 [bits, signed, float] = typeInfo(type, name, block);
 sigs = struct('name', {}, 'bits', {}, 'signed', {}, 'float', {}, 'type', {}, 'start', {});
 for k = 1:width
