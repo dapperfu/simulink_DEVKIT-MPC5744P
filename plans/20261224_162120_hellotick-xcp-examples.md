@@ -35,7 +35,7 @@ xcp-client.
 
 - [x] Save this plan to `plans/` and commit it
 - [x] Add the HelloTick requirements to `reqs/` and commit them first
-- [ ] Write `examples/hellotick_build.m` (one spec, backend x runtime)
+- [x] Write `examples/hellotick_build.m` (one spec, backend x runtime)
 - [ ] Write the four `build_HelloTick_*.m` wrappers
 - [ ] Generate the four models and build their ELF and A2L
 - [ ] Write the model-only SIL test (pyxcp + xcp-client) and its spec
