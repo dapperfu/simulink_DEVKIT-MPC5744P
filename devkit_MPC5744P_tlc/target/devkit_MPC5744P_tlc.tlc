@@ -11,6 +11,7 @@
 %% Reference: Req: PIL-004, plans/20261222_125834_path-a-sfunction-tlc-target.md
 %% Reference: Req: PIL-005, plans/20261222_125834_path-a-sfunction-tlc-target.md
 %% Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
+%% Reference: plans/20261224_110320_dbc-generator.md
 %%
 %selectfile NULL_FILE
 
@@ -115,6 +116,12 @@
   rtwoptions(14).tlcvariable  = 'DkMemory';
   rtwoptions(14).makevariable = 'DK_MEMORY';
   rtwoptions(14).tooltip      = 'Link map: Flash (survives reset) or RAM (debugger load only).';
+
+  rtwoptions(15).prompt       = 'Generate DBC from CAN Transmit blocks';
+  rtwoptions(15).type         = 'Checkbox';
+  rtwoptions(15).default      = 'off';
+  rtwoptions(15).tlcvariable  = 'DkGenerateDbc';
+  rtwoptions(15).tooltip      = 'Write <model>.dbc next to the ELF; every line into a CAN Transmit block must be named.';
 
   rtwgensettings.DerivedFrom    = 'grt.tlc';
   rtwgensettings.BuildDirSuffix = '_dk5744p_tlc_rtw';
