@@ -43,4 +43,4 @@ pyxcp runs against QEMU in lockstep. The harness's timestamps of the LED pad edg
 analyser. xcp-client runs headless against a free-running QEMU and records to MDF 4. The script
 needs pyxcp and asammdf.
 
-Result, 2026-12-24: HelloTick_FreeRTOS_coder: FAIL (31/32). FAIL on one check: at the SIL harness's CPU model (QEMU icount shift=4, 62.5 MHz) the FreeRTOS tick and context switch overhead makes the 50 us task miss 1 tick in 11, so blue shows 1818 of 2000 edges in 100 ms. Every edge it does make is 50 us apart. With QEMU at 125 MHz it misses 1 in 20, and at 250 MHz none; the board runs at 160 MHz. All other checks pass, including both XCP masters.
+Result, 2026-12-24: HelloTick_FreeRTOS_coder: PASS (32/32). All checks pass. Under the 20 kHz tick the FreeRTOS runtime steps the base rate from its tick hook, so the 50 us rate needs no context switch.
