@@ -39,9 +39,6 @@ buildInfo.addIncludePaths(vars.DK_RT_INCS, 'DK_RUNTIME');
 buildInfo.addDefines(vars.DK_RT_DEFS, 'DK_RUNTIME');
 buildInfo.addCompileFlags(strjoin(vars.DK_CFLAGS, ' '), 'DK_RUNTIME');
 buildInfo.addLinkFlags(strjoin([vars.DK_LDFLAGS, vars.DK_LIBS], ' '), 'DK_RUNTIME');
-% Last, so CMake sees the same complete file lists as the makefile.
-% Reference: Req: DP-012-7
-dkEmitCmake(buildInfo);
 % Wrap each XCP object's definition, then require a wrapper for each (XCP-008).
 dkWrapXcpDefinitions(buildInfo);
 dkCheckXcpRecords(buildInfo);
@@ -51,6 +48,12 @@ if dbcEnabled(buildInfo.ModelName)
     dbcGenerator(buildInfo.ModelName, fullfile(RTW.getBuildDir(buildInfo.ModelName).BuildDirectory, ...
         [getBuildName(buildInfo) '.dbc']));
 end
+% Last, after every step that adds files or flags or edits the generated
+% sources: copy what the build uses into the build folder and write its
+% standalone Makefile and CMake project from the same complete lists.
+% Reference: Req: DP-012-7
+% Reference: Req: DP-012-8, plans/20261224_154841_standalone-rtw-source-export.md
+dkExportBuild(buildInfo);
 end
 
 function tf = dbcEnabled(model)
