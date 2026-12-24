@@ -2,12 +2,11 @@
   "schema": "devkit-xcp-manifest",
   "version": 1,
   "model": "HelloWorld2_coder",
-  "build": "sha256:bd8b1988050b415b6b019577b07d3253604129ca0189f7b011bade3a6509579a",
+  "build": "sha256:400b308a78bf5ff3f54d6c7da64c49ab25cc4418b61fea7eef836d3da5e48211",
   "transport": {
     "block": "HelloWorld2_coder/XcpUart",
     "transport": "uart",
-    "instance": "LINFlexD_0",
-    "baud": "115200 bit/s",
+    "instance": "LINFlexD_1",
     "max_cto": "64",
     "max_dto": "64",
     "max_daq": "8",
@@ -23,7 +22,7 @@
       "users": [
         "HelloWorld2_coder/BlueLed/BlueAlgorithm/Hold"
       ],
-      "address": "0x40002857",
+      "address": "0x400038AF",
       "byteLength": 1,
       "type": "UBYTE",
       "event": "xcp"
@@ -47,7 +46,7 @@
       "users": [
         "HelloWorld2_coder/GreenLed/GreenAlgorithm/PotToFreq"
       ],
-      "address": "0x4000284C",
+      "address": "0x400038A4",
       "byteLength": 4,
       "type": "FLOAT32_IEEE",
       "event": "xcp"
@@ -71,7 +70,7 @@
       "users": [
         "HelloWorld2_coder/GreenLed/GreenAlgorithm/Blink"
       ],
-      "address": "0x40002856",
+      "address": "0x400038AE",
       "byteLength": 1,
       "type": "UBYTE",
       "event": "xcp"
@@ -83,7 +82,7 @@
       "users": [
         "HelloWorld2_coder/Heartbeat/ToU8"
       ],
-      "address": "0x40002852",
+      "address": "0x400038AA",
       "byteLength": 1,
       "type": "UBYTE",
       "event": "xcp"
@@ -95,7 +94,7 @@
       "users": [
         "HelloWorld2_coder/GreenLed/Pot"
       ],
-      "address": "0x40002850",
+      "address": "0x400038A8",
       "byteLength": 2,
       "type": "UWORD",
       "event": "xcp"
@@ -107,7 +106,7 @@
       "users": [
         "HelloWorld2_coder/SquareWave/SquareAlgorithm/ToU8"
       ],
-      "address": "0x40002854",
+      "address": "0x400038AC",
       "byteLength": 1,
       "type": "UBYTE",
       "event": "xcp"
@@ -119,7 +118,7 @@
       "users": [
         "HelloWorld2_coder/Sw1Filters/Sw1Algorithm/AccSlow"
       ],
-      "address": "0x40002848",
+      "address": "0x400038A0",
       "byteLength": 4,
       "type": "FLOAT32_IEEE",
       "event": "xcp"
@@ -131,7 +130,7 @@
       "users": [
         "HelloWorld2_coder/Sw1Filters/Sw1Algorithm/AccFast"
       ],
-      "address": "0x40002844",
+      "address": "0x4000389C",
       "byteLength": 4,
       "type": "FLOAT32_IEEE",
       "event": "xcp"
@@ -143,7 +142,7 @@
       "users": [
         "HelloWorld2_coder/Sw1Filters/Sw1Algorithm/ToSingle"
       ],
-      "address": "0x40002840",
+      "address": "0x40003898",
       "byteLength": 4,
       "type": "FLOAT32_IEEE",
       "event": "xcp"
@@ -155,7 +154,7 @@
       "users": [
         "HelloWorld2_coder/Sw1Filters/Sw1Raw"
       ],
-      "address": "0x40002853",
+      "address": "0x400038AB",
       "byteLength": 1,
       "type": "UBYTE",
       "event": "xcp"
@@ -167,7 +166,7 @@
       "users": [
         "HelloWorld2_coder/RedLed/Pressed"
       ],
-      "address": "0x40002855",
+      "address": "0x400038AD",
       "byteLength": 1,
       "type": "UBYTE",
       "event": "xcp"
