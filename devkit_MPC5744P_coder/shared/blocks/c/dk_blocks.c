@@ -19,6 +19,7 @@
 #include "dk_periph_gen.h"
 #include "dk_cfg_gen.h"
 #include "dk_xcp.h"
+#include "dk_xcp_transport.h"
 
 static const uint16_t k_led_pad[3] = { DK_BOARD_LED_RED_PAD, DK_BOARD_LED_GREEN_PAD, DK_BOARD_LED_BLUE_PAD };
 static const uint16_t k_sw_pad[2] = { DK_BOARD_SW1_PAD, DK_BOARD_SW2_PAD };
@@ -567,12 +568,20 @@ void dk_blk_edma_transfer_step(uint8_t channel, uint8_t start, const uint8_t dat
  * Constraints: Events fire at the block's sample time, which should be the model base rate.
  * Reference: Req: XCP-012, plans/20261222_154813_xcp-server-config-blocks.md
  * Reference: Req: XCP-012-3, plans/20261222_154813_xcp-server-config-blocks.md
+ * Reference: Req: XCP-014-1, plans/20261224_112643_a2l-transport-from-elf.md
+ * Assumptions: When the build has a dk_xcp_transport_cfg record for the transport, its values win over
+ *              the call's arguments, so the server runs with what xcp-a2l puts in the A2L. Builds without
+ *              the record (host simulation) use the arguments and the config tables.
  */
 uint8_t dk_blk_xcp_can_init(uint8_t module, uint32_t cro_id, uint32_t dto_id, uint8_t extended,
                             uint16_t max_daq, uint16_t max_odt_entries, const char *station_id)
 {
+    const dk_xcp_transport_t *t = dk_xcp_transport_find(DK_XCP_TRANSPORT_KIND_CAN, module);
+    uint32_t bitrate;
     if (module >= DK_CAN_MODULES) { return (uint8_t)DK_E_PARAM; }
-    return (uint8_t)dk_xcp_can_init(module, dk_cfg_can_bitrate[module], cro_id, dto_id, extended, max_daq,
+    bitrate = dk_cfg_can_bitrate[module];
+    if (t != (const dk_xcp_transport_t *)0) { bitrate = t->rate; cro_id = t->cro_id; dto_id = t->dto_id; extended = t->extended; }
+    return (uint8_t)dk_xcp_can_init(module, bitrate, cro_id, dto_id, extended, max_daq,
                                     max_odt_entries, station_id);
 }
 
@@ -592,9 +601,14 @@ uint8_t dk_blk_xcp_uart_init(uint8_t instance, uint16_t max_cto, uint16_t max_dt
 #ifdef DK_CFG_MODEL
     if (dk_cfg_uart_used[instance] == 0U) { return (uint8_t)DK_E_PARAM; }
 #endif
-    return (uint8_t)dk_xcp_uart_init(instance, dk_cfg_uart_baud[instance],
-                                     DK_UART_FORMAT(dk_cfg_uart_parity[instance], dk_cfg_uart_stop_bits[instance]),
-                                     max_cto, max_dto, max_daq, max_odt_entries, station_id);
+    {
+        const dk_xcp_transport_t *t = dk_xcp_transport_find(DK_XCP_TRANSPORT_KIND_UART, instance);
+        uint32_t baud = dk_cfg_uart_baud[instance];
+        uint8_t format = DK_UART_FORMAT(dk_cfg_uart_parity[instance], dk_cfg_uart_stop_bits[instance]);
+        if (t != (const dk_xcp_transport_t *)0) { baud = t->rate; format = t->format; max_cto = t->max_cto; max_dto = t->max_dto; }
+        return (uint8_t)dk_xcp_uart_init(instance, baud, format, max_cto, max_dto, max_daq, max_odt_entries,
+                                         station_id);
+    }
 }
 
 void dk_blk_xcp_uart_step(uint8_t instance, uint16_t max_cto, uint16_t max_dto,
