@@ -16,6 +16,8 @@ function x = dkExportDeps(buildInfo)
 %   defs         defines without -D
 %   cflags       compile flags (relocated)
 %   lflags       link flags (relocated)
+%   libs         struct array of Simulink's shared libraries (name, srcs),
+%                linked after the objects as the makefile links rtwshared.a
 %   cpu          target and machine flags, for the EWL build
 %   ewl          EWL source root, ewl.mk and library folder (relocated)
 %   copy         N-by-2 cell: absolute source, path relative to rtw
@@ -65,11 +67,20 @@ cflags = splitFlags(buildInfo.getCompileFlags());
 lflags = splitFlags(expand(buildInfo, buildInfo.getLinkFlags()));
 x.cpu = cflags(~cellfun(@isempty, regexp(cflags, '^(--target=|-m)', 'once')));
 
-used = [headers(llvm, x.rtw, srcs, incs, x.defs, cflags), linkScripts(lflags), ...
+libs = sharedLibs(buildInfo);
+libSrcs = [{}, libs.srcs];
+% The file list also names the shared library sources; the makefile links
+% them only through the archive, after main.
+srcs = srcs(~ismember(srcs, libSrcs));
+used = [headers(llvm, x.rtw, [srcs, libSrcs], incs, x.defs, cflags), linkScripts(lflags), ...
     ewlFiles(ewlSrc, ewlMk)];
 used = unique(used, 'stable');
 
 x.srcs = relocate(srcs, map);
+x.libs = libs;
+for k = 1:numel(libs)
+    x.libs(k).srcs = relocate(libs(k).srcs, map);
+end
 x.incs = relocate(incs, map);
 x.cflags = relocateFlags(cflags, map);
 x.lflags = relocateFlags(lflags, map);
@@ -107,6 +118,24 @@ for k = 1:numel(srcs)
     rel = ~startsWith(names, '/');
     names(rel) = fullfile(rtw, names(rel));
     files = [files, normalize(names)]; %#ok<AGROW>
+end
+end
+
+function libs = sharedLibs(buildInfo)
+% Simulink's shared utility libraries (rtwshared.a from slprj/.../_sharedutils):
+% every C file in each link object's folder. Their own buildInfo is written
+% only after PostCodeGenCommand, so they are compiled with the model's flags;
+% AT-11 compares the flashed image with the Simulink build's.
+libs = struct('name', {}, 'srcs', {});
+all = buildInfo.LinkObj;
+for k = 1:numel(all)
+    lo = all(k);
+    if lo.Precompiled || lo.LinkOnly || ~strcmp(lo.Group, 'SHARED_SRC_LIB')
+        continue
+    end
+    folder = expand(buildInfo, {lo.Path});
+    found = dir(fullfile(folder{1}, '*.c'));
+    libs(end + 1) = struct('name', lo.Name, 'srcs', {sort(fullfile({found.folder}, {found.name}))}); %#ok<AGROW> % one per link object
 end
 end
 

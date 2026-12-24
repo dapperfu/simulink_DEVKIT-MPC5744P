@@ -89,6 +89,7 @@ t = strjoin({
     sprintf('target_link_options(%s PRIVATE', model)
     block(cm(x.lflags))
     ')'
+    libsText(x)
     sprintf('add_custom_command(TARGET %s POST_BUILD', model)
     sprintf('  COMMAND "${DK_XCP_A2L}" -q --elf $<TARGET_FILE:%s> -o "${CMAKE_CURRENT_BINARY_DIR}/%s.a2l"', model, model)
     sprintf('  COMMENT "xcp-a2l: %s.a2l")', model)
@@ -97,6 +98,31 @@ t = strjoin({
     sprintf('  COMMAND "${CMAKE_OBJCOPY}" -O ihex $<TARGET_FILE:%s> "$<TARGET_FILE_DIR:%s>/$<TARGET_FILE_BASE_NAME:%s>.hex"', model, model, model)
     sprintf('  COMMENT "objcopy: %s.hex")', model)
     ''}, newline);
+end
+
+function t = libsText(x)
+% Simulink's shared utility libraries: static libraries with the model's
+% flags, linked after the objects as <model>.mk links rtwshared.a.
+t = '';
+for k = 1:numel(x.libs)
+    lib = x.libs(k).name;
+    t = [t strjoin({ %#ok<AGROW> % one block per shared library
+        sprintf('add_library(%s STATIC', lib)
+        block(cm(x.libs(k).srcs))
+        ')'
+        sprintf('target_include_directories(%s PRIVATE', lib)
+        block(cm(x.incs))
+        ')'
+        sprintf('target_compile_definitions(%s PRIVATE', lib)
+        block(x.defs)
+        ')'
+        sprintf('target_compile_options(%s PRIVATE', lib)
+        block(cm(x.cflags))
+        ')'
+        sprintf('target_link_libraries(%s PRIVATE %s)', x.model, lib)
+        ''}, newline)];
+end
+t = strip(t, 'right', newline);
 end
 
 function out = cm(paths)

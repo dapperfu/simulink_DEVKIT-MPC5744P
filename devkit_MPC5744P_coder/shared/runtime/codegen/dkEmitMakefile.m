@@ -41,6 +41,23 @@ for k = 1:numel(x.srcs)
     end
     rules{k} = sprintf('%s: %s | $(OUT)\n\t%s $(DEPFLAGS) -o $@ $<', objs{k}, mk(x.srcs{k}), tool);
 end
+% Simulink's shared utility libraries: compiled with the model's flags and
+% archived, then linked after the objects, as <model>.mk links rtwshared.a.
+libFiles = {};
+for k = 1:numel(x.libs)
+    lib = x.libs(k);
+    [~, libNames] = fileparts(lib.srcs);
+    libObjs = strcat(sprintf('$(OUT)/%s/', lib.name), libNames, '.o');
+    archive = sprintf('$(OUT)/%s.a', lib.name);
+    libFiles{end + 1} = archive; %#ok<AGROW> % one per shared library
+    for m = 1:numel(lib.srcs)
+        rules{end + 1} = sprintf('%s: %s\n\tmkdir -p $(@D)\n\t$(CC) $(CFLAGS) $(DEPFLAGS) -o $@ $<', ...
+            libObjs{m}, mk(lib.srcs{m})); %#ok<AGROW> % one rule per source
+        objs{end + 1} = libObjs{m}; %#ok<AGROW> % so their .d files are read
+    end
+    rules{end + 1} = sprintf('%s: %s\n\trm -f $@ && $(AR) rcs $@ $^', archive, strjoin(libObjs, ' ')); %#ok<AGROW> % one archive rule per library
+end
+mainObjs = objs(1:numel(x.srcs));
 ewlLibs = strcat('$(EWL_LIB)/', {'libc99.a', 'libm.a', 'librt.a'});
 t = strjoin({
     [marker() ' Do not edit.']
@@ -69,13 +86,15 @@ t = strjoin({
     'ASFLAGS  := -c -g $(CFLAGS_DK) $(DEFINES) $(INCLUDES)'
     'DEPFLAGS := -MMD -MP'
     ['LDFLAGS := ' list(mk(regexprep(x.lflags, '^SHELL:', '')))]
-    ['OBJS := ' list(objs)]
+    ['OBJS := ' list(mainObjs)]
+    ['LIBS := ' strjoin(libFiles, ' ')]
+    ['DEPS := ' list(objs)]
     ''
     '.PHONY: all flash clean'
     'all: $(ELF) $(ELF:.elf=.hex) $(ELF:.elf=.a2l)'
     ''
-    '$(ELF): $(OBJS) $(EWL_LIB)/libc99.a'
-    '	$(CC) $(LDFLAGS) -o $@ $(OBJS)'
+    '$(ELF): $(OBJS) $(LIBS) $(EWL_LIB)/libc99.a'
+    '	$(CC) $(LDFLAGS) -o $@ $(OBJS) $(LIBS)'
     ''
     '$(ELF:.elf=.hex): $(ELF)'
     '	$(OBJCOPY) -O ihex $< $@'
@@ -103,7 +122,7 @@ t = strjoin({
     'clean:'
     '	rm -rf $(OUT) build/ewl $(ELF) $(ELF:.elf=.hex) $(ELF:.elf=.a2l)'
     ''
-    '-include $(OBJS:.o=.d)'
+    '-include $(DEPS:.o=.d)'
     ''}, newline);
 end
 
