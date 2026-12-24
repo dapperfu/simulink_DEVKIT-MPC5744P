@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>qemu-system-e200</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <p><a href="../development-tools.html">&larr; Development tools</a> &middot; <a href="../index.html">Home</a></p>
+  <h1>qemu-system-e200</h1>
+  <p>A QEMU fork that emulates the NXP e200z4 core (Book E and VLE) and the <code>devkit-mpc5744p</code> machine, with a SIL bridge and FlexCAN bound to host SocketCAN. It boots the same ELF you flash to the board.</p>
+  <pre><code>qemu-system-e200 -M devkit-mpc5744p -kernel app.elf</code></pre>
+  <h2>Commercial alternatives</h2>
+  <table>
+    <tr><th>Product</th><th>Notes</th></tr>
+    <tr><td>Synopsys Virtualizer / VDKs</td><td>Commercial virtual prototypes of automotive MCUs</td></tr>
+    <tr><td>Wind River Simics</td><td>Full-system simulator, licensed</td></tr>
+    <tr><td>Lauterbach TRACE32 instruction-set simulator</td><td>Core simulation inside TRACE32, no board peripherals</td></tr>
+    <tr><td>Green Hills MULTI simulator</td><td>Instruction-set simulator bundled with MULTI</td></tr>
+    <tr><td>Vector vVIRTUALtarget</td><td>Virtual ECU for AUTOSAR software, not bare-metal ELFs</td></tr>
+  </table>
+  <ul>
+    <li><a href="https://dapperfu.github.io/qemu-powerpc-e200-eabi/">Documentation</a></li>
+    <li><a href="https://github.com/dapperfu/qemu-powerpc-e200-eabi">Source</a></li>
+  </ul>
+</body>
+</html>
