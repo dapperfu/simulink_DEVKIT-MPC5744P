@@ -13,7 +13,11 @@
 
 #include <stdint.h>
 
-#define DK_RT_TICK_HZ 1000U                   /* runtime tick; dk_file_process.tlc converts rates with it */
+/* Runtime tick (DP-012-10): 1 ms unless the model's fundamental step is shorter;
+ * dk_add_runtime passes -DDK_RT_TICK_HZ=<hz>U then. dk_file_process.tlc converts rates with it. */
+#ifndef DK_RT_TICK_HZ
+#define DK_RT_TICK_HZ 1000U
+#endif
 #define DK_RT_MAX_RATES 6U                    /* FreeRTOS priorities 2..7 */
 #define DK_RT_BACKGROUND DK_RT_MAX_RATES      /* index of the background (XCP) task profile */
 
@@ -21,7 +25,7 @@ typedef void (*dk_rt_step_fn)(void);
 
 typedef struct {
     dk_rt_step_fn step;          /* model_step or model_stepN */
-    uint32_t period_ticks;       /* period in runtime ticks (1 ms) */
+    uint32_t period_ticks;       /* period in runtime ticks (DK_RT_TICK_HZ) */
 } dk_rt_rate_t;
 
 /* Profile of one task, read over XCP as the dk_rt_prof measurement.

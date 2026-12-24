@@ -38,7 +38,7 @@ xcp-client.
 - [x] Write `examples/hellotick_build.m` (one spec, backend x runtime)
 - [x] Write the four `buildHelloTick*.m` wrappers
 - [x] Add DP-012-10 (runtime tick from the model base rate)
-- [ ] Make both paths' runtimes run the DP-012-10 tick (bare metal, FreeRTOS; Trampoline refuses)
+- [x] Make both paths' runtimes run the DP-012-10 tick (bare metal, FreeRTOS; Trampoline refuses)
 - [ ] Generate the four models and build their ELF and A2L
 - [ ] Write the model-only SIL test (pyxcp + xcp-client) and its spec
 - [ ] Run SIL for all four examples with both XCP clients and record the results

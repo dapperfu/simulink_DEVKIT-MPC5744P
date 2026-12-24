@@ -37,6 +37,17 @@ for f = [vars.DK_RT_SRCS, vars.DK_RT_ASM]
 end
 buildInfo.addIncludePaths(vars.DK_RT_INCS, 'DK_RUNTIME');
 buildInfo.addDefines(vars.DK_RT_DEFS, 'DK_RUNTIME');
+% Runtime tick chosen by dk_file_process.tlc from the fundamental step (DP-012-10).
+% Reference: Req: DP-012-10, plans/20261224_162120_hellotick-xcp-examples.md
+tickHz = runtimeTickHz(buildInfo);
+if tickHz ~= 1000
+    if strcmp(runtime, 'trampoline')
+        error('devkit_MPC5744P:runtime:tick', ['%s needs a %d Hz runtime tick, which the Trampoline ' ...
+            'runtime does not run. Select FreeRTOS or bare metal, or use a fixed step of 1 ms or more.'], ...
+            buildInfo.ModelName, tickHz);
+    end
+    buildInfo.addDefines(sprintf('DK_RT_TICK_HZ=%dU', tickHz), 'DK_RUNTIME');
+end
 buildInfo.addCompileFlags(strjoin(vars.DK_CFLAGS, ' '), 'DK_RUNTIME');
 buildInfo.addLinkFlags(strjoin([vars.DK_LDFLAGS, vars.DK_LIBS], ' '), 'DK_RUNTIME');
 % Wrap each XCP object's definition, then require a wrapper for each (XCP-008).
@@ -54,6 +65,18 @@ end
 % Reference: Req: DP-012-7
 % Reference: Req: DP-012-8, plans/20261224_154841_standalone-rtw-source-export.md
 dkExportBuild(buildInfo);
+end
+
+function hz = runtimeTickHz(buildInfo)
+% Tick rate the generated ert_main.c was written for: its compile-time check
+% "#if DK_RT_TICK_HZ != <hz>U" is the one record of the tick, so it is read back here.
+mainFile = fullfile(RTW.getBuildDir(buildInfo.ModelName).BuildDirectory, 'ert_main.c');
+tok = regexp(fileread(mainFile), '#if DK_RT_TICK_HZ != (\d+)U', 'tokens', 'once');
+if isempty(tok)
+    error('devkit_MPC5744P:runtime:tickMissing', ['%s has no runtime tick check. Regenerate the ' ...
+        'code with dk_file_process.tlc as the custom file template.'], mainFile);
+end
+hz = str2double(tok{1});
 end
 
 function tf = dbcEnabled(model)

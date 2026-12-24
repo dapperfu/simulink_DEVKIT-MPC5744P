@@ -7,16 +7,29 @@
 %%   ERT (ERTCustomFileTemplate with GenerateSampleERTMain off); nonreusable code
 %%   (CodeInterfacePackaging), fixed-step discrete solver. Step functions use the
 %%   names: <model>_step for single tasking or a single rate, <model>_step<tid>
-%%   for multitasking. Rates are whole multiples of the 1 ms runtime tick
-%%   (DK_RT_TICK_HZ in dk_rt.h).
+%%   for multitasking. Rates are whole multiples of the runtime tick: 1 ms,
+%%   or the fundamental step when it is shorter (DK_RT_TICK_HZ, DP-012-10).
 %% Constraints: At most 6 rates (DK_RT_MAX_RATES); no sample time offsets.
 %% Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
+%% Reference: Req: DP-012-10, plans/20261224_162120_hellotick-xcp-examples.md
 %%
 %selectfile NULL_FILE
 
 %if !EXISTS(GenerateSampleERTMain) || !GenerateSampleERTMain
   %assign dkMdl      = LibGetModelName()
+  %% DP-012-10: 1 ms tick, or the fundamental step when shorter (whole us, >= 20 us).
   %assign dkTickSec  = 0.001
+  %assign dkTickHz   = 1000
+  %assign dkBase     = CompiledModel.FundamentalStepSize
+  %if dkBase < 0.001 - 1.0e-12
+    %assign dkTickUs = CAST("Number", FEVAL("round", dkBase * 1000000.0))
+    %if dkTickUs < 20 || FEVAL("abs", dkTickUs / 1000000.0 - dkBase) > 1.0e-12 || FEVAL("mod", 1000000, dkTickUs) != 0
+      %assign msg = "DEVKIT-MPC5744P: fundamental step %<dkBase> s in %<dkMdl> cannot be the runtime tick: it must be a whole number of microseconds, at least 20 us, that divides one second. Change the model's fixed step."
+      %<LibReportFatalError(msg)>
+    %endif
+    %assign dkTickSec = dkTickUs / 1000000.0
+    %assign dkTickHz  = 1000000 / dkTickUs
+  %endif
   %assign dkMaxRates = 6
   %assign dkNumTasks = LibGetNumSyncPeriodicTasks()
   %assign dkSingle   = (dkNumTasks == 1) || (CompiledModel.FixedStepOpts.SolverMode == "SingleTasking")
@@ -37,7 +50,7 @@
       %<LibReportFatalError(msg)>
     %endif
     %if ticks < 1 || FEVAL("abs", ticks * dkTickSec - period) > 1.0e-9
-      %assign msg = "DEVKIT-MPC5744P: sample time %<period> s in %<dkMdl> is not a whole number of 1 ms runtime ticks."
+      %assign msg = "DEVKIT-MPC5744P: sample time %<period> s in %<dkMdl> is not a whole number of %<dkTickSec> s runtime ticks."
       %<LibReportFatalError(msg)>
     %endif
     %assign stepFcn = dkSingle ? "%<dkMdl>_step" : "%<dkMdl>_step%<tid>"
@@ -49,8 +62,8 @@
 #include "dk_rt.h"
 #include "%<dkMdl>.h"
 
-#if DK_RT_TICK_HZ != 1000U
-#error "ert_main.c was generated for a 1 ms runtime tick (DK_RT_TICK_HZ)"
+#if DK_RT_TICK_HZ != %<dkTickHz>U
+#error "ert_main.c was generated for a %<dkTickHz> Hz runtime tick (DK_RT_TICK_HZ)"
 #endif
   %closefile dkIncludes
 
