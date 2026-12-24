@@ -20,6 +20,9 @@ if strcmp(runtime, 'baremetal') && ~isempty(swi)
 end
 % Module config blocks: check them and write dk_cfg_model.h (HW-01-6).
 dkConfigEmit(buildInfo.ModelName, buildInfo);
+% XCP server transport record, read by the glue and by xcp-a2l from the ELF (XCP-014-1).
+% Reference: Req: XCP-014-1, plans/20261224_112643_a2l-transport-from-elf.md
+dkXcpTransportEmit(buildInfo.ModelName, buildInfo);
 % GRT adds its classic rt_main.c; ert_main.c from dk_file_process.tlc is the
 % only main on this target.
 mainNames = arrayfun(@(s) s.FileName, buildInfo.Src.Files, 'UniformOutput', false);
