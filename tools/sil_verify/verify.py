@@ -238,7 +238,7 @@ def xcp_op(s: Session, op: dict[str, Any]) -> tuple[bool, Any, str]:
         s.xcp.download(op["name"], op["value"])
         return True, None, f"DOWNLOAD {op['name']} = {op['value']}"
     if kind == "xcp_daq":
-        samples = s.xcp.daq(op["ms"])
+        samples = s.xcp.daq(op["ms"], op.get("drives"))
         changes = [[smp["t_ms"], k, smp[k]] for prev, smp in zip(samples, samples[1:])
                    for k in sorted(smp) if k != "t_ms" and smp[k] != prev[k]]
         ok = bool(samples)
@@ -263,6 +263,11 @@ def run_op(s: Session, op: dict[str, Any]) -> tuple[bool, Any, str]:
     if kind == "wait":
         s.step_to(s.now_ms + op["ms"])
         return True, None, f"ran to {s.now_ms:.1f} ms"
+    if kind == "until":
+        # an absolute machine time, so both ELFs meet the next op at the same instant
+        late = s.now_ms > op["t_ms"]
+        s.step_to(max(s.now_ms, op["t_ms"]))
+        return not late, None, f"ran to {s.now_ms:.1f} ms" + (f" (already past {op['t_ms']} ms)" if late else "")
     if kind == "drive":
         s.drive(op["id"], op.get("value"), op.get("mv"))
         return True, None, f"drive {op['id']} = {op.get('value', op.get('mv'))}"

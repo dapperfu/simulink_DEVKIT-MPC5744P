@@ -134,14 +134,25 @@ class XcpLink:
         data = struct.pack(TYPES[typ][1], value)
         self.run(lambda: (self.master.setMta(addr), self.master.download(data)))
 
-    def daq(self, ms: float) -> list[dict[str, Any]]:
-        """Run the prepared DAQ list for ms of machine time; return samples {"t_ms", name: value}."""
+    # Purpose: Measure while the plant changes: SIL drives land at fixed machine times in the capture.
+    # Rationale: The vendor and model XCP servers take different times to set DAQ up, so a stimulus
+    #   tied to the capture start would come at different machine times; an absolute time keeps it
+    #   the same on both ELFs.
+    # Constraints: A drive whose time has already passed when measuring starts is applied at once.
+    # Reference: plans/20261223_141016_vendor-example-full-verification-reports.md
+    def daq(self, ms: float, drives: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+        """Run the prepared DAQ list for ms of machine time, applying drives at their t_ms;
+        return samples {"t_ms", name: value}."""
         self.collector.samples.clear()
         self.run(self.collector.setup)
         # pyxcp packs the entries largest first; its headers give the order of each packet
         names = [h[0] for h in self.collector.daq_lists[0].headers]
         self.run(self.collector.start)
-        self.s.step_to(self.s.now_ms + ms)
+        end = self.s.now_ms + ms
+        for d in sorted(drives or [], key=lambda d: d["t_ms"]):
+            self.s.step_to(min(max(self.s.now_ms, d["t_ms"]), end))
+            self.s.drive(d["id"], d.get("value"), d.get("mv"))
+        self.s.step_to(end)
         self.run(self.collector.stop)
         with self.collector.lock:
             return [{"t_ms": t, **dict(zip(names, vals))} for t, vals in self.collector.samples]
