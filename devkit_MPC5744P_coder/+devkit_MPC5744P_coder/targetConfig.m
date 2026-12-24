@@ -11,10 +11,11 @@ function cs = targetConfig(varargin)
 % Constraints: Without Simulink Coder this raises devkit:init:missingProduct.
 % Reference: Req: DP-012, DP-012-3, DP-012-5, LIB-002, SIL-002-1, plans/20261222_125823_path-b-system-object-target.md
 % Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
+% Reference: Req: DP-012-9, plans/20261224_162159_trampoline-os-runtime.md
 p = inputParser;
 p.addParameter('Name', 'devkit_MPC5744P_coder');
 p.addParameter('Toolchain', 'DEVKIT-MPC5744P LLVM PowerPC VLE | gmake makefile (64-bit Linux)');
-p.addParameter('Runtime', 'freertos', @(x) any(strcmp(x, {'baremetal', 'freertos'})));
+p.addParameter('Runtime', 'freertos', @(x) any(strcmp(x, {'baremetal', 'freertos', 'trampoline'})));
 p.addParameter('Memory', 'flash', @(x) any(strcmp(x, {'flash', 'ram'})));
 p.parse(varargin{:});
 opts = p.Results;

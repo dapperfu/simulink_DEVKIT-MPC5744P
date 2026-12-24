@@ -51,7 +51,7 @@ The `_rtw` folder keeps its Makefile and CMakeLists.txt and builds without MATLA
 - [x] `dkOilEmit.m`: model rates and used interrupts to OIL text, with unit test
 - [x] `dkTrampolineGen.m`: run goil and copy `tpl_*` into `_rtw/trampoline`
 - [x] `runtime.mk` and `dk_rt_trampoline.c`: the `trampoline` runtime branch (both copies)
-- [ ] `Runtime` option: `trampoline` in `targetConfig.m` and the TLC popup/callback
+- [x] `Runtime` option: `trampoline` in `targetConfig.m` and the TLC popup/callback
 - [x] Hook goil fetch, OIL emit and goil run into `dk_add_runtime.m` (both paths)
 - [ ] HelloWorld2 and LED_Blink_XCP Trampoline builds on both paths: ELF/HEX/A2L
 - [ ] Standalone clone build of the Trampoline `_rtw` with make and CMake

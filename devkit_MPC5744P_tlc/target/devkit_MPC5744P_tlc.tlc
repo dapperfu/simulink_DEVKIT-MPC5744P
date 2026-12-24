@@ -42,10 +42,10 @@
   rtwoptions(2).prompt       = 'Runtime';
   rtwoptions(2).type         = 'Popup';
   rtwoptions(2).default      = 'FreeRTOS';
-  rtwoptions(2).popupstrings = 'BareMetal|FreeRTOS';
+  rtwoptions(2).popupstrings = 'BareMetal|FreeRTOS|Trampoline';
   rtwoptions(2).tlcvariable  = 'DkRuntime';
   rtwoptions(2).makevariable = 'DK_RUNTIME';
-  rtwoptions(2).tooltip      = 'Runtime linked with the generated code (DP-012).';
+  rtwoptions(2).tooltip      = 'Runtime linked with the generated code (DP-012, Trampoline: DP-012-9).';
 
   rtwoptions(3).prompt       = 'PIL transport';
   rtwoptions(3).type         = 'Popup';
