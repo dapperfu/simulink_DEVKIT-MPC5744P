@@ -28,6 +28,20 @@
 
 static dk_rt_rate_t g_rates[DK_RT_MAX_RATES];
 
+/*
+ * Purpose: Steps between stack high-water mark scans of one rate task.
+ * Rationale: The scan reads the task's whole stack; under a sub-millisecond tick
+ *   (DP-012-10) doing it every step costs more than a 50 us step, so it runs about
+ *   once per millisecond. At the 1 ms tick it still runs every step.
+ * Reference: Req: DP-012-10, plans/20261224_162120_hellotick-xcp-examples.md
+ */
+static uint32_t prv_stack_stride(TickType_t period)
+{
+    uint32_t per_ms = (uint32_t)(DK_RT_TICK_HZ / 1000U);
+    uint32_t stride = per_ms / (uint32_t)period;
+    return (stride == 0U) ? 1U : stride;
+}
+
 static void prv_profile_stack(uint32_t idx)
 {
     dk_rt_prof[idx].stack_free_words = (uint32_t)uxTaskGetStackHighWaterMark(NULL);
@@ -37,6 +51,7 @@ static void prv_rate_task(void *arg)
 {
     const uint32_t idx = (uint32_t)arg;
     const TickType_t period = (TickType_t)g_rates[idx].period_ticks;
+    const uint32_t stride = prv_stack_stride(period);
     TickType_t last = xTaskGetTickCount();
 
     for (;;) {
@@ -45,7 +60,9 @@ static void prv_rate_task(void *arg)
 
         g_rates[idx].step();
         dk_rt_prof_step(idx, start);
-        prv_profile_stack(idx);
+        if ((dk_rt_prof[idx].steps % stride) == 0U) {
+            prv_profile_stack(idx);
+        }
 
         /* Periods that ended while this step ran: count them and skip them. */
         late = xTaskGetTickCount() - last;
@@ -67,7 +84,8 @@ static void prv_background_task(void *arg)
         dk_rt_background();
         dk_rt_prof_step(DK_RT_BACKGROUND, start);
         prv_profile_stack(DK_RT_BACKGROUND);
-        vTaskDelay(1U);     /* let the idle task run */
+        /* let the idle task run; about 1 ms whatever the tick (DP-012-10) */
+        vTaskDelay((pdMS_TO_TICKS(1U) > 0U) ? pdMS_TO_TICKS(1U) : 1U);
     }
 }
 
