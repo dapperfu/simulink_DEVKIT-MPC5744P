@@ -1,0 +1,1737 @@
+{
+ "example": "applications/FreeRTOS_XCP_MPC5744P",
+ "spec": {
+  "example": "applications/FreeRTOS_XCP_MPC5744P",
+  "vendor_elf": "$VENDOR/examples/applications/FreeRTOS_XCP_MPC5744P/FreeRTOS_XCP_MPC5744P.elf",
+  "model_elf": "examples/vendor/applications/FreeRTOS_XCP_MPC5744P_coder/FreeRTOS_XCP_MPC5744P_coder.elf",
+  "can": true,
+  "summary": "A 1 s counter task writes \"counter=<n>\" on LINFlexD_1 (19200 8N1) and sends it on CAN 0x100; a 100 ms ADC task reads the potentiometer (ADC_1 AN6), shows its top three bits on the RGB LED masked by three RAM enables, and sends CAN 0x101 (colour, raw MSB first); an XCP server on FlexCAN_0 (CRO 0x7E0, DTO 0x7E1, 500 kbit/s) measures counter, adc_raw and led_color and calibrates led_red_enable, led_green_enable and led_blue_enable.",
+  "timing": {
+   "ms": 3500,
+   "tol_ms": 2.0,
+   "settle_ms": 5.0,
+   "can_compare": true,
+   "nets": [
+    "net:LED_RED",
+    "net:LED_GREEN",
+    "net:LED_BLUE"
+   ],
+   "about": "No XCP master: RV1 is swept through the eight colours while frames the firmware must ignore or reject arrive: an unknown identifier, an extended identifier on the XCP command ID, an empty and a non-CONNECT XCP command before any CONNECT (an XCP slave answers only CONNECT then), and a frame on its own 0x100.",
+   "steps": [
+    {
+     "t_ms": 0,
+     "drive": "part:RV1",
+     "value": 0
+    },
+    {
+     "t_ms": 250,
+     "drive": "part:RV1",
+     "value": 600
+    },
+    {
+     "t_ms": 450,
+     "can": {
+      "id": "123",
+      "data": "0102030405060708"
+     }
+    },
+    {
+     "t_ms": 650,
+     "drive": "part:RV1",
+     "value": 1100
+    },
+    {
+     "t_ms": 850,
+     "can": {
+      "id": "7E0",
+      "data": "FF00",
+      "ext": true
+     }
+    },
+    {
+     "t_ms": 1050,
+     "drive": "part:RV1",
+     "value": 1600
+    },
+    {
+     "t_ms": 1250,
+     "can": {
+      "id": "7E0",
+      "data": ""
+     }
+    },
+    {
+     "t_ms": 1450,
+     "drive": "part:RV1",
+     "value": 2100
+    },
+    {
+     "t_ms": 1650,
+     "can": {
+      "id": "7E0",
+      "data": "FD"
+     }
+    },
+    {
+     "t_ms": 1850,
+     "drive": "part:RV1",
+     "value": 2600
+    },
+    {
+     "t_ms": 2050,
+     "can": {
+      "id": "100",
+      "data": "AA"
+     }
+    },
+    {
+     "t_ms": 2250,
+     "drive": "part:RV1",
+     "value": 3100
+    },
+    {
+     "t_ms": 2650,
+     "drive": "part:RV1",
+     "value": 3700
+    },
+    {
+     "t_ms": 3050,
+     "drive": "part:RV1",
+     "value": 4095
+    }
+   ]
+  },
+  "probes": [
+   {
+    "id": "xcp-defaults",
+    "t_ms": 300,
+    "same": true,
+    "method": "XCP upload",
+    "what": "XCP CONNECT on 0x7E0/0x7E1 and SHORT_UPLOAD give the vendor defaults: the three LED enables are 1 and counter is 0 before its first second",
+    "ops": [
+     {
+      "op": "xcp_connect",
+      "cro": "7E0",
+      "dto": "7E1",
+      "daq": [
+       "adc_raw",
+       "led_color"
+      ],
+      "vendor": {
+       "a2l": "$VENDOR/examples/applications/FreeRTOS_XCP_MPC5744P/FreeRTOS_XCP_MPC5744P.a2l",
+       "event": 1
+      },
+      "model": {
+       "a2l": "examples/vendor/applications/FreeRTOS_XCP_MPC5744P_coder/FreeRTOS_XCP_MPC5744P_coder.a2l",
+       "event": 0
+      }
+     },
+     {
+      "op": "xcp_upload",
+      "name": "led_red_enable",
+      "expect": 1
+     },
+     {
+      "op": "xcp_upload",
+      "name": "led_green_enable",
+      "expect": 1
+     },
+     {
+      "op": "xcp_upload",
+      "name": "led_blue_enable",
+      "expect": 1
+     },
+     {
+      "op": "xcp_upload",
+      "name": "counter",
+      "expect": 0
+     }
+    ]
+   },
+   {
+    "id": "counter-three-ways",
+    "t_ms": 2500,
+    "same": true,
+    "method": "candump, UART text, XCP upload",
+    "what": "The counter value sent at 3 s is the same on CAN 0x100 (03), on the UART (\"counter=3\") and over XCP (counter = 3)",
+    "ops": [
+     {
+      "op": "can_expect",
+      "can_id": "100",
+      "data": "03",
+      "within_ms": 1100,
+      "search": true,
+      "max_stale": 0
+     },
+     {
+      "op": "uart_expect",
+      "regex": "counter=3\\r\\n",
+      "within_ms": 100
+     },
+     {
+      "op": "xcp_upload",
+      "name": "counter",
+      "expect": 3
+     }
+    ]
+   },
+   {
+    "id": "xcp-daq-potentiometer",
+    "t_ms": 3600,
+    "same": true,
+    "method": "SIL drive, XCP DAQ, candump",
+    "what": "A DAQ list of adc_raw and led_color (vendor 100 ms event, model 10 ms event) records RV1 stepped from 0 to 3000 to 1200 at fixed machine times: the same changes on both ELFs, and CAN 0x101 carries the last colour and raw value",
+    "ops": [
+     {
+      "op": "drive",
+      "id": "part:RV1",
+      "value": 0
+     },
+     {
+      "op": "until",
+      "t_ms": 3800
+     },
+     {
+      "op": "xcp_daq",
+      "ms": 1000,
+      "drives": [
+       {
+        "t_ms": 4250,
+        "id": "part:RV1",
+        "value": 3000
+       },
+       {
+        "t_ms": 4550,
+        "id": "part:RV1",
+        "value": 1200
+       }
+      ],
+      "tol_ms": 11.0,
+      "tol_about": "The model samples DAQ on its 10 ms XCP event, the vendor on its 100 ms event right at the ADC read, so a change can show up to one model event (10 ms) plus a step later."
+     },
+     {
+      "op": "can_expect",
+      "can_id": "101",
+      "within_ms": 150
+     }
+    ]
+   },
+   {
+    "id": "xcp-cal-red-enable",
+    "t_ms": 5000,
+    "same": true,
+    "method": "XCP download, candump, GDB and SIL verify",
+    "what": "With RV1 at 3000 (raw 0x0BB8, colour 5: red and blue), led_red_enable = 0 written over XCP clears red: CAN 0x101 carries colour 4, the debugger reads 0 and the red pad is high (off); set to 1 over XCP, colour 5 comes back",
+    "ops": [
+     {
+      "op": "drive",
+      "id": "part:RV1",
+      "value": 3000
+     },
+     {
+      "op": "until",
+      "t_ms": 5200
+     },
+     {
+      "op": "wait",
+      "ms": 200
+     },
+     {
+      "op": "xcp_download",
+      "name": "led_red_enable",
+      "value": 0
+     },
+     {
+      "op": "can_expect",
+      "can_id": "101",
+      "data": "040bb8",
+      "within_ms": 250,
+      "search": true,
+      "max_stale": 3
+     },
+     {
+      "op": "lldb",
+      "commands": [
+       "target variable led_red_enable"
+      ],
+      "expect": [
+       "led_red_enable = (0|'\\\\0')"
+      ]
+     },
+     {
+      "op": "sample",
+      "id": "net:LED_RED",
+      "expect": "high"
+     },
+     {
+      "op": "xcp_download",
+      "name": "led_red_enable",
+      "value": 1
+     },
+     {
+      "op": "can_expect",
+      "can_id": "101",
+      "data": "050bb8",
+      "within_ms": 250,
+      "search": true,
+      "max_stale": 3
+     }
+    ]
+   },
+   {
+    "id": "gdb-cal-blue-enable",
+    "t_ms": 5900,
+    "same": true,
+    "method": "GDB write, XCP, candump and SIL verify",
+    "what": "led_blue_enable = 0 written with the debugger reads 0 over XCP, CAN 0x101 carries colour 1 (red only) and the blue pad is high (off); set to 1 with the debugger, colour 5 comes back",
+    "ops": [
+     {
+      "op": "lldb",
+      "commands": [
+       "expression led_blue_enable = 0",
+       "target variable led_blue_enable"
+      ]
+     },
+     {
+      "op": "xcp_upload",
+      "name": "led_blue_enable",
+      "expect": 0
+     },
+     {
+      "op": "can_expect",
+      "can_id": "101",
+      "data": "010bb8",
+      "within_ms": 250,
+      "search": true,
+      "max_stale": 3
+     },
+     {
+      "op": "sample",
+      "id": "net:LED_BLUE",
+      "expect": "high"
+     },
+     {
+      "op": "lldb",
+      "commands": [
+       "expression led_blue_enable = 1"
+      ]
+     },
+     {
+      "op": "can_expect",
+      "can_id": "101",
+      "data": "050bb8",
+      "within_ms": 250,
+      "search": true,
+      "max_stale": 3
+     }
+    ]
+   },
+   {
+    "id": "gdb-counter-to-uart-can-xcp",
+    "t_ms": 6700,
+    "same": true,
+    "method": "GDB write, candump, UART and XCP verify",
+    "what": "The next counter value set to 200 with the debugger comes out at the next second on CAN 0x100 (c8), on the UART (\"counter=200\") and over XCP, and the second after carries 201. The vendor keeps the value in a local and copies it back after each delay, so its write is made at a breakpoint on the read at the top of the loop (main.c:103); the model's next value is its Counter state.",
+    "ops": [
+     {
+      "op": "lldb",
+      "vendor": {
+       "commands": [
+        "breakpoint set -f main.c -l 103",
+        "process continue",
+        "expression counter = 200",
+        "target variable counter",
+        "breakpoint delete -f"
+       ],
+       "expect": [
+        "stop reason = breakpoint"
+       ]
+      },
+      "model": {
+       "commands": [
+        "expression FreeRTOS_XCP_MPC5744P_coder_DW.v = 200",
+        "target variable FreeRTOS_XCP_MPC5744P_coder_DW.v"
+       ]
+      }
+     },
+     {
+      "op": "can_expect",
+      "can_id": "100",
+      "data": "c8",
+      "within_ms": 1100,
+      "search": true,
+      "max_stale": 0
+     },
+     {
+      "op": "uart_expect",
+      "regex": "counter=200\\r\\n",
+      "within_ms": 100
+     },
+     {
+      "op": "xcp_upload",
+      "name": "counter",
+      "expect": 200
+     },
+     {
+      "op": "can_expect",
+      "can_id": "100",
+      "data": "c9",
+      "within_ms": 1100,
+      "search": true,
+      "max_stale": 0
+     },
+     {
+      "op": "uart_expect",
+      "regex": "counter=201\\r\\n",
+      "within_ms": 100
+     }
+    ]
+   }
+  ],
+  "not_verifiable": [
+   {
+    "item": "CAN bit timing at 500 kbit/s and the 19200 baud UART bit timing",
+    "reason": "QEMU's FlexCAN passes frames to SocketCAN without bit timing, and its LINFlexD writes bytes to the serial file without line timing."
+   },
+   {
+    "item": "The 160 MHz PLL lock",
+    "reason": "QEMU's PLLDIG reports lock at once; instruction timing comes from -icount, not the clock tree."
+   }
+  ]
+ },
+ "elfs": {
+  "vendor": "/projects/DEVKIT-MPC5744P-Examples/examples/applications/FreeRTOS_XCP_MPC5744P/FreeRTOS_XCP_MPC5744P.elf",
+  "model": "/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/FreeRTOS_XCP_MPC5744P_coder/FreeRTOS_XCP_MPC5744P_coder.elf"
+ },
+ "checks": [
+  {
+   "id": "edges:net:LED_RED",
+   "what": "Firmware edges on net:LED_RED match within 2.0 ms",
+   "method": "SIL",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      258.133856,
+      "low"
+     ],
+     [
+      658.133856,
+      "high"
+     ],
+     [
+      1058.880976,
+      "low"
+     ],
+     [
+      1458.133856,
+      "high"
+     ],
+     [
+      1858.133856,
+      "low"
+     ],
+     [
+      2258.133856,
+      "high"
+     ],
+     [
+      2658.133856,
+      "low"
+     ]
+    ],
+    "model": [
+     [
+      258.722848,
+      "low"
+     ],
+     [
+      658.722848,
+      "high"
+     ],
+     [
+      1058.722112,
+      "low"
+     ],
+     [
+      1458.722848,
+      "high"
+     ],
+     [
+      1858.722848,
+      "low"
+     ],
+     [
+      2258.722848,
+      "high"
+     ],
+     [
+      2658.722848,
+      "low"
+     ]
+    ],
+    "counts": [
+     7,
+     7
+    ]
+   }
+  },
+  {
+   "id": "edges:net:LED_GREEN",
+   "what": "Firmware edges on net:LED_GREEN match within 2.0 ms",
+   "method": "SIL",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      658.13392,
+      "low"
+     ],
+     [
+      1458.13392,
+      "high"
+     ],
+     [
+      2258.13392,
+      "low"
+     ]
+    ],
+    "model": [
+     [
+      658.722064,
+      "low"
+     ],
+     [
+      1458.722064,
+      "high"
+     ],
+     [
+      2258.722064,
+      "low"
+     ]
+    ],
+    "counts": [
+     3,
+     3
+    ]
+   }
+  },
+  {
+   "id": "edges:net:LED_BLUE",
+   "what": "Firmware edges on net:LED_BLUE match within 2.0 ms",
+   "method": "SIL",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      1458.133984,
+      "low"
+     ]
+    ],
+    "model": [
+     [
+      1458.71928,
+      "low"
+     ]
+    ],
+    "counts": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "can:frames",
+   "what": "Firmware CAN frames match per identifier: length, data, order and time",
+   "method": "candump",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     [
+      59.0,
+      [
+       "0x100",
+       1,
+       "00"
+      ]
+     ],
+     [
+      59.0,
+      [
+       "0x101",
+       3,
+       "000000"
+      ]
+     ],
+     [
+      159.0,
+      [
+       "0x101",
+       3,
+       "000000"
+      ]
+     ],
+     [
+      259.0,
+      [
+       "0x101",
+       3,
+       "010258"
+      ]
+     ],
+     [
+      359.0,
+      [
+       "0x101",
+       3,
+       "010258"
+      ]
+     ],
+     [
+      459.0,
+      [
+       "0x101",
+       3,
+       "010258"
+      ]
+     ],
+     [
+      559.0,
+      [
+       "0x101",
+       3,
+       "010258"
+      ]
+     ],
+     [
+      659.0,
+      [
+       "0x101",
+       3,
+       "02044c"
+      ]
+     ],
+     [
+      759.0,
+      [
+       "0x101",
+       3,
+       "02044c"
+      ]
+     ],
+     [
+      859.0,
+      [
+       "0x101",
+       3,
+       "02044c"
+      ]
+     ],
+     [
+      959.0,
+      [
+       "0x101",
+       3,
+       "02044c"
+      ]
+     ],
+     [
+      1059.0,
+      [
+       "0x100",
+       1,
+       "01"
+      ]
+     ]
+    ],
+    "model": [
+     [
+      59.0,
+      [
+       "0x101",
+       3,
+       "000000"
+      ]
+     ],
+     [
+      60.0,
+      [
+       "0x100",
+       1,
+       "00"
+      ]
+     ],
+     [
+      159.0,
+      [
+       "0x101",
+       3,
+       "000000"
+      ]
+     ],
+     [
+      259.0,
+      [
+       "0x101",
+       3,
+       "010258"
+      ]
+     ],
+     [
+      359.0,
+      [
+       "0x101",
+       3,
+       "010258"
+      ]
+     ],
+     [
+      459.0,
+      [
+       "0x101",
+       3,
+       "010258"
+      ]
+     ],
+     [
+      559.0,
+      [
+       "0x101",
+       3,
+       "010258"
+      ]
+     ],
+     [
+      659.0,
+      [
+       "0x101",
+       3,
+       "02044c"
+      ]
+     ],
+     [
+      759.0,
+      [
+       "0x101",
+       3,
+       "02044c"
+      ]
+     ],
+     [
+      859.0,
+      [
+       "0x101",
+       3,
+       "02044c"
+      ]
+     ],
+     [
+      959.0,
+      [
+       "0x101",
+       3,
+       "02044c"
+      ]
+     ],
+     [
+      1059.0,
+      [
+       "0x101",
+       3,
+       "030640"
+      ]
+     ]
+    ],
+    "counts": [
+     39,
+     39
+    ]
+   }
+  },
+  {
+   "id": "probe:xcp-defaults",
+   "what": "XCP CONNECT on 0x7E0/0x7E1 and SHORT_UPLOAD give the vendor defaults: the three LED enables are 1 and counter is 0 before its first second",
+   "method": "XCP upload",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "xcp_connect",
+       "cro": "7E0",
+       "dto": "7E1",
+       "daq": [
+        "adc_raw",
+        "led_color"
+       ],
+       "a2l": "$VENDOR/examples/applications/FreeRTOS_XCP_MPC5744P/FreeRTOS_XCP_MPC5744P.a2l",
+       "event": 1
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "CONNECT {'max_cto': 8, 'max_dto': 8, 'byte_order': 'MOTOROLA'}, DAQ list ['adc_raw', 'led_color'] on event 1",
+      "t_ms": 301.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "led_red_enable",
+       "expect": 1
+      },
+      "pass": true,
+      "value": 1,
+      "evidence": "SHORT_UPLOAD led_red_enable = 1",
+      "t_ms": 302.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "led_green_enable",
+       "expect": 1
+      },
+      "pass": true,
+      "value": 1,
+      "evidence": "SHORT_UPLOAD led_green_enable = 1",
+      "t_ms": 303.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "led_blue_enable",
+       "expect": 1
+      },
+      "pass": true,
+      "value": 1,
+      "evidence": "SHORT_UPLOAD led_blue_enable = 1",
+      "t_ms": 304.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "counter",
+       "expect": 0
+      },
+      "pass": true,
+      "value": 0,
+      "evidence": "SHORT_UPLOAD counter = 0",
+      "t_ms": 305.0
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "xcp_connect",
+       "cro": "7E0",
+       "dto": "7E1",
+       "daq": [
+        "adc_raw",
+        "led_color"
+       ],
+       "a2l": "examples/vendor/applications/FreeRTOS_XCP_MPC5744P_coder/FreeRTOS_XCP_MPC5744P_coder.a2l",
+       "event": 0
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "CONNECT {'max_cto': 8, 'max_dto': 8, 'byte_order': 'MOTOROLA'}, DAQ list ['adc_raw', 'led_color'] on event 0",
+      "t_ms": 304.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "led_red_enable",
+       "expect": 1
+      },
+      "pass": true,
+      "value": 1,
+      "evidence": "SHORT_UPLOAD led_red_enable = 1",
+      "t_ms": 314.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "led_green_enable",
+       "expect": 1
+      },
+      "pass": true,
+      "value": 1,
+      "evidence": "SHORT_UPLOAD led_green_enable = 1",
+      "t_ms": 324.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "led_blue_enable",
+       "expect": 1
+      },
+      "pass": true,
+      "value": 1,
+      "evidence": "SHORT_UPLOAD led_blue_enable = 1",
+      "t_ms": 334.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "counter",
+       "expect": 0
+      },
+      "pass": true,
+      "value": 0,
+      "evidence": "SHORT_UPLOAD counter = 0",
+      "t_ms": 344.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "probe:counter-three-ways",
+   "what": "The counter value sent at 3 s is the same on CAN 0x100 (03), on the UART (\"counter=3\") and over XCP (counter = 3)",
+   "method": "candump, UART text, XCP upload",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "100",
+       "data": "03",
+       "within_ms": 1100,
+       "search": true,
+       "max_stale": 0
+      },
+      "pass": true,
+      "value": "03",
+      "evidence": "0x100 03 at 3059.0 ms after 0 queued frame(s) []",
+      "t_ms": 3059.0
+     },
+     {
+      "op": {
+       "op": "uart_expect",
+       "regex": "counter=3\\r\\n",
+       "within_ms": 100
+      },
+      "pass": true,
+      "value": "counter=3\r\n",
+      "evidence": "serial1.bin at 3059.0 ms: 'counter=3\\r\\n'",
+      "t_ms": 3059.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "counter",
+       "expect": 3
+      },
+      "pass": true,
+      "value": 3,
+      "evidence": "SHORT_UPLOAD counter = 3",
+      "t_ms": 3060.0
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "100",
+       "data": "03",
+       "within_ms": 1100,
+       "search": true,
+       "max_stale": 0
+      },
+      "pass": true,
+      "value": "03",
+      "evidence": "0x100 03 at 3060.0 ms after 0 queued frame(s) []",
+      "t_ms": 3060.0
+     },
+     {
+      "op": {
+       "op": "uart_expect",
+       "regex": "counter=3\\r\\n",
+       "within_ms": 100
+      },
+      "pass": true,
+      "value": "counter=3\r\n",
+      "evidence": "serial1.bin at 3060.0 ms: 'counter=3\\r\\n'",
+      "t_ms": 3060.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "counter",
+       "expect": 3
+      },
+      "pass": true,
+      "value": 3,
+      "evidence": "SHORT_UPLOAD counter = 3",
+      "t_ms": 3064.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "probe:xcp-daq-potentiometer",
+   "what": "A DAQ list of adc_raw and led_color (vendor 100 ms event, model 10 ms event) records RV1 stepped from 0 to 3000 to 1200 at fixed machine times: the same changes on both ELFs, and CAN 0x101 carries the last colour and raw value",
+   "method": "SIL drive, XCP DAQ, candump",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "drive",
+       "id": "part:RV1",
+       "value": 0
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "drive part:RV1 = 0",
+      "t_ms": 3600.0
+     },
+     {
+      "op": {
+       "op": "until",
+       "t_ms": 3800
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "ran to 3800.0 ms",
+      "t_ms": 3800.0
+     },
+     {
+      "op": {
+       "op": "xcp_daq",
+       "ms": 1000,
+       "drives": [
+        {
+         "t_ms": 4250,
+         "id": "part:RV1",
+         "value": 3000
+        },
+        {
+         "t_ms": 4550,
+         "id": "part:RV1",
+         "value": 1200
+        }
+       ],
+       "tol_ms": 11.0,
+       "tol_about": "The model samples DAQ on its 10 ms XCP event, the vendor on its 100 ms event right at the ADC read, so a change can show up to one model event (10 ms) plus a step later."
+      },
+      "pass": true,
+      "value": {
+       "daq": true,
+       "start": 3958.0,
+       "end": 4858.0,
+       "changes": [
+        [
+         4258.0,
+         "adc_raw",
+         3000
+        ],
+        [
+         4258.0,
+         "led_color",
+         5
+        ],
+        [
+         4559.0,
+         "adc_raw",
+         1200
+        ],
+        [
+         4559.0,
+         "led_color",
+         2
+        ]
+       ]
+      },
+      "evidence": "{\"samples\": [{\"t_ms\": 3958.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4058.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4158.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4258.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4358.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4458.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4559.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4658.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4758.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4858.0, \"adc_raw\": 1200, \"led_color\": 2}]}",
+      "t_ms": 4872.0
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "101",
+       "within_ms": 150
+      },
+      "pass": true,
+      "value": "000000",
+      "evidence": "first 0x101 frame at 3659.0 ms: 000000",
+      "t_ms": 4872.0
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "drive",
+       "id": "part:RV1",
+       "value": 0
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "drive part:RV1 = 0",
+      "t_ms": 3600.0
+     },
+     {
+      "op": {
+       "op": "until",
+       "t_ms": 3800
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "ran to 3800.0 ms",
+      "t_ms": 3800.0
+     },
+     {
+      "op": {
+       "op": "xcp_daq",
+       "ms": 1000,
+       "drives": [
+        {
+         "t_ms": 4250,
+         "id": "part:RV1",
+         "value": 3000
+        },
+        {
+         "t_ms": 4550,
+         "id": "part:RV1",
+         "value": 1200
+        }
+       ],
+       "tol_ms": 11.0,
+       "tol_about": "The model samples DAQ on its 10 ms XCP event, the vendor on its 100 ms event right at the ADC read, so a change can show up to one model event (10 ms) plus a step later."
+      },
+      "pass": true,
+      "value": {
+       "daq": true,
+       "start": 3923.0,
+       "end": 4923.0,
+       "changes": [
+        [
+         4263.0,
+         "adc_raw",
+         3000
+        ],
+        [
+         4263.0,
+         "led_color",
+         5
+        ],
+        [
+         4563.0,
+         "adc_raw",
+         1200
+        ],
+        [
+         4563.0,
+         "led_color",
+         2
+        ]
+       ]
+      },
+      "evidence": "{\"samples\": [{\"t_ms\": 3923.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 3933.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 3943.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 3953.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 3963.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 3973.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 3984.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 3993.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4003.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4013.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4023.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4033.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4044.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4053.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4064.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4073.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4084.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4093.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4104.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4113.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4123.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4133.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4143.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4153.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4163.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4173.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4183.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4193.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4203.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4213.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4223.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4233.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4243.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4253.0, \"adc_raw\": 0, \"led_color\": 0}, {\"t_ms\": 4263.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4273.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4283.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4293.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4303.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4313.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4323.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4333.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4343.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4353.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4363.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4373.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4383.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4393.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4404.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4413.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4423.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4433.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4443.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4453.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4463.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4473.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4484.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4493.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4503.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4514.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4523.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4533.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4544.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4554.0, \"adc_raw\": 3000, \"led_color\": 5}, {\"t_ms\": 4563.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4573.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4583.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4593.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4603.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4613.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4623.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4633.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4643.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4654.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4663.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4673.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4683.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4693.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4703.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4713.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4723.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4733.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4744.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4753.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4763.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4773.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4783.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4793.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4803.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4813.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4823.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4833.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4843.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4853.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4863.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4873.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4883.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4893.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4903.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4913.0, \"adc_raw\": 1200, \"led_color\": 2}, {\"t_ms\": 4923.0, \"adc_raw\": 1200, \"led_color\": 2}]}",
+      "t_ms": 4934.0
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "101",
+       "within_ms": 150
+      },
+      "pass": true,
+      "value": "000000",
+      "evidence": "first 0x101 frame at 3659.0 ms: 000000",
+      "t_ms": 4934.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "probe:xcp-cal-red-enable",
+   "what": "With RV1 at 3000 (raw 0x0BB8, colour 5: red and blue), led_red_enable = 0 written over XCP clears red: CAN 0x101 carries colour 4, the debugger reads 0 and the red pad is high (off); set to 1 over XCP, colour 5 comes back",
+   "method": "XCP download, candump, GDB and SIL verify",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "drive",
+       "id": "part:RV1",
+       "value": 3000
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "drive part:RV1 = 3000",
+      "t_ms": 5000.0
+     },
+     {
+      "op": {
+       "op": "until",
+       "t_ms": 5200
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "ran to 5200.0 ms",
+      "t_ms": 5200.0
+     },
+     {
+      "op": {
+       "op": "wait",
+       "ms": 200
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "ran to 5400.0 ms",
+      "t_ms": 5400.0
+     },
+     {
+      "op": {
+       "op": "xcp_download",
+       "name": "led_red_enable",
+       "value": 0
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "DOWNLOAD led_red_enable = 0",
+      "t_ms": 5402.0
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "101",
+       "data": "040bb8",
+       "within_ms": 250,
+       "search": true,
+       "max_stale": 3
+      },
+      "pass": true,
+      "value": "040bb8",
+      "evidence": "0x101 040bb8 at 5459.0 ms after 0 queued frame(s) []",
+      "t_ms": 5459.0
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "target variable led_red_enable"
+       ],
+       "expect": [
+        "led_red_enable = (0|'\\\\0')"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/applications/FreeRTOS_XCP_MPC5744P/FreeRTOS_XCP_MPC5744P.elf\nno target \u2502 Parsing symbol table: FreeRTOS_XCP_MPC5744P.elf                     no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P.elf            no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P.elf            no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P.elf            no target                                                                       no target \u2502 [0/54] Manually indexing DWARF: FreeRTOS_XCP_MPC5744P.elf           no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/applications/FreeRTOS_XCP_MPC5744P/FreeRTOS_XCP_MPC5744P.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:33897\n(lldb) target variable led_red_enable\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003f9e FreeRTOS_XCP_MPC5744P.elf`prvCheckTasksWaitingTermination at tasks.c:6100\n   6097\t/*-----------------------------------------------------------*/\n   6098\t\n   6099\tstatic void prvCheckTasksWaitingTermination( void )\n-> 6100\t{\n   6101\t    /** THIS FUNCTION IS CALLED FROM THE RTOS IDLE TASK **/\n   6102\t\n   6103\t    #if ( INCLUDE_vTaskDelete == 1 )\nFreeRTOS_XCP_MPC5744P.elf \u2502 signal SIGTRAP                                      (volatile uint8_t) led_red_enable = '\\0'\n",
+      "t_ms": 5459.0
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_RED",
+       "expect": "high"
+      },
+      "pass": true,
+      "value": "high",
+      "evidence": "sample net:LED_RED = high (uv 3300000)",
+      "t_ms": 5459.0
+     },
+     {
+      "op": {
+       "op": "xcp_download",
+       "name": "led_red_enable",
+       "value": 1
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "DOWNLOAD led_red_enable = 1",
+      "t_ms": 5461.0
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "101",
+       "data": "050bb8",
+       "within_ms": 250,
+       "search": true,
+       "max_stale": 3
+      },
+      "pass": true,
+      "value": "050bb8",
+      "evidence": "0x101 050bb8 at 5559.0 ms after 0 queued frame(s) []",
+      "t_ms": 5559.0
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "drive",
+       "id": "part:RV1",
+       "value": 3000
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "drive part:RV1 = 3000",
+      "t_ms": 5000.0
+     },
+     {
+      "op": {
+       "op": "until",
+       "t_ms": 5200
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "ran to 5200.0 ms",
+      "t_ms": 5200.0
+     },
+     {
+      "op": {
+       "op": "wait",
+       "ms": 200
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "ran to 5400.0 ms",
+      "t_ms": 5400.0
+     },
+     {
+      "op": {
+       "op": "xcp_download",
+       "name": "led_red_enable",
+       "value": 0
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "DOWNLOAD led_red_enable = 0",
+      "t_ms": 5414.0
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "101",
+       "data": "040bb8",
+       "within_ms": 250,
+       "search": true,
+       "max_stale": 3
+      },
+      "pass": true,
+      "value": "040bb8",
+      "evidence": "0x101 040bb8 at 5459.0 ms after 0 queued frame(s) []",
+      "t_ms": 5459.0
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "target variable led_red_enable"
+       ],
+       "expect": [
+        "led_red_enable = (0|'\\\\0')"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/FreeRTOS_XCP_MPC5744P_coder/FreeRTOS_XCP_MPC5744P_coder.elf\nno target \u2502 Parsing symbol table: FreeRTOS_XCP_MPC5744P_coder.elf               no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P_coder.elf      no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P_coder.elf      no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P_coder.elf      no target                                                                       no target \u2502 [0/78] Manually indexing DWARF: FreeRTOS_XCP_MPC5744P_coder.elf     no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/FreeRTOS_XCP_MPC5744P_coder/FreeRTOS_XCP_MPC5744P_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:59559\n(lldb) target variable led_red_enable\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x010071d4 FreeRTOS_XCP_MPC5744P_coder.elf`prvIdleTask(pvParameters=<unavailable>) at tasks.c:5850:87 [opt]\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                                                                                      ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nFreeRTOS_XCP_MPC5744P_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP              warning: FreeRTOS_XCP_MPC5744P_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nFreeRTOS_XCP_MPC5744P_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP              (uint8_T) led_red_enable = '\\0'\n",
+      "t_ms": 5459.0
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_RED",
+       "expect": "high"
+      },
+      "pass": true,
+      "value": "high",
+      "evidence": "sample net:LED_RED = high (uv 3300000)",
+      "t_ms": 5459.0
+     },
+     {
+      "op": {
+       "op": "xcp_download",
+       "name": "led_red_enable",
+       "value": 1
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "DOWNLOAD led_red_enable = 1",
+      "t_ms": 5474.0
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "101",
+       "data": "050bb8",
+       "within_ms": 250,
+       "search": true,
+       "max_stale": 3
+      },
+      "pass": true,
+      "value": "050bb8",
+      "evidence": "0x101 050bb8 at 5559.0 ms after 0 queued frame(s) []",
+      "t_ms": 5559.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "probe:gdb-cal-blue-enable",
+   "what": "led_blue_enable = 0 written with the debugger reads 0 over XCP, CAN 0x101 carries colour 1 (red only) and the blue pad is high (off); set to 1 with the debugger, colour 5 comes back",
+   "method": "GDB write, XCP, candump and SIL verify",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "expression led_blue_enable = 0",
+        "target variable led_blue_enable"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/applications/FreeRTOS_XCP_MPC5744P/FreeRTOS_XCP_MPC5744P.elf\nno target \u2502 Parsing symbol table: FreeRTOS_XCP_MPC5744P.elf                     no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P.elf            no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P.elf            no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P.elf            no target                                                                       no target \u2502 [0/54] Manually indexing DWARF: FreeRTOS_XCP_MPC5744P.elf           no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/applications/FreeRTOS_XCP_MPC5744P/FreeRTOS_XCP_MPC5744P.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:33897\n(lldb) expression led_blue_enable = 0\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003f82 FreeRTOS_XCP_MPC5744P.elf`prvIdleTask(pvParameters=0x00000000) at tasks.c:5850:17\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nFreeRTOS_XCP_MPC5744P.elf \u2502 tasks.c:5850:17 \u2502 signal SIGTRAP                    (volatile uint8_t) $0 = '\\0'\n(lldb) target variable led_blue_enable\nFreeRTOS_XCP_MPC5744P.elf \u2502 tasks.c:5850:17 \u2502 signal SIGTRAP \u2502 Running expressioFreeRTOS_XCP_MPC5744P.elf \u2502 tasks.c:5850:17 \u2502 signal SIGTRAP                    (volatile uint8_t) led_blue_enable = '\\0'\n",
+      "t_ms": 5900.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "led_blue_enable",
+       "expect": 0
+      },
+      "pass": true,
+      "value": 0,
+      "evidence": "SHORT_UPLOAD led_blue_enable = 0",
+      "t_ms": 5901.0
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "101",
+       "data": "010bb8",
+       "within_ms": 250,
+       "search": true,
+       "max_stale": 3
+      },
+      "pass": true,
+      "value": "010bb8",
+      "evidence": "0x101 010bb8 at 5959.0 ms after 0 queued frame(s) []",
+      "t_ms": 5959.0
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_BLUE",
+       "expect": "high"
+      },
+      "pass": true,
+      "value": "high",
+      "evidence": "sample net:LED_BLUE = high (uv 3300000)",
+      "t_ms": 5959.0
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "expression led_blue_enable = 1"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/applications/FreeRTOS_XCP_MPC5744P/FreeRTOS_XCP_MPC5744P.elf\nno target \u2502 Parsing symbol table: FreeRTOS_XCP_MPC5744P.elf                     no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P.elf            no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P.elf            no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P.elf            no target                                                                       no target \u2502 [0/54] Manually indexing DWARF: FreeRTOS_XCP_MPC5744P.elf           no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/applications/FreeRTOS_XCP_MPC5744P/FreeRTOS_XCP_MPC5744P.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:33897\n(lldb) expression led_blue_enable = 1\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003f82 FreeRTOS_XCP_MPC5744P.elf`prvIdleTask(pvParameters=0x00000000) at tasks.c:5850:17\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nFreeRTOS_XCP_MPC5744P.elf \u2502 tasks.c:5850:17 \u2502 signal SIGTRAP                    (volatile uint8_t) $0 = '\\x01'\n",
+      "t_ms": 5959.0
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "101",
+       "data": "050bb8",
+       "within_ms": 250,
+       "search": true,
+       "max_stale": 3
+      },
+      "pass": true,
+      "value": "050bb8",
+      "evidence": "0x101 050bb8 at 6059.0 ms after 0 queued frame(s) []",
+      "t_ms": 6059.0
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "expression led_blue_enable = 0",
+        "target variable led_blue_enable"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/FreeRTOS_XCP_MPC5744P_coder/FreeRTOS_XCP_MPC5744P_coder.elf\nno target \u2502 Parsing symbol table: FreeRTOS_XCP_MPC5744P_coder.elf               no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P_coder.elf      no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P_coder.elf      no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P_coder.elf      no target                                                                       no target \u2502 [0/78] Manually indexing DWARF: FreeRTOS_XCP_MPC5744P_coder.elf     no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/FreeRTOS_XCP_MPC5744P_coder/FreeRTOS_XCP_MPC5744P_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:59559\n(lldb) expression led_blue_enable = 0\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x010071d4 FreeRTOS_XCP_MPC5744P_coder.elf`prvIdleTask(pvParameters=<unavailable>) at tasks.c:5850:87 [opt]\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                                                                                      ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nFreeRTOS_XCP_MPC5744P_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP              warning: FreeRTOS_XCP_MPC5744P_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nFreeRTOS_XCP_MPC5744P_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP              (uint8_T) $0 = '\\0'\n(lldb) target variable led_blue_enable\nFreeRTOS_XCP_MPC5744P_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP \u2502 Running expFreeRTOS_XCP_MPC5744P_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP              (uint8_T) led_blue_enable = '\\0'\n",
+      "t_ms": 5900.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "led_blue_enable",
+       "expect": 0
+      },
+      "pass": true,
+      "value": 0,
+      "evidence": "SHORT_UPLOAD led_blue_enable = 0",
+      "t_ms": 5904.0
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "101",
+       "data": "010bb8",
+       "within_ms": 250,
+       "search": true,
+       "max_stale": 3
+      },
+      "pass": true,
+      "value": "010bb8",
+      "evidence": "0x101 010bb8 at 5959.0 ms after 0 queued frame(s) []",
+      "t_ms": 5959.0
+     },
+     {
+      "op": {
+       "op": "sample",
+       "id": "net:LED_BLUE",
+       "expect": "high"
+      },
+      "pass": true,
+      "value": "high",
+      "evidence": "sample net:LED_BLUE = high (uv 3300000)",
+      "t_ms": 5959.0
+     },
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "expression led_blue_enable = 1"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/FreeRTOS_XCP_MPC5744P_coder/FreeRTOS_XCP_MPC5744P_coder.elf\nno target \u2502 Parsing symbol table: FreeRTOS_XCP_MPC5744P_coder.elf               no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P_coder.elf      no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P_coder.elf      no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P_coder.elf      no target                                                                       no target \u2502 [0/78] Manually indexing DWARF: FreeRTOS_XCP_MPC5744P_coder.elf     no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/FreeRTOS_XCP_MPC5744P_coder/FreeRTOS_XCP_MPC5744P_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:59559\n(lldb) expression led_blue_enable = 1\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x010071d4 FreeRTOS_XCP_MPC5744P_coder.elf`prvIdleTask(pvParameters=<unavailable>) at tasks.c:5850:87 [opt]\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                                                                                      ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nFreeRTOS_XCP_MPC5744P_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP              warning: FreeRTOS_XCP_MPC5744P_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nFreeRTOS_XCP_MPC5744P_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP              (uint8_T) $0 = '\\x01'\n",
+      "t_ms": 5959.0
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "101",
+       "data": "050bb8",
+       "within_ms": 250,
+       "search": true,
+       "max_stale": 3
+      },
+      "pass": true,
+      "value": "050bb8",
+      "evidence": "0x101 050bb8 at 6059.0 ms after 0 queued frame(s) []",
+      "t_ms": 6059.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "probe:gdb-counter-to-uart-can-xcp",
+   "what": "The next counter value set to 200 with the debugger comes out at the next second on CAN 0x100 (c8), on the UART (\"counter=200\") and over XCP, and the second after carries 201. The vendor keeps the value in a local and copies it back after each delay, so its write is made at a breakpoint on the read at the top of the loop (main.c:103); the model's next value is its Counter state.",
+   "method": "GDB write, candump, UART and XCP verify",
+   "pass": true,
+   "detail": [],
+   "evidence": {
+    "vendor": [
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "breakpoint set -f main.c -l 103",
+        "process continue",
+        "expression counter = 200",
+        "target variable counter",
+        "breakpoint delete -f"
+       ],
+       "expect": [
+        "stop reason = breakpoint"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/DEVKIT-MPC5744P-Examples/examples/applications/FreeRTOS_XCP_MPC5744P/FreeRTOS_XCP_MPC5744P.elf\nno target \u2502 Parsing symbol table: FreeRTOS_XCP_MPC5744P.elf                     no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P.elf            no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P.elf            no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P.elf            no target                                                                       no target \u2502 [0/54] Manually indexing DWARF: FreeRTOS_XCP_MPC5744P.elf           no target                                                                       Current executable set to '/projects/DEVKIT-MPC5744P-Examples/examples/applications/FreeRTOS_XCP_MPC5744P/FreeRTOS_XCP_MPC5744P.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:33897\n(lldb) breakpoint set -f main.c -l 103\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x01003f8a FreeRTOS_XCP_MPC5744P.elf`prvIdleTask(pvParameters=0x00000000) at tasks.c:5850:87\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                                                                                      ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nFreeRTOS_XCP_MPC5744P.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP                    FreeRTOS_XCP_MPC5744P.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP                    FreeRTOS_XCP_MPC5744P.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP                    Breakpoint 1: where = FreeRTOS_XCP_MPC5744P.elf`counter_task + 20 at main.c:103:17, address = 0x01007458\n(lldb) process continue\nProcess 1 resuming\nFreeRTOS_XCP_MPC5744P.elf                                                       harness: SYNC stopped=debug at 7053.133040 ms; lldb: stop reason = breakpoint 1.1\n(lldb) frame info\n\n       frame #0: 0x01007458 FreeRTOS_XCP_MPC5744P.elf`counter_task(arg=0x00000000) at main.c:103:17\n   100 \t\n   101 \t    (void)arg;\n   102 \t    for (;;) {\n-> 103 \t        value = counter;\n    \t                ^\n   104 \t\n   105 \t        uart_write(line, format_counter(line, value));\n   106 \t        (void)can_send(CAN_MB_COUNTER, CAN_ID_COUNTER, &value, 1);\nFreeRTOS_XCP_MPC5744P.elf \u2502 main.c:103:17 \u2502 breakpoint 1.1                      frame #0: 0x01007458 FreeRTOS_XCP_MPC5744P.elf`counter_task(arg=0x00000000) at main.c:103:17\n(lldb) expression counter = 200\n(volatile uint8_t) $0 = '\\xc8'\n(lldb) target variable counter\nFreeRTOS_XCP_MPC5744P.elf \u2502 main.c:103:17 \u2502 breakpoint 1.1 \u2502 Running expression:FreeRTOS_XCP_MPC5744P.elf \u2502 main.c:103:17 \u2502 breakpoint 1.1                      (volatile uint8_t) counter = '\\xc8'\n(lldb) breakpoint delete -f\nAll breakpoints removed. (1 breakpoint)\n",
+      "t_ms": 7053.13304
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "100",
+       "data": "c8",
+       "within_ms": 1100,
+       "search": true,
+       "max_stale": 0
+      },
+      "pass": true,
+      "value": "c8",
+      "evidence": "0x100 c8 at 7060.1 ms after 0 queued frame(s) []",
+      "t_ms": 7060.13304
+     },
+     {
+      "op": {
+       "op": "uart_expect",
+       "regex": "counter=200\\r\\n",
+       "within_ms": 100
+      },
+      "pass": true,
+      "value": "counter=200\r\n",
+      "evidence": "serial1.bin at 7060.1 ms: 'counter=200\\r\\n'",
+      "t_ms": 7060.13304
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "counter",
+       "expect": 200
+      },
+      "pass": true,
+      "value": 200,
+      "evidence": "SHORT_UPLOAD counter = 200",
+      "t_ms": 7061.13304
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "100",
+       "data": "c9",
+       "within_ms": 1100,
+       "search": true,
+       "max_stale": 0
+      },
+      "pass": true,
+      "value": "c9",
+      "evidence": "0x100 c9 at 8060.1 ms after 0 queued frame(s) []",
+      "t_ms": 8060.13304
+     },
+     {
+      "op": {
+       "op": "uart_expect",
+       "regex": "counter=201\\r\\n",
+       "within_ms": 100
+      },
+      "pass": true,
+      "value": "counter=201\r\n",
+      "evidence": "serial1.bin at 8060.1 ms: 'counter=201\\r\\n'",
+      "t_ms": 8060.13304
+     }
+    ],
+    "model": [
+     {
+      "op": {
+       "op": "lldb",
+       "commands": [
+        "expression FreeRTOS_XCP_MPC5744P_coder_DW.v = 200",
+        "target variable FreeRTOS_XCP_MPC5744P_coder_DW.v"
+       ]
+      },
+      "pass": true,
+      "value": null,
+      "evidence": "(lldb) settings set target.process.disable-memory-cache true\nno target                                                                       (lldb) target create /projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/FreeRTOS_XCP_MPC5744P_coder/FreeRTOS_XCP_MPC5744P_coder.elf\nno target \u2502 Parsing symbol table: FreeRTOS_XCP_MPC5744P_coder.elf               no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P_coder.elf      no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P_coder.elf      no target                                                                       no target \u2502 Locating external symbol file: FreeRTOS_XCP_MPC5744P_coder.elf      no target                                                                       no target \u2502 [0/78] Manually indexing DWARF: FreeRTOS_XCP_MPC5744P_coder.elf     no target                                                                       Current executable set to '/projects/simulink_DEVKIT-MPC5744P-2/examples/vendor/applications/FreeRTOS_XCP_MPC5744P_coder/FreeRTOS_XCP_MPC5744P_coder.elf' (powerpc).\n(lldb) gdb-remote 127.0.0.1:59559\n(lldb) expression FreeRTOS_XCP_MPC5744P_coder_DW.v = 200\nProcess 1 stopped\n* thread #1, stop reason = signal SIGTRAP\n       frame #0: 0x010071d4 FreeRTOS_XCP_MPC5744P_coder.elf`prvIdleTask(pvParameters=<unavailable>) at tasks.c:5850:87 [opt]\n   5847\t             * the ready list at the idle priority contains one more task than the\n   5848\t             * number of idle tasks, which is equal to the configured numbers of cores\n   5849\t             * then a task other than the idle task is ready to execute. */\n-> 5850\t            if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ tskIDLE_PRIORITY ] ) ) > ( UBaseType_t ) configNUMBER_OF_CORES )\n    \t                                                                                      ^\n   5851\t            {\n   5852\t                taskYIELD();\n   5853\t            }\nFreeRTOS_XCP_MPC5744P_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP              warning: FreeRTOS_XCP_MPC5744P_coder.elf was compiled with optimization - stepping may behave oddly; variables may not be available\nFreeRTOS_XCP_MPC5744P_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP              FreeRTOS_XCP_MPC5744P_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP \u2502 Running expFreeRTOS_XCP_MPC5744P_coder.elf \u2502 tasks.c:5850:87 \u2502 signal SIGTRAP              (uint8_T) $0 = '\\xc8'\n(lldb) target variable FreeRTOS_XCP_MPC5744P_coder_DW.v\n(uint8_T) FreeRTOS_XCP_MPC5744P_coder_DW.v = '\\xc8'\n",
+      "t_ms": 6700.0
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "100",
+       "data": "c8",
+       "within_ms": 1100,
+       "search": true,
+       "max_stale": 0
+      },
+      "pass": true,
+      "value": "c8",
+      "evidence": "0x100 c8 at 7061.0 ms after 0 queued frame(s) []",
+      "t_ms": 7061.0
+     },
+     {
+      "op": {
+       "op": "uart_expect",
+       "regex": "counter=200\\r\\n",
+       "within_ms": 100
+      },
+      "pass": true,
+      "value": "counter=200\r\n",
+      "evidence": "serial1.bin at 7061.0 ms: 'counter=200\\r\\n'",
+      "t_ms": 7061.0
+     },
+     {
+      "op": {
+       "op": "xcp_upload",
+       "name": "counter",
+       "expect": 200
+      },
+      "pass": true,
+      "value": 200,
+      "evidence": "SHORT_UPLOAD counter = 200",
+      "t_ms": 7064.0
+     },
+     {
+      "op": {
+       "op": "can_expect",
+       "can_id": "100",
+       "data": "c9",
+       "within_ms": 1100,
+       "search": true,
+       "max_stale": 0
+      },
+      "pass": true,
+      "value": "c9",
+      "evidence": "0x100 c9 at 8061.0 ms after 0 queued frame(s) []",
+      "t_ms": 8061.0
+     },
+     {
+      "op": {
+       "op": "uart_expect",
+       "regex": "counter=201\\r\\n",
+       "within_ms": 100
+      },
+      "pass": true,
+      "value": "counter=201\r\n",
+      "evidence": "serial1.bin at 8061.0 ms: 'counter=201\\r\\n'",
+      "t_ms": 8061.0
+     }
+    ]
+   }
+  }
+ ],
+ "can_stats": {
+  "vendor": {
+   "0x100": {
+    "count": 4,
+    "period_ms": 1000.0,
+    "jitter_ms": 0.0
+   },
+   "0x101": {
+    "count": 35,
+    "period_ms": 100.0,
+    "jitter_ms": 0.0
+   }
+  },
+  "model": {
+   "0x100": {
+    "count": 4,
+    "period_ms": 1000.0,
+    "jitter_ms": 0.0
+   },
+   "0x101": {
+    "count": 35,
+    "period_ms": 100.0,
+    "jitter_ms": 0.0
+   }
+  }
+ },
+ "pass": true
+}
