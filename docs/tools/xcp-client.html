@@ -12,6 +12,14 @@
   <p>The PC side of xcp-tooling: an XCP client that connects to XCP servers on the ECU, real or in SIL, over CAN or UART, to plot measurements and tune calibrations. The same repository has the C server built into this target and <code>xcp-a2l</code>, which writes the A2L from the ELF.</p>
   <p><strong>Replaces:</strong> Vector CANape, ETAS INCA, ATI VISION.</p>
   <p><img src="images/xcp-client-server-c.png" alt="xcp-client talking to the C server" style="max-width:100%"><br><span class="muted">xcp-client talking to the C server</span></p>
+  <h2>Transport settings in the A2L</h2>
+  <p>The A2L tells the master how to reach the ECU, not only where its variables are. Each XCP Server block writes its settings into a constant record, <code>dk_xcp_transport_cfg</code>, in flash. The server starts from that record, and <code>xcp-a2l</code> reads the same bytes from the ELF. The A2L's <code>IF_DATA XCP</code> then holds:</p>
+  <ul>
+    <li><code>PROTOCOL_LAYER</code>: timeouts T1&ndash;T7, MAX_CTO and MAX_DTO, byte order;</li>
+    <li><code>XCP_ON_CAN</code> per XCP Server on CAN: <code>CAN_ID_MASTER</code> (CRO), <code>CAN_ID_SLAVE</code> (DTO) and <code>BAUDRATE</code> from the FlexCAN Config block. 29-bit identifiers have bit 31 set;</li>
+    <li><code>XCP_ON_SCI</code> per XCP Server on UART: baud rate and the [LEN][CTR] word header.</li>
+  </ul>
+  <p><strong>Multi-ECU buses:</strong> load one A2L per ECU and the master takes each ECU's identifiers from its own file. Give every ECU its own CRO/DTO pair and its own model name, which is the A2L <code>MODULE</code> name. The build checks identifiers within one model only (XCP-012-2), not across ECUs. A build with no XCP block has no record, and its A2L has no transport blocks. A malformed record fails the build. Requirements XCP-014 to XCP-014-3; test AT-10.</p>
   <ul>
     <li><a href="https://dapperfu.github.io/xcp-tools-rs/xcp-client.html">xcp-client documentation</a></li>
     <li><a href="https://dapperfu.github.io/xcp-tools-rs/">xcp-tooling documentation</a></li>
