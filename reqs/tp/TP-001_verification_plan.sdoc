@@ -438,4 +438,22 @@ RELATIONS:
 - TYPE: Parent
   VALUE: XCP-010
 
+[REQUIREMENT]
+UID: AT-10
+STATUS: Draft
+TAGS: derived
+TITLE: A2L transport settings from the ELF
+STATEMENT: >>>
+Build a model with an XCP server on CAN (CRO 0x7E0, DTO 0x7E8, standard identifiers, 500 kbit/s) and verify that the A2L carries XCP_ON_CAN with CAN_ID_MASTER 0x7E0, CAN_ID_SLAVE 0x7E8 and BAUDRATE 500000, and a PROTOCOL_LAYER whose MAX_CTO and MAX_DTO match the block. Rebuild with extended identifiers and verify bit 31 is set on both. In the xcp-a2l unit tests, run the generator on fixture ELFs with a valid CAN entry, a valid UART entry, an extended identifier, no record, a wrong layout version and equal CRO and DTO; the first four must produce the expected blocks or none, the last two must fail naming the entry and field.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-014
+- TYPE: Parent
+  VALUE: XCP-014-1
+- TYPE: Parent
+  VALUE: XCP-014-2
+- TYPE: Parent
+  VALUE: XCP-014-3
+
 [[/SECTION]]
