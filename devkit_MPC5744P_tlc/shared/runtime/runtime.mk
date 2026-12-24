@@ -58,7 +58,7 @@ DK_RT_SRCS += $(addprefix $(DK_TRAMPOLINE)/os/,tpl_os_action.c tpl_os_alarm_kern
               $(addprefix $(DK_TRAMPOLINE)/autosar/,tpl_as_action.c tpl_as_counter_kernel.c \
                 tpl_as_isr_kernel.c tpl_as_protec_hook.c tpl_as_st_kernel.c tpl_as_gt_kernel.c) \
               $(addprefix $(DK_TPL_MACH)/multicore/,tpl_machine_ppc.c tpl_init_term.c tpl_timers.c) \
-              $(DK_TPL_MACH)/mpc5744p/tpl_stack_check.c \
+              $(DK_TPL_MACH)/mpc5744p/tpl_stack_check.c $(DK_TPL_MACH)/mpc5744p/tpl_isr2_entry.c \
               $(addprefix $(DK_TPL_GEN)/,tpl_app_config.c tpl_dispatch_table.c dk_tpl_app.c) \
               $(RT)/trampoline/dk_rt_trampoline.c
 DK_RT_ASM  += $(DK_TPL_GEN)/tpl_invoque.S $(addprefix $(RT)/trampoline/,tpl_ctx_switch_vle.S tpl_dispatch_vle.S \
