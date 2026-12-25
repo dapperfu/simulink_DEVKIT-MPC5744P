@@ -161,7 +161,7 @@ classdef BlockBehaviorTest < matlab.unittest.TestCase
             r = run_block_harness('devkit_MPC5744P_coder.EtimerCapture', struct('module', '0', 'channel', '2'), {}, ...
                 'Steps', 3, 'Vectors', ["0,etimer.0.2,500"; "1,etimer.0.2,0"; "2,etimer.0.2,750"]);
             tc.verifyEqual(double(r.outputs{1}), [500 500 750]);
-            tc.verifyEqual(r.outputs{2}, logical([1 0 1]));
+            tc.verifyEqual(r.outputs{3}, logical([1 0 1]));
         end
 
         function canStatusNeedsStartedModule(tc)
