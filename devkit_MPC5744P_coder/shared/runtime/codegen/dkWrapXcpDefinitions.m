@@ -44,13 +44,20 @@ end
 function text = wrapOne(text, o)
 % Wrap the file-scope definition of one object, if this file defines it.
 name = regexptranslate('escape', o.name);
-if contains(text, ['XCP_' o.kind '(' o.name])
-    return
-end
 if strcmp(o.kind, 'MEAS')
-    macro = sprintf('XCP_MEAS(%s, "%s")', o.name, measEvent(o));
+    event = measEvent(o);
+    macro = sprintf('XCP_MEAS(%s, "%s")', o.name, event);
+    % Incremental codegen keeps the previous wrap; rewrite the event name.
+    pat = ['XCP_MEAS\(' name ',\s*"[^"]*"\)'];
+    if ~isempty(regexp(text, pat, 'once'))
+        text = regexprep(text, pat, ['XCP_MEAS(' o.name ', "' event '")']);
+        return
+    end
 else
     macro = sprintf('XCP_CAL(%s)', o.name);
+    if contains(text, ['XCP_CAL(' o.name])
+        return
+    end
 end
 % "type name;" at column 0: wrap in place.
 plain = ['(?m)^(?!extern\b)([A-Za-z_]\w*(?:[ \t]+[A-Za-z_]\w*)*[ \t]+)' name '[ \t]*;'];
