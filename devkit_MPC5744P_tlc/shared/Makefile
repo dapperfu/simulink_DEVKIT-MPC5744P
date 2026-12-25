@@ -5,7 +5,10 @@ OUT := $(OUT)
 CFLAGS = -std=c99 -Wall -Wextra -Werror -pedantic
 PPC = clang --target=powerpc-none-eabi -mcpu=e500 -O2 -ffreestanding $(CFLAGS) -Wconversion -Idrivers/include -Idrivers/target
 
-check: test-regs test-hal test-xcp test-xcp-link xcp-vendor ppc target-runtime
+check: goil test-regs test-hal test-xcp test-xcp-link xcp-vendor ppc target-runtime
+# goil for the Trampoline link (DP-012-9); DK_GOIL skips the download.
+goil:
+	runtime/tests/fetch_goil.sh
 # Register map against the NXP device header (HW-01-1); the vendor header needs non-pedantic C.
 test-regs:
 	gcc -std=c99 -Wall -Wextra -Werror -Iplatform/MPC5744P/include -Idrivers/target tests/test_regs_map.c -o $(OUT)/regs && $(OUT)/regs
@@ -29,4 +32,4 @@ ppc:
 target-runtime:
 	$(MAKE) -s -f runtime/runtime.mk ewl
 	for rt in freertos baremetal trampoline; do for mem in flash ram; do runtime/tests/link_runtime.sh $(OUT)/rt_$$rt-$$mem $$rt $$mem || exit 1; done; done
-.PHONY: check test-regs test-hal test-xcp test-xcp-link xcp-vendor ppc target-runtime
+.PHONY: check goil test-regs test-hal test-xcp test-xcp-link xcp-vendor ppc target-runtime
