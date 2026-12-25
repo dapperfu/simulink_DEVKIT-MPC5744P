@@ -2,7 +2,7 @@ classdef tSil < matlab.unittest.TestCase
     % Purpose: Host verification of Path A: per-block code generation, simulation against host SIL,
     %   reset reproduction, fault injection, resource conflicts and parameter diagnostics.
     % Rationale: Host SIL here is a Simulink Coder GRT executable of the generated production C linked
-    %   with the host drivers (SIL-002-1). ERT SIL mode needs Embedded Coder, which is open item OI-02.
+    %   with the host drivers (SIL-002-1).
     % Reference: Req: ST-01, plans/20261222_125834_path-a-sfunction-tlc-target.md
     % Reference: Req: ST-02, plans/20261222_125834_path-a-sfunction-tlc-target.md
     % Reference: Req: ST-03, plans/20261222_125834_path-a-sfunction-tlc-target.md
