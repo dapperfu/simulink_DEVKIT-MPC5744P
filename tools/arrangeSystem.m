@@ -22,6 +22,13 @@ function arrangeSystem(sys, opts)
 %     Style      apply styleBlocks first (default true)
 %     ReverseDelays  place Unit Delays reversed under their driver
 %                    (default true)
+%     TermLead   line length from a port to its Terminator (default 40)
+%
+%   Each Terminator sits TermLead right of the port that drives it, level
+%   with it, and the one column gap used everywhere is widened to fit it
+%   and its name, so blocks stay equally spaced and no line crosses.
+%   Blocks in later columns are resized and moved so their input lines run
+%   straight (see straighten).
 %
 %   The model is changed but not saved.
 %
@@ -36,6 +43,7 @@ arguments
     opts.Sweeps (1,1) double = 12
     opts.Style (1,1) logical = true
     opts.ReverseDelays (1,1) logical = true
+    opts.TermLead (1,1) double = 40
 end
 
 blocks = find_system(sys, 'SearchDepth', 1, 'LookUnderMasks', 'all', ...
@@ -53,6 +61,13 @@ end
 
 [edges, conns] = collectConnections(handles);
 kind = classifyBlocks(handles);
+isTerm = strcmp(kind, 'term');
+toTerm = isTerm(edges(:, 2));
+termEdges = edges(toTerm, :);
+allConns = conns;
+edges = edges(~toTerm, :);
+conns = conns(~toTerm);
+opts.ColumnGap = max(opts.ColumnGap, termSpace(handles(isTerm), opts));
 rank = assignColumns(n, edges, kind);
 order = orderColumns(rank, edges, opts.Sweeps);
 driver = zeros(1, n);
@@ -64,8 +79,12 @@ linked(edges(:, 1)) = true;
 linked(edges(:, 2)) = true;
 bottom = placeBlocks(handles, rank, order, linked, opts);
 alignEnds(handles, rank, edges, conns, driver > 0, opts);
+straighten(handles, rank, order, edges, conns, driver > 0, opts);
 alignDelays(handles, driver);
+linked(termEdges(:, 2)) = true;
+bottom = max(bottom, placeTerminators(handles, termEdges, allConns(toTerm), opts));
 placeGrid(handles(~linked), bottom, opts);
+conns = allConns;
 redrawLines(sys, conns);
 end
 
@@ -110,13 +129,16 @@ end
 end
 
 function kind = classifyBlocks(handles)
-%CLASSIFYBLOCKS 'in' for left-column blocks, 'out' for right, '' otherwise.
+%CLASSIFYBLOCKS 'in' for left-column blocks, 'out' for right, 'term' for
+%   Terminators (placed beside their driver), '' otherwise.
 left = {'Inport', 'InportShadow', 'FromWorkspace', 'FromFile'};
-right = {'Outport', 'Terminator', 'ToWorkspace', 'ToFile', 'Scope'};
+right = {'Outport', 'ToWorkspace', 'ToFile', 'Scope'};
 kind = repmat({''}, 1, numel(handles));
 for k = 1:numel(handles)
     bt = get_param(handles(k), 'BlockType');
-    if any(strcmp(bt, left))
+    if strcmp(bt, 'Terminator')
+        kind{k} = 'term';
+    elseif any(strcmp(bt, left))
         kind{k} = 'in';
     elseif any(strcmp(bt, right))
         kind{k} = 'out';
@@ -320,10 +342,9 @@ end
 end
 
 function alignEnds(handles, rank, edges, conns, skip, opts)
-%ALIGNENDS Line up the first and last columns with the ports they meet.
+%ALIGNENDS Line up the first column with the ports it drives.
 %   Each block in the first column moves level with the input port it
-%   drives, each in the last column level with the output port that drives
-%   it, so their lines run straight. Blocks are then pushed apart, keeping
+%   drives, so its line runs straight (straighten handles later columns). Blocks are then pushed apart, keeping
 %   that order, until no two are closer than EndGap (10), which is below
 %   RowGap so ports on one block can be met straight. Blocks marked in
 %   SKIP keep their place.
@@ -332,18 +353,21 @@ last = max(rank);
 if first == last
     return
 end
-for c = [first, last]
+for c = first
     members = find(rank == c & ~skip);
     target = nan(size(members));
     for m = 1:numel(members)
         if c == first
             e = find(edges(:, 1) == members(m), 1);
-            port = conns(e).dst;
         else
             e = find(edges(:, 2) == members(m), 1);
-            port = conns(e).src;
         end
         if ~isempty(e)
+            if c == first
+                port = conns(e).dst;
+            else
+                port = conns(e).src;
+            end
             xy = get_param(port, 'Position');
             target(m) = xy(2);
         end
@@ -402,5 +426,108 @@ for c = conns
     if ~isempty(c.name)
         set_param(line, 'Name', c.name);
     end
+end
+end
+
+function gap = termSpace(terms, opts)
+%TERMSPACE Column gap that fits a Terminator and its name beside a port.
+gap = 0;
+for k = 1:numel(terms)
+    p = get_param(terms(k), 'Position');
+    fontSize = get_param(terms(k), 'FontSize');
+    if fontSize <= 0
+        fontSize = 10;
+    end
+    label = 0.65 * fontSize * strlength(get_param(terms(k), 'Name'));
+    width = max(p(3) - p(1), label);
+    gap = max(gap, opts.TermLead + width + opts.TermLead);
+end
+gap = ceil(gap);
+end
+
+function bottom = placeTerminators(handles, termEdges, termConns, opts)
+%PLACETERMINATORS Put each Terminator TermLead right of the port feeding
+%   it, level with that port, so its line is short, straight and crosses
+%   nothing. BOTTOM is the lowest edge placed.
+bottom = 0;
+for e = 1:size(termEdges, 1)
+    h = handles(termEdges(e, 2));
+    xy = get_param(termConns(e).src, 'Position');
+    p = get_param(h, 'Position');
+    w = p(3) - p(1);
+    t = p(4) - p(2);
+    left = xy(1) + opts.TermLead;
+    set_param(h, 'Position', round([left, xy(2) - t / 2, left + w, xy(2) + t / 2]));
+    bottom = max(bottom, xy(2) + t / 2 + 2 * opts.RowGap);
+end
+end
+
+function straighten(handles, rank, order, edges, conns, skip, opts)
+%STRAIGHTEN Size and move blocks so their input lines run straight.
+%   Column by column, left to right. A block whose every input is driven
+%   from an earlier column by equally spaced ports is resized so its own
+%   ports have that pitch, and moved level with them. A block with any
+%   other inputs is moved so its first driven input is level with its
+%   source. Blocks in a column are then pushed apart, keeping order,
+%   until no two are closer than RowGap. Blocks marked in SKIP stay.
+cols = unique(rank);
+for c = cols(2:end)
+    members = find(rank == c & ~skip);
+    [~, s] = sort(order(members));
+    members = members(s);
+    for k = members
+        in = find(edges(:, 2) == k & rank(edges(:, 1)).' < c);
+        if isempty(in)
+            continue
+        end
+        ph = get_param(handles(k), 'PortHandles');
+        nIn = numel(ph.Inport);
+        idx = zeros(size(in));
+        srcY = zeros(size(in));
+        for m = 1:numel(in)
+            i = find(ph.Inport == conns(in(m)).dst, 1);
+            if isempty(i)
+                i = 0;
+            end
+            idx(m) = i;
+            xy = get_param(conns(in(m)).src, 'Position');
+            srcY(m) = xy(2);
+        end
+        [idx, s] = sort(idx);
+        srcY = srcY(s);
+        p = get_param(handles(k), 'Position');
+        h = p(4) - p(2);
+        if nIn >= 2 && isequal(idx(:).', 1:nIn) && ...
+                all(abs(diff(srcY, 2)) <= 1) && srcY(2) > srcY(1)
+            % Port spacing differs between block types, so the pitch is
+            % measured and the height scaled to match it.
+            got = portY(ph.Inport(1:2));
+            h = h * (srcY(2) - srcY(1)) / (got(2) - got(1));
+            set_param(handles(k), 'Position', round([p(1), p(2), p(3), p(2) + h]));
+        elseif idx(1) == 0
+            continue
+        end
+        p = get_param(handles(k), 'Position');
+        got = portY(ph.Inport(idx(1)));
+        set_param(handles(k), 'Position', p + round(srcY(1) - got) * [0 1 0 1]);
+    end
+    floorY = -inf;
+    for k = members
+        p = get_param(handles(k), 'Position');
+        if p(2) < floorY
+            p([2 4]) = p([2 4]) + (floorY - p(2));
+            set_param(handles(k), 'Position', round(p));
+        end
+        floorY = p(4) + opts.RowGap;
+    end
+end
+end
+
+function y = portY(ports)
+%PORTY Vertical position of each port.
+y = zeros(size(ports));
+for k = 1:numel(ports)
+    xy = get_param(ports(k), 'Position');
+    y(k) = xy(2);
 end
 end
