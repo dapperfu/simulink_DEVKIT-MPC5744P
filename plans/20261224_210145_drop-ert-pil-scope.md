@@ -29,7 +29,7 @@ need Embedded Coder, so they go too.
 - [x] Remove Simulink SIL mode: `SilCrossModeTest.m`, SIL/PIL modes in `run_block_harness.m`
 - [x] Strip ERT/Embedded Coder wording from MATLAB, TLC, C and JSON sources
 - [x] Drop ERT-only settings from the Path A select callback and `dk_file_process.tlc`
-- [ ] Rewrite README, docs pages and conference material
+- [x] Rewrite README, docs pages and conference material
 - [ ] Rewrite past plan files
 - [ ] Regenerate `docs/reqs` and `docs/plans`
 - [ ] Verify: init, example build, MATLAB tests, shared `make check`
