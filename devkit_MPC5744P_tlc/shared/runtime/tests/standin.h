@@ -1,5 +1,5 @@
-/* Stand-in for an ERT multitasking model with two rates (1 ms, 500 ms), so
- * the runtime links without Embedded Coder. Not product code.
+/* Stand-in for a multitasking model with two rates (1 ms, 500 ms), so
+ * the runtime links without a model build. Not product code.
  * Reference: plans/20261222_170714_freertos-runtime-wiring.md */
 #ifndef STANDIN_H
 #define STANDIN_H
