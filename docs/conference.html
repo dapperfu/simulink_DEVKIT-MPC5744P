@@ -57,7 +57,7 @@
 <header>
   <div class="eyebrow">Progress brief · 22 December 2026</div>
   <h1>NXP MPC5744P DEVKIT Block Set for Simulink</h1>
-  <p>The last 24 hours of a solo developer: two parallel implementation paths, a Level-2 C MEX S-Function + TLC block set (Path A) and an Embedded Coder MATLAB System block set (Path B), sharing one hardware abstraction layer.</p>
+  <p>The last 24 hours of a solo developer: two parallel implementation paths, a Level-2 C MEX S-Function + TLC block set (Path A) and a Simulink Coder MATLAB System block set (Path B), sharing one hardware abstraction layer.</p>
 </header>
 <main>
 
@@ -96,7 +96,7 @@
     </ul>
   </div>
   <div class="card">
-    <h3>Path B — Embedded Coder System objects</h3>
+    <h3>Path B — Simulink Coder System objects</h3>
     <ul>
       <li>Paired DK-0013 … DK-0018 with Path A by re-vendoring the shared HAL; classes regenerated from JSON.</li>
       <li>Behavior tests mirror the C host tests; BlockBehaviorTest + BlockInterfaceTest pass 68/68.</li>
@@ -196,14 +196,7 @@ uint8_t dk_blk_external_interrupt_init(uint16_t pad, uint8_t eirq, uint8_t edge)
   </div>
 </div>
 
-<h2>Current blocker</h2>
-<div class="blocker">
-  <h3>No Embedded Coder license available to an individual developer</h3>
-  <p>Path B (the Embedded Coder backend) can be simulated and unit-tested, but code generation, SIL and PIL runs need Embedded Coder. Its trial license is offered only to members of an organization; as an individual, "not part of an organisation," I cannot get one legally right now. The HelloWorld_coder example therefore stays on the default target, and Coder-dependent tests are skipped rather than claimed as passing.</p>
-  <p><strong>Ask:</strong> a trial, evaluation or home/individual Embedded Coder license, or a MathWorks contact who can sponsor one.</p>
-</div>
-
 </main>
-<footer>Figures from <code>git log --all --since="24 hours ago" --no-merges</code> on the project repository, 22 Dec 2026. MATLAB, Simulink and Embedded Coder are trademarks of The MathWorks, Inc.; this is an independent project, not affiliated with or endorsed by MathWorks.</footer>
+<footer>Figures from <code>git log --all --since="24 hours ago" --no-merges</code> on the project repository, 22 Dec 2026. MATLAB, Simulink and Simulink Coder are trademarks of The MathWorks, Inc.; this is an independent project, not affiliated with or endorsed by MathWorks.</footer>
 </body>
 </html>
