@@ -91,6 +91,12 @@ name = sprintf('rate_%dms', ms);
 end
 
 function period = compiledPeriod(blk)
+% Purpose: Discrete period of one measurement user, in seconds.
+% Rationale: Post-codegen the model is often no longer compiled, so
+%   CompiledSampleTime is [-1 0]. MATLAB Function and library blocks also
+%   have no SampleTime parameter. The rate subsystem's SystemSampleTime is
+%   the period the runtime fires.
+% Reference: Req: SRS012, plans/20261225_014957_library-tofix-closeout.md
 period = inf;
 try
     st = get_param(blk, 'CompiledSampleTime');
@@ -103,6 +109,25 @@ if ~isfinite(period)
         period = minPeriod(str2double(get_param(blk, 'SampleTime')), inf);
     catch
         period = inf;
+    end
+end
+parent = blk;
+while ~isfinite(period)
+    try
+        parent = get_param(parent, 'Parent');
+    catch
+        break
+    end
+    if isempty(parent)
+        break
+    end
+    try
+        ts = str2double(get_param(parent, 'SystemSampleTime'));
+    catch
+        ts = NaN;
+    end
+    if isfinite(ts) && ts > 0
+        period = ts;
     end
 end
 end
