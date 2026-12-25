@@ -165,6 +165,7 @@ static void prv_rate_task(void *arg)
         TickType_t late;
 
         g_rates[idx].step();
+        dk_rt_after_rate_step((uint32_t)period);
         dk_rt_prof_step(idx, start);
         prv_profile_release(idx, release, start);
         if ((dk_rt_prof[idx].steps % stride) == 0U) {
@@ -232,6 +233,7 @@ void vApplicationTickHook(void)
     uint32_t start = dk_rt_time();
 
     g_rates[0].step();
+    dk_rt_after_rate_step(g_rates[0].period_ticks);
     dk_rt_prof_step(0U, start);
     /* The next tick already came due: this step overran its period. */
     if (PIT_0.TIMER[0].TFLG.R != 0UL) { dk_rt_prof[0].overruns++; }
