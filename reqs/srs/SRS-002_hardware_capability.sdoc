@@ -462,7 +462,7 @@ STATUS: Draft
 TAGS: derived
 TITLE: LINFlexD instance roles
 STATEMENT: >>>
-LINFlexD_0 (PB2/PB3) shall be used only for LIN. LINFlexD_1 (PD9/PD12) shall be the PC serial link used by UART blocks, XCP on UART and PIL by default. A LIN master frame shall use a break of at least 13 bits.
+LINFlexD_0 (PB2/PB3) shall be used only for LIN. LINFlexD_1 (PD9/PD12) shall be the PC serial link used by UART blocks and XCP on UART by default. A LIN master frame shall use a break of at least 13 bits.
 <<<
 RELATIONS:
 - TYPE: Parent
