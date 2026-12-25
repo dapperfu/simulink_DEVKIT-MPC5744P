@@ -631,3 +631,17 @@ void dk_blk_xcp_uart_step(uint8_t instance, uint16_t max_cto, uint16_t max_dto,
     (void)dk_xcp_service(DK_XCP_UART);
     dk_xcp_event(DK_XCP_UART, 0U);
 }
+
+/*
+ * Purpose: DK-0032 Runtime Task Profile block: per-task timing for XCP (IRS011, SRS013).
+ * Reference: Req: IRS011, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ */
+uint8_t dk_blk_rt_profile_init(uint8_t task)
+{
+    return (uint8_t)((task < DK_RT_PROFILE_TASKS) ? DK_OK : DK_E_PARAM);
+}
+
+void dk_blk_rt_profile_step(uint8_t task, uint32_t profile[6], uint8_t *status)
+{
+    *status = (uint8_t)dk_rt_profile_read(task, profile);
+}

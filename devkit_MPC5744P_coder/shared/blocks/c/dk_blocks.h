@@ -85,4 +85,7 @@ uint8_t dk_blk_xcp_uart_init(uint8_t instance, uint16_t max_cto, uint16_t max_dt
 void dk_blk_xcp_uart_step(uint8_t instance, uint16_t max_cto, uint16_t max_dto,
                           uint16_t max_daq, uint16_t max_odt_entries, const char *station_id);
 
+uint8_t dk_blk_rt_profile_init(uint8_t task);
+void dk_blk_rt_profile_step(uint8_t task, uint32_t profile[6], uint8_t *status);
+
 #endif /* DK_BLOCKS_H */

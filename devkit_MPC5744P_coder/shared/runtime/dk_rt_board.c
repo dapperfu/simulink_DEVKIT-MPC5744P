@@ -9,6 +9,7 @@
  * Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
  */
 #include "dk_rt.h"
+#include "dk_hal.h"
 #include "derivative.h"
 #include "mode_entry.h"
 #include "dk_clock.h"
@@ -129,4 +130,38 @@ void dk_rt_fatal(void)
 
 __attribute__((weak)) void dk_rt_background(void)
 {
+}
+
+/*
+ * Purpose: Task profile for the Runtime Task Profile block (IRS011 per-task measurements).
+ * Rationale: Converts dk_rt_prof STM counts to microseconds; CPU load is the run time added since
+ *            the previous read divided by the elapsed STM time, in permille.
+ * Constraints: One reader per task (the block that reads it), so the read state is per task.
+ * Reference: Req: IRS011, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ * Reference: Req: SRS013, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ */
+dk_status_t dk_rt_profile_read(uint8_t task, uint32_t out[6])
+{
+    static uint32_t prev_total[DK_RT_MAX_RATES + 1U];
+    static uint32_t prev_time[DK_RT_MAX_RATES + 1U];
+    const uint32_t per_us = DK_RT_STM_HZ / 1000000UL;
+    volatile const dk_rt_prof_t *p;
+    uint32_t now;
+    uint32_t total;
+    uint32_t span;
+    if ((task > DK_RT_MAX_RATES) || (out == 0)) { return DK_E_PARAM; }
+    p = &dk_rt_prof[task];
+    now = dk_rt_time();
+    total = p->time_total;
+    span = now - prev_time[task];
+    out[0] = p->response_last / per_us;
+    out[1] = p->response_max / per_us;
+    out[2] = p->overruns;
+    out[3] = p->jitter_last / per_us;
+    out[4] = ((prev_time[task] != 0UL) && (span != 0UL)) ?
+        (uint32_t)(((uint64_t)(total - prev_total[task]) * 1000ULL) / (uint64_t)span) : 0UL;
+    out[5] = p->stack_free_words;
+    prev_total[task] = total;
+    prev_time[task] = now;
+    return DK_OK;
 }

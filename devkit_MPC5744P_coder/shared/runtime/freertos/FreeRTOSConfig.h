@@ -66,6 +66,19 @@
 #define INCLUDE_xTaskGetSchedulerState           1
 #define INCLUDE_uxTaskGetStackHighWaterMark      1   /* per-task stack profile */
 
+/*
+ * Purpose: Time-stamp every tick so rate tasks can report release jitter and response time.
+ * Rationale: A rate task is released by the tick that ends its xTaskDelayUntil wait; the STM
+ *            reading in the tick ISR is that release time (SRS013 absolute release timing).
+ * Reference: Req: SRS013, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ */
+#ifndef __ASSEMBLER__
+#include <stdint.h>
+extern volatile uint32_t dk_rt_tick_time;
+uint32_t dk_rt_time(void);
+#endif
+#define traceTASK_INCREMENT_TICK( xTickCount )    do { dk_rt_tick_time = dk_rt_time(); } while( 0 )
+
 #define configASSERT( x )    do { if( !( x ) ) { __asm__ volatile ( "wrteei 0" ); for( ; ; ) { } } } while( 0 )
 
 #endif /* FREERTOS_CONFIG_H */

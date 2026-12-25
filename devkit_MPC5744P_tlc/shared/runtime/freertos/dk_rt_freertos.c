@@ -44,6 +44,32 @@
 #define DK_RT_TOP_PRIORITY   (configMAX_PRIORITIES - 1U)
 
 static dk_rt_rate_t g_rates[DK_RT_MAX_RATES];
+volatile uint32_t dk_rt_tick_time;
+
+/*
+ * Purpose: Record release jitter and response time of one rate step (SRS013, IRS011).
+ * Rationale: The release time is the tick time stamp of the tick the task was due at. When ticks
+ *            passed before the task read it, the release is moved back by those whole ticks.
+ * Constraints: STM counts; unsigned differences stay correct across the 32-bit wrap.
+ * Reference: Req: SRS013, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ */
+static uint32_t prv_release_time(TickType_t due)
+{
+    uint32_t tick_time = dk_rt_tick_time;
+    TickType_t behind = xTaskGetTickCount() - due;
+    return tick_time - ((uint32_t)behind * (dk_rt_time_hz() / DK_RT_TICK_HZ));
+}
+
+static void prv_profile_release(uint32_t idx, uint32_t release, uint32_t start)
+{
+    volatile dk_rt_prof_t *p = &dk_rt_prof[idx];
+    uint32_t jitter = start - release;
+    uint32_t response = dk_rt_time() - release;
+    p->jitter_last = jitter;
+    if (jitter > p->jitter_max) { p->jitter_max = jitter; }
+    p->response_last = response;
+    if (response > p->response_max) { p->response_max = response; }
+}
 
 /*
  * Purpose: Steps between stack high-water mark scans of one rate task.
@@ -73,10 +99,12 @@ static void prv_rate_task(void *arg)
 
     for (;;) {
         uint32_t start = dk_rt_time();
+        uint32_t release = prv_release_time(last);
         TickType_t late;
 
         g_rates[idx].step();
         dk_rt_prof_step(idx, start);
+        prv_profile_release(idx, release, start);
         if ((dk_rt_prof[idx].steps % stride) == 0U) {
             prv_profile_stack(idx);
         }

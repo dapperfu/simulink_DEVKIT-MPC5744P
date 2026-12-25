@@ -37,7 +37,15 @@ typedef struct {
     uint32_t time_max;           /* longest step */
     uint32_t time_total;         /* sum of step run times; wraps */
     uint32_t stack_free_words;   /* FreeRTOS stack high-water mark; 0 on bare metal */
+    uint32_t jitter_last;        /* release-to-start delay of the last step (FreeRTOS rate tasks) */
+    uint32_t jitter_max;         /* largest release-to-start delay */
+    uint32_t response_last;      /* release-to-completion time of the last step */
+    uint32_t response_max;       /* largest release-to-completion time */
 } dk_rt_prof_t;
+
+/* STM_0 time of the last FreeRTOS tick (traceTASK_INCREMENT_TICK), the release time of every
+ * task that the tick makes ready. */
+extern volatile uint32_t dk_rt_tick_time;
 
 extern volatile dk_rt_prof_t dk_rt_prof[DK_RT_MAX_RATES + 1U];
 

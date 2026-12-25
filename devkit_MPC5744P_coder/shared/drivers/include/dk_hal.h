@@ -228,4 +228,11 @@ dk_status_t dk_sent_read(uint8_t module, uint8_t channel, uint8_t nibbles[6], ui
 dk_status_t dk_edma_init(uint8_t channel);
 dk_status_t dk_edma_copy8(uint8_t channel, uint8_t start, const uint8_t src[8], uint8_t dst[8], uint8_t *done);
 
+/* Runtime task profile (IRS011): task 0..5 = model rates, 6 = background (XCP). out[] =
+ * response_us, response_max_us, deadline_miss, jitter_us, cpu_permille, stack_free_words. cpu_permille
+ * is the share of time the task ran since the previous read of the same task. */
+#define DK_RT_PROFILE_TASKS 7U
+#define DK_RT_PROFILE_FIELDS 6U
+dk_status_t dk_rt_profile_read(uint8_t task, uint32_t out[6]);
+
 #endif /* DK_HAL_H */

@@ -1157,3 +1157,16 @@ void dk_swi_isr(uint8_t ch)
     g_swi_count[ch]++;
     if (g_swi_fn[ch] != NULL) { g_swi_fn[ch](); }
 }
+
+/*
+ * Purpose: Host model of the runtime task profile: no scheduler runs on the host, so every field
+ *          is 0, a deterministic value (SSS003).
+ * Reference: Req: IRS011, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ */
+dk_status_t dk_rt_profile_read(uint8_t task, uint32_t out[6])
+{
+    uint8_t i;
+    if ((task >= DK_RT_PROFILE_TASKS) || (out == NULL)) { return DK_E_PARAM; }
+    for (i = 0U; i < DK_RT_PROFILE_FIELDS; i++) { out[i] = 0UL; }
+    return DK_OK;
+}

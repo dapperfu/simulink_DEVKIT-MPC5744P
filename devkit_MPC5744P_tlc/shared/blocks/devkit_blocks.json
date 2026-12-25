@@ -2595,6 +2595,70 @@
         }
       ],
       "resources": []
+    },
+    {
+      "id": "DK-0032",
+      "name": "rt_profile",
+      "title": "Runtime Task Profile",
+      "hw_row": "HW-05",
+      "params": [
+        {
+          "name": "task",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 6,
+          "unit": "",
+          "label": "Task",
+          "icon": "Task %d",
+          "options": [
+            {
+              "value": 0,
+              "label": "Rate 0 (base rate)"
+            },
+            {
+              "value": 1,
+              "label": "Rate 1"
+            },
+            {
+              "value": 2,
+              "label": "Rate 2"
+            },
+            {
+              "value": 3,
+              "label": "Rate 3"
+            },
+            {
+              "value": 4,
+              "label": "Rate 4"
+            },
+            {
+              "value": 5,
+              "label": "Rate 5"
+            },
+            {
+              "value": 6,
+              "label": "Background (XCP)"
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "profile",
+          "type": "uint32",
+          "dims": 6,
+          "unit": "us,us,count,us,permille,words"
+        },
+        {
+          "name": "status",
+          "type": "uint8",
+          "dims": 1,
+          "unit": ""
+        }
+      ],
+      "resources": []
     }
   ],
   "planned_blocks_doc": "Interface-only entries: IDs and ports are fixed for pairing; implementations return DK_E_DEVICE until built. Generators skip this list.",

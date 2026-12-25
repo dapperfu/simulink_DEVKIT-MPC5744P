@@ -175,6 +175,12 @@
       "name": "etimer_pwm",
       "tlc": "devkit_MPC5744P_tlc/eTimer PWM Output",
       "coder": "devkit_MPC5744P_coder/eTimer PWM Output"
+    },
+    {
+      "id": "DK-0032",
+      "name": "rt_profile",
+      "tlc": "devkit_MPC5744P_tlc/Runtime Task Profile",
+      "coder": "devkit_MPC5744P_coder/Runtime Task Profile"
     }
   ]
 }
