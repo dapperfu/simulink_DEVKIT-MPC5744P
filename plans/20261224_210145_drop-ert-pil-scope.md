@@ -27,8 +27,8 @@ need Embedded Coder, so they go too.
 - [x] Remove shared PIL C (`shared/pil/`, PIL tests, Makefile targets) in both copies
 - [x] Remove PIL options from both STFs
 - [x] Remove Simulink SIL mode: `SilCrossModeTest.m`, SIL/PIL modes in `run_block_harness.m`
-- [ ] Strip ERT/Embedded Coder wording from MATLAB, TLC, C and JSON sources
-- [ ] Drop ERT-only settings from the Path A select callback and `dk_file_process.tlc`
+- [x] Strip ERT/Embedded Coder wording from MATLAB, TLC, C and JSON sources
+- [x] Drop ERT-only settings from the Path A select callback and `dk_file_process.tlc`
 - [ ] Rewrite README, docs pages and conference material
 - [ ] Rewrite past plan files
 - [ ] Regenerate `docs/reqs` and `docs/plans`
