@@ -54,7 +54,7 @@ UID: ST-04
 STATUS: Draft
 TITLE: Cross-mode comparison and library switch
 STATEMENT: >>>
-Compare both SIL runs with the reference and all four PIL runs. Rebuild after switching libraries and verify no stale artifacts.
+Compare both SIL runs with the reference. Rebuild after switching libraries and verify no stale artifacts.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -115,68 +115,6 @@ RELATIONS:
   VALUE: LIB-003-1
 - TYPE: Parent
   VALUE: LIB-003-2
-
-[[/SECTION]]
-
-[[SECTION]]
-TITLE: PIL tests
-
-[TEXT]
-STATEMENT: >>>
-Execute every PIL test for all four cells. Repeat the physical link test on every accessible controller route. Record model and firmware identity, settings, wiring, raw traces, expected and observed values, target timing and pass or fail for each run.
-<<<
-
-[REQUIREMENT]
-UID: PT-01
-STATUS: Draft
-TITLE: Cold start, identity and disconnect
-STATEMENT: >>>
-Build, flash, connect and run from a cold start. Reject a mismatched firmware identity. Confirm the host cannot continue stepping after target disconnection.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: PIL-001
-- TYPE: Parent
-  VALUE: PIL-006
-
-[REQUIREMENT]
-UID: PT-02
-STATUS: Draft
-TITLE: Stateful multirate equivalence
-STATEMENT: >>>
-Run common vectors through a stateful multirate model with integer, floating-point and array data. Compare every sample with the Simulink reference using DP-014. Reset and reproduce the initial sequence.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: PIL-003
-- TYPE: Parent
-  VALUE: DP-014
-
-[REQUIREMENT]
-UID: PT-03
-STATUS: Draft
-TITLE: Fragmentation, corruption and exactly-once stepping
-STATEMENT: >>>
-Exchange binary payloads spanning multiple frames or reads. Exercise boundary sizes, corrupted transfers, loss of response and reconnect. Verify bounded failure and no duplicate state advance using a target step counter.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: PIL-004
-- TYPE: Parent
-  VALUE: PIL-005
-- TYPE: Parent
-  VALUE: PIL-006
-
-[REQUIREMENT]
-UID: PT-04
-STATUS: Draft
-TITLE: XCP during PIL and conflict rejection
-STATEMENT: >>>
-Change an XCP gain and acquire a marked output during PIL. Compare the committed step and measurement with the returned result. Introduce a conflicting resource assignment and verify rejection.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: PIL-007
 
 [[/SECTION]]
 
