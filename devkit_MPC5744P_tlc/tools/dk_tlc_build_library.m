@@ -44,6 +44,9 @@ for k = 1:numel(spec.blocks)
         b.title, ['sfun_dk5744p_' b.name], b.hw_row, plist);
     m.Help = sprintf('web(fullfile(fileparts(which(''devkit_MPC5744P_tlc.slx'')), ''doc'', ''%s.html''))', b.name);
     init = {};
+    % Icon lines: title, id, then each popup's chosen label, so the setting
+    % (e.g. LED color) is visible on the block without relying on its name.
+    icon = {sprintf('''%s''', b.title), sprintf('''%s''', b.id)};
     for i = 1:numel(allp)
         q = allp{i};
         o = opts{i};
@@ -56,10 +59,11 @@ for k = 1:numel(spec.blocks)
                 'Evaluate', 'on', 'Tunable', 'off');
             init{end + 1} = sprintf('%s_v = %s; %s_v = %s_v(%s);', q.name, mat2str([o.value]), ...
                 q.name, q.name, q.name); %#ok<AGROW>
+            icon{end + 1} = sprintf('get_param(gcbh, ''%s'')', q.name); %#ok<AGROW>
         end
     end
     m.Initialization = strjoin(init, newline);
-    m.Display = sprintf('disp(''%s\\n%s'');', b.title, b.id);
+    m.Display = sprintf('disp(strjoin({%s}, newline));', strjoin(icon, ', '));
 end
 % Module config blocks (HW-01-6), after the I/O blocks.
 addpath(fullfile(root, 'shared', 'runtime', 'codegen'));
