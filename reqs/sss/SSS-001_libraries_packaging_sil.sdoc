@@ -129,9 +129,9 @@ TITLE: Software-in-the-loop
 [REQUIREMENT]
 UID: SIL-001
 STATUS: Draft
-TITLE: SIL and PIL support for every block
+TITLE: Host SIL support for every block
 STATEMENT: >>>
-Every S-Function plus TLC block and every System object block shall support Simulink software-in-the-loop (SIL) and processor-in-the-loop (PIL) execution. Each target shall separately pass normal simulation, host compiled SIL, CAN PIL and UART PIL. Each runtime service shall be exercised through an invoking harness.
+Every S-Function plus TLC block and every System object block shall support host software-in-the-loop (SIL) execution of its Simulink Coder GRT production C. Each target shall separately pass normal simulation and host compiled SIL. Each runtime service shall be exercised through an invoking harness.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -165,7 +165,7 @@ UID: SIL-003
 STATUS: Draft
 TITLE: Common vectors across execution modes
 STATEMENT: >>>
-Identical timestamped vectors shall be run through normal simulation, SIL and both physical PIL links for each target. The run shall log model revision, block ID, compiler, target configuration, source inventory, test vector version and first divergent sample. DP-014 tolerances shall apply. Host SIL establishes functional behavior only; processor timing and electrical behavior shall be established by physical PIL and bench tests.
+Identical timestamped vectors shall be run through normal simulation and SIL for each target. The run shall log model revision, block ID, compiler, target configuration, source inventory, test vector version and first divergent sample. DP-014 tolerances shall apply. Host SIL establishes functional behavior only; processor timing and electrical behavior shall be established by on-target and bench tests.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -179,7 +179,7 @@ STATUS: Draft
 TAGS: derived
 TITLE: Test vector format
 STATEMENT: >>>
-Test vectors and recorded traces shall use one versioned, documented, text or binary format shared by simulation, SIL, PIL and bench harnesses, so that any two runs can be compared by the same tool.
+Test vectors and recorded traces shall use one versioned, documented, text or binary format shared by simulation, SIL, on-target and bench harnesses, so that any two runs can be compared by the same tool.
 <<<
 RELATIONS:
 - TYPE: Parent
