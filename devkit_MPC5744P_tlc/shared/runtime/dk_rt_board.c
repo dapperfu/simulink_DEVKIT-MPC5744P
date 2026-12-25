@@ -14,7 +14,6 @@
 #include "mode_entry.h"
 #include "dk_clock.h"
 #include "xcp.h"
-#include "dk_xcp.h"
 
 #define DK_RT_STM_HZ DK_CLK_PBRIDGE_HZ
 
