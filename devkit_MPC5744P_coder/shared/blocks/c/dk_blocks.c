@@ -575,9 +575,11 @@ void dk_blk_edma_transfer_step(uint8_t channel, uint8_t start, const uint8_t dat
 
 /*
  * Purpose: DK-0027/DK-0028 XCP Server blocks: start the transport's server, then per step process
- *          pending commands and fire DAQ event channel 0.
+ *          pending commands. Target DAQ events fire from the runtime after each rate step.
  * Rationale: The block has no ports; its presence in the model is what enables the server (XCP-012).
- * Constraints: Events fire at the block's sample time, which should be the model base rate.
+ *            Host MEX simulation has no rate tasks, so that build samples every bound event here.
+ * Constraints: Target event fire is not this block's job (SRS012 per-rate events).
+ * Reference: Req: SRS012, plans/20261225_014957_library-tofix-closeout.md
  * Reference: Req: XCP-012, plans/20261222_154813_xcp-server-config-blocks.md
  * Reference: Req: XCP-012-3, plans/20261222_154813_xcp-server-config-blocks.md
  * Reference: Req: XCP-014-1, plans/20261224_112643_a2l-transport-from-elf.md
@@ -603,7 +605,9 @@ void dk_blk_xcp_can_step(uint8_t module, uint32_t cro_id, uint32_t dto_id, uint8
     (void)module; (void)cro_id; (void)dto_id; (void)extended;
     (void)max_daq; (void)max_odt_entries; (void)station_id;
     (void)dk_xcp_service(DK_XCP_CAN);
-    dk_xcp_event(DK_XCP_CAN, 0U);
+#if defined(MATLAB_MEX_FILE)
+    dk_xcp_event_all(DK_XCP_CAN);
+#endif
 }
 
 uint8_t dk_blk_xcp_uart_init(uint8_t instance, uint16_t max_cto, uint16_t max_dto,
@@ -629,7 +633,9 @@ void dk_blk_xcp_uart_step(uint8_t instance, uint16_t max_cto, uint16_t max_dto,
     (void)instance; (void)max_cto; (void)max_dto;
     (void)max_daq; (void)max_odt_entries; (void)station_id;
     (void)dk_xcp_service(DK_XCP_UART);
-    dk_xcp_event(DK_XCP_UART, 0U);
+#if defined(MATLAB_MEX_FILE)
+    dk_xcp_event_all(DK_XCP_UART);
+#endif
 }
 
 /*
