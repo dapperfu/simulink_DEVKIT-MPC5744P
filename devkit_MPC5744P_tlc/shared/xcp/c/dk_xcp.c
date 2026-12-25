@@ -330,6 +330,21 @@ void dk_xcp_event_ms(uint32_t period_ms)
     }
 }
 
+void dk_xcp_event_all(uint8_t transport)
+{
+    const xcp_server_t *s;
+    uint8_t e;
+    if ((transport >= DK_XCP_TRANSPORTS) || (g_xcp[transport].on == 0U)) { return; }
+    s = &g_xcp[transport].srv;
+    if ((s->events == NULL) || (s->n_events == 0U)) {
+        xcp_server_event(&g_xcp[transport].srv, 0U);
+        return;
+    }
+    for (e = 0U; e < s->n_events; e++) {
+        xcp_server_event(&g_xcp[transport].srv, e);
+    }
+}
+
 uint8_t dk_xcp_connected(uint8_t transport)
 {
     if ((transport >= DK_XCP_TRANSPORTS) || (g_xcp[transport].on == 0U)) { return 0U; }

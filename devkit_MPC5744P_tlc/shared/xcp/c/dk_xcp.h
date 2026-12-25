@@ -41,6 +41,8 @@ void dk_xcp_event(uint8_t transport, uint16_t channel);
  * Reference: Req: SRS012, plans/20261225_014957_library-tofix-closeout.md
  */
 void dk_xcp_event_ms(uint32_t period_ms);
+/* Sample every bound event on that transport. Host simulation has no runtime rate tasks. */
+void dk_xcp_event_all(uint8_t transport);
 uint8_t dk_xcp_connected(uint8_t transport);
 /*
  * Calibration limits (IRS007, SRS011): one entry per calibration object, written by
