@@ -20,6 +20,7 @@ function [claims, needs] = dkResourceClaims(model, raw)
 % Reference: Req: HW-03-2, plans/20261223_003204_hal-peripheral-audit-fixes.md
 % Reference: Req: HW-12-2, plans/20261223_025308_vendor-example-coder-remakes.md
 % Reference: Req: HW-11-2, plans/20261223_025308_vendor-example-coder-remakes.md
+% Reference: Req: IRS012, plans/20261225_014957_library-tofix-closeout.md
 blocksDir = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'blocks');
 if nargin < 2
     raw = jsondecode(fileread(fullfile(blocksDir, 'devkit_blocks.json')));
@@ -58,6 +59,56 @@ for blk = reshape(find_system(model, 'LookUnderMasks', 'all', 'FollowLinks', 'on
             end
         end
     end
+end
+claims = etimerPwmHelpers(model, claims, names);
+end
+
+function claims = etimerPwmHelpers(model, claims, names)
+% Purpose: Reserve a spare eTimer channel for each PWM that can run below 20 Hz.
+% Rationale: Below 20 Hz the driver uses that channel as the 32-bit low word.
+%   freq_hz can retune any eTimer PWM into that range, so every DK-0031 claims
+%   a helper. The pick order matches the target driver.
+% Reference: Req: IRS012, plans/20261225_014957_library-tofix-closeout.md
+order = [0 1 2 5 3 4];
+for blk = reshape(find_system(model, 'LookUnderMasks', 'all', 'FollowLinks', 'on', ...
+        'Tag', 'DK-0031'), 1, [])
+    own = '';
+    for c = claims
+        if strcmp(c.blockPath, blk{1}) && startsWith(c.resource, 'etimer:')
+            own = c.resource;
+            break
+        end
+    end
+    tok = regexp(own, '^etimer:(\d+)\.(\d+)$', 'tokens', 'once');
+    if isempty(tok)
+        continue
+    end
+    module = tok{1};
+    self = str2double(tok{2});
+    helper = [];
+    for ch = order
+        if ch == self
+            continue
+        end
+        key = sprintf('etimer:%s.%d', module, ch);
+        if ~any(strcmp({claims.resource}, key))
+            helper = ch;
+            break
+        end
+    end
+    if isempty(helper)
+        % No spare channel: claim the PWM's own channel again is ignored as a
+        % same-block pair, so claim channel 0..5 of this module until one
+        % already owned by another block reports the conflict.
+        for ch = order
+            key = sprintf('etimer:%s.%d', module, ch);
+            if any(strcmp({claims.resource}, key))
+                helper = ch;
+                break
+            end
+        end
+    end
+    claims(end + 1) = claim(sprintf('etimer:%s.%d', module, helper), '', blk{1}, 'DK-0031', names); %#ok<AGROW>
 end
 end
 
