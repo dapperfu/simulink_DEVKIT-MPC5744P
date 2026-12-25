@@ -5,7 +5,7 @@ function result = run_block_harness(className, params, inputs, varargin)
 % Assumptions: Inputs are given in port order as {values-by-step} arrays whose
 %   class is the port type; each column of a vector input is one step.
 % Constraints: Simulates in normal mode (code-generation simulation of the
-%   System object). SIL and PIL modes need Embedded Coder.
+%   System object).
 % Reference: Req: ST-01, ST-02, ST-03, SIL-003, SIL-003-1, plans/20261222_125823_path-b-system-object-target.md
 if nargin < 2
     params = struct();
@@ -17,7 +17,6 @@ p = inputParser;
 p.addParameter('Steps', 10);
 p.addParameter('SampleTime', 0.01);
 p.addParameter('Vectors', {});
-p.addParameter('SimulationMode', 'normal');
 % With: {className, params} of a companion block with no inputs, run in the
 % same model so a block that needs a module started by another block can be
 % exercised (for example CAN status with a CAN receive block).
@@ -82,15 +81,8 @@ for k = 1:numel(ph.Outport)
     set_param(ph.Outport(k), 'DataLogging', 'on', 'DataLoggingNameMode', 'Custom', ...
         'DataLoggingName', sprintf('out%d', k));
 end
-if strcmpi(opts.SimulationMode, 'software-in-the-loop (sil)')
-    % Host SIL compiles the ERT production code with the host toolchain; the
-    % host drivers are linked by DriverBlock.updateBuildInfo (SIL-002-1).
-    cs = devkit_MPC5744P_coder.targetConfig('Toolchain', 'Automatically locate an installed toolchain');
-    attachConfigSet(mdl, cs, true);
-    setActiveConfigSet(mdl, cs.Name);
-end
 set_param(mdl, 'StopTime', num2str((opts.Steps - 1) * opts.SampleTime), 'Solver', 'FixedStepDiscrete', ...
-    'FixedStep', num2str(opts.SampleTime), 'SignalLogging', 'on', 'SimulationMode', opts.SimulationMode);
+    'FixedStep', num2str(opts.SampleTime), 'SignalLogging', 'on', 'SimulationMode', 'normal');
 vecFile = '';
 if ~isempty(opts.Vectors)
     vecFile = fullfile(work, 'vectors.csv');
