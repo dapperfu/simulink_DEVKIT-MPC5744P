@@ -90,7 +90,7 @@
   <p class="hint">2000 characters max. Technical problem and approach, topics, what attendees learn, technologies, project aim, MathWorks contribution.</p>
   <div class="answer">Bringing up Simulink support for a new automotive MCU usually takes a team months: drivers, S-Functions, TLC, masks, tests, documentation and the traceability evidence ISO 26262 expects. This session shows one engineer doing it in days by driving MATLAB and Simulink through the MATLAB MCP server from an AI coding agent (Claude Code).
 
-The case study is an open block set for the NXP MPC5744P, a lockstep MCU built for ASIL-D. One requirements set (StrictDoc) drives two backends that share a hardware abstraction layer: Level-2 C MEX S-Functions with inlined TLC, and Embedded Coder MATLAB System objects. Blocks, masks, TLC and classes are generated from a single JSON spec, so a new peripheral is a data change, not hand-written code. In one 24-hour stretch this produced 343 atomic commits, 11 driver-backed blocks and 12 HAL peripherals, each with a deterministic host model for simulation.
+The case study is an open block set for the NXP MPC5744P, a lockstep MCU built for ASIL-D. One requirements set (StrictDoc) drives two backends that share a hardware abstraction layer: Level-2 C MEX S-Functions with inlined TLC, and Simulink Coder MATLAB System objects. Blocks, masks, TLC and classes are generated from a single JSON spec, so a new peripheral is a data change, not hand-written code. In one 24-hour stretch this produced 343 atomic commits, 11 driver-backed blocks and 12 HAL peripherals, each with a deterministic host model for simulation.
 
 Topics:
 - Using MCP so an agent runs MATLAB, builds models and runs tests directly
@@ -106,7 +106,7 @@ MATLAB, Simulink, Simulink Coder, Simulink Test and the MATLAB MCP server are th
 
 <div class="field">
   <h3>MathWorks products used <span class="count">list</span></h3>
-  <div class="answer">MATLAB, Simulink, Simulink Coder, Embedded Coder (Path B; see blocker), MATLAB Coder, Simulink Test, MATLAB Test, MATLAB MCP Core Server</div>
+  <div class="answer">MATLAB, Simulink, Simulink Coder, MATLAB Coder, Simulink Test, MATLAB Test, MATLAB MCP Core Server</div>
 </div>
 
 <div class="field todo">
@@ -118,11 +118,11 @@ MATLAB, Simulink, Simulink Coder, Simulink Test and the MATLAB MCP server are th
 <div class="blocker">
   <h3>Check these first</h3>
   <p><strong>ISO 26262 depth:</strong> you have not worked through the standard in depth. The commit fields, ASIL tags and traceability rules are your interpretation of what an ISO 26262 engineer would do, and the description says so. Do not present them as assessed or certified practice.</p>
-  <p>The form page currently says submission is unavailable; try again later. The ASIL-D claim is about the MCU and the process: the toolbox itself makes no safety claim (requirement DP-015-4, ASIL UNASSESSED in commits), and the description says so. "Under a week" is the stated target for new boards, not yet a measured result on a second board. The Embedded Coder trial is still blocked for an individual, so Coder codegen/SIL results are not claimed.</p>
+  <p>The form page currently says submission is unavailable; try again later. The ASIL-D claim is about the MCU and the process: the toolbox itself makes no safety claim (requirement DP-015-4, ASIL UNASSESSED in commits), and the description says so. "Under a week" is the stated target for new boards, not yet a measured result on a second board.</p>
 </div>
 
 </main>
-<footer>Prepared for the MathWorks Automotive Conference North America call for submissions, 22 Dec 2026. MATLAB, Simulink and Embedded Coder are trademarks of The MathWorks, Inc.; this is an independent project, not affiliated with or endorsed by MathWorks.</footer>
+<footer>Prepared for the MathWorks Automotive Conference North America call for submissions, 22 Dec 2026. MATLAB, Simulink and Simulink Coder are trademarks of The MathWorks, Inc.; this is an independent project, not affiliated with or endorsed by MathWorks.</footer>
 <script>
   document.querySelectorAll('.count[data-max]').forEach(function (c) {
     var n = c.closest('.field').querySelector('.answer').textContent.length;
