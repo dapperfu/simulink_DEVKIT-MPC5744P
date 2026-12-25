@@ -19,7 +19,7 @@ classdef EtimerPwm < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         outputSet = matlab.system.StringSet({'eTimer_0 ETC0 on PA0', 'eTimer_0 ETC1 on PA1', 'eTimer_0 ETC2 on PA2', 'eTimer_0 ETC3 on PA3', 'eTimer_0 ETC4 on PA4', 'eTimer_0 ETC4 on PC11', 'eTimer_0 ETC5 on PC12', 'eTimer_0 ETC5 on PE13', 'eTimer_1 ETC0 on PA4', 'eTimer_1 ETC0 on PC15', 'eTimer_1 ETC1 on PC13', 'eTimer_1 ETC1 on PD0', 'eTimer_1 ETC2 on PB0', 'eTimer_1 ETC2 on PC14', 'eTimer_1 ETC2 on PD1', 'eTimer_1 ETC3 on PB1', 'eTimer_1 ETC3 on PD2', 'eTimer_1 ETC3 on PF12', 'eTimer_1 ETC4 on PA14', 'eTimer_1 ETC4 on PD3', 'eTimer_1 ETC4 on PD8', 'eTimer_1 ETC4 on PF13', 'eTimer_1 ETC5 on PA5', 'eTimer_1 ETC5 on PA15', 'eTimer_1 ETC5 on PD4', 'eTimer_1 ETC5 on PE14', 'eTimer_2 ETC2 on PA6', 'eTimer_2 ETC2 on PJ8', 'eTimer_2 ETC3 on PA7', 'eTimer_2 ETC4 on PA8', 'eTimer_2 ETC4 on PJ8', 'eTimer_2 ETC5 on PA9', 'eTimer_2 ETC5 on PJ9'})
-        frequency_hzSet = matlab.system.StringSet({'50 Hz (50000 duty steps)', '100 Hz (50000 duty steps)', '200 Hz (50000 duty steps)', '500 Hz (40000 duty steps)', '1 kHz (40000 duty steps)', '2 kHz (40000 duty steps)', '5 kHz (32000 duty steps)', '10 kHz (16000 duty steps)', '20 kHz (8000 duty steps)', '50 kHz (3200 duty steps)', '100 kHz (1600 duty steps)'})
+        frequency_hzSet = matlab.system.StringSet({'1 Hz (spare-channel 32-bit period)', '10 Hz (spare-channel 32-bit period)', '20 Hz (16-bit period at /128)', '50 Hz (50000 duty steps)', '100 Hz (50000 duty steps)', '200 Hz (50000 duty steps)', '500 Hz (40000 duty steps)', '1 kHz (40000 duty steps)', '2 kHz (40000 duty steps)', '5 kHz (32000 duty steps)', '10 kHz (16000 duty steps)', '20 kHz (8000 duty steps)', '50 kHz (3200 duty steps)', '100 kHz (1600 duty steps)'})
         active_lowSet = matlab.system.StringSet({'Active high (pin high for the duty)', 'Active low (pin low for the duty, e.g. board LEDs)'})
     end
 
@@ -109,6 +109,12 @@ classdef EtimerPwm < devkit_MPC5744P_coder.DriverBlock
 
         function v = frequency_hzValue(obj)
             switch obj.frequency_hz
+                case '1 Hz (spare-channel 32-bit period)'
+                    v = uint32(1);
+                case '10 Hz (spare-channel 32-bit period)'
+                    v = uint32(10);
+                case '20 Hz (16-bit period at /128)'
+                    v = uint32(20);
                 case '50 Hz (50000 duty steps)'
                     v = uint32(50);
                 case '100 Hz (50000 duty steps)'
