@@ -108,12 +108,14 @@ if ~ismethod(obj, 'layoutText')
 end
 names = fieldnames(get_param(h, 'DialogParameters'));
 for k = 1:numel(names)
+    % Evaluate first: a numeric property would accept the raw text as
+    % character codes. Text that does not evaluate is a dropdown label.
     value = get_param(h, names{k});
     try
-        obj.(names{k}) = value;
+        obj.(names{k}) = slResolve(value, h);
     catch
         try
-            obj.(names{k}) = slResolve(value, h);
+            obj.(names{k}) = value;
         catch
         end
     end
