@@ -21,6 +21,16 @@ classdef (Abstract) DriverBlock < matlab.System & coder.ExternalDependency
         BlockId
     end
 
+    methods
+        function t = layoutText(obj)
+            % Icon lines and port labels, for sizing the block so its mask
+            % reads cleanly (tools/styleBlocks).
+            t.icon = string(getIconImpl(obj));
+            t.inputs = portNames(obj, getNumInputs(obj), @getInputNamesImpl);
+            t.outputs = portNames(obj, getNumOutputs(obj), @getOutputNamesImpl);
+        end
+    end
+
     methods (Access = protected)
         function st = getSampleTimeImpl(obj)
             if obj.sample_time == -1
@@ -47,15 +57,19 @@ classdef (Abstract) DriverBlock < matlab.System & coder.ExternalDependency
         end
 
         function icon = getIconImpl(obj)
-            % Block name plus the chosen value of each dropdown parameter
-            % (every <name>Set StringSet), so the icon shows e.g. "Blue".
+            % Block name, then each IconParams entry (generated from the 'icon'
+            % fields of devkit_blocks.json): a dropdown's label, or a number
+            % through its format, e.g. "ID 0x01A", so the settings are visible.
             names = split(string(class(obj)), '.');
             icon = names(end);
-            mc = metaclass(obj);
-            for p = mc.PropertyList'
-                n = p.Name;
-                if endsWith(n, 'Set') && p.Constant && isprop(obj, extractBefore(n, strlength(n) - 2))
-                    icon(end + 1) = string(obj.(extractBefore(n, strlength(n) - 2))); %#ok<AGROW>
+            if isprop(obj, 'IconParams')
+                for i = 1:size(obj.IconParams, 1)
+                    [name, fmt] = obj.IconParams{i, :};
+                    if isempty(fmt)
+                        icon(end + 1) = string(obj.(name)); %#ok<AGROW>
+                    else
+                        icon(end + 1) = sprintf(fmt, double(obj.(name))); %#ok<AGROW>
+                    end
                 end
             end
         end
@@ -179,4 +193,15 @@ classdef (Abstract) DriverBlock < matlab.System & coder.ExternalDependency
             end
         end
     end
+end
+
+function names = portNames(obj, n, getter)
+%PORTNAMES Port labels as a string array, empty when the class sets none.
+names = strings(1, 0);
+if n == 0
+    return
+end
+c = cell(1, n);
+[c{:}] = getter(obj);
+names = string(c);
 end
