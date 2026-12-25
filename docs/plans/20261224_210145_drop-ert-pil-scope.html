@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>drop-ert-pil-scope</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<div class="site-nav"><a href="../index.html">&larr; simulink_DEVKIT-MPC5744P docs</a></div>
+<header id="title-block-header">
+<h1 class="title">drop-ert-pil-scope</h1>
+</header>
+<h1 id="drop-ert-embedded-coder-and-simulink-pilsil-from-scope">Drop
+ERT, Embedded Coder and Simulink PIL/SIL from scope</h1>
+<p>Embedded Coder (ERT) is not supported and is out of scope. Both paths
+build on Simulink Coder GRT system target files
+(<code>devkit_MPC5744P_tlc.tlc</code>,
+<code>devkit_MPC5744P_coder.tlc</code>). Simulink PIL and Simulink SIL
+simulation modes need Embedded Coder, so they go too.</p>
+<h2 id="decisions-user-2026-12-24">Decisions (user, 2026-12-24)</h2>
+<ul>
+<li>Remove PIL entirely: connectivity classes, registration, rtiostream
+and PIL protocol C, PIL STF options, PIL tests, the SSS-002 requirements
+and the PIL verification-plan sections.</li>
+<li>Remove Simulink SIL mode (Embedded Coder SIL). Keep the project’s
+GRT host SIL (<code>tSil</code>, <code>tools/sil_pair</code>,
+<code>tools/sil_verify</code>): it needs no Embedded Coder. Reword its
+requirements so they no longer mention Simulink SIL or PIL.</li>
+<li>Rewrite every document that calls the project an Embedded Coder
+target, including README, docs pages, conference material and past plan
+files. Generated HTML (<code>docs/reqs</code>, <code>docs/plans</code>)
+is regenerated, not hand edited. Generated build folders
+(<code>*_rtw/</code>) and <code>third_party/</code> are not
+touched.</li>
+</ul>
+<h2 id="todo">TODO</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />Save this plan to
+<code>plans/</code></label></li>
+<li><label><input type="checkbox" checked="" />Requirements: delete
+SSS-002, drop PIL from SIL-001/SIL-003/SIL-003-1, DP-003 GRT wording,
+DP-016 products, SRS-001 title, TP-001 PIL sections</label></li>
+<li><label><input type="checkbox" checked="" />Remove Path B PIL:
+<code>+pil/</code>, <code>pilConfig.m</code>,
+<code>sl_customization.m</code>,
+<code>PilConfigTest.m</code></label></li>
+<li><label><input type="checkbox" />Remove Path A PIL:
+<code>dk_tlc_register_pil.m</code> and its callers</label></li>
+<li><label><input type="checkbox" />Remove shared PIL C
+(<code>shared/pil/</code>, PIL tests, Makefile targets) in both
+copies</label></li>
+<li><label><input type="checkbox" />Remove PIL options from both
+STFs</label></li>
+<li><label><input type="checkbox" />Remove Simulink SIL mode:
+<code>SilCrossModeTest.m</code>, SIL/PIL modes in
+<code>run_block_harness.m</code></label></li>
+<li><label><input type="checkbox" />Strip ERT/Embedded Coder wording
+from MATLAB, TLC, C and JSON sources</label></li>
+<li><label><input type="checkbox" />Drop ERT-only settings from the Path
+A select callback and <code>dk_file_process.tlc</code></label></li>
+<li><label><input type="checkbox" />Rewrite README, docs pages and
+conference material</label></li>
+<li><label><input type="checkbox" />Rewrite past plan files</label></li>
+<li><label><input type="checkbox" />Regenerate <code>docs/reqs</code>
+and <code>docs/plans</code></label></li>
+<li><label><input type="checkbox" />Verify: init, example build, MATLAB
+tests, shared <code>make check</code></label></li>
+</ul>
+</body>
+</html>
