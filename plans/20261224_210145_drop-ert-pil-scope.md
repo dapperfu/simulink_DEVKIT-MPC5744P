@@ -30,6 +30,6 @@ need Embedded Coder, so they go too.
 - [x] Strip ERT/Embedded Coder wording from MATLAB, TLC, C and JSON sources
 - [x] Drop ERT-only settings from the Path A select callback and `dk_file_process.tlc`
 - [x] Rewrite README, docs pages and conference material
-- [ ] Rewrite past plan files
-- [ ] Regenerate `docs/reqs` and `docs/plans`
+- [x] Rewrite past plan files
+- [x] Regenerate `docs/reqs` and `docs/plans`
 - [ ] Verify: init, example build, MATLAB tests, shared `make check`
