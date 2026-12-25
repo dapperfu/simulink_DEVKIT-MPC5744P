@@ -8,7 +8,7 @@
 </head>
 <body>
   <h1>simulink_DEVKIT-MPC5744P</h1>
-  <p><strong>An Embedded Coder target for the NXP DEVKIT-MPC5744P, built by one Simulink developer working with Claude Code and the MATLAB MCP Server.</strong></p>
+  <p><strong>A Simulink Coder target for the NXP DEVKIT-MPC5744P, built by one Simulink developer working with Claude Code and the MATLAB MCP Server.</strong></p>
   <p class="muted">Prepared for the <a href="https://www.mathworks.com/company/events/conferences/automotive-conference-michigan/2027.html">MathWorks Automotive Conference, Michigan 2027</a>.</p>
 
   <ul class="cards">
@@ -22,7 +22,7 @@
   </ul>
 
   <h2>The story</h2>
-  <p>A production-style Embedded Coder target used to take a team a quarter: target registration, a block library, TLC, startup code, linker scripts, a scheduler, an RTOS port, a calibration stack and a compiler. This project shows how fast one Simulink developer gets there when an AI agent drives MATLAB directly.</p>
+  <p>A production-style Simulink Coder target used to take a team a quarter: target registration, a block library, TLC, startup code, linker scripts, a scheduler, an RTOS port, a calibration stack and a compiler. This project shows how fast one Simulink developer gets there when an AI agent drives MATLAB directly.</p>
 
   <table>
     <tr><th>What</th><th>Result</th></tr>
@@ -51,7 +51,7 @@
     <tr><td>Block code</td><td>C S-Function + inlined TLC</td><td><code>matlab.System</code> + <code>coder.ceval</code></td></tr>
     <tr><td>Build integration</td><td><code>rtwmakecfg.m</code></td><td><code>coder.ExternalDependency</code></td></tr>
   </table>
-  <p>Both share one clean ERT-based system target, HAL, startup code, linker script and makefiles, on bare-metal or FreeRTOS.</p>
+  <p>Each has its own GRT-based system target; both share one HAL, startup code, linker script and makefiles, on bare-metal or FreeRTOS.</p>
 
   <h2>The toolchain was built the same way</h2>
   <table>
@@ -61,7 +61,7 @@
     <tr><td><strong>opensda</strong></td><td>A reverse-engineered GDB server for the DEVKIT's on-board OpenSDA (P&amp;E) debug interface</td></tr>
     <tr><td><strong>xcp-tooling</strong></td><td>An XCP client (CANape-style), XCP server(s) for the target, and A2L generation</td></tr>
   </table>
-  <p>Once Embedded Coder has generated C, the firmware rebuilds without a MATLAB installation or license.</p>
+  <p>Once Simulink Coder has generated C, the firmware rebuilds without a MATLAB installation or license.</p>
 
   <h2>What it looks like</h2>
   <p>Images are rendered by <code>scripts/docsScreenshots.m</code>. Click any image for full size.</p>
