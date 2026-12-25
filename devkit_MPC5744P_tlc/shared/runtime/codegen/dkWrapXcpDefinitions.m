@@ -7,14 +7,16 @@ function dkWrapXcpDefinitions(buildInfo)
 %   static record, so a definition with an initializer or array bounds cannot
 %   take the macro inline; those get the record on the line above, through
 %   __typeof__ of the declaration in <model>.h. Plain scalar definitions are
-%   wrapped in place. The XCP blocks raise only event channel 0, so every
-%   measurement uses the one event "xcp".
+%   wrapped in place. Each measurement is bound to rate_<ms>ms of its compiled
+%   sample time, so DAQ can follow the rate task that writes it (SRS012).
 % Assumptions: Runs from dk_add_runtime (PostCodeGenCommand) on freshly
-%   generated files. Definitions are at file scope, start in column 0 and are
-%   declared extern in <model>.h, as GRT writes ExportedGlobal data.
+%   generated files, while the model is still compiled. Definitions are at
+%   file scope, start in column 0 and are declared extern in <model>.h, as
+%   GRT writes ExportedGlobal data.
 % Constraints: Objects whose storage is not ExportedGlobal have no definition
 %   to wrap; dkCheckXcpRecords then fails the build (XCP-008).
 % Reference: Req: XCP-005, XCP-006, XCP-013, plans/20261222_202657_helloworld2-coder-freertos-can-xcp.md
+% Reference: Req: SRS012, plans/20261225_014957_library-tofix-closeout.md
 model = buildInfo.ModelName;
 objects = dkXcpObjects(model);
 if isempty(objects)
@@ -46,7 +48,7 @@ if contains(text, ['XCP_' o.kind '(' o.name])
     return
 end
 if strcmp(o.kind, 'MEAS')
-    macro = sprintf('XCP_MEAS(%s, "xcp")', o.name);
+    macro = sprintf('XCP_MEAS(%s, "%s")', o.name, measEvent(o));
 else
     macro = sprintf('XCP_CAL(%s)', o.name);
 end
@@ -65,6 +67,55 @@ s = regexp(text, other, 'once');
 if ~isempty(s)
     record = sprintf('extern __typeof__(%s) %s;\n', o.name, macro);
     text = [text(1:s - 1) record text(s:end)];
+end
+end
+
+function name = measEvent(o)
+% Purpose: Event name rate_<ms>ms for one measurement, from the compiled
+%   sample time of the blocks that use the signal.
+% Rationale: The runtime fires that event after the matching rate step.
+% Constraints: A missing or non-positive period falls back to 1 ms.
+% Reference: Req: SRS012, plans/20261225_014957_library-tofix-closeout.md
+period = inf;
+for u = o.users
+    st = compiledPeriod(u);
+    if st > 0 && st < period
+        period = st;
+    end
+end
+if ~isfinite(period)
+    period = 0.001;
+end
+ms = max(1, round(period * 1000));
+name = sprintf('rate_%dms', ms);
+end
+
+function period = compiledPeriod(blk)
+period = inf;
+try
+    st = get_param(blk, 'CompiledSampleTime');
+catch
+    st = [];
+end
+period = minPeriod(st, period);
+if ~isfinite(period)
+    try
+        period = minPeriod(str2double(get_param(blk, 'SampleTime')), inf);
+    catch
+        period = inf;
+    end
+end
+end
+
+function period = minPeriod(st, period)
+if iscell(st)
+    for k = 1:numel(st)
+        period = minPeriod(st{k}, period);
+    end
+    return
+end
+if isnumeric(st) && ~isempty(st) && st(1) > 0
+    period = min(period, st(1));
 end
 end
 
