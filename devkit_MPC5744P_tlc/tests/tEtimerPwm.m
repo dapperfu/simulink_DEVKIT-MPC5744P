@@ -84,7 +84,7 @@ classdef tEtimerPwm < matlab.unittest.TestCase
             tc.verifyTrue(any(strcmp(o, 'eTimer_0 ETC5 on PC12')));
             tc.verifyFalse(any(contains(o, 'ETC5 on PA8')));   % PA8 carries eTimer_0 ETC4 only as input
             f = Simulink.Mask.get(blk).getParameter('frequency_hz').TypeOptions;
-            tc.verifyTrue(startsWith(f{1}, '50 Hz') && startsWith(f{end}, '100 kHz'));
+            tc.verifyTrue(startsWith(f{1}, '1 Hz') && startsWith(f{end}, '100 kHz'));
         end
 
         function pwmAlonePasses(tc)
