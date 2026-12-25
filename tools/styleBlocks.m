@@ -1,10 +1,14 @@
 function styleBlocks(handles)
 %STYLEBLOCKS Apply house style to blocks before layout.
 %   styleBlocks(HANDLES) changes only block appearance, never behavior:
-%     Constant and Gain  widened, and heightened to at least 30, so the
-%                        value or variable name shows in full.
-%     Sum, 2 inputs      round with a leading bar: '|++' or '|+-'.
+%     Constant and Gain  height 25, width grown so the value or variable
+%                        name shows in full.
+%     Sum, 2 inputs      round with a leading bar: '|++' or '|+-',
+%                        perfectly circular 25x25.
 %     Sum, 4+ inputs     rectangular.
+%     Mux, Merge, Demux, BusCreator, BusSelector
+%                        width 25; height is left for arrangeSystem to
+%                        fit so input lines jog as little as possible.
 %     SubSystem          (MATLAB Function included) widened so the input
 %                        port labels, the icon text and the output port
 %                        labels sit side by side without overlap, and
@@ -12,7 +16,8 @@ function styleBlocks(handles)
 %     MATLABSystem       sized from the System object's layoutText:
 %                        icon centred between equal label margins, tall
 %                        enough for every icon line; may shrink.
-%   Each block keeps its left edge and vertical centre.
+%   Each block keeps its left edge and vertical centre. Every block shows
+%   its name.
 %
 %   Example:
 %     h = get_param(find_system(gcs, 'SearchDepth', 1, 'Type', 'Block'), 'Handle');
@@ -20,6 +25,7 @@ function styleBlocks(handles)
 
 for k = 1:numel(handles)
     h = handles(k);
+    set_param(h, 'ShowName', 'on');
     switch get_param(h, 'BlockType')
         case 'Constant'
             fitText(h, get_param(h, 'Value'));
@@ -27,6 +33,8 @@ for k = 1:numel(handles)
             fitText(h, get_param(h, 'Gain'));
         case 'Sum'
             styleSum(h);
+        case {'Mux', 'Merge', 'Demux', 'BusCreator', 'BusSelector'}
+            fitBar(h);
         case 'SubSystem'
             fitPorts(h);
         case 'MATLABSystem'
@@ -36,24 +44,18 @@ end
 end
 
 function fitText(h, text)
-%FITTEXT Size a block so TEXT fits on its icon.
+%FITTEXT Height 25, width grown so TEXT fits on the icon.
 % Average glyph width is about 0.65 of the font size in the default font.
 fontSize = get_param(h, 'FontSize');
 if fontSize <= 0
     fontSize = 10;
 end
-width = max(30, ceil(0.65 * fontSize * strlength(text)) + 20);
-height = 30;
-p = get_param(h, 'Position');
-centre = (p(2) + p(4)) / 2;
-width = max(width, p(3) - p(1));
-height = max(height, p(4) - p(2));
-set_param(h, 'Position', round([p(1), centre - height / 2, ...
-    p(1) + width, centre + height / 2]));
+width = max(25, ceil(0.65 * fontSize * strlength(text)) + 20);
+placeCentred(h, width, 25);
 end
 
 function styleSum(h)
-%STYLESUM Round '|' form for 2 inputs, rectangular for more than 3.
+%STYLESUM Round 25x25 for 2 inputs, rectangular for more than 3.
 signs = erase(get_param(h, 'Inputs'), '|');
 count = str2double(signs);
 if ~isnan(count)
@@ -61,9 +63,27 @@ if ~isnan(count)
 end
 if strlength(signs) == 2
     set_param(h, 'IconShape', 'round', 'Inputs', ['|' char(signs)]);
+    placeCentred(h, 25, 25);
 elseif strlength(signs) > 3
     set_param(h, 'IconShape', 'rectangular', 'Inputs', char(signs));
 end
+end
+
+function fitBar(h)
+%FITBAR Width 25; keep the current height until arrangeSystem fits it.
+p = get_param(h, 'Position');
+height = max(25, p(4) - p(2));
+centre = (p(2) + p(4)) / 2;
+set_param(h, 'Position', round([p(1), centre - height / 2, ...
+    p(1) + 25, centre + height / 2]));
+end
+
+function placeCentred(h, width, height)
+%PLACECENTRED Keep the left edge and vertical centre, set WIDTH and HEIGHT.
+p = get_param(h, 'Position');
+centre = (p(2) + p(4)) / 2;
+set_param(h, 'Position', round([p(1), centre - height / 2, ...
+    p(1) + width, centre + height / 2]));
 end
 
 function fitPorts(h)
