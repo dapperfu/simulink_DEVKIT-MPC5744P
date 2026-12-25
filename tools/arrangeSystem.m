@@ -93,9 +93,14 @@ straighten(handles, rank, order, edges, conns, driver > 0, opts);
 fitBars(handles, conns, opts);
 alignDelays(handles, driver);
 linked(termEdges(:, 2)) = true;
-bottom = max(bottom, placeTerminators(handles, termEdges, allConns(toTerm), opts));
+bottom = max(bottom, placeTerminators(handles, termEdges, allConns(toTerm), allConns, opts));
 placeGrid(handles(~linked), bottom, opts);
 conns = allConns;
+clearCorridors(handles, conns, opts);
+clearPaths(handles, conns, opts);
+alignDelays(handles, driver);
+tuckDelayRows(handles, driver, opts);
+separateBars(handles, opts);
 routeLines(sys, handles, conns);
 end
 
@@ -373,7 +378,18 @@ for k = find(driver > 0)
 end
 end
 
-function alignEnds(handles, rank, edges, conns, skip, opts)
+function tuckDelayRows(handles, driver, opts)
+%TUCKDELAYROWS Put each tucked Unit Delay just below its driver.
+for k = find(driver > 0)
+    p = get_param(handles(k), 'Position');
+    s = get_param(handles(driver(k)), 'Position');
+    h = p(4) - p(2);
+    top = s(4) + opts.RowGap;
+    set_param(handles(k), 'Position', [p(1), top, p(3), top + h]);
+end
+end
+
+function alignEnds(handles, rank, edges, conns, skip, ~)
 %ALIGNENDS Line up the first column with the ports it drives.
 %   Each block in the first column moves level with the input port it
 %   drives, so its line runs straight (straighten handles later columns). Blocks are then pushed apart, keeping
@@ -489,33 +505,91 @@ for i = 1:numel(sources)
     if ~isempty(level)
         order = [level, order(order ~= level)];
     end
-    named = false;
-    for g = order
-        pts = jogPoints(from, to(g, :));
-        if pathHits(rects, owners, pts, srcBlk, dstBlk(g))
-            if isConnected(group(g).dst)
-                continue
-            end
-            line = add_line(sys, s, group(g).dst, 'autorouting', 'smart');
-        else
-            line = add_line(sys, pts);
-        end
-        if ~named
-            nameLine(line, group(1).name);
-            named = true;
-        end
+    primary = order(1);
+    primaryPts = jogPoints(from, to(primary, :), group(primary).dst);
+    drawOne(sys, s, group(primary).dst, primaryPts, ...
+        rects, owners, srcBlk, dstBlk(primary));
+    for g = order(2:end)
+        pts = jogPoints(from, to(g, :), group(g).dst);
+        drawOne(sys, s, group(g).dst, pts, rects, owners, srcBlk, dstBlk(g));
     end
+    % After a fan-out Simulink keeps a stub at the port and starts each
+    % destination on that exit port. Name the primary destination line.
+    nameLine(get_param(group(primary).dst, 'Line'), group(1).name);
 end
 end
 
-function pts = jogPoints(from, to)
+function line = drawOne(sys, src, dst, pts, rects, owners, srcBlk, dstBlk)
+%DRAWONE Connect SRC to DST, then put the house path on that line.
+%   The line is created from the exit port so a branch stays attached
+%   there. POINTS are applied afterwards so the original run, not a stub,
+%   carries the path to DST.
+if isConnected(dst)
+    line = get_param(dst, 'Line');
+    return
+end
+line = add_line(sys, src, dst);
+if pathHits(rects, owners, pts, srcBlk, dstBlk)
+    set_param(line, 'Points', pts);
+    if pathHits(rects, owners, get_param(line, 'Points'), srcBlk, dstBlk)
+        delete_line(line);
+        line = add_line(sys, src, dst, 'autorouting', 'smart');
+    end
+else
+    applyPoints(line, pts);
+end
+end
+
+function applyPoints(line, pts)
+%APPLYPOINTS Set POINTS when the line still exists.
+if line == -1
+    return
+end
+try
+    set_param(line, 'Points', pts);
+catch
+end
+end
+
+function pts = jogPoints(from, to, dst)
 %JOGPOINTS Straight when level, otherwise one jog halfway between the ports.
-if abs(from(2) - to(2)) <= 1
+%   A destination on the bottom or top of its block is entered vertically
+%   after that same halfway X, so the jog still sits midway.
+if abs(from(2) - to(2)) <= 1 && ~verticalPort(dst)
     pts = [from; to];
     return
 end
 jogX = round((from(1) + to(1)) / 2);
+if verticalPort(dst)
+    side = 12;
+    if portSide(dst) == "top"
+        side = -12;
+    end
+    pts = [from; jogX from(2); jogX to(2) + side; to(1) to(2) + side; to];
+    return
+end
 pts = [from; jogX from(2); jogX to(2); to];
+end
+
+function tf = verticalPort(port)
+%VERTICALPORT True when PORT sits on the top or bottom of its block.
+tf = any(portSide(port) == ["top", "bottom"]);
+end
+
+function side = portSide(port)
+%PORTSIDE 'left', 'right', 'top' or 'bottom' from the port and block box.
+blk = get_param(get_param(port, 'Parent'), 'Handle');
+p = get_param(blk, 'Position');
+xy = get_param(port, 'Position');
+if xy(2) > p(4)
+    side = "bottom";
+elseif xy(2) < p(2)
+    side = "top";
+elseif xy(1) < p(1)
+    side = "left";
+else
+    side = "right";
+end
 end
 
 function tf = pathHits(rects, owners, pts, srcBlk, dstBlk)
@@ -556,7 +630,7 @@ end
 function line = nameLine(line, name)
 %NAMELINE Name LINE before any branch is added, so the label shows once,
 %   on this line.
-if ~isempty(name)
+if ~isempty(name) && line ~= -1
     set_param(line, 'Name', name);
 end
 end
@@ -582,10 +656,10 @@ end
 gap = ceil(gap);
 end
 
-function bottom = placeTerminators(handles, termEdges, termConns, opts)
-%PLACETERMINATORS Put each Terminator TermLead right of the port feeding
-%   it, level with that port, so its line is short, straight and crosses
-%   nothing. BOTTOM is the lowest edge placed.
+function bottom = placeTerminators(handles, termEdges, termConns, allConns, opts)
+%PLACETERMINATORS Put each Terminator beside its driver when that port
+%   has no other reader, otherwise below the driver so the forward line
+%   stays clear. BOTTOM is the lowest edge placed.
 bottom = 0;
 for e = 1:size(termEdges, 1)
     h = handles(termEdges(e, 2));
@@ -593,9 +667,19 @@ for e = 1:size(termEdges, 1)
     p = get_param(h, 'Position');
     w = p(3) - p(1);
     t = p(4) - p(2);
-    left = xy(1) + opts.TermLead;
-    set_param(h, 'Position', round([left, xy(2) - t / 2, left + w, xy(2) + t / 2]));
-    bottom = max(bottom, xy(2) + t / 2 + 2 * opts.RowGap);
+    readers = nnz([allConns.src] == termConns(e).src);
+    if readers > 1
+        srcBlk = get_param(get_param(termConns(e).src, 'Parent'), 'Handle');
+        sp = get_param(srcBlk, 'Position');
+        left = sp(3) + opts.TermLead;
+        top = sp(4) + opts.RowGap;
+        set_param(h, 'Position', round([left, top, left + w, top + t]));
+        bottom = max(bottom, top + t + 2 * opts.RowGap);
+    else
+        left = xy(1) + opts.TermLead;
+        set_param(h, 'Position', round([left, xy(2) - t / 2, left + w, xy(2) + t / 2]));
+        bottom = max(bottom, xy(2) + t / 2 + 2 * opts.RowGap);
+    end
 end
 end
 
@@ -808,6 +892,79 @@ for a = 1:n
             box(j, [2 4]) = box(j, [2 4]) + gap;
             set_param(handles(j), 'Position', round(box(j, :)));
         end
+    end
+end
+end
+
+function clearCorridors(handles, conns, opts)
+%CLEARCORRIDORS Move a block down when a level line would run through it.
+for pass = 1:4
+    moved = false;
+    rects = zeros(numel(handles), 4);
+    for k = 1:numel(handles)
+        rects(k, :) = get_param(handles(k), 'Position');
+    end
+    for c = 1:numel(conns)
+        from = get_param(conns(c).src, 'Position');
+        to = get_param(conns(c).dst, 'Position');
+        if abs(from(2) - to(2)) > 1
+            continue
+        end
+        srcBlk = get_param(get_param(conns(c).src, 'Parent'), 'Handle');
+        dstBlk = get_param(get_param(conns(c).dst, 'Parent'), 'Handle');
+        for k = 1:numel(handles)
+            if handles(k) == srcBlk || handles(k) == dstBlk
+                continue
+            end
+            if segmentHits(rects(k, :), from, to)
+                p = rects(k, :);
+                dy = from(2) + 8 - p(2);
+                if dy < opts.RowGap
+                    dy = opts.RowGap;
+                end
+                p([2 4]) = p([2 4]) + dy;
+                set_param(handles(k), 'Position', round(p));
+                rects(k, :) = p;
+                moved = true;
+            end
+        end
+    end
+    if ~moved
+        return
+    end
+end
+end
+
+function clearPaths(handles, conns, opts)
+%CLEARPATHS Move a block down when a halfway-jog path would run through it.
+for pass = 1:6
+    moved = false;
+    rects = zeros(numel(handles), 4);
+    owners = handles(:);
+    for k = 1:numel(handles)
+        rects(k, :) = get_param(handles(k), 'Position');
+    end
+    for c = 1:numel(conns)
+        from = get_param(conns(c).src, 'Position');
+        to = get_param(conns(c).dst, 'Position');
+        srcBlk = get_param(get_param(conns(c).src, 'Parent'), 'Handle');
+        dstBlk = get_param(get_param(conns(c).dst, 'Parent'), 'Handle');
+        pts = jogPoints(from, to, conns(c).dst);
+        for k = 1:numel(handles)
+            if owners(k) == srcBlk || owners(k) == dstBlk
+                continue
+            end
+            if pathHits(rects(k, :), owners(k), pts, srcBlk, dstBlk)
+                p = rects(k, :);
+                p([2 4]) = p([2 4]) + opts.RowGap + (p(4) - p(2));
+                set_param(handles(k), 'Position', round(p));
+                rects(k, :) = p;
+                moved = true;
+            end
+        end
+    end
+    if ~moved
+        return
     end
 end
 end
