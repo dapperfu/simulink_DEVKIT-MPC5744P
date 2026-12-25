@@ -982,6 +982,7 @@ static const uint32_t k_etm[DK_ETIMER_MODULES] = { DK_ETM_BASE0, DK_ETM_BASE1, D
 static uint8_t g_etm_on[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 static uint16_t g_etm_last[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 static uint32_t g_etm_period[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
+static uint32_t g_etm_high[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 
 dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel, uint16_t pad, uint8_t prescale, uint8_t edge)
 {
@@ -1001,19 +1002,39 @@ dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel, uint16_t pad
     DK_SIUL2_MSCR(pad) |= DK_MSCR_IBE;
     DK_SIUL2_IMCR(DK_ETM_IMCR0 + (6U * (uint32_t)module) + channel) = sss;
     DK_REG16(ch + DK_ETM_CTRL1_OFF) = (uint16_t)(DK_ETM_CTRL1_CAPTURE | ((uint32_t)prescale << 8) | (uint32_t)channel);
-    DK_REG16(ch + DK_ETM_CCCTRL_OFF) = (edge == DK_ETM_EDGE_FALLING) ? DK_ETM_CCCTRL_CPT1_FALL : DK_ETM_CCCTRL_CPT1;
-    DK_REG16(ch + DK_ETM_STS_OFF) = DK_ETM_STS_ICF1;
+    /* capture 2 on the opposite edge gives the pulse width for duty (IRS011 capture_permille) */
+    DK_REG16(ch + DK_ETM_CCCTRL_OFF) = (edge == DK_ETM_EDGE_FALLING) ?
+        (uint16_t)(DK_ETM_CCCTRL_CPT1_FALL | DK_ETM_CCCTRL_CPT2_RISE) : (uint16_t)(DK_ETM_CCCTRL_CPT1 | DK_ETM_CCCTRL_CPT2_FALL);
+    DK_REG16(ch + DK_ETM_STS_OFF) = (uint16_t)(DK_ETM_STS_ICF1 | DK_ETM_STS_ICF2);
     DK_REG16(k_etm[module] + DK_ETM_ENBL_OFF) |= bit;
     g_etm_on[module][channel] = 1U;
     g_etm_last[module][channel] = 0U;
     g_etm_period[module][channel] = 0UL;
+    g_etm_high[module][channel] = 0UL;
     return DK_OK;
 }
 
 dk_status_t dk_etimer_capture_read(uint8_t module, uint8_t channel, uint32_t *period, uint8_t *fresh)
 {
+    uint32_t high;
+    return dk_etimer_capture_read_duty(module, channel, period, &high, fresh);
+}
+
+/*
+ * Purpose: Period and pulse width of a captured input, for capture_hz and capture_permille.
+ * Rationale: Capture 1 latches the configured edge and capture 2 the opposite edge; the width is
+ *            the 16-bit distance from the last capture-1 edge to the capture-2 edge that follows it,
+ *            reduced modulo the period when the FIFOs hold edges of different pulses.
+ * Constraints: UNVERIFIED on hardware; widths and periods over 65535 counts wrap.
+ * Reference: Req: IRS011, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ */
+dk_status_t dk_etimer_capture_read_duty(uint8_t module, uint8_t channel, uint32_t *period, uint32_t *high, uint8_t *fresh)
+{
     uint32_t ch;
     uint16_t c;
+    uint16_t c2;
+    uint32_t w;
+    if (high == 0) { return DK_E_PARAM; }
     if ((module >= DK_ETIMER_MODULES) || (channel >= DK_ETIMER_CHANNELS) || (period == 0) || (fresh == 0)) { return DK_E_PARAM; }
     if (g_etm_on[module][channel] == 0U) { return DK_E_DEVICE; }
     ch = k_etm[module] + (DK_ETM_CH_STRIDE * (uint32_t)channel);
@@ -1025,7 +1046,15 @@ dk_status_t dk_etimer_capture_read(uint8_t module, uint8_t channel, uint32_t *pe
         g_etm_last[module][channel] = c;
         *fresh = 1U;
     }
+    if ((DK_REG16(ch + DK_ETM_STS_OFF) & DK_ETM_STS_ICF2) != 0U) {
+        c2 = DK_REG16(ch + DK_ETM_CAPT2_OFF);
+        DK_REG16(ch + DK_ETM_STS_OFF) = DK_ETM_STS_ICF2;
+        w = (uint32_t)(uint16_t)(c2 - g_etm_last[module][channel]);
+        if (g_etm_period[module][channel] != 0UL) { w %= g_etm_period[module][channel]; }
+        g_etm_high[module][channel] = w;
+    }
     *period = g_etm_period[module][channel];
+    *high = g_etm_high[module][channel];
     return DK_OK;
 }
 
@@ -1051,6 +1080,9 @@ dk_status_t dk_etimer_capture_read(uint8_t module, uint8_t channel, uint32_t *pe
 static uint16_t g_etmpwm_period[DK_ETM_OUTS];   /* counts per period; 0 = not initialized */
 static uint16_t g_etmpwm_ctrl2[DK_ETM_OUTS];    /* OEN | OPS for this output */
 static uint8_t g_etmpwm_alt[DK_ETM_OUTS];       /* 1 while in OUTMODE 0100 */
+static uint32_t g_etmpwm_hz[DK_ETM_OUTS];       /* frequency the output runs at */
+static uint8_t g_etmpwm_low[DK_ETM_OUTS];       /* active_low of the last init */
+static float g_etmpwm_duty[DK_ETM_OUTS];        /* last duty applied */
 
 static uint32_t etmpwm_ch(uint8_t out)
 {
@@ -1095,7 +1127,30 @@ dk_status_t dk_etimer_pwm_init(uint8_t out, uint32_t frequency_hz, uint8_t activ
     DK_REG16(ch + DK_ETM_CTRL1_OFF) = (uint16_t)(DK_ETM_CTRL1_PWM | ((uint32_t)n << 8));
     DK_SIUL2_MSCR(k_etm_out[out].pad) = DK_MSCR_SRC_FULL | DK_MSCR_OBE | (uint32_t)k_etm_out[out].sss;
     DK_REG16(k_etm[m] + DK_ETM_ENBL_OFF) |= bit;
+    g_etmpwm_hz[out] = frequency_hz;
+    g_etmpwm_low[out] = active_low;
+    g_etmpwm_duty[out] = 0.0f;
     return DK_OK;
+}
+
+/*
+ * Purpose: Run-time frequency of an eTimer PWM output (IRS012 compare_hz).
+ * Rationale: The prescaler can change with the frequency, and CTRL1 may only be rewritten with the
+ *            channel stopped, so the output is set up again and its last duty re-applied.
+ * Constraints: Called at most once per step; a retune restarts the period (one shortened cycle).
+ * Reference: Req: IRS012, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ */
+dk_status_t dk_etimer_pwm_set_freq(uint8_t out, uint32_t frequency_hz)
+{
+    float duty;
+    dk_status_t s;
+    if (out >= DK_ETM_OUTS) { return DK_E_PARAM; }
+    if (g_etmpwm_period[out] == 0U) { return DK_E_DEVICE; }
+    if (frequency_hz == g_etmpwm_hz[out]) { return DK_OK; }
+    duty = g_etmpwm_duty[out];
+    s = dk_etimer_pwm_init(out, frequency_hz, g_etmpwm_low[out]);
+    if (s != DK_OK) { return s; }
+    return dk_etimer_pwm_set(out, duty);
 }
 
 dk_status_t dk_etimer_pwm_set(uint8_t out, float duty)
@@ -1108,6 +1163,7 @@ dk_status_t dk_etimer_pwm_set(uint8_t out, float duty)
     p = g_etmpwm_period[out];
     if (p == 0UL) { return DK_E_DEVICE; }
     d = (d < 0.0f) ? 0.0f : ((d > 1.0f) ? 1.0f : d);
+    g_etmpwm_duty[out] = d;
     high = (uint32_t)((d * (float)p) + 0.5f);
     if ((high == 0UL) || (high >= p)) {
         etmpwm_force(out, (uint8_t)(high != 0UL));

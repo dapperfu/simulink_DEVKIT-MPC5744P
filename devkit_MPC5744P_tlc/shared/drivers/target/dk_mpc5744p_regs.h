@@ -100,6 +100,10 @@
 #define DK_ETM_CCCTRL_CPT1 0x0021U   /* CPT1MODE = 10 (rising edges, bits 5:4), ARM (bit 0); RM 39.3.15 */
 #define DK_ETM_CCCTRL_CPT1_FALL 0x0011U   /* CPT1MODE = 01 (falling edges), ARM */
 #define DK_ETM_STS_ICF1    0x0040U
+#define DK_ETM_STS_ICF2    0x0080U
+#define DK_ETM_CAPT2_OFF   0x06UL
+#define DK_ETM_CCCTRL_CPT2_RISE 0x0080U   /* CPT2MODE = 10 (rising edges, bits 7:6) */
+#define DK_ETM_CCCTRL_CPT2_FALL 0x0040U   /* CPT2MODE = 01 (falling edges) */
 /* PWM output (HW-05-2). Channel offsets and CTRL2 bits: MPC5744PRM Rev 6, 39.3 (bit 0 is the MSB). */
 #define DK_ETM_COMP1_OFF   0x00UL
 #define DK_ETM_COMP2_OFF   0x02UL

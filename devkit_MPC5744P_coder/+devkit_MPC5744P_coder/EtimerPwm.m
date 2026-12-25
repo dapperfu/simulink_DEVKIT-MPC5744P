@@ -11,7 +11,7 @@ classdef EtimerPwm < devkit_MPC5744P_coder.DriverBlock
     properties (Nontunable)
         % output eTimer channel and output pin
         output = 'eTimer_0 ETC5 on PC12'
-        % frequency_hz PWM frequency
+        % frequency_hz PWM frequency at start (freq_hz input retunes; 0 keeps it)
         frequency_hz = '20 kHz (8000 duty steps)'
         % active_low Polarity
         active_low = 'Active high (pin high for the duty)'
@@ -163,9 +163,9 @@ classdef EtimerPwm < devkit_MPC5744P_coder.DriverBlock
             obj.InitStatus = st;
         end
 
-        function status = stepImpl(obj, duty)
+        function status = stepImpl(obj, duty, freq_hz)
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_etimer_pwm_step', outputValue(obj), frequency_hzValue(obj), active_lowValue(obj), single(duty), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_etimer_pwm_step', outputValue(obj), frequency_hzValue(obj), active_lowValue(obj), single(duty), uint32(freq_hz), coder.wref(c_status(1)));
             status = c_status;
             if obj.InitStatus ~= 0
                 status = obj.InitStatus;
@@ -177,7 +177,7 @@ classdef EtimerPwm < devkit_MPC5744P_coder.DriverBlock
         end
 
         function n = getNumInputsImpl(~)
-            n = 1;
+            n = 2;
         end
 
         function n = getNumOutputsImpl(~)
@@ -185,7 +185,7 @@ classdef EtimerPwm < devkit_MPC5744P_coder.DriverBlock
         end
 
         function varargout = getInputNamesImpl(~)
-            varargout = {'duty'};
+            varargout = {'duty', 'freq_hz'};
         end
 
         function varargout = getOutputNamesImpl(~)

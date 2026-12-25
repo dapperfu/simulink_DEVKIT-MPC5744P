@@ -1308,6 +1308,12 @@
           "unit": "ticks"
         },
         {
+          "name": "high",
+          "type": "uint32",
+          "dims": 1,
+          "unit": "ticks"
+        },
+        {
           "name": "fresh",
           "type": "boolean",
           "dims": 1,
@@ -2498,7 +2504,7 @@
           "min": 50,
           "max": 100000,
           "unit": "Hz",
-          "label": "PWM frequency",
+          "label": "PWM frequency at start (freq_hz input retunes; 0 keeps it)",
           "options": [
             {
               "value": 50,
@@ -2572,6 +2578,12 @@
           "type": "single",
           "dims": 1,
           "unit": "fraction"
+        },
+        {
+          "name": "freq_hz",
+          "type": "uint32",
+          "dims": 1,
+          "unit": "Hz"
         }
       ],
       "outputs": [

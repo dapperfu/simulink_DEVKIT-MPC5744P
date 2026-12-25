@@ -416,11 +416,18 @@ uint8_t dk_blk_etimer_pwm_init(uint8_t output, uint32_t frequency_hz, uint8_t ac
     return (uint8_t)dk_etimer_pwm_init(output, frequency_hz, active_low);
 }
 
-void dk_blk_etimer_pwm_step(uint8_t output, uint32_t frequency_hz, uint8_t active_low, float duty, uint8_t *status)
+/*
+ * Purpose: DK-0031 step: freq_hz retunes the output at run time; 0 keeps the frequency parameter.
+ * Reference: Req: IRS012, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ */
+void dk_blk_etimer_pwm_step(uint8_t output, uint32_t frequency_hz, uint8_t active_low, float duty, uint32_t freq_hz,
+                            uint8_t *status)
 {
-    (void)frequency_hz;
+    dk_status_t s;
     (void)active_low;
-    *status = (uint8_t)dk_etimer_pwm_set(output, duty);
+    s = dk_etimer_pwm_set_freq(output, (freq_hz == 0UL) ? frequency_hz : freq_hz);
+    if (s == DK_OK) { s = dk_etimer_pwm_set(output, duty); }
+    *status = (uint8_t)s;
 }
 
 /*
@@ -447,9 +454,14 @@ uint8_t dk_blk_etimer_capture_init(uint8_t module, uint8_t channel)
     return (uint8_t)dk_etimer_capture_init(module, channel, pad, dk_cfg_etm_prescale[module], dk_cfg_etm_edge[module]);
 }
 
-void dk_blk_etimer_capture_step(uint8_t module, uint8_t channel, uint32_t *period, uint8_t *fresh, uint8_t *status)
+/*
+ * Purpose: DK-0016 step with the pulse width as a second output (IRS011 capture_permille).
+ * Reference: Req: IRS011, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ */
+void dk_blk_etimer_capture_step(uint8_t module, uint8_t channel, uint32_t *period, uint32_t *high, uint8_t *fresh,
+                                uint8_t *status)
 {
-    *status = (uint8_t)dk_etimer_capture_read(module, channel, period, fresh);
+    *status = (uint8_t)dk_etimer_capture_read_duty(module, channel, period, high, fresh);
 }
 
 /*

@@ -71,9 +71,12 @@ static uint8_t g_spi_fmt[DK_SPI_MODULES];
 static uint8_t g_lin_on[DK_UART_INSTANCES];
 static uint8_t g_etm_on[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 static uint32_t g_etm_period[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
+static uint32_t g_etm_high[DK_ETIMER_MODULES][DK_ETIMER_CHANNELS];
 static uint32_t g_pwm_freq[DK_PWM_MODULES][DK_PWM_SUBMODULES];
 static uint8_t g_pwm_ch_on[DK_PWM_MODULES][DK_PWM_SUBMODULES];
 static uint32_t g_etmpwm_period[DK_ETM_OUTS];   /* eTimer PWM period counts; 0 = off */
+static uint32_t g_etmpwm_hz[DK_ETM_OUTS];       /* eTimer PWM frequency */
+static uint8_t g_etmpwm_low[DK_ETM_OUTS];       /* eTimer PWM polarity */
 static uint16_t g_adc_inj[DK_ADC_MODULES][DK_ADC_CHANNELS];
 static uint32_t g_rgm_cause;
 static uint8_t g_eirq_edge[DK_EIRQ_MAX + 1U];
@@ -728,10 +731,25 @@ dk_status_t dk_etimer_pwm_init(uint8_t out, uint32_t frequency_hz, uint8_t activ
     }
     if ((n == 8U) || (counts < 2UL)) { return DK_E_PARAM; }
     g_etmpwm_period[out] = counts;
+    g_etmpwm_hz[out] = frequency_hz;
+    g_etmpwm_low[out] = active_low;
     (void)snprintf(key, sizeof(key), "etmpwm.%u.%u.init", (unsigned)k_etm_out[out].module, (unsigned)k_etm_out[out].channel);
     (void)snprintf(val, sizeof(val), "%lu", (unsigned long)frequency_hz);
     trace("w", key, val);
     return DK_OK;
+}
+
+/*
+ * Purpose: Host model of the run-time eTimer PWM frequency (IRS012 compare_hz); traces the new
+ *          frequency as a fresh .init record, as the target sets the output up again.
+ * Reference: Req: IRS012, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ */
+dk_status_t dk_etimer_pwm_set_freq(uint8_t out, uint32_t frequency_hz)
+{
+    if (out >= DK_ETM_OUTS) { return DK_E_PARAM; }
+    if (g_etmpwm_period[out] == 0UL) { return DK_E_DEVICE; }
+    if (frequency_hz == g_etmpwm_hz[out]) { return DK_OK; }
+    return dk_etimer_pwm_init(out, frequency_hz, g_etmpwm_low[out]);
 }
 
 dk_status_t dk_etimer_pwm_set(uint8_t out, float duty)
@@ -847,25 +865,42 @@ dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel, uint16_t pad
     if (ok == 0U) { return DK_E_PARAM; }
     g_etm_on[module][channel] = 1U;
     g_etm_period[module][channel] = 0U;
+    g_etm_high[module][channel] = 0U;
     return DK_OK;
 }
 
 dk_status_t dk_etimer_capture_read(uint8_t module, uint8_t channel, uint32_t *period, uint8_t *fresh)
 {
+    uint32_t high;
+    return dk_etimer_capture_read_duty(module, channel, period, &high, fresh);
+}
+
+/*
+ * Purpose: Host model of period and pulse width capture. A stimulus "etimer.<m>.<c>" value
+ *          "period" or "period,high" sets both; without a high value the width is held.
+ * Reference: Req: IRS011, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ */
+dk_status_t dk_etimer_capture_read_duty(uint8_t module, uint8_t channel, uint32_t *period, uint32_t *high, uint8_t *fresh)
+{
+    char *end = NULL;
     char key[KEY_LEN];
     char val[12];
     dk_status_t f;
     const char *v;
     unsigned long x;
-    if ((module >= DK_ETIMER_MODULES) || (channel >= DK_ETIMER_CHANNELS) || (period == NULL) || (fresh == NULL)) { return DK_E_PARAM; }
+    if ((module >= DK_ETIMER_MODULES) || (channel >= DK_ETIMER_CHANNELS) || (period == NULL) || (fresh == NULL) ||
+        (high == NULL)) { return DK_E_PARAM; }
     if (g_etm_on[module][channel] == 0U) { return DK_E_DEVICE; }
     *fresh = 0U;
+    *high = g_etm_high[module][channel];
     (void)snprintf(key, sizeof(key), "etimer.%u.%u", (unsigned)module, (unsigned)channel);
     v = take(key, &f);
     if (f != DK_OK) { *period = g_etm_period[module][channel]; return f; }
-    x = (v == NULL) ? 0UL : strtoul(v, NULL, 10);
+    x = (v == NULL) ? 0UL : strtoul(v, &end, 10);
     if (x != 0UL) {
         g_etm_period[module][channel] = (uint32_t)x;
+        if ((end != NULL) && (*end == ',')) { g_etm_high[module][channel] = (uint32_t)strtoul(end + 1, NULL, 10); }
+        *high = g_etm_high[module][channel];
         *fresh = 1U;
     }
     *period = g_etm_period[module][channel];

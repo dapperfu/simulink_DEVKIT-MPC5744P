@@ -50,9 +50,11 @@ static void mdlInitializeSizes(SimStruct *S)
     if (ssGetErrorStatus(S) != NULL) { return; }
     for (i = 0; i < NPARAMS; i++) { ssSetSFcnParamTunable(S, i, SS_PRM_NOT_TUNABLE); }
     ssSetNumContStates(S, 0); ssSetNumDiscStates(S, 0);
-    if (!ssSetNumInputPorts(S, 1)) { return; }
+    if (!ssSetNumInputPorts(S, 2)) { return; }
     ssSetInputPortWidth(S, 0, 1); ssSetInputPortDataType(S, 0, SS_SINGLE);
     ssSetInputPortDirectFeedThrough(S, 0, 1); ssSetInputPortRequiredContiguous(S, 0, 1);
+    ssSetInputPortWidth(S, 1, 1); ssSetInputPortDataType(S, 1, SS_UINT32);
+    ssSetInputPortDirectFeedThrough(S, 1, 1); ssSetInputPortRequiredContiguous(S, 1, 1);
     if (!ssSetNumOutputPorts(S, 1)) { return; }
     ssSetOutputPortWidth(S, 0, 1); ssSetOutputPortDataType(S, 0, SS_UINT8);
     ssSetNumSampleTimes(S, 1);
@@ -81,7 +83,7 @@ static void mdlStart(SimStruct *S)
 static void mdlOutputs(SimStruct *S, int_T tid)
 {
     (void)tid;
-    dk_blk_etimer_pwm_step((uint8_t)P(0), (uint32_t)P(1), (uint8_t)P(2), *(const float *)ssGetInputPortSignal(S, 0), (uint8_t *)ssGetOutputPortSignal(S, 0));
+    dk_blk_etimer_pwm_step((uint8_t)P(0), (uint32_t)P(1), (uint8_t)P(2), *(const float *)ssGetInputPortSignal(S, 0), *(const uint32_t *)ssGetInputPortSignal(S, 1), (uint8_t *)ssGetOutputPortSignal(S, 0));
 }
 
 /* Host driver state is per MEX; clearing it at terminate makes every simulation start from reset (DP-011). */

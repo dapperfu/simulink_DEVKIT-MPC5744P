@@ -175,7 +175,7 @@ int main(int argc, char **argv)
         CHECK(dk_etimer_pwm_set(6U, 0.5f) == DK_E_DEVICE);                  /* out 6 = eTimer_0 ETC5 on PC12 */
         CHECK(k_etm_out[6].module == 0U && k_etm_out[6].channel == 5U && k_etm_out[6].pad == 44U && k_etm_out[6].sss == 1U);
         CHECK(dk_etimer_pwm_init(DK_ETM_OUTS, 20000U, 1U) == DK_E_PARAM);
-        CHECK(dk_etimer_pwm_init(6U, 49U, 1U) == DK_E_PARAM);
+        CHECK(dk_etimer_pwm_init(6U, 19U, 1U) == DK_E_PARAM);
         CHECK(dk_etimer_pwm_init(6U, 100001U, 1U) == DK_E_PARAM);
         CHECK(dk_etimer_pwm_init(6U, 20000U, 2U) == DK_E_PARAM);
         CHECK(dk_etimer_pwm_init(6U, 50U, 1U) == DK_OK);                     /* /64: 50000 counts */

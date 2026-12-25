@@ -14,5 +14,5 @@
 
 %function Outputs(block, system) Output
   /* DK-0016 eTimer Capture */
-  dk_blk_etimer_capture_step((uint8_t)%<CAST("Number", SFcnParamSettings.module)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.channel)>U, (uint32_t *)%<LibBlockOutputSignalAddr(0, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(1, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(2, "", "", 0)>);
+  dk_blk_etimer_capture_step((uint8_t)%<CAST("Number", SFcnParamSettings.module)>U, (uint8_t)%<CAST("Number", SFcnParamSettings.channel)>U, (uint32_t *)%<LibBlockOutputSignalAddr(0, "", "", 0)>, (uint32_t *)%<LibBlockOutputSignalAddr(1, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(2, "", "", 0)>, (uint8_t *)%<LibBlockOutputSignalAddr(3, "", "", 0)>);
 %endfunction
