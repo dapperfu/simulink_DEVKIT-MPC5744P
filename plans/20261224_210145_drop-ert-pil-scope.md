@@ -23,7 +23,7 @@ need Embedded Coder, so they go too.
 - [x] Save this plan to `plans/`
 - [x] Requirements: delete SSS-002, drop PIL from SIL-001/SIL-003/SIL-003-1, DP-003 GRT wording, DP-016 products, SRS-001 title, TP-001 PIL sections
 - [x] Remove Path B PIL: `+pil/`, `pilConfig.m`, `sl_customization.m`, `PilConfigTest.m`
-- [ ] Remove Path A PIL: `dk_tlc_register_pil.m` and its callers
+- [x] Remove Path A PIL: `dk_tlc_register_pil.m` and its callers
 - [ ] Remove shared PIL C (`shared/pil/`, PIL tests, Makefile targets) in both copies
 - [ ] Remove PIL options from both STFs
 - [ ] Remove Simulink SIL mode: `SilCrossModeTest.m`, SIL/PIL modes in `run_block_harness.m`
