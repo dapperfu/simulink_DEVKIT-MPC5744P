@@ -53,6 +53,10 @@ for k = 1:numel(spec.blocks)
         if isempty(o)
             m.addParameter('Name', q.name, 'Prompt', q.label, ...
                 'Type', 'edit', 'Value', dk_default_text(q), 'Evaluate', 'on', 'Tunable', 'off');
+            if isfield(q, 'icon')
+                % Numeric setting on the icon through its JSON format, e.g. "ID 0x01A".
+                icon{end + 1} = sprintf('sprintf(''%s'', %s)', q.icon, q.name); %#ok<AGROW>
+            end
         else
             m.addParameter('Name', q.name, 'Prompt', q.label, 'Type', 'popup', ...
                 'TypeOptions', {o.label}, 'Value', o([o.value] == q.default).label, ...
