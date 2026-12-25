@@ -385,7 +385,7 @@ dk_status_t dk_can_tx(uint8_t module, uint32_t id, uint8_t extended, uint8_t dlc
 /*
  * Purpose: Read the newest frame of one RX filter.
  * Rationale: A filter not registered yet is registered here while the module is still in Freeze
- *            (first step, PIL and XCP); afterwards it must have been registered at init. The
+ *            (first step and XCP); afterwards it must have been registered at init. The
  *            mailbox is read only when its CODE is not BUSY, and the TIMER read releases the lock.
  * Reference: Req: HW-06-1, plans/20261223_003204_hal-peripheral-audit-fixes.md
  * Reference: MPC5744PRM Rev 6.1, chapter 45 (FlexCAN): receive process and RX mailbox codes
