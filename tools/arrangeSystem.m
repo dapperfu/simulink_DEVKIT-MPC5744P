@@ -324,7 +324,8 @@ function alignEnds(handles, rank, edges, conns, skip, opts)
 %   Each block in the first column moves level with the input port it
 %   drives, each in the last column level with the output port that drives
 %   it, so their lines run straight. Blocks are then pushed apart, keeping
-%   that order, until no two are closer than RowGap. Blocks marked in
+%   that order, until no two are closer than EndGap (10), which is below
+%   RowGap so ports on one block can be met straight. Blocks marked in
 %   SKIP keep their place.
 first = min(rank);
 last = max(rank);
@@ -359,7 +360,7 @@ for c = [first, last]
         upper = max(target(m) - h / 2, floorY);
         set_param(handles(members(m)), 'Position', ...
             round([p(1), upper, p(3), upper + h]));
-        floorY = upper + h + opts.RowGap;
+        floorY = upper + h + 10;
     end
 end
 end
