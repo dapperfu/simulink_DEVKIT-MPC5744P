@@ -68,6 +68,11 @@ for k = 1:numel(plan)
     added = [added, new]; %#ok<AGROW>
 end
 setappdata(0, 'devkit_MPC5744P_init', state);
+% The target registry reads rtwTargetInfo.m once per session; reload it so the
+% LLVM PowerPC VLE toolchain and the PIL configuration in the new folders register.
+if ~isempty(added)
+    RTW.TargetRegistry.getInstance('reset');
+end
 end
 
 function dk_check_release()
