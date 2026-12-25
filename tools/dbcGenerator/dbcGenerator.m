@@ -1,14 +1,15 @@
 function file = dbcGenerator(model, file)
-% dbcGenerator Write a CAN DBC file from a model's CAN Transmit blocks.
+% dbcGenerator Write a CAN DBC file from a model's CAN Transmit, CAN Receive
+%   and XCP Server on CAN blocks.
 %   FILE = dbcGenerator(MODEL) writes <build dir>/<MODEL>.dbc.
 %   FILE = dbcGenerator(MODEL, FILE) writes FILE.
 %
-% Purpose: Describe every frame the firmware sends, so a bus tool decodes
+% Purpose: Describe every CAN frame the firmware uses, so a bus tool decodes
 %   it without hand-written DBC files.
-% Rationale: Path A (S-Function sfun_dk5744p_can_transmit) and Path B
-%   (MATLAB System devkit_MPC5744P_coder.CanTransmit) expose the same mask
-%   parameters (module, id, extended, dlc), so one reader serves both.
-%   The line into a block's data port names the message. When that line
+% Rationale: Path A (S-Function sfun_dk5744p_can_transmit / can_receive /
+%   xcp_can) and Path B (MATLAB System CanTransmit / CanReceive / XcpCan)
+%   expose the same mask parameters, so one reader serves both.
+%   The line into a transmit block's data port names the message. When that line
 %   comes from a Mux, Concatenate, Bus Creator or Byte Pack, each named
 %   input is one signal, packed Intel (little endian) in port order with
 %   byte alignment 1. An input built by Bitwise OR, an all-plus Sum, a
@@ -17,12 +18,15 @@ function file = dbcGenerator(model, file)
 %   offset inside that input's bytes. Any other source gives one signal per element of
 %   the named line (<name>_<k> for a vector). A packer input driven by a Constant block
 %   is padding: it fills the block's fixed 8-byte input past the DLC and is not a signal.
+%   A receive frame is named from the data output line and is always DLC 8.
+%   XCP CRO and DTO are 8-byte frames with one opaque 64-bit signal.
 % Assumptions: Called from dk_add_runtime (PostCodeGenCommand) while the
 %   model is compiled; called alone it compiles the model itself.
 % Constraints: Fails (devkit_MPC5744P:dbc:*) on an unnamed or invalid
-%   signal name, a layout longer than the DLC, a duplicate identifier or
-%   a data type DBC cannot describe.
+%   signal name, a layout longer than the DLC, a duplicate identifier,
+%   a received ID that is also transmitted, or a data type DBC cannot describe.
 % Reference: plans/20261224_110320_dbc-generator.md
+% Reference: Req: IRS009, plans/20261225_014957_library-tofix-closeout.md
 arguments
     model (1, :) char
     file (1, :) char = ''
@@ -35,9 +39,30 @@ if strcmp(get_param(model, 'SimulationStatus'), 'stopped')
     feval(model, [], [], [], 'compile');
     cleanup = onCleanup(@() feval(model, [], [], [], 'term'));
 end
-messages = cellfun(@readMessage, transmitBlocks(model));
+messages = collectMessages(model);
 checkIds(messages);
 writeDbc(file, model, messages);
+end
+
+function messages = collectMessages(model)
+% Transmit frames, then receive frames, then XCP CRO/DTO, each group sorted by path.
+messages = emptyMessages();
+for b = transmitBlocks(model)'
+    messages(end + 1) = readMessage(b{1}); %#ok<AGROW> one frame per CAN block; few frames.
+end
+for b = receiveBlocks(model)'
+    messages(end + 1) = readReceive(b{1}); %#ok<AGROW> one frame per CAN block; few frames.
+end
+for b = xcpCanBlocks(model)'
+    pair = readXcp(b{1});
+    messages(end + 1) = pair(1); %#ok<AGROW> CRO then DTO.
+    messages(end + 1) = pair(2); %#ok<AGROW>
+end
+end
+
+function messages = emptyMessages()
+messages = struct('block', {}, 'module', {}, 'id', {}, 'extended', {}, 'dlc', {}, ...
+    'name', {}, 'signals', {}, 'dir', {});
 end
 
 function blocks = transmitBlocks(model)
@@ -51,6 +76,28 @@ b = find_system(model, opts{:}, 'BlockType', 'MATLABSystem', ...
 blocks = sort([a; b]);
 end
 
+function blocks = receiveBlocks(model)
+% Path A and Path B CAN Receive blocks, sorted by path for a stable file.
+% Reference: Req: IRS009, plans/20261225_014957_library-tofix-closeout.md
+opts = {'LookUnderMasks', 'all', 'FollowLinks', 'on'};
+a = find_system(model, opts{:}, 'BlockType', 'S-Function', ...
+    'FunctionName', 'sfun_dk5744p_can_receive');
+b = find_system(model, opts{:}, 'BlockType', 'MATLABSystem', ...
+    'System', 'devkit_MPC5744P_coder.CanReceive');
+blocks = sort([a; b]);
+end
+
+function blocks = xcpCanBlocks(model)
+% Path A and Path B XCP Server on CAN blocks, sorted by path for a stable file.
+% Reference: Req: IRS009, plans/20261225_014957_library-tofix-closeout.md
+opts = {'LookUnderMasks', 'all', 'FollowLinks', 'on'};
+a = find_system(model, opts{:}, 'BlockType', 'S-Function', ...
+    'FunctionName', 'sfun_dk5744p_xcp_can');
+b = find_system(model, opts{:}, 'BlockType', 'MATLABSystem', ...
+    'System', 'devkit_MPC5744P_coder.XcpCan');
+blocks = sort([a; b]);
+end
+
 function msg = readMessage(block)
 % One frame: identifier, DLC, module and its signals.
 msg.block = block;
@@ -58,6 +105,7 @@ msg.module = get_param(block, 'module');
 msg.id = double(slResolve(get_param(block, 'id'), block));
 msg.extended = startsWith(get_param(block, 'extended'), 'Extended');
 msg.dlc = sscanf(get_param(block, 'dlc'), '%d');
+msg.dir = 'tx';
 ph = get_param(block, 'PortHandles');
 line = get_param(ph.Inport(1), 'Line');
 if line == -1
@@ -95,6 +143,49 @@ if used > 8 * msg.dlc
     error('devkit_MPC5744P:dbc:overflow', '%s packs %d bytes into %s, whose DLC is %d.', ...
         msg.name, used / 8, block, msg.dlc);
 end
+end
+
+function msg = readReceive(block)
+% One received frame: identifier from the mask, signals from the data output line.
+% Reference: Req: IRS009, plans/20261225_014957_library-tofix-closeout.md
+msg.block = block;
+msg.module = get_param(block, 'module');
+msg.id = double(slResolve(get_param(block, 'id'), block));
+msg.extended = startsWith(get_param(block, 'extended'), 'Extended');
+msg.dlc = 8;
+msg.dir = 'rx';
+ph = get_param(block, 'PortHandles');
+line = get_param(ph.Outport(1), 'Line');
+if line == -1
+    error('devkit_MPC5744P:dbc:unconnected', 'CAN Receive %s has no data output.', block);
+end
+msg.name = lineName(line, block);
+msg.signals = sequential(signalsOf(msg.name, ph.Outport(1), block), 0);
+end
+
+function pair = readXcp(block)
+% CRO (received) and DTO (transmitted) frames of one XCP Server on CAN block.
+% Reference: Req: IRS009, plans/20261225_014957_library-tofix-closeout.md
+module = get_param(block, 'module');
+extended = startsWith(get_param(block, 'extended'), 'Extended');
+cro = double(slResolve(get_param(block, 'cro_id'), block));
+dto = double(slResolve(get_param(block, 'dto_id'), block));
+pair = emptyMessages();
+pair(1) = xcpFrame(block, module, cro, extended, 'XCP_CRO', 'XCP_CRO', 'rx');
+pair(2) = xcpFrame(block, module, dto, extended, 'XCP_DTO', 'XCP_DTO', 'tx');
+end
+
+function msg = xcpFrame(block, module, id, extended, name, signal, dir)
+% One 8-byte XCP frame with a single opaque 64-bit payload.
+msg.block = block;
+msg.module = module;
+msg.id = id;
+msg.extended = extended;
+msg.dlc = 8;
+msg.name = name;
+msg.dir = dir;
+msg.signals = struct('name', signal, 'bits', 64, 'signed', false, 'float', false, ...
+    'type', 'uint64', 'start', 0);
 end
 
 function [sigs, bits] = sequential(sigs, bits)
@@ -238,7 +329,7 @@ if isempty(name)
     if endsWith(id, 'unnamedBit')
         what = 'bit packed';
     end
-    error(id, 'The %s from %s into CAN Transmit %s has no name. Name the line; it becomes the DBC name.', ...
+    error(id, 'The %s from %s at CAN block %s has no name. Name the line; it becomes the DBC name.', ...
         what, src, block);
 end
 if isempty(regexp(name, '^[A-Za-z_][A-Za-z0-9_]*$', 'once'))
@@ -290,19 +381,31 @@ end
 
 function checkIds(messages)
 % Each identifier once: a DBC cannot describe one ID with two layouts.
+% A received ID that is also transmitted is an error (IRS009).
+% Reference: Req: IRS009, plans/20261225_014957_library-tofix-closeout.md
+if isempty(messages)
+    return
+end
 ids = [messages.id] + 2^31 * [messages.extended];
 [~, first] = unique(ids, 'stable');
 dup = setdiff(1:numel(ids), first);
 if ~isempty(dup)
     other = messages(find(ids == ids(dup(1)), 1));
-    error('devkit_MPC5744P:dbc:duplicateId', 'CAN ID 0x%X is sent by both %s and %s.', ...
+    error('devkit_MPC5744P:dbc:duplicateId', 'CAN ID 0x%X is used by both %s and %s.', ...
         messages(dup(1)).id, other.block, messages(dup(1)).block);
+end
+tx = ids(strcmp({messages.dir}, 'tx'));
+rx = ids(strcmp({messages.dir}, 'rx'));
+clash = intersect(tx, rx);
+if ~isempty(clash)
+    error('devkit_MPC5744P:dbc:rxTxId', 'CAN ID 0x%X is both received and transmitted.', ...
+        messages(find(ids == clash(1), 1)).id);
 end
 names = {messages.name};
 [~, first] = unique(names, 'stable');
 dup = setdiff(1:numel(names), first);
 if ~isempty(dup)
-    error('devkit_MPC5744P:dbc:duplicateName', 'Message name %s is used by more than one CAN Transmit block.', ...
+    error('devkit_MPC5744P:dbc:duplicateName', 'Message name %s is used by more than one CAN block.', ...
         names{dup(1)});
 end
 end
@@ -315,17 +418,29 @@ comments = {sprintf('CM_ "Generated by dbcGenerator from %s. Do not edit.";', mo
 valtypes = {};
 for m = messages(:)'
     id = m.id + 2^31 * m.extended;
-    out{end + 1} = sprintf('BO_ %d %s: %d %s', id, m.name, m.dlc, node); %#ok<AGROW> few frames.
+    if strcmp(m.dir, 'rx')
+        sender = 'Vector__XXX';
+        receiver = node;
+    else
+        sender = node;
+        receiver = 'Vector__XXX';
+    end
+    out{end + 1} = sprintf('BO_ %d %s: %d %s', id, m.name, m.dlc, sender); %#ok<AGROW> few frames.
     for s = m.signals
         [lo, hi] = limits(s);
-        out{end + 1} = sprintf(' SG_ %s : %d|%d@1%s (1,0) [%s|%s] "" Vector__XXX', ...
-            s.name, s.start, s.bits, sign(s), lo, hi); %#ok<AGROW>
+        out{end + 1} = sprintf(' SG_ %s : %d|%d@1%s (1,0) [%s|%s] "" %s', ...
+            s.name, s.start, s.bits, sign(s), lo, hi, receiver); %#ok<AGROW>
         if s.float
             valtypes{end + 1} = sprintf('SIG_VALTYPE_ %d %s : %d;', id, s.name, 1 + (s.bits == 64)); %#ok<AGROW>
         end
     end
     out{end + 1} = ''; %#ok<AGROW>
-    comments{end + 1} = sprintf('CM_ BO_ %d "%s on %s";', id, strrep(m.block, '"', ''''), m.module); %#ok<AGROW>
+    if startsWith(m.name, 'XCP_')
+        comments{end + 1} = sprintf('CM_ BO_ %d "XCP protocol payload on %s (%s)";', ...
+            id, m.module, strrep(m.block, '"', '''')); %#ok<AGROW>
+    else
+        comments{end + 1} = sprintf('CM_ BO_ %d "%s on %s";', id, strrep(m.block, '"', ''''), m.module); %#ok<AGROW>
+    end
 end
 text = strjoin([out, comments, {''}, valtypes, {''}], newline);
 fid = fopen(file, 'w');
@@ -351,6 +466,8 @@ elseif strcmp(s.type, 'boolean')
     lo = '0'; hi = '1';
 elseif s.signed
     lo = sprintf('%d', -2^(s.bits - 1)); hi = sprintf('%d', 2^(s.bits - 1) - 1);
+elseif s.bits == 64
+    lo = '0'; hi = '18446744073709551615';
 else
     lo = '0'; hi = sprintf('%d', 2^s.bits - 1);
 end
