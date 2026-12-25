@@ -95,7 +95,7 @@ if strcmp(options.Kind, 'development')
 end
 out = fullfile(options.OutDir, sprintf('%s-%s.mltbx', name, options.Version));
 opts = matlab.addons.toolbox.ToolboxOptions(stage, identifier);
-opts.ToolboxName = 'DEVKIT-MPC5744P Embedded Coder Target';
+opts.ToolboxName = 'DEVKIT-MPC5744P Simulink Coder Target';
 opts.ToolboxVersion = options.Version;
 opts.Summary = 'S-Function/TLC and System object Simulink targets for NXP DEVKIT-MPC5744P.';
 opts.Description = sprintf('%s package built from %s.', options.Kind, commit);
