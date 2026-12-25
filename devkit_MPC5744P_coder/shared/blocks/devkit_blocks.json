@@ -471,7 +471,7 @@
         }
       ],
       "resources": [
-        "stm:0"
+        "stm:0=read"
       ]
     },
     {
