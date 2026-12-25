@@ -1,0 +1,129 @@
+%% SYSTLC: DEVKIT-MPC5744P Path B (System objects, GRT based) TMF: grt_default_tmf MAKE: make_rtw EXTMODE: no_ext_comm
+%%
+%% Purpose: Simulink Coder system target file for Path B, derived from grt.tlc.
+%% Rationale: No Embedded Coder license is available, so the target derives from GRT
+%%   (DP-012); the target settings carry the PIL transport choice independently of the
+%%   generation path (PIL-002). GRT has no ERTCustomFileTemplate, so the main generator
+%%   is wired through the CustomFileTemplate TLC variable, which GRT still honors.
+%% Assumptions: Simulink Coder is licensed; Embedded Coder is not required.
+%% Reference: Req: DP-012, plans/20261222_125823_path-b-system-object-target.md
+%% Reference: Req: DP-003, plans/20261222_125823_path-b-system-object-target.md
+%% Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
+%% Reference: plans/20261224_110320_dbc-generator.md
+%%
+%selectfile NULL_FILE
+
+%assign TargetType = "RT"
+%assign Language   = "C"
+%assign GenRTModel = 1
+%assign _GRT_      = 1
+%assign PreCodeGenExecCompliant = 1
+%assign DkImplementation = "coder"
+%% FILE_EXISTS in ertfileprocesstemplate.tlc searches only the TLC include
+%% path, so the template is given by its full MATLAB path.
+%assign CustomFileTemplate = FEVAL("which", "dk_file_process.tlc")
+
+%include "codegenentry.tlc"
+
+/%
+  BEGIN_RTW_OPTIONS
+  rtwoptions(1).prompt       = 'DEVKIT-MPC5744P';
+  rtwoptions(1).type         = 'Category';
+  rtwoptions(1).enable       = 'on';
+  rtwoptions(1).default      = 10;
+  rtwoptions(1).popupstrings = '';
+  rtwoptions(1).tlcvariable  = '';
+  rtwoptions(1).tooltip      = '';
+  rtwoptions(1).callback     = '';
+  rtwoptions(1).makevariable = '';
+
+  rtwoptions(2).prompt       = 'Runtime';
+  rtwoptions(2).type         = 'Popup';
+  rtwoptions(2).default      = 'FreeRTOS';
+  rtwoptions(2).popupstrings = 'BareMetal|FreeRTOS|Trampoline';
+  rtwoptions(2).tlcvariable  = 'DkRuntime';
+  rtwoptions(2).makevariable = 'DK_RUNTIME';
+  rtwoptions(2).tooltip      = 'Runtime linked with the generated code (DP-012, Trampoline: DP-012-9).';
+
+  rtwoptions(3).prompt       = 'PIL transport';
+  rtwoptions(3).type         = 'Popup';
+  rtwoptions(3).default      = 'CAN';
+  rtwoptions(3).popupstrings = 'CAN|UART';
+  rtwoptions(3).tlcvariable  = 'DkPilTransport';
+  rtwoptions(3).makevariable = 'DK_PIL_TRANSPORT';
+  rtwoptions(3).tooltip      = 'PIL link; independent of the block implementation (PIL-002).';
+
+  rtwoptions(4).prompt       = 'PIL CAN host interface';
+  rtwoptions(4).type         = 'Edit';
+  rtwoptions(4).default      = 'can0';
+  rtwoptions(4).tlcvariable  = 'DkPilCanIf';
+  rtwoptions(4).tooltip      = 'SocketCAN interface name on the host (PIL-004).';
+
+  rtwoptions(5).prompt       = 'PIL CAN controller';
+  rtwoptions(5).type         = 'Popup';
+  rtwoptions(5).default      = 'FlexCAN0';
+  rtwoptions(5).popupstrings = 'FlexCAN0|FlexCAN1|FlexCAN2';
+  rtwoptions(5).tlcvariable  = 'DkPilCanModule';
+
+  rtwoptions(6).prompt       = 'PIL CAN bit rate';
+  rtwoptions(6).type         = 'Edit';
+  rtwoptions(6).default      = '500000';
+  rtwoptions(6).tlcvariable  = 'DkPilCanBitrate';
+
+  rtwoptions(7).prompt       = 'PIL CAN request ID (hex)';
+  rtwoptions(7).type         = 'Edit';
+  rtwoptions(7).default      = '7F0';
+  rtwoptions(7).tlcvariable  = 'DkPilCanReqId';
+
+  rtwoptions(8).prompt       = 'PIL CAN response ID (hex)';
+  rtwoptions(8).type         = 'Edit';
+  rtwoptions(8).default      = '7F1';
+  rtwoptions(8).tlcvariable  = 'DkPilCanRspId';
+
+  rtwoptions(9).prompt       = 'PIL serial device';
+  rtwoptions(9).type         = 'Edit';
+  rtwoptions(9).default      = '/dev/ttyACM0';
+  rtwoptions(9).tlcvariable  = 'DkPilSerialDev';
+  rtwoptions(9).tooltip      = 'OpenSDA virtual serial port by default (PIL-005).';
+
+  rtwoptions(10).prompt       = 'PIL LINFlexD instance';
+  rtwoptions(10).type         = 'Popup';
+  rtwoptions(10).default      = 'LINFlexD0';
+  rtwoptions(10).popupstrings = 'LINFlexD0|LINFlexD1';
+  rtwoptions(10).tlcvariable  = 'DkPilUart';
+
+  rtwoptions(11).prompt       = 'PIL baud rate';
+  rtwoptions(11).type         = 'Edit';
+  rtwoptions(11).default      = '115200';
+  rtwoptions(11).tlcvariable  = 'DkPilBaud';
+
+  rtwoptions(12).prompt       = 'PIL response timeout (ms)';
+  rtwoptions(12).type         = 'Edit';
+  rtwoptions(12).default      = '500';
+  rtwoptions(12).tlcvariable  = 'DkPilTimeoutMs';
+
+  rtwoptions(13).prompt       = 'PIL retries';
+  rtwoptions(13).type         = 'Edit';
+  rtwoptions(13).default      = '3';
+  rtwoptions(13).tlcvariable  = 'DkPilRetries';
+
+  rtwoptions(14).prompt       = 'Memory';
+  rtwoptions(14).type         = 'Popup';
+  rtwoptions(14).default      = 'Flash';
+  rtwoptions(14).popupstrings = 'Flash|RAM';
+  rtwoptions(14).tlcvariable  = 'DkMemory';
+  rtwoptions(14).makevariable = 'DK_MEMORY';
+  rtwoptions(14).tooltip      = 'Link map: Flash (survives reset) or RAM (debugger load only).';
+
+  rtwoptions(15).prompt       = 'Generate DBC from CAN Transmit blocks';
+  rtwoptions(15).type         = 'Checkbox';
+  rtwoptions(15).default      = 'off';
+  rtwoptions(15).tlcvariable  = 'DkGenerateDbc';
+  rtwoptions(15).tooltip      = 'Write <model>.dbc next to the ELF; every line into a CAN Transmit block must be named.';
+
+  rtwgensettings.DerivedFrom    = 'grt.tlc';
+  rtwgensettings.BuildDirSuffix = '_dk5744p_coder_rtw';
+  rtwgensettings.Version        = '1';
+  rtwgensettings.SelectCallback = 'devkit_MPC5744P_coder_select_callback(hDlg, hSrc)';
+  END_RTW_OPTIONS
+%/
