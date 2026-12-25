@@ -1,9 +1,9 @@
 function check_file_process()
-% Purpose: Run dk_file_process.tlc on mocked ERT records and check what it writes.
-% Rationale: Needs only Simulink Coder's tlc command, not Embedded Coder, so the
-%   generated main is checked where ERT builds are not possible. The multitasking
+% Purpose: Run dk_file_process.tlc on mocked code generation records and check what it writes.
+% Rationale: Needs only Simulink Coder's tlc command, so the generated main is
+%   checked without a model build. The multitasking
 %   output must equal ert_main.c, which target-runtime links with each runtime.
-% Assumptions: The mocked Lib functions stand in for ERT's of the same name.
+% Assumptions: The mocked Lib functions stand in for the Simulink Coder ones of the same name.
 % Constraints: Writes only to tempdir. Errors on the first failed case.
 % Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
 here = fileparts(mfilename('fullpath'));
@@ -23,7 +23,7 @@ assert(contains(single, '{ standin_step, 1U }') && contains(single, 'dk_rates[1]
     'single tasking should give one rate calling standin_step:\n%s', single);
 
 for bad = {{'subtick', [0.001 0.0005], 'whole number of 1 ms'}, ...
-           {'seven', 0.001 * (1:7), 'at most 6'}}
+        {'seven', 0.001 * (1:7), 'at most 6'}}
     c = bad{1};
     try
         runCase(out, tmpl, c{1}, 'MultiTasking', c{2});
@@ -36,12 +36,11 @@ fprintf('check_file_process: 4 cases passed\n');
 end
 
 function text = runCase(out, tmpl, name, mode, periods)
-% Write a driver that mocks the ERT records and functions, then run the template.
+% Write a driver that mocks the code generation records and functions, then run the template.
 st = sprintf(' SampleTime { PeriodAndOffset [%.17g, 0.0] }', periods);
 gen = fullfile(out, ['ert_main_' name '.c']);
 drv = fullfile(out, ['drv_' name '.tlc']);
 lines = {
-    '%assign GenerateSampleERTMain = 0'
     ['%createrecord CompiledModel { FixedStepOpts { SolverMode "' mode '" }' st ' }']
     '%function LibGetModelName() void'
     '  %return "standin"'
