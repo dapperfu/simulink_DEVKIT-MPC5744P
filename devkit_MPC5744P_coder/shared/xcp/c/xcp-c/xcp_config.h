@@ -98,6 +98,15 @@
 #ifndef XCP_WRITE_ALLOWED
 #  define XCP_WRITE_ALLOWED(ptr, len) 1
 #endif
+/* Value check for DOWNLOAD / SHORT_DOWNLOAD / MODIFY_BITS: return 0 to accept writing the len
+ * bytes at data to ptr, or an XCP error code (e.g. 0x22 ERR_OUT_OF_RANGE) to reject the whole write.
+ * The default, xcp_write_check() in xcp_core.c, is weak and applies XCP_WRITE_ALLOWED only, so an
+ * integration can supply a strong xcp_write_check() with per-object range checks. */
+#ifndef XCP_WRITE_CHECK
+#  include <stdint.h>
+uint8_t xcp_write_check(uint8_t *ptr, const uint8_t *data, uint8_t len);
+#  define XCP_WRITE_CHECK(ptr, data, len) xcp_write_check((ptr), (data), (len))
+#endif
 /* Read-protect hook for UPLOAD / DAQ. */
 #ifndef XCP_READ_ALLOWED
 #  define XCP_READ_ALLOWED(ptr, len) 1

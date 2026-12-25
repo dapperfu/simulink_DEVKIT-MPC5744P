@@ -280,6 +280,16 @@ void xcp_server_event(xcp_server_t *s, uint16_t event)
     UNLOCK();
 }
 
+/* Default calibration value check: accept whatever XCP_WRITE_ALLOWED accepted. Weak, so an
+ * integration (e.g. the DEVKIT target's per-object range table) can replace it. */
+__attribute__((weak)) uint8_t xcp_write_check(uint8_t *ptr, const uint8_t *data, uint8_t len)
+{
+    (void)ptr;
+    (void)data;
+    (void)len;
+    return 0;
+}
+
 #define NEED(n) do { if (len < (n)) { err = ERR_CMD_SYNTAX; goto done; } } while (0)
 #define FAIL(e) do { err = (e); goto done; } while (0)
 
@@ -401,6 +411,11 @@ void xcp_server_command(xcp_server_t *s, const uint8_t *c, uint16_t len)
         NEED((uint16_t)(2 + c[1]));
         if (!XCP_WRITE_ALLOWED(s->mta, c[1]))
             FAIL(ERR_WRITE_PROTECTED);
+        {
+            uint8_t chk = XCP_WRITE_CHECK(s->mta, c + 2, c[1]);
+            if (chk != 0)
+                FAIL(chk);
+        }
         memcpy(s->mta, c + 2, c[1]);
         s->mta += c[1];
         break;
@@ -413,6 +428,11 @@ void xcp_server_command(xcp_server_t *s, const uint8_t *c, uint16_t len)
         s->mta = XCP_ADDR_TO_PTR(get32(c + 4), c[3]);
         if (!XCP_WRITE_ALLOWED(s->mta, c[1]))
             FAIL(ERR_WRITE_PROTECTED);
+        {
+            uint8_t chk = XCP_WRITE_CHECK(s->mta, c + 8, c[1]);
+            if (chk != 0)
+                FAIL(chk);
+        }
         memcpy(s->mta, c + 8, c[1]);
         s->mta += c[1];
         break;
@@ -715,6 +735,13 @@ void xcp_server_command(xcp_server_t *s, const uint8_t *c, uint16_t len)
         mx = get16(c + 4);
         v = (uint32_t)s->mta[0] | ((uint32_t)s->mta[1] << 8) | ((uint32_t)s->mta[2] << 16) | ((uint32_t)s->mta[3] << 24);
         v = (v & ~(((uint32_t)ma) << sh)) ^ (((uint32_t)mx) << sh);
+        {
+            uint8_t nb[4], chk;
+            nb[0] = (uint8_t)v; nb[1] = (uint8_t)(v >> 8); nb[2] = (uint8_t)(v >> 16); nb[3] = (uint8_t)(v >> 24);
+            chk = XCP_WRITE_CHECK(s->mta, nb, 4);
+            if (chk != 0)
+                FAIL(chk);
+        }
         s->mta[0] = (uint8_t)v;
         s->mta[1] = (uint8_t)(v >> 8);
         s->mta[2] = (uint8_t)(v >> 16);
