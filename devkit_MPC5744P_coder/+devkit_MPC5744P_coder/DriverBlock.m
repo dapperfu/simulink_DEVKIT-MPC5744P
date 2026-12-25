@@ -46,6 +46,20 @@ classdef (Abstract) DriverBlock < matlab.System & coder.ExternalDependency
             end
         end
 
+        function icon = getIconImpl(obj)
+            % Block name plus the chosen value of each dropdown parameter
+            % (every <name>Set StringSet), so the icon shows e.g. "Blue".
+            names = split(string(class(obj)), '.');
+            icon = names(end);
+            mc = metaclass(obj);
+            for p = mc.PropertyList'
+                n = p.Name;
+                if endsWith(n, 'Set') && p.Constant && isprop(obj, extractBefore(n, strlength(n) - 2))
+                    icon(end + 1) = string(obj.(extractBefore(n, strlength(n) - 2))); %#ok<AGROW>
+                end
+            end
+        end
+
         function releaseDrivers(~)
             coder.cinclude('dk_coder_release.h');
             coder.ceval('dk_coder_release');
