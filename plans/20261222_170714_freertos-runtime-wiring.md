@@ -11,16 +11,15 @@ default, adds per-task profiling over XCP, and switches the examples to FreeRTOS
 
 ## Constraint found during scoping
 
-This MATLAB (R2026b Update 3) has no Embedded Coder and no `ert.tlc`. The TLC
-`main`, toolchain registration and example regeneration cannot be run here. The
-user chose to build now; only the C runtime is compiled and linked here, against
-a stand-in model that has the entry points ERT generates.
+The TLC `main`, toolchain registration and example regeneration were not run in
+this Build. The user chose to build now; only the C runtime is compiled and linked
+here, against a stand-in model that has the entry points Simulink Coder generates.
 
 ## Decisions (user answers)
 
 | # | Question | Answer |
 |---|---|---|
-| 1 | How is `main()` produced | TLC-generated main (ERT custom file template) |
+| 1 | How is `main()` produced | TLC-generated main (custom file template) |
 | 2 | Rates to tasks | One FreeRTOS task per rate, rate-monotonic priorities |
 | 3 | What drives the rate tasks | `vTaskDelayUntil` on the FreeRTOS tick; base rate must be whole ticks or the build fails |
 | 4 | Overrun | Count and continue, counter readable over XCP |
@@ -31,7 +30,7 @@ a stand-in model that has the entry points ERT generates.
 | 9 | Bare metal | Wired in this plan too |
 | 10 | XCP under FreeRTOS | Own lowest-priority task |
 | 11 | Examples | Set in generator scripts and regenerate |
-| 12 | Verification | ELF build and board flash (board flash blocked: no Embedded Coder) |
+| 12 | Verification | ELF build and board flash (board flash not run) |
 | 13 | Profiling (added mid-build) | Per task: stack high-water mark and last/max/total run time, exposed over XCP |
 
 ## Design
@@ -69,4 +68,4 @@ a stand-in model that has the entry points ERT generates.
 - [x] Wire Path B `targetConfig` to the template, hook, toolchain and Memory
 - [x] Vendor the new shared folders into `devkit_MPC5744P_coder/shared`
 - [x] Set FreeRTOS in the example generator scripts
-- [x] Regenerate the example models (needs Embedded Coder; otherwise record why not): not regenerated. This MATLAB has Simulink Coder but no Embedded Coder, so neither devkit target can be selected and a regenerated model would keep the default target with no runtime setting. Rerun build_HelloWorld_tlc, build_HelloWorld_coder, dk_tlc_build_example and build_example where Embedded Coder is installed.
+- [x] Regenerate the example models (otherwise record why not): not regenerated in this Build. Rerun build_HelloWorld_tlc, build_HelloWorld_coder, dk_tlc_build_example and build_example to regenerate them.

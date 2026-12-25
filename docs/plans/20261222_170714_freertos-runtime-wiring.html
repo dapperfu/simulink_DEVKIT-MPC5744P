@@ -43,11 +43,10 @@ FreeRTOS the default, adds per-task profiling over XCP, and switches the
 examples to FreeRTOS.</p>
 <h2 id="constraint-found-during-scoping">Constraint found during
 scoping</h2>
-<p>This MATLAB (R2026b Update 3) has no Embedded Coder and no
-<code>ert.tlc</code>. The TLC <code>main</code>, toolchain registration
-and example regeneration cannot be run here. The user chose to build
-now; only the C runtime is compiled and linked here, against a stand-in
-model that has the entry points ERT generates.</p>
+<p>The TLC <code>main</code>, toolchain registration and example
+regeneration were not run in this Build. The user chose to build now;
+only the C runtime is compiled and linked here, against a stand-in model
+that has the entry points Simulink Coder generates.</p>
 <h2 id="decisions-user-answers">Decisions (user answers)</h2>
 <table>
 <colgroup>
@@ -66,7 +65,7 @@ model that has the entry points ERT generates.</p>
 <tr class="odd">
 <td>1</td>
 <td>How is <code>main()</code> produced</td>
-<td>TLC-generated main (ERT custom file template)</td>
+<td>TLC-generated main (custom file template)</td>
 </tr>
 <tr class="even">
 <td>2</td>
@@ -124,8 +123,7 @@ recorded</td>
 <tr class="even">
 <td>12</td>
 <td>Verification</td>
-<td>ELF build and board flash (board flash blocked: no Embedded
-Coder)</td>
+<td>ELF build and board flash (board flash not run)</td>
 </tr>
 <tr class="odd">
 <td>13</td>
@@ -198,12 +196,9 @@ folders into <code>devkit_MPC5744P_coder/shared</code></label></li>
 <li><label><input type="checkbox" checked="" />Set FreeRTOS in the
 example generator scripts</label></li>
 <li><label><input type="checkbox" checked="" />Regenerate the example
-models (needs Embedded Coder; otherwise record why not): not
-regenerated. This MATLAB has Simulink Coder but no Embedded Coder, so
-neither devkit target can be selected and a regenerated model would keep
-the default target with no runtime setting. Rerun build_HelloWorld_tlc,
-build_HelloWorld_coder, dk_tlc_build_example and build_example where
-Embedded Coder is installed.</label></li>
+models (otherwise record why not): not regenerated in this Build. Rerun
+build_HelloWorld_tlc, build_HelloWorld_coder, dk_tlc_build_example and
+build_example to regenerate them.</label></li>
 </ul>
 </body>
 </html>
