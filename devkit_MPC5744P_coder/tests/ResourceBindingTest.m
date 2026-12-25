@@ -158,15 +158,15 @@ classdef ResourceBindingTest < matlab.unittest.TestCase
             tc.verifyEqual(get_param([out '/rx'], 'sample_time'), '0.005');
         end
 
-        function setupFailsCleanlyWithoutEmbeddedCoder(tc)
-            tc.assumeFalse(license('test', 'RTW_Embedded_Coder') == 1, 'Embedded Coder present: covered by setupIsRepeatable');
+        function setupFailsCleanlyWithoutSimulinkCoder(tc)
+            tc.assumeFalse(license('test', 'Real-Time_Workshop') == 1, 'Simulink Coder present: covered by setupIsRepeatable');
             before = path;
             tc.verifyError(@() devkit_MPC5744P_coder_setup(), 'devkit_MPC5744P:init:missingProduct');
             tc.verifyEqual(path, before);
         end
 
         function setupIsRepeatable(tc)
-            tc.assumeTrue(license('test', 'RTW_Embedded_Coder') == 1, 'Embedded Coder not licensed here');
+            tc.assumeTrue(license('test', 'Real-Time_Workshop') == 1, 'Simulink Coder not licensed here');
             before = path;
             a1 = devkit_MPC5744P_coder_setup();
             a2 = devkit_MPC5744P_coder_setup();

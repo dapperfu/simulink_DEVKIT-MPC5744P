@@ -11,8 +11,7 @@ info.testedReleases = {'2018a', '2026b'};
 info.products = {
     'Simulink',        'SIMULINK',           'simulink'
     'MATLAB Coder',    'MATLAB_Coder',       'matlabcoder'
-    'Simulink Coder',  'Real-Time_Workshop', 'simulinkcoder'
-    'Embedded Coder',  'RTW_Embedded_Coder', 'embeddedcoder'};
+    'Simulink Coder',  'Real-Time_Workshop', 'simulinkcoder'};
 info.hosts = {'glnxa64'};
-info.hostNotes = 'Linux (glnxa64) is supported for all features including SocketCAN PIL. Windows and macOS are not declared: SocketCAN is Linux only and no other host was tested.';
+info.hostNotes = 'Linux (glnxa64) is supported for all features including SocketCAN. Windows and macOS are not declared: SocketCAN is Linux only and no other host was tested.';
 end

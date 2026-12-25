@@ -11,13 +11,11 @@ info = devkit_MPC5744P_coder_support();
 if verLessThan('matlab', info.minVersion)
     devkit_MPC5744P_coder_diag('badRelease', version('-release'), ['R' info.minRelease ' or later']);
 end
-% Product check commented out at the user's request: it refused to run without an
-% Embedded Coder license, which GRT-based builds such as examples/XCPTest do not need.
-% for k = 1:size(info.products, 1)
-%     if ~license('test', info.products{k, 2}) || isempty(ver(info.products{k, 3}))
-%         devkit_MPC5744P_coder_diag('missingProduct', info.products{k, 1});
-%     end
-% end
+for k = 1:size(info.products, 1)
+    if ~license('test', info.products{k, 2}) || isempty(ver(info.products{k, 3}))
+        devkit_MPC5744P_coder_diag('missingProduct', info.products{k, 1});
+    end
+end
 required = {'+devkit_MPC5744P_coder/DriverBlock.m', 'shared/drivers/include/dk_hal.h', ...
     'shared/drivers/host/dk_hal_host.c', 'shared/drivers/target/dk_hal_mpc5744p.c', ...
     'shared/blocks/devkit_blocks.json', 'shared/blocks/block_id_map.json', 'shared/blocks/c/dk_blocks.c', ...
