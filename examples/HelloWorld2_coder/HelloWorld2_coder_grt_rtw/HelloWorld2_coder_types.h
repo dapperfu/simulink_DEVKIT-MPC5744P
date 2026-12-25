@@ -6,9 +6,9 @@
  *
  * Code generation for model "HelloWorld2_coder".
  *
- * Model version              : 2.4
+ * Model version              : 2.8
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Thu Dec 24 16:17:46 2026
+ * C source code generated on : Fri Dec 25 11:06:32 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping

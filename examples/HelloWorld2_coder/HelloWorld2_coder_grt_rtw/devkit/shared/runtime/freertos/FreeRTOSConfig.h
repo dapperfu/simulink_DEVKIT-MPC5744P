@@ -15,7 +15,11 @@
 #include "dk_clock.h"
 #define configCPU_CLOCK_HZ                       DK_CLK_SYS_HZ
 #define configPIT_CLOCK_HZ                       DK_CLK_PBRIDGE_HZ
-#define configTICK_RATE_HZ                       1000U
+/* Follows the runtime tick (DP-012-10); 1 kHz unless the model's base rate is faster. */
+#ifndef DK_RT_TICK_HZ
+#define DK_RT_TICK_HZ                            1000U
+#endif
+#define configTICK_RATE_HZ                       DK_RT_TICK_HZ
 
 #define configUSE_PREEMPTION                     1
 #define configUSE_TIME_SLICING                   0     /* one task per priority */
@@ -39,7 +43,12 @@
 #define configTOTAL_HEAP_SIZE                    ( 32U * 1024U )
 
 #define configUSE_IDLE_HOOK                      0
+/* Sub-millisecond tick (DP-012-10): the base rate steps from the tick hook. */
+#if DK_RT_TICK_HZ > 1000U
+#define configUSE_TICK_HOOK                      1
+#else
 #define configUSE_TICK_HOOK                      0
+#endif
 #define configUSE_MALLOC_FAILED_HOOK             1
 #define configCHECK_FOR_STACK_OVERFLOW           2
 
@@ -56,6 +65,38 @@
 #define INCLUDE_uxTaskPriorityGet                0
 #define INCLUDE_xTaskGetSchedulerState           1
 #define INCLUDE_uxTaskGetStackHighWaterMark      1   /* per-task stack profile */
+
+/*
+ * Purpose: Time-stamp every tick so rate tasks can report release jitter and response time.
+ * Rationale: A rate task is released by the tick that ends its xTaskDelayUntil wait; the STM
+ *            reading in the tick ISR is that release time (SRS013 absolute release timing).
+ * Reference: Req: SRS013, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ */
+#ifndef __ASSEMBLER__
+#include <stdint.h>
+extern volatile uint32_t dk_rt_tick_time;
+uint32_t dk_rt_time(void);
+#endif
+#define traceTASK_INCREMENT_TICK( xTickCount )    do { dk_rt_tick_time = dk_rt_time(); } while( 0 )
+
+/*
+ * Purpose: Scheduler-mode trace (SSS013): a task switch drives the task's trace GPIO high while it
+ *          runs and low when it is switched out.
+ * Rationale: FreeRTOS trace hooks run inside the kernel's context switch, so the hook is a bounded
+ *            table lookup and a direct SIUL2 GPDO byte write. Built only with DK_TRACE_SCHEDULER=1;
+ *            otherwise the hooks are FreeRTOS's empty defaults and no code is generated.
+ * Reference: Req: SSS013, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ */
+#ifndef DK_TRACE_SCHEDULER
+#define DK_TRACE_SCHEDULER 0
+#endif
+#if DK_TRACE_SCHEDULER
+#ifndef __ASSEMBLER__
+void dk_rt_trace_switch(const void *task, uint8_t running);
+#endif
+#define traceTASK_SWITCHED_IN()     dk_rt_trace_switch( ( const void * ) pxCurrentTCB, 1U )
+#define traceTASK_SWITCHED_OUT()    dk_rt_trace_switch( ( const void * ) pxCurrentTCB, 0U )
+#endif
 
 #define configASSERT( x )    do { if( !( x ) ) { __asm__ volatile ( "wrteei 0" ); for( ; ; ) { } } } while( 0 )
 

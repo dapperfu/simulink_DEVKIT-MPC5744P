@@ -1,7 +1,7 @@
 #include "dk_rt.h"
 #include "HelloWorld2_coder.h"
 #if DK_RT_TICK_HZ != 1000U
-#error "ert_main.c was generated for a 1 ms runtime tick (DK_RT_TICK_HZ)"
+#error "ert_main.c was generated for a 1000 Hz runtime tick (DK_RT_TICK_HZ)"
 #endif
 
 /* Model rates, fastest first: the step function and its period in runtime ticks. */
