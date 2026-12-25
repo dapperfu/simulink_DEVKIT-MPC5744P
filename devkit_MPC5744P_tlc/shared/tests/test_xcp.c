@@ -104,6 +104,30 @@ int main(int argc, char **argv)
         m = dk_echo_filter(&e, part, 3U, out);
         CHECK(m == 1U && out[0] == 0x02U && e.len == 0U && e.lost == 0U);
     }
+    /* IRS007: calibration range table (dk_xcp_check_write) */
+    {
+        static uint16_t pwm[4];
+        static float gain;
+        static uint32_t meas;
+        const dk_xcp_limit_t lim[2] = { { pwm, 4U, DK_XCP_T_U16, 0.0f, 1000.0f },
+                                        { &gain, 1U, DK_XCP_T_F32, 0.0f, 10.0f } };
+        uint16_t u[2];
+        float f;
+        u[0] = 500U; u[1] = 1000U;
+        CHECK(dk_xcp_check_write(lim, 2U, (const uint8_t *)&pwm[1], (const uint8_t *)u, 4U) == 0U);
+        u[1] = 1001U;
+        CHECK(dk_xcp_check_write(lim, 2U, (const uint8_t *)&pwm[1], (const uint8_t *)u, 4U) == 0x22U);  /* one bad element rejects all */
+        CHECK(dk_xcp_check_write(lim, 2U, (const uint8_t *)&pwm[0] + 1, (const uint8_t *)u, 2U) == 0x22U); /* split element */
+        CHECK(dk_xcp_check_write(lim, 2U, (const uint8_t *)&pwm[3], (const uint8_t *)u, 4U) == 0x22U);  /* runs past the object */
+        f = 2.5f;
+        CHECK(dk_xcp_check_write(lim, 2U, (const uint8_t *)&gain, (const uint8_t *)&f, 4U) == 0U);
+        f = 0.0f / 0.0f;
+        CHECK(dk_xcp_check_write(lim, 2U, (const uint8_t *)&gain, (const uint8_t *)&f, 4U) == 0x22U);  /* NaN */
+        f = 11.0f;
+        CHECK(dk_xcp_check_write(lim, 2U, (const uint8_t *)&gain, (const uint8_t *)&f, 4U) == 0x22U);
+        CHECK(dk_xcp_check_write(lim, 2U, (const uint8_t *)&meas, (const uint8_t *)&f, 4U) == 0x24U);  /* not a calibration */
+        CHECK(dk_xcp_check_write(NULL, 0U, (const uint8_t *)&meas, (const uint8_t *)&f, 4U) == 0U);    /* no table: legacy */
+    }
     printf("%s (%d failures)\n", fails ? "FAILED" : "PASSED", fails);
     return fails ? 1 : 0;
 }

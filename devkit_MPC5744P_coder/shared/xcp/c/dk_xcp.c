@@ -292,3 +292,73 @@ void dk_xcp_reset(void)
     dk_xcp_close(DK_XCP_CAN);
     dk_xcp_close(DK_XCP_UART);
 }
+
+/*
+ * Purpose: Range check of every calibration write (IRS007, SRS011), as xcp-c's XCP_WRITE_CHECK.
+ * Rationale: The table is generated from the model's Simulink.Parameter Min/Max, so the A2L limits
+ *            and the server agree. Element values are decoded in target byte order (big-endian on
+ *            the e200, native on the host), because DOWNLOAD copies the master's bytes unchanged.
+ * Constraints: A write may not split an element or span two objects: either would let a partial,
+ *              unchecked value through. Measurements and other memory are not writable once a table
+ *              is linked. Float limits are single precision, the type of every float calibration.
+ * Reference: Req: IRS007, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ * Reference: Req: SRS011, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ */
+static uint8_t dk_xcp_elem_size(uint8_t type)
+{
+    static const uint8_t k_size[8] = { 1U, 1U, 2U, 2U, 4U, 4U, 4U, 1U };
+    return (type < 8U) ? k_size[type] : 0U;
+}
+
+static float dk_xcp_elem_value(uint8_t type, const uint8_t *b, uint8_t *finite)
+{
+    union { uint8_t b[4]; uint8_t u8; int8_t i8; uint16_t u16; int16_t i16; uint32_t u32; int32_t i32; float f; } v;
+    uint8_t n = dk_xcp_elem_size(type);
+    memcpy(v.b, b, n);
+    *finite = 1U;
+    switch (type) {
+    case DK_XCP_T_U8: case DK_XCP_T_BOOL: return (float)v.u8;
+    case DK_XCP_T_I8: return (float)v.i8;
+    case DK_XCP_T_U16: return (float)v.u16;
+    case DK_XCP_T_I16: return (float)v.i16;
+    case DK_XCP_T_U32: return (float)v.u32;
+    case DK_XCP_T_I32: return (float)v.i32;
+    default:
+        /* NaN fails x == x; infinities fail the finite-range test */
+        if ((v.f != v.f) || (v.f > 3.4e38f) || (v.f < -3.4e38f)) { *finite = 0U; }
+        return v.f;
+    }
+}
+
+uint8_t dk_xcp_check_write(const dk_xcp_limit_t *table, uint16_t count, const uint8_t *ptr,
+                           const uint8_t *data, uint8_t len)
+{
+    uint16_t i;
+    if ((table == NULL) || (count == 0U)) { return 0U; }
+    for (i = 0U; i < count; i++) {
+        const uint8_t *base = (const uint8_t *)table[i].addr;
+        uint8_t es = dk_xcp_elem_size(table[i].type);
+        uint32_t size = (uint32_t)table[i].count * es;
+        uint32_t off;
+        uint32_t k;
+        if ((es == 0U) || (ptr < base) || (ptr >= (base + size))) { continue; }
+        off = (uint32_t)(ptr - base);
+        if (((off % es) != 0U) || ((len % es) != 0U) || ((off + len) > size)) { return 0x22U; }
+        for (k = 0U; k < len; k += es) {
+            uint8_t finite;
+            float x = dk_xcp_elem_value(table[i].type, data + k, &finite);
+            if ((finite == 0U) || (x < table[i].min) || (x > table[i].max)) { return 0x22U; }
+        }
+        return 0U;
+    }
+    return 0x24U;
+}
+
+extern const dk_xcp_limit_t dk_xcp_limits[] __attribute__((weak));
+extern const uint16_t dk_xcp_limit_count __attribute__((weak));
+
+uint8_t xcp_write_check(uint8_t *ptr, const uint8_t *data, uint8_t len)
+{
+    if ((&dk_xcp_limit_count == NULL) || (dk_xcp_limits == NULL)) { return 0U; }
+    return dk_xcp_check_write(dk_xcp_limits, dk_xcp_limit_count, ptr, data, len);
+}

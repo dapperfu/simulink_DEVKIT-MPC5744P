@@ -59,6 +59,9 @@ buildInfo.addLinkFlags(strjoin([vars.DK_LDFLAGS, vars.DK_LIBS], ' '), 'DK_RUNTIM
 % Wrap each XCP object's definition, then require a wrapper for each (XCP-008).
 dkWrapXcpDefinitions(buildInfo);
 dkCheckXcpRecords(buildInfo);
+% Range table for calibration writes from Simulink.Parameter Min/Max (IRS007).
+% Reference: Req: IRS007, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+dkXcpLimitsEmit(buildInfo.ModelName, buildInfo);
 % The DBC shares the ELF's name and folder (DkGenerateDbc, or dbc=on in Path B).
 % Reference: plans/20261224_110320_dbc-generator.md
 if dbcEnabled(buildInfo.ModelName)
