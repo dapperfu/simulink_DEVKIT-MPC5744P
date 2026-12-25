@@ -15,7 +15,8 @@ function file = dbcGenerator(model, file)
 %   left shift or a power-of-two Gain is bit packed: it is traced back
 %   to each leaf bit, which shall be named, and placed at its shifted
 %   offset inside that input's bytes. Any other source gives one signal per element of
-%   the named line (<name>_<k> for a vector).
+%   the named line (<name>_<k> for a vector). A packer input driven by a Constant block
+%   is padding: it fills the block's fixed 8-byte input past the DLC and is not a signal.
 % Assumptions: Called from dk_add_runtime (PostCodeGenCommand) while the
 %   model is compiled; called alone it compiles the model itself.
 % Constraints: Fails (devkit_MPC5744P:dbc:*) on an unnamed or invalid
@@ -66,11 +67,16 @@ msg.name = lineName(line, block);
 src = get_param(line, 'SrcBlockHandle');
 msg.signals = [];
 bits = 0;
+used = 0;
 if isPacker(src)
     sph = get_param(src, 'PortHandles');
     for k = 1:numel(sph.Inport)
         in = inputLine(sph.Inport(k), block);
-        if isBitPacked(in)
+        if isPadding(in)
+            % Reference: Req: IRS009, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+            bits = bits + 8 * get_param(get_param(in, 'SrcPortHandle'), 'CompiledPortWidth');
+            continue
+        elseif isBitPacked(in)
             [sigs, width] = bitFields(in, block);
             sigs = shift(sigs, bits);
         else
@@ -80,13 +86,14 @@ if isPacker(src)
         end
         msg.signals = [msg.signals, sigs];
         bits = bits + width;
+        used = bits;
     end
 else
-    [msg.signals, bits] = sequential(signalsOf(msg.name, get_param(line, 'SrcPortHandle'), block), 0);
+    [msg.signals, used] = sequential(signalsOf(msg.name, get_param(line, 'SrcPortHandle'), block), 0);
 end
-if bits > 8 * msg.dlc
+if used > 8 * msg.dlc
     error('devkit_MPC5744P:dbc:overflow', '%s packs %d bytes into %s, whose DLC is %d.', ...
-        msg.name, bits / 8, block, msg.dlc);
+        msg.name, used / 8, block, msg.dlc);
 end
 end
 
@@ -347,4 +354,9 @@ elseif s.signed
 else
     lo = '0'; hi = sprintf('%d', 2^s.bits - 1);
 end
+end
+
+function tf = isPadding(line)
+% True when a Constant block drives the line: bytes after the last signal, not sent past the DLC.
+tf = strcmp(get_param(get_param(line, 'SrcBlockHandle'), 'BlockType'), 'Constant');
 end
