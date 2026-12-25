@@ -60,7 +60,7 @@ Calibration parameters: `tauFast` (1 s), `tauSlow` (10 s), `greenFreqLowHz` (0.5
 
 ## Open issues
 
-- OI-2: No MATLAB instance here has an Embedded Coder license, so code generation, the
+- OI-2: Code generation, the
   FreeRTOS build and the generated-code check of exported test points are not run. The
   TX mailbox fix cross-compiles for e200 but has not run on hardware.
 - OI-1: The on-target PowerPC build depends on the registered LLVM VLE toolchain. If it
@@ -77,7 +77,7 @@ Calibration parameters: `tauFast` (1 s), `tauSlow` (10 s), `greenFreqLowHz` (0.5
 - [x] XCP setup files: manifest plus CAN and UART connection settings (library `dkXcpSetup`, output in `xcp/`)
 - [x] `examples/HelloWorld2_coder/TEST_PLAN.md`
 - [x] `examples/HelloWorld2_coder/tHelloWorld2.m`: simulation test harness
-- [ ] Generate the model, generate code, run the harness and record results. Done except code generation (OI-2): tHelloWorld2 12/12 pass; Path B suites 106 passed, 1 failed (known spiBaudMustAgreePerModule), 7 incomplete (Embedded Coder)
+- [ ] Generate the model, generate code, run the harness and record results. Done except code generation (OI-2): tHelloWorld2 12/12 pass; Path B suites 106 passed, 1 failed (known spiBaudMustAgreePerModule), 7 incomplete
 
 ## Change (2026-12-23): slower rates
 

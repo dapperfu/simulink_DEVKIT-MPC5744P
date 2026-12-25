@@ -180,10 +180,9 @@ Calibration parameters: <code>tauFast</code> (1 s), <code>tauSlow</code>
 (10).</p>
 <h2 id="open-issues">Open issues</h2>
 <ul>
-<li>OI-2: No MATLAB instance here has an Embedded Coder license, so code
-generation, the FreeRTOS build and the generated-code check of exported
-test points are not run. The TX mailbox fix cross-compiles for e200 but
-has not run on hardware.</li>
+<li>OI-2: Code generation, the FreeRTOS build and the generated-code
+check of exported test points are not run. The TX mailbox fix
+cross-compiles for e200 but has not run on hardware.</li>
 <li>OI-1: The on-target PowerPC build depends on the registered LLVM VLE
 toolchain. If it is missing, code generation is verified and the
 ELF-based A2L addresses stay PENDING.</li>
@@ -219,7 +218,7 @@ simulation test harness</label></li>
 <li><label><input type="checkbox" />Generate the model, generate code,
 run the harness and record results. Done except code generation (OI-2):
 tHelloWorld2 12/12 pass; Path B suites 106 passed, 1 failed (known
-spiBaudMustAgreePerModule), 7 incomplete (Embedded Coder)</label></li>
+spiBaudMustAgreePerModule), 7 incomplete</label></li>
 </ul>
 <h2 id="change-2026-12-23-slower-rates">Change (2026-12-23): slower
 rates</h2>
