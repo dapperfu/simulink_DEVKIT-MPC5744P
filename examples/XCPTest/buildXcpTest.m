@@ -6,7 +6,7 @@ function file = buildXcpTest(outDir)
 %   ports only, apart from the driver blocks, so the test harness can copy and
 %   exercise it without hardware. Every block gets an explicit position.
 % Assumptions: devkit_MPC5744P_coder is on the path. XCPTest_init.m is next to
-%   this file. The target is GRT based, so Embedded Coder is not needed.
+%   this file. The target is GRT based.
 % Constraints: Saved for R2026a and later.
 % Reference: plans/20261223_011024_xcptest-example-tunable-flexpwm.md
 arguments
