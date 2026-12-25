@@ -1,10 +1,10 @@
-# DEVKIT-MPC5744P | Dual-path Embedded Coder specification
+# DEVKIT-MPC5744P | Dual-path Simulink Coder specification
 
 **Revision 1.2 · Proposed target requirements · Rev E reference hardware**
 
 ## 1. Required outcome
 
-**DP-001** Every peripheral, board function and supported operating mode shall be accessible through two independently selectable Simulink implementations. Both shall support host simulation, Embedded Coder production C generation, compilation, deployment and verification on the same board. Neither path may be designated a reduced feature set or a fallback.
+**DP-001** Every peripheral, board function and supported operating mode shall be accessible through two independently selectable Simulink implementations. Both shall support host simulation, Simulink Coder production C generation, compilation, deployment and verification on the same board. Neither path may be designated a reduced feature set or a fallback.
 
 | Contract | Path A, S-Function and TLC | Path B, MATLAB System object |
 |---|---|---|
@@ -16,7 +16,7 @@
 
 **DP-002** Each target shall own a separate Simulink library with permanent links to its native blocks. Library selection shall determine the implementation. A target setting shall never silently redirect a block to the other library. For paired runs, bind a copy of the same model to the equivalent library via a stable block ID mapping. Preserve connections, mask values, sample times and referenced model semantics. Reject mixed target bindings with the offending paths.
 
-**DP-003** Path A shall build without invoking Path B's peripheral classes. Path B shall build without invoking Path A's block TLC or custom S-Functions. Both may use the same ERT system target file, board support package, C drivers, host models, configuration schema, resource manager, scheduler and XCP server. A wrapper delegating to the opposite implementation fails acceptance.
+**DP-003** Path A shall build without invoking Path B's peripheral classes. Path B shall build without invoking Path A's block TLC or custom S-Functions. Each path has its own GRT-derived system target file. Both may use the same board support package, C drivers, host models, configuration schema, resource manager, scheduler and XCP server. A wrapper delegating to the opposite implementation fails acceptance.
 
 **DP-004** Each pair shall expose identical port order, types, dimensions, units, bus definitions, defaults, valid ranges, sample times, direct feedthrough, reset behavior, diagnostics and tunability. Equivalent behavior is required. Generated identifiers, addresses and instruction sequences may differ.
 
@@ -81,53 +81,21 @@ Counts refer to silicon resources in NXP MPC5744P data sheet Table 1. Connector 
 
 **PKG-001** The build script shall stage the root entry points and both target distributions outside the source tree. It shall support a clean checkout, exclude temporary build products, assign a stable package identity and version, and emit a .mltbx with both target roots registered. An explicitly identified development package may contain empty library shells. A release shall reject missing or empty libraries and shall require the full verification evidence below.
 
-**SIL-001** Every S-Function plus TLC block and every System object block shall support Simulink software-in-the-loop (SIL) and processor-in-the-loop (PIL) execution. Each target shall separately pass normal simulation, host compiled SIL, CAN PIL and UART PIL. Each runtime service shall be exercised through an invoking harness.
+**SIL-001** Every S-Function plus TLC block and every System object block shall support host software-in-the-loop (SIL) execution of its GRT production C. Each target shall separately pass normal simulation and host compiled SIL. Each runtime service shall be exercised through an invoking harness.
 
 **SIL-002** SIL shall compile and run the generated production algorithm C on the host. Use the selected block generation path and substitute deterministic host drivers at the hardware boundary. Preserve data widths, signedness, scaling, event ordering and reset semantics. Record driver calls and injected inputs. Simulation callbacks alone shall not count as SIL.
 
-**SIL-003** Run identical timestamped vectors through normal simulation, SIL and both physical PIL links for each target. Log model revision, block ID, compiler, target configuration, source inventory, test vector version and first divergent sample. Apply DP-014 tolerances. Host SIL establishes functional behavior only. Use physical PIL and bench tests for processor timing and electrical behavior.
+**SIL-003** Run identical timestamped vectors through normal simulation and SIL for each target. Log model revision, block ID, compiler, target configuration, source inventory, test vector version and first divergent sample. Apply DP-014 tolerances. Host SIL establishes functional behavior only. Use on-target and bench tests for processor timing and electrical behavior.
 
 | Test | Pass condition |
 |---|---|
 | ST-01 | Build every block in a minimal SIL harness and verify the selected implementation in the generated code report. |
 | ST-02 | Replay nominal, boundary, multirate and reset vectors. Compare outputs, states and driver transactions with expected traces. |
 | ST-03 | Inject device errors, timeouts and overflow. Verify diagnostics and recovery, including modeled interrupts and DMA events. |
-| ST-04 | Compare both SIL runs with the reference and all four PIL runs. Rebuild after switching libraries and verify no stale artifacts. |
+| ST-04 | Compare both SIL runs with the reference. Rebuild after switching libraries and verify no stale artifacts. |
 | PK-01 | Build and install the release toolbox in a clean MATLAB profile. Verify both libraries appear separately, with no broken links. |
 | PK-02 | Run initialization twice from another working directory. Test each target in isolation and build one example per library. |
 | PK-03 | Upgrade then uninstall the toolbox. Verify no duplicate registrations or stale paths. Reject an empty or missing release library. |
-
-## 5. Mandatory processor-in-the-loop support
-
-**PIL-001** The target shall provide Simulink Embedded Coder processor-in-the-loop (PIL) execution on a physical DEVKIT-MPC5744P Rev E. Each cell below is a separate release commitment. Every cell shall pass for every offered runtime. Host simulation, QEMU, XCP logging and bus loopback cannot satisfy these tests.
-
-| Simulink implementation | Classical CAN via FlexCAN | Asynchronous serial via LINFlexD UART |
-|---|---|---|
-| A. S-Function and block TLC | PIL-A-CAN | PIL-A-UART |
-| B. MATLAB System object | PIL-B-CAN | PIL-B-UART |
-
-**PIL-002** The user shall select the transport independently of the code generation path in target settings. No changes to the model algorithm, ports or wiring shall be necessary. Supply host and target connectivity adapters, build and launch integration, OpenSDA deployment and a reproducible test harness. Both links shall work independently. Simultaneous use of both PIL transports is outside the acceptance criteria.
-
-**PIL-003** Simulink shall supply typed inputs and control initialization, execution, reset and termination. The MPC5744P shall execute the generated code under test for each requested sample hit and return outputs and status before the host advances. Preserve persistent state, rate order, dimensions, signedness, scaling and byte order. Record target execution time separately from host round-trip latency. Wall-clock real-time operation is not required.
-
-**PIL-004** CAN shall support selectable host SocketCAN interface, controller, physical route, bit rate and distinct request and response identifiers. Provide a 500 kbit/s reference setup. Document transceiver enable, power, termination and wiring. Segment and reassemble messages exceeding one classical CAN frame. Detect missing, duplicate and out-of-order fragments and bus-off.
-
-**PIL-005** UART shall support selectable host serial device, LINFlexD instance, baud rate and framing. Provide a verified OpenSDA virtual serial port configuration and exercise each additional accessible UART route with a compatible adapter. Document voltage levels, wiring and jumper settings. Support binary payloads, fragmented reads, frame synchronization, integrity checking and recovery after disconnection.
-
-**PIL-006** Both links shall verify firmware identity and interface compatibility before execution. Bound buffers, timeouts and retries. An ambiguous response or retransmission shall never execute a stateful step twice. Recover a confirmed result or abort the run and require explicit reinitialization. Record the last confirmed step, transport, failure and recovery action.
-
-**PIL-007** Apply DP-009 to PIL, application traffic and XCP together. Reserve CAN identifiers and mailboxes or a dedicated UART. Reject conflicts before deployment. Demonstrate XCP calibration and test-point acquisition during each PIL configuration on compatible resources. Keep application and PIL data distinct. A peripheral under test shall have an alternate PIL route when the primary route occupies the resource being tested.
-
-### Required PIL evidence
-
-Execute every test below for all four cells. Repeat the physical link test on every accessible controller route. Record model and firmware identity, settings, wiring, raw traces, expected and observed values, target timing and pass or fail for each run.
-
-| Test | Acceptance criterion |
-|---|---|
-| PT-01 | Build, flash, connect and run from a cold start. Reject a mismatched firmware identity. Confirm the host cannot continue stepping after target disconnection. |
-| PT-02 | Run common vectors through a stateful multirate model with integer, floating-point and array data. Compare every sample with the Simulink reference using DP-014. Reset and reproduce the initial sequence. |
-| PT-03 | Exchange binary payloads spanning multiple frames or reads. Exercise boundary sizes, corrupted transfers, loss of response and reconnect. Verify bounded failure and no duplicate state advance using a target step counter. |
-| PT-04 | Change an XCP gain and acquire a marked output during PIL. Compare the committed step and measurement with the returned result. Introduce a conflicting resource assignment and verify rejection. |
 
 ## 6. Verification and release
 
@@ -142,13 +110,12 @@ Execute every test below for all four cells. Repeat the physical link test on ev
 | VT-05 | Execute Annex A tests AT-01 through AT-07 for each path. Compare semantic inventories and check each ELF independently. |
 | VT-06 | Exercise power cycle, watchdog recovery, invalid configuration and peripheral faults. Verify output states, diagnostics and restart sequence against specified expectations. |
 
-**DP-015** A feature is complete only when both implementations and all applicable tests pass. Release requires passing ST-01 through ST-04 for both targets, PK-01 through PK-03, and PT-01 through PT-04 in all four PIL cells and zero unresolved inventory entries, missing implementations, unsupported stubs, unexplained differences or unverified accessible routes. Report coverage by path and by physical route. Averages shall not conceal gaps.
+**DP-015** A feature is complete only when both implementations and all applicable tests pass. Release requires passing ST-01 through ST-04 for both targets, PK-01 through PK-03, and zero unresolved inventory entries, missing implementations, unsupported stubs, unexplained differences or unverified accessible routes. Report coverage by path and by physical route. Averages shall not conceal gaps.
 
-**DP-016** Deliver both independent libraries, shared drivers, board profile, coverage matrix, reproducible paired example builds, ELF and A2L pairs, resource reports, PIL adapters, harnesses and per-cell results, test procedures and evidence. This document defines acceptance criteria. It makes no claim of completed implementation or verified Rev E routing.
+**DP-016** Deliver both independent libraries, shared drivers, board profile, coverage matrix, reproducible paired example builds, ELF and A2L pairs, resource reports, harnesses and results, test procedures and evidence. This document defines acceptance criteria. It makes no claim of completed implementation or verified Rev E routing.
 
 ### Engineering references
 
-- [MathWorks PIL target connectivity](https://www.mathworks.com/help/ecoder/ug/set-up-pil-target-connectivity-by-using-target-package.html)
 - [NXP MPC5744P data sheet, Table 1 and package information](https://www.nxp.com/docs/en/data-sheet/MPC5744P.pdf)
 - [NXP Rev E CAN and OpenSDA routing discussion](https://community.nxp.com/t5/MPC5xxx/DEVKIT-MPC5744P-CAN-testing/td-p/1264779). Confirm against the assembly schematic before assigning pins.
 - [MathWorks S-Function inlining](https://www.mathworks.com/help/rtw/tlc/introduction-inline-s-functions.html)
