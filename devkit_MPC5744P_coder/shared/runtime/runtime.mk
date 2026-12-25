@@ -45,7 +45,7 @@ ifeq ($(DK_RUNTIME),freertos)
 DK_RT_SRCS += $(addprefix $(DK_FREERTOS)/,tasks.c queue.c list.c portable/MemMang/heap_4.c \
                 portable/GCC/MPC5744P/port.c) $(RT)/freertos/dk_rt_freertos.c
 DK_RT_ASM  += $(DK_FREERTOS)/portable/GCC/MPC5744P/portasm.S
-DK_RT_INCS += $(RT)/freertos $(DK_FREERTOS)/include $(DK_FREERTOS)/portable/GCC/MPC5744P
+DK_RT_INCS += $(RT)/freertos $(DK_FREERTOS)/include $(DK_FREERTOS)/portable/GCC/MPC5744P $(DK_SHARED)/drivers/target
 else ifeq ($(DK_RUNTIME),trampoline)
 # Reference: Req: DP-012-9, plans/20261224_162159_trampoline-os-runtime.md
 ifeq ($(DK_TPL_GEN),)
