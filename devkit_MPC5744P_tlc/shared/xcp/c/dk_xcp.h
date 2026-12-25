@@ -32,6 +32,15 @@ dk_status_t dk_xcp_uart_init(uint8_t instance, uint32_t baud, uint8_t format, ui
 dk_status_t dk_xcp_service(uint8_t transport);
 /* Sample the DAQ lists bound to channel on that transport's server. */
 void dk_xcp_event(uint8_t transport, uint16_t channel);
+/*
+ * Purpose: Sample every live transport's DAQ lists for the rate_<ms>ms event.
+ * Rationale: Each measurement is bound to the event of its sample time; the runtime
+ *            fires that event after the matching rate step.
+ * Assumptions: Bind named the events rate_<ms>ms. A period with no linked measurement is a no-op.
+ * Constraints: period_ms 0 is ignored. Channel 0 is not assumed to be the rate event.
+ * Reference: Req: SRS012, plans/20261225_014957_library-tofix-closeout.md
+ */
+void dk_xcp_event_ms(uint32_t period_ms);
 uint8_t dk_xcp_connected(uint8_t transport);
 /*
  * Calibration limits (IRS007, SRS011): one entry per calibration object, written by
