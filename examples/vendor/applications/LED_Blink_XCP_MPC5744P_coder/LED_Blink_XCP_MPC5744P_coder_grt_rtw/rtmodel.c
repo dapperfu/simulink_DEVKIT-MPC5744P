@@ -6,9 +6,9 @@
  *
  * Code generation for model "LED_Blink_XCP_MPC5744P_coder".
  *
- * Model version              : 1.0
+ * Model version              : 2.2
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Thu Dec 24 18:05:39 2026
+ * C source code generated on : Fri Dec 25 11:04:30 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping

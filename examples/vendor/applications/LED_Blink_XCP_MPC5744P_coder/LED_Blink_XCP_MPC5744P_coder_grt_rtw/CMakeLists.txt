@@ -68,8 +68,6 @@ target_include_directories(LED_Blink_XCP_MPC5744P_coder PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/matlab/rtw/c/src/ext_mode/common"
   "${CMAKE_CURRENT_LIST_DIR}/devkit/shared/platform/MPC5744P/include"
   "${CMAKE_CURRENT_LIST_DIR}/devkit/shared/runtime"
-  "${CMAKE_CURRENT_LIST_DIR}/devkit/shared/drivers/include"
-  "${CMAKE_CURRENT_LIST_DIR}/devkit/shared/xcp/c/xcp-c"
   "${CMAKE_CURRENT_LIST_DIR}/third_party/e200_ewl2/EWL_C/include"
   "${CMAKE_CURRENT_LIST_DIR}/third_party/e200_ewl2/EWL_C/include/pa"
   "${CMAKE_CURRENT_LIST_DIR}/devkit/shared/runtime/freertos"

@@ -6,9 +6,9 @@
  *
  * Code generation for model "LED_Blink_XCP_MPC5744P_coder".
  *
- * Model version              : 1.0
+ * Model version              : 2.2
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Thu Dec 24 18:05:39 2026
+ * C source code generated on : Fri Dec 25 11:04:30 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -26,12 +26,12 @@
 #include <string.h>
 
 /* Exported block signals */
-uint16_T XCP_MEAS(potentiometer, "xcp");                /* '<S2>/Raw' */
-boolean_T XCP_MEAS(button1, "xcp");                     /* '<S2>/Debounce' */
-boolean_T XCP_MEAS(button2, "xcp");                     /* '<S2>/Debounce' */
-boolean_T XCP_MEAS(blue_led, "xcp");                    /* '<S1>/Blink' */
-boolean_T XCP_MEAS(green_led, "xcp");                   /* '<S1>/Blink' */
-boolean_T XCP_MEAS(red_led, "xcp");                     /* '<S1>/Blink' */
+uint16_T XCP_MEAS(potentiometer, "rate_1ms");                /* '<S2>/Raw' */
+boolean_T XCP_MEAS(button1, "rate_1ms");                     /* '<S2>/Debounce' */
+boolean_T XCP_MEAS(button2, "rate_1ms");                     /* '<S2>/Debounce' */
+boolean_T XCP_MEAS(blue_led, "rate_1ms");                    /* '<S1>/Blink' */
+boolean_T XCP_MEAS(green_led, "rate_1ms");                   /* '<S1>/Blink' */
+boolean_T XCP_MEAS(red_led, "rate_1ms");                     /* '<S1>/Blink' */
 
 /* Exported block parameters */
 extern __typeof__(blue_rate) XCP_CAL(blue_rate);

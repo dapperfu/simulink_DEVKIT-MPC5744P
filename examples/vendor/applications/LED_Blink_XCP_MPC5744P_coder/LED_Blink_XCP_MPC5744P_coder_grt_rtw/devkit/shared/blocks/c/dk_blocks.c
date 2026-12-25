@@ -211,7 +211,7 @@ static dk_status_t uart_instance_init(uint8_t instance)
     if (dk_cfg_uart_used[instance] == 0U) { return DK_E_PARAM; }   /* build check missed a config block */
 #endif
     return dk_uart_init(instance, dk_cfg_uart_baud[instance],
-                        DK_UART_FORMAT(dk_cfg_uart_parity[instance], dk_cfg_uart_stop_bits[instance]));
+                        (uint8_t)(DK_UART_FORMAT(dk_cfg_uart_parity[instance], dk_cfg_uart_stop_bits[instance]) | ((dk_cfg_uart_pins[instance] != 0U) ? DK_UART_ALT_PINS : 0U)));
 }
 
 uint8_t dk_blk_uart_transmit_init(uint8_t instance)
@@ -416,11 +416,18 @@ uint8_t dk_blk_etimer_pwm_init(uint8_t output, uint32_t frequency_hz, uint8_t ac
     return (uint8_t)dk_etimer_pwm_init(output, frequency_hz, active_low);
 }
 
-void dk_blk_etimer_pwm_step(uint8_t output, uint32_t frequency_hz, uint8_t active_low, float duty, uint8_t *status)
+/*
+ * Purpose: DK-0031 step: freq_hz retunes the output at run time; 0 keeps the frequency parameter.
+ * Reference: Req: IRS012, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ */
+void dk_blk_etimer_pwm_step(uint8_t output, uint32_t frequency_hz, uint8_t active_low, float duty, uint32_t freq_hz,
+                            uint8_t *status)
 {
-    (void)frequency_hz;
+    dk_status_t s;
     (void)active_low;
-    *status = (uint8_t)dk_etimer_pwm_set(output, duty);
+    s = dk_etimer_pwm_set_freq(output, (freq_hz == 0UL) ? frequency_hz : freq_hz);
+    if (s == DK_OK) { s = dk_etimer_pwm_set(output, duty); }
+    *status = (uint8_t)s;
 }
 
 /*
@@ -447,9 +454,14 @@ uint8_t dk_blk_etimer_capture_init(uint8_t module, uint8_t channel)
     return (uint8_t)dk_etimer_capture_init(module, channel, pad, dk_cfg_etm_prescale[module], dk_cfg_etm_edge[module]);
 }
 
-void dk_blk_etimer_capture_step(uint8_t module, uint8_t channel, uint32_t *period, uint8_t *fresh, uint8_t *status)
+/*
+ * Purpose: DK-0016 step with the pulse width as a second output (IRS011 capture_permille).
+ * Reference: Req: IRS011, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ */
+void dk_blk_etimer_capture_step(uint8_t module, uint8_t channel, uint32_t *period, uint32_t *high, uint8_t *fresh,
+                                uint8_t *status)
 {
-    *status = (uint8_t)dk_etimer_capture_read(module, channel, period, fresh);
+    *status = (uint8_t)dk_etimer_capture_read_duty(module, channel, period, high, fresh);
 }
 
 /*
@@ -563,9 +575,11 @@ void dk_blk_edma_transfer_step(uint8_t channel, uint8_t start, const uint8_t dat
 
 /*
  * Purpose: DK-0027/DK-0028 XCP Server blocks: start the transport's server, then per step process
- *          pending commands and fire DAQ event channel 0.
+ *          pending commands. Target DAQ events fire from the runtime after each rate step.
  * Rationale: The block has no ports; its presence in the model is what enables the server (XCP-012).
- * Constraints: Events fire at the block's sample time, which should be the model base rate.
+ *            Host MEX simulation has no rate tasks, so that build samples every bound event here.
+ * Constraints: Target event fire is not this block's job (SRS012 per-rate events).
+ * Reference: Req: SRS012, plans/20261225_014957_library-tofix-closeout.md
  * Reference: Req: XCP-012, plans/20261222_154813_xcp-server-config-blocks.md
  * Reference: Req: XCP-012-3, plans/20261222_154813_xcp-server-config-blocks.md
  * Reference: Req: XCP-014-1, plans/20261224_112643_a2l-transport-from-elf.md
@@ -591,7 +605,9 @@ void dk_blk_xcp_can_step(uint8_t module, uint32_t cro_id, uint32_t dto_id, uint8
     (void)module; (void)cro_id; (void)dto_id; (void)extended;
     (void)max_daq; (void)max_odt_entries; (void)station_id;
     (void)dk_xcp_service(DK_XCP_CAN);
-    dk_xcp_event(DK_XCP_CAN, 0U);
+#if defined(MATLAB_MEX_FILE)
+    dk_xcp_event_all(DK_XCP_CAN);
+#endif
 }
 
 uint8_t dk_blk_xcp_uart_init(uint8_t instance, uint16_t max_cto, uint16_t max_dto,
@@ -604,7 +620,7 @@ uint8_t dk_blk_xcp_uart_init(uint8_t instance, uint16_t max_cto, uint16_t max_dt
     {
         const dk_xcp_transport_t *t = dk_xcp_transport_find(DK_XCP_TRANSPORT_KIND_UART, instance);
         uint32_t baud = dk_cfg_uart_baud[instance];
-        uint8_t format = DK_UART_FORMAT(dk_cfg_uart_parity[instance], dk_cfg_uart_stop_bits[instance]);
+        uint8_t format = (uint8_t)(DK_UART_FORMAT(dk_cfg_uart_parity[instance], dk_cfg_uart_stop_bits[instance]) | ((dk_cfg_uart_pins[instance] != 0U) ? DK_UART_ALT_PINS : 0U));
         if (t != (const dk_xcp_transport_t *)0) { baud = t->rate; format = t->format; max_cto = t->max_cto; max_dto = t->max_dto; }
         return (uint8_t)dk_xcp_uart_init(instance, baud, format, max_cto, max_dto, max_daq, max_odt_entries,
                                          station_id);
@@ -617,5 +633,21 @@ void dk_blk_xcp_uart_step(uint8_t instance, uint16_t max_cto, uint16_t max_dto,
     (void)instance; (void)max_cto; (void)max_dto;
     (void)max_daq; (void)max_odt_entries; (void)station_id;
     (void)dk_xcp_service(DK_XCP_UART);
-    dk_xcp_event(DK_XCP_UART, 0U);
+#if defined(MATLAB_MEX_FILE)
+    dk_xcp_event_all(DK_XCP_UART);
+#endif
+}
+
+/*
+ * Purpose: DK-0032 Runtime Task Profile block: per-task timing for XCP (IRS011, SRS013).
+ * Reference: Req: IRS011, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ */
+uint8_t dk_blk_rt_profile_init(uint8_t task)
+{
+    return (uint8_t)((task < DK_RT_PROFILE_TASKS) ? DK_OK : DK_E_PARAM);
+}
+
+void dk_blk_rt_profile_step(uint8_t task, uint32_t profile[6], uint8_t *status)
+{
+    *status = (uint8_t)dk_rt_profile_read(task, profile);
 }

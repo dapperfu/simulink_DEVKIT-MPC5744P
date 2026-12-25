@@ -53,8 +53,6 @@ INCLUDES := \
   -Imatlab/rtw/c/src/ext_mode/common \
   -Idevkit/shared/platform/MPC5744P/include \
   -Idevkit/shared/runtime \
-  -Idevkit/shared/drivers/include \
-  -Idevkit/shared/xcp/c/xcp-c \
   -Ithird_party/e200_ewl2/EWL_C/include \
   -Ithird_party/e200_ewl2/EWL_C/include/pa \
   -Idevkit/shared/runtime/freertos \
