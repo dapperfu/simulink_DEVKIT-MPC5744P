@@ -7,8 +7,9 @@ function arrangeSystem(sys, opts)
 %   found by depth-first search and left out of the column assignment, so
 %   loops through a Unit Delay do not push blocks to the right. Block order
 %   inside each column is chosen by repeated barycenter sweeps to reduce
-%   line crossings. All lines are then redrawn with smart autorouting,
-%   keeping their signal names. Blocks with no lines at all are set out in
+%   line crossings. All lines are then redrawn by routeLines: straight
+%   where level, otherwise one jog halfway to the next block, with each
+%   signal name on its direct line. Blocks with no lines at all are set out in
 %   a near-square grid below the connected blocks, in name order.
 %
 %   Each Unit Delay is drawn reversed (facing left) directly below the
@@ -23,6 +24,8 @@ function arrangeSystem(sys, opts)
 %     ReverseDelays  place Unit Delays reversed under their driver
 %                    (default true)
 %     TermLead   line length from a port to its Terminator (default 40)
+%     MaxGrow    largest height factor straighten may apply to a block to
+%                meet its inputs straight; beyond it lines jog (default 2)
 %
 %   Each Terminator sits TermLead right of the port that drives it, level
 %   with it, and the one column gap used everywhere is widened to fit it
@@ -44,6 +47,7 @@ arguments
     opts.Style (1,1) logical = true
     opts.ReverseDelays (1,1) logical = true
     opts.TermLead (1,1) double = 40
+    opts.MaxGrow (1,1) double = 2
 end
 
 blocks = find_system(sys, 'SearchDepth', 1, 'LookUnderMasks', 'all', ...
@@ -70,6 +74,7 @@ conns = conns(~toTerm);
 opts.ColumnGap = max(opts.ColumnGap, termSpace(handles(isTerm), opts));
 rank = assignColumns(n, edges, kind);
 order = orderColumns(rank, edges, opts.Sweeps);
+order = sinkLongEdges(order, rank, edges);
 driver = zeros(1, n);
 if opts.ReverseDelays
     [rank, order, driver] = tuckDelays(handles, rank, order, edges);
@@ -85,7 +90,7 @@ linked(termEdges(:, 2)) = true;
 bottom = max(bottom, placeTerminators(handles, termEdges, allConns(toTerm), opts));
 placeGrid(handles(~linked), bottom, opts);
 conns = allConns;
-redrawLines(sys, conns);
+routeLines(sys, handles, conns);
 end
 
 function [edges, conns] = collectConnections(handles)
@@ -195,6 +200,27 @@ inner = rank(~isIn & ~isOut);
 lastColumn = max([inner, 0]) + 1;
 rank(isOut) = lastColumn;
 rank(isIn) = 0;
+% Then each inner block moves as far right as its readers allow, so blocks
+% doing the same job at the same depth from the outputs share a column.
+% An inner block with no readers (only Terminators, which are placed
+% later) ends in the last inner column.
+hasReader = false(1, n);
+hasReader(forward(:, 1)) = true;
+sinks = ~isIn & ~isOut & ~hasReader & indeg > 0;
+rank(sinks) = lastColumn - 1;
+for pass = 1:n
+    changed = false;
+    for k = find(~isIn & ~isOut)
+        readers = forward(forward(:, 1) == k, 2);
+        if ~isempty(readers) && min(rank(readers)) - 1 > rank(k)
+            rank(k) = min(rank(readers)) - 1;
+            changed = true;
+        end
+    end
+    if ~changed
+        break
+    end
+end
 
     function visit(v)
         state(v) = 1;
@@ -417,17 +443,95 @@ for k = 1:n
 end
 end
 
-function redrawLines(sys, conns)
-%REDRAWLINES Delete every line and add it back with smart autorouting.
+function routeLines(sys, handles, conns)
+%ROUTELINES Delete every line and draw it again by the house rules.
+%   Lines from one source port are drawn as one tree:
+%     Trunk   the line to a destination level with the source runs
+%             straight; with none level, the first destination's line.
+%             The signal name goes on the trunk, so it labels the direct
+%             line and not a branch.
+%     Jog     every other line leaves the trunk at jog X, halfway between
+%             the source port and the left edge of the nearest block to
+%             its right, drops vertically there, and runs level into its
+%             port. Branches share that one vertical.
+%   A line that would run backwards, end on a port that is not on a
+%   block's left side, or cross a block on its level run is drawn with
+%   smart autorouting instead.
 lines = find_system(sys, 'SearchDepth', 1, 'FindAll', 'on', ...
     'Type', 'line');
 delete_line(lines);
-for c = conns
-    line = add_line(sys, c.src, c.dst, 'autorouting', 'smart');
-    if ~isempty(c.name)
-        set_param(line, 'Name', c.name);
+rects = zeros(numel(handles), 4);
+for k = 1:numel(handles)
+    rects(k, :) = get_param(handles(k), 'Position');
+end
+src = [conns.src];
+for s = unique(src)
+    group = conns(src == s);
+    from = get_param(s, 'Position');
+    right = rects(rects(:, 1) > from(1), 1);
+    if isempty(right)
+        jogX = from(1) + 20;
+    else
+        jogX = round((from(1) + min(right)) / 2);
+    end
+    to = zeros(numel(group), 2);
+    plain = false(1, numel(group));
+    for g = 1:numel(group)
+        to(g, :) = get_param(group(g).dst, 'Position');
+        plain(g) = to(g, 1) > jogX && leftFacing(group(g).dst) && ...
+            ~crosses(rects, jogX, to(g, :));
+    end
+    level = find(plain & abs(to(:, 2).' - from(2)) <= 1, 1);
+    trunk = [];
+    if ~isempty(level)
+        trunk = nameLine(add_line(sys, s, group(level).dst), group(1).name);
+        plain(level) = false;
+    end
+    for g = find(plain)
+        pts = [jogX from(2); jogX to(g, 2); to(g, :)];
+        if isempty(trunk)
+            trunk = nameLine(add_line(sys, [from; pts]), group(1).name);
+        else
+            add_line(sys, pts);
+        end
+    end
+    for g = 1:numel(group)
+        if ~isequal(g, level) && ~plain(g) && ...
+                ~isConnected(group(g).dst)
+            line = add_line(sys, s, group(g).dst, 'autorouting', 'smart');
+            if isempty(trunk)
+                trunk = nameLine(line, group(1).name);
+            end
+        end
     end
 end
+end
+
+function line = nameLine(line, name)
+%NAMELINE Name LINE before any branch is added, so the label shows once,
+%   on this line.
+if ~isempty(name)
+    set_param(line, 'Name', name);
+end
+end
+
+function tf = leftFacing(port)
+%LEFTFACING True for an input port on the left side of a right-facing block.
+blk = get_param(port, 'Parent');
+tf = strcmp(get_param(port, 'PortType'), 'inport') && ...
+    strcmp(get_param(blk, 'Orientation'), 'right');
+end
+
+function tf = crosses(rects, x0, to)
+%CROSSES True when the level run from X0 to port TO passes through a block.
+inRow = rects(:, 2) < to(2) & rects(:, 4) > to(2);
+between = rects(:, 3) > x0 & rects(:, 1) < to(1) - 1;
+tf = any(inRow & between);
+end
+
+function tf = isConnected(port)
+%ISCONNECTED True when a line already ends on PORT.
+tf = get_param(port, 'Line') ~= -1;
 end
 
 function gap = termSpace(terms, opts)
@@ -465,10 +569,12 @@ end
 
 function straighten(handles, rank, order, edges, conns, skip, opts)
 %STRAIGHTEN Size and move blocks so their input lines run straight.
-%   Column by column, left to right. A block whose every input is driven
+%   Column by column, left to right. Only inputs from the column just to
+%   the left count; lines from further left jog. A block whose every input is driven
 %   from an earlier column by equally spaced ports is resized so its own
 %   ports have that pitch, and moved level with them. A block with any
-%   other inputs is moved so its first driven input is level with its
+%   other inputs, or that would grow by more than MaxGrow, keeps its size
+%   (its other lines jog) and is moved so its first driven input is level with its
 %   source. Blocks in a column are then pushed apart, keeping order,
 %   until no two are closer than RowGap. Blocks marked in SKIP stay.
 cols = unique(rank);
@@ -476,8 +582,10 @@ for c = cols(2:end)
     members = find(rank == c & ~skip);
     [~, s] = sort(order(members));
     members = members(s);
+    prev = cols(find(cols == c) - 1);
+    members = byTarget(members, handles, rank, edges, conns, prev);
     for k = members
-        in = find(edges(:, 2) == k & rank(edges(:, 1)).' < c);
+        in = find(edges(:, 2) == k & rank(edges(:, 1)).' == prev);
         if isempty(in)
             continue
         end
@@ -503,7 +611,11 @@ for c = cols(2:end)
             % Port spacing differs between block types, so the pitch is
             % measured and the height scaled to match it.
             got = portY(ph.Inport(1:2));
-            h = h * (srcY(2) - srcY(1)) / (got(2) - got(1));
+            scale = (srcY(2) - srcY(1)) / (got(2) - got(1));
+            if scale > opts.MaxGrow
+                scale = 1;
+            end
+            h = h * scale;
             set_param(handles(k), 'Position', round([p(1), p(2), p(3), p(2) + h]));
         elseif idx(1) == 0
             continue
@@ -549,4 +661,39 @@ if fontSize <= 0
     fontSize = 10;
 end
 h = ceil(1.6 * fontSize);
+end
+
+function order = sinkLongEdges(order, rank, edges)
+%SINKLONGEDGES Put blocks fed only from beyond the previous column last.
+%   Such a block's line jogs below its column instead of crossing the
+%   blocks between, and the line to the adjacent column stays the trunk.
+cols = unique(rank);
+for i = 2:numel(cols)
+    members = find(rank == cols(i));
+    late = false(size(members));
+    for m = 1:numel(members)
+        src = edges(edges(:, 2) == members(m), 1);
+        late(m) = ~isempty(src) && ~any(rank(src) == cols(i - 1));
+    end
+    order(members(late)) = order(members(late)) + numel(members);
+end
+end
+
+function members = byTarget(members, handles, rank, edges, conns, prev)
+%BYTARGET Sort a column by the height its lines come in at, so lines from
+%   the previous column cannot cross. A block with no such line keeps its
+%   current height; ties keep the given order.
+key = zeros(size(members));
+for m = 1:numel(members)
+    e = find(edges(:, 2) == members(m) & rank(edges(:, 1)).' == prev, 1);
+    if isempty(e)
+        p = get_param(handles(members(m)), 'Position');
+        key(m) = (p(2) + p(4)) / 2;
+    else
+        xy = get_param(conns(e).src, 'Position');
+        key(m) = xy(2);
+    end
+end
+[~, s] = sort(key);
+members = members(s);
 end
