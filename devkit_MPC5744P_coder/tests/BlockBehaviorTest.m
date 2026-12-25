@@ -2,8 +2,7 @@ classdef BlockBehaviorTest < matlab.unittest.TestCase
     % Purpose: Replay nominal, boundary, reset and fault vectors through every
     %   Path B block in normal simulation and check outputs and driver traces.
     % Rationale: Normal simulation runs the generated host C model, so these
-    %   checks cover the host half of ST-02 and ST-03. Simulink SIL and PIL need
-    %   Embedded Coder and are not claimed here.
+    %   checks cover the host half of ST-02 and ST-03.
     % Reference: Req: ST-02, ST-03, DP-011, HW-01, HW-02, HW-03, HW-05, HW-06, HW-07, plans/20261222_125823_path-b-system-object-target.md
 
     methods (TestClassSetup)
