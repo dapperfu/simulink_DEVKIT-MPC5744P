@@ -61,6 +61,15 @@ void dk_rt_fatal(void);
 
 /* Work run below every rate (XCP service). Weak; the default does nothing. */
 void dk_rt_background(void);
+/*
+ * Purpose: After one rate step, fire the XCP DAQ event for that rate's period.
+ * Rationale: Measurements are bound to rate_<ms>ms; the runtime is the only place that
+ *            knows which rate just ran on the target.
+ * Assumptions: dk_xcp_event_ms is linked when the image has an XCP server; otherwise the call is skipped.
+ * Constraints: period_ticks 0 is ignored.
+ * Reference: Req: SRS012, plans/20261225_014957_library-tofix-closeout.md
+ */
+void dk_rt_after_rate_step(uint32_t period_ticks);
 
 /* Schedule the rates; never returns. n is 1..DK_RT_MAX_RATES. */
 void dk_rt_run(const dk_rt_rate_t *rates, uint32_t n);
