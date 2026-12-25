@@ -4053,7 +4053,26 @@
           "options": [
             {
               "value": 1,
-              "label": "LINFlexD_1 (OpenSDA: PD9 TX, PD12 RX)"
+              "label": "LINFlexD_1"
+            }
+          ]
+        },
+        {
+          "name": "pins",
+          "type": "uint8",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "unit": "",
+          "label": "TX/RX pads",
+          "options": [
+            {
+              "value": 0,
+              "label": "PD9 TX, PD12 RX (OpenSDA virtual COM)"
+            },
+            {
+              "value": 1,
+              "label": "PF14 TX, PF15 RX (J3-14, J3-16)"
             }
           ]
         },

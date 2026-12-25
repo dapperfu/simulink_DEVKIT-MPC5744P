@@ -52,9 +52,18 @@ static uint32_t g_lin_baud[DK_UART_INSTANCES];
 static uint8_t g_lin_fmt[DK_UART_INSTANCES];   /* UART format, or LIN classic flag */
 
 /* Route one LINFlexD instance's TXD/RXD pads (HW-01-2). */
-static void lin_route(uint8_t instance)
+/*
+ * Purpose: Route LINFlexD TX/RX pads, optionally to the alternate LINFlexD_1 pads PF14/PF15.
+ * Rationale: The design pin map (IRS001) puts the UART on J3-14 (PF14) and J3-16 (PF15), not on
+ *            the OpenSDA pads PD9/PD12. PF14 MSCR SSS 1 = LIN1_TXD; PF15 is LIN1_RXD through
+ *            IMCR 166 SSS 3 (shared/blocks/pins.json).
+ * Reference: Req: IRS001, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ */
+static const dk_txrx_pins_t k_lin1_alt_pins = { 94U, 1U, 95U, 166U, 3U };   /* TX PF14, RX PF15 */
+
+static void lin_route(uint8_t instance, uint8_t alt)
 {
-    const dk_txrx_pins_t *p = &k_lin_pins[instance];
+    const dk_txrx_pins_t *p = ((alt != 0U) && (instance == 1U)) ? &k_lin1_alt_pins : &k_lin_pins[instance];
     DK_SIUL2_MSCR(p->tx_pad) = DK_MSCR_SRC_FULL | DK_MSCR_OBE | p->tx_sss;
     DK_SIUL2_MSCR(p->rx_pad) = DK_MSCR_IBE;
     DK_SIUL2_IMCR(p->rx_imcr) = p->rx_sss;
@@ -461,11 +470,11 @@ dk_status_t dk_uart_init(uint8_t instance, uint32_t baud, uint8_t format)
     uint32_t spin = 0UL;
     uint8_t parity = (uint8_t)(format & 3U);
     if ((instance != DK_UART_INSTANCE) || (baud < 1200U) || (baud > 2000000U) ||
-        (parity > DK_UART_PARITY_ODD) || ((format & 0xF8U) != 0U)) { return DK_E_PARAM; }
+        (parity > DK_UART_PARITY_ODD) || ((format & 0xF0U) != 0U)) { return DK_E_PARAM; }
     if (g_uart_on[instance] != 0U) {
         return ((g_lin_baud[instance] == baud) && (g_lin_fmt[instance] == format)) ? DK_OK : DK_E_PARAM;
     }
-    lin_route(instance);
+    lin_route(instance, (uint8_t)((format & DK_UART_ALT_PINS) != 0U));
     b = k_lin[instance];
     DK_REG32(b + DK_LIN_LINCR1_OFF) = 0x00000001UL;                  /* INIT */
     while ((((DK_REG32(b + DK_LIN_LINSR_OFF) >> 12) & 0xFUL) != 1UL) && (spin < DK_SPIN_MAX)) { spin++; }
@@ -1159,7 +1168,7 @@ dk_status_t dk_lin_init(uint8_t instance, uint32_t baud, uint8_t classic)
     if (g_lin_on[instance] != 0U) {
         return ((g_lin_baud[instance] == baud) && (g_lin_fmt[instance] == ccs)) ? DK_OK : DK_E_PARAM;
     }
-    lin_route(instance);
+    lin_route(instance, 0U);
     b = k_lin[instance];
     div = (DK_CLK_LIN_HZ * 4UL) / baud;                     /* 16x oversampling, 4-bit fraction */
     DK_REG32(b + DK_LIN_LINCR1_OFF) = DK_LIN_LINCR1_INIT | DK_LIN_LINCR1_MME | DK_LIN_LINCR1_MBL13;

@@ -479,7 +479,7 @@ dk_status_t dk_uart_init(uint8_t instance, uint32_t baud, uint8_t format)
 {
     /* Same rules as the target: LINFlexD_1 only, one baud and format per instance (HW-07-1). */
     if ((instance != DK_UART_INSTANCE) || (baud < 1200U) || (baud > 2000000U) ||
-        ((format & 3U) > DK_UART_PARITY_ODD) || ((format & 0xF8U) != 0U)) { return DK_E_PARAM; }
+        ((format & 3U) > DK_UART_PARITY_ODD) || ((format & 0xF0U) != 0U)) { return DK_E_PARAM; }
     if (g_uart_on[instance] != 0U) { return ((g_uart_baud == baud) && (g_uart_fmt == format)) ? DK_OK : DK_E_PARAM; }
     g_uart_baud = baud;
     g_uart_fmt = format;

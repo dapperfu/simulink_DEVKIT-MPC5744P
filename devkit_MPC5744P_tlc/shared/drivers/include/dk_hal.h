@@ -90,12 +90,14 @@ dk_status_t dk_can_rx_filter(uint8_t module, uint32_t id, uint32_t mask, uint8_t
 dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t extended, uint8_t data[8], uint8_t *dlc, uint8_t *fresh);
 
 /* LINFlexD UART (HW-07). format packs the frame: parity (DK_UART_PARITY_*) in bits 0..1 and
- * 2 stop bits in bit 2; data is 8 bits. One baud and format per instance: a second init asking
+ * 2 stop bits in bit 2; bit 3 (DK_UART_ALT_PINS) routes LINFlexD_1 to PF14 TX / PF15 RX
+ * instead of PD9 / PD12; data is 8 bits. One baud and format per instance: a second init asking
  * for another returns DK_E_PARAM. */
 #define DK_UART_PARITY_NONE 0U
 #define DK_UART_PARITY_EVEN 1U
 #define DK_UART_PARITY_ODD  2U
 #define DK_UART_FORMAT(parity, stop_bits) ((uint8_t)((parity) | (((stop_bits) == 2U) ? 4U : 0U)))
+#define DK_UART_ALT_PINS 8U
 #define DK_UART_8N1 DK_UART_FORMAT(DK_UART_PARITY_NONE, 1U)
 dk_status_t dk_uart_init(uint8_t instance, uint32_t baud, uint8_t format);
 dk_status_t dk_uart_tx(uint8_t instance, const uint8_t *data, uint16_t len, uint16_t *sent);

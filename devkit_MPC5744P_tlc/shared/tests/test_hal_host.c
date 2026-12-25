@@ -84,7 +84,7 @@ int main(int argc, char **argv)
     CHECK(dk_can_tx(0U, 0x800U, 0U, 1U, d) == DK_E_PARAM); /* 11-bit range */
     CHECK(dk_uart_init(0U, 115200U, DK_UART_8N1) == DK_E_PARAM);     /* LINFlexD_0 is LIN only */
     CHECK(dk_uart_init(1U, 115200U, 3U) == DK_E_PARAM);              /* parity code 3 invalid */
-    CHECK(dk_uart_init(1U, 115200U, 8U) == DK_E_PARAM);              /* unknown format bits */
+    CHECK(dk_uart_init(1U, 115200U, 16U) == DK_E_PARAM);             /* unknown format bits (bit 3 = DK_UART_ALT_PINS) */
     CHECK(dk_uart_init(1U, 115200U, DK_UART_8N1) == DK_OK);
     CHECK(dk_uart_init(1U, 115200U, DK_UART_8N1) == DK_OK);          /* same settings: shared */
     CHECK(dk_uart_init(1U, 9600U, DK_UART_8N1) == DK_E_PARAM);       /* second rate on one instance */

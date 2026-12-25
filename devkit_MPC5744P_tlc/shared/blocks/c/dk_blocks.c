@@ -211,7 +211,7 @@ static dk_status_t uart_instance_init(uint8_t instance)
     if (dk_cfg_uart_used[instance] == 0U) { return DK_E_PARAM; }   /* build check missed a config block */
 #endif
     return dk_uart_init(instance, dk_cfg_uart_baud[instance],
-                        DK_UART_FORMAT(dk_cfg_uart_parity[instance], dk_cfg_uart_stop_bits[instance]));
+                        (uint8_t)(DK_UART_FORMAT(dk_cfg_uart_parity[instance], dk_cfg_uart_stop_bits[instance]) | ((dk_cfg_uart_pins[instance] != 0U) ? DK_UART_ALT_PINS : 0U)));
 }
 
 uint8_t dk_blk_uart_transmit_init(uint8_t instance)
@@ -604,7 +604,7 @@ uint8_t dk_blk_xcp_uart_init(uint8_t instance, uint16_t max_cto, uint16_t max_dt
     {
         const dk_xcp_transport_t *t = dk_xcp_transport_find(DK_XCP_TRANSPORT_KIND_UART, instance);
         uint32_t baud = dk_cfg_uart_baud[instance];
-        uint8_t format = DK_UART_FORMAT(dk_cfg_uart_parity[instance], dk_cfg_uart_stop_bits[instance]);
+        uint8_t format = (uint8_t)(DK_UART_FORMAT(dk_cfg_uart_parity[instance], dk_cfg_uart_stop_bits[instance]) | ((dk_cfg_uart_pins[instance] != 0U) ? DK_UART_ALT_PINS : 0U));
         if (t != (const dk_xcp_transport_t *)0) { baud = t->rate; format = t->format; max_cto = t->max_cto; max_dto = t->max_dto; }
         return (uint8_t)dk_xcp_uart_init(instance, baud, format, max_cto, max_dto, max_daq, max_odt_entries,
                                          station_id);
