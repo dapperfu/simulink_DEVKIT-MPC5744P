@@ -25,7 +25,7 @@ try
     set_param(m, 'DkRuntime', 'FreeRTOS', 'DkMemory', 'Flash');
 catch err
     warning('devkit_MPC5744P:target:setting', ...
-        'Example %s keeps the default target: %s. Select devkit_MPC5744P_tlc.tlc with Embedded Coder.', m, err.message);
+        'Example %s keeps the default target: %s. Select devkit_MPC5744P_tlc.tlc in Configuration Parameters.', m, err.message);
 end
 lib = 'devkit_MPC5744P_tlc/';
 add_block([lib 'Board Potentiometer'], [m '/Pot'], 'sample_time', '0.01', 'Position', [40 40 160 90]);
