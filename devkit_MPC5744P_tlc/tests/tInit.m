@@ -70,7 +70,7 @@ classdef tInit < matlab.unittest.TestCase
         end
 
         function missingProductFailsWithoutOverride(tc)
-            tc.assumeFalse(license('test', 'RTW_Embedded_Coder') == 1, 'All products present.');
+            tc.assumeFalse(license('test', 'Real-Time_Workshop') == 1, 'All products present.');
             setenv('DEVKIT_MPC5744P_ALLOW_MISSING_PRODUCTS', '');
             tc.verifyError(@() devkit_MPC5744P_init('tlc'), 'devkit_MPC5744P:init:missingProduct');
             tc.verifyEqual(path, tc.PathBefore);
