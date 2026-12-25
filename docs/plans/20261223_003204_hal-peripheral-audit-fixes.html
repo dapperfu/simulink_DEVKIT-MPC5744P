@@ -68,9 +68,9 @@ route its own pins (as <code>dk_can_init</code> does), or should one
 board-level pin table in <code>dk_rt_board.c</code> route all DEVKIT
 pins at start?</li>
 <li><strong>Which LINFlexD is the PC serial link?</strong> The vendor
-examples use LINFlexD_1 (PD9/PD12) for OpenSDA; PIL defaults to instance
-0. Change the PIL/XCP UART default to 1, and is LINFlexD_0 (PB2/PB3) the
-LIN PHY on your board?</li>
+examples use LINFlexD_1 (PD9/PD12) for OpenSDA; XCP on UART defaults to
+instance 0. Change the XCP UART default to 1, and is LINFlexD_0
+(PB2/PB3) the LIN PHY on your board?</li>
 <li><strong>Auxiliary clock 0 rates:</strong> vendor examples use
 MOTC_CLK = 160 MHz (PLL0/1) and ADC_CLK = 32 MHz (/5) or 80 MHz (/2).
 Which ADC_CLK do you want, and should FlexPWM assume 160 MHz (changes
@@ -125,10 +125,10 @@ user’s answers, 2026-12-23)</h2>
 <li>Q1: each HAL <code>*_init</code> routes its own pins (MSCR
 SSS/OBE/IBE/APC and IMCR), as <code>dk_can_init</code> already
 does.</li>
-<li>Q2: the PC serial link (PIL, XCP on UART, UART blocks’ default)
-moves to LINFlexD_1 (PD9/PD12). LINFlexD_0 (PB2/PB3) is the LIN
-transceiver: LIN Master uses instance 0, and the UART blocks no longer
-offer instance 0.</li>
+<li>Q2: the PC serial link (XCP on UART, UART blocks’ default) moves to
+LINFlexD_1 (PD9/PD12). LINFlexD_0 (PB2/PB3) is the LIN transceiver: LIN
+Master uses instance 0, and the UART blocks no longer offer instance
+0.</li>
 <li>Q3: ADC_CLK = 80 MHz (AC0_DC2 = PLL0/2); MOTC_CLK = 160 MHz (AC0_DC0
 = PLL0/1), so FlexPWM and eTimer count at 160 MHz.</li>
 <li>Q4: FlexPWM covers 1 Hz to 1 MHz using the PRSC prescaler.</li>
@@ -192,9 +192,13 @@ comment.</label></li>
 swap <code>DK_MSCR_PUE</code>/<code>DK_MSCR_PUS</code> (checked against
 the header bitfield order; a host test cannot check big-endian
 bitfields, and the host HAL has its own pull model).</label></li>
-<li><label><input type="checkbox" /><strong>External interrupt:</strong>
-write IMCR[173+n] with the pad’s SSS; validate pad/line pairs in the HAL
-and both block masks; keep the pad’s pull setting.</label></li>
+<li><label><input type="checkbox" checked="" /><strong>External
+interrupt:</strong> write IMCR[173+n] with the pad’s SSS; validate
+pad/line pairs in the HAL and both block masks; keep the pad’s pull
+setting. (Done in 05f83ee and 9e6dad4: one pin dropdown of valid
+pad/line pairs, so an invalid pair cannot be chosen, and an explicit
+pull dropdown replaces “keep the pull”, per the best-practice
+answer.)</label></li>
 <li><label><input type="checkbox" checked="" /><strong>Reset
 cause:</strong> keep the F_VOR and F_TSR bits in the reported
 cause.</label></li>
@@ -238,8 +242,8 @@ CAN:</strong> treat DK_E_OVERFLOW as data in <code>dk_xcp.c</code> CRO
 poll.</label></li>
 <li><label><input type="checkbox"
 checked="" /><strong>LINFlexD:</strong> correct bases
-(0xFBE84000/0xFFE90000); route TX/RX pins; UART and PIL default instance
-(per answer); one baud per instance enforced.</label></li>
+(0xFBE84000/0xFFE90000); route TX/RX pins; UART default instance (per
+answer); one baud per instance enforced.</label></li>
 <li><label><input type="checkbox" checked="" /><strong>LIN
 master:</strong> wait for INIT state; 13-bit break (MBL=3); release RMB
 after each frame; abort (ABRQ) on timeout.</label></li>

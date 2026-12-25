@@ -28,7 +28,7 @@ are re-checked as the first step of their TODO before any edit.
 1. **Pin ownership:** should each HAL `*_init` route its own pins (as `dk_can_init` does),
    or should one board-level pin table in `dk_rt_board.c` route all DEVKIT pins at start?
 2. **Which LINFlexD is the PC serial link?** The vendor examples use LINFlexD_1
-   (PD9/PD12) for OpenSDA; PIL defaults to instance 0. Change the PIL/XCP UART default
+   (PD9/PD12) for OpenSDA; XCP on UART defaults to instance 0. Change the XCP UART default
    to 1, and is LINFlexD_0 (PB2/PB3) the LIN PHY on your board?
 3. **Auxiliary clock 0 rates:** vendor examples use MOTC_CLK = 160 MHz (PLL0/1) and
    ADC_CLK = 32 MHz (/5) or 80 MHz (/2). Which ADC_CLK do you want, and should FlexPWM
@@ -69,7 +69,7 @@ are re-checked as the first step of their TODO before any edit.
 
 1. Q1: each HAL `*_init` routes its own pins (MSCR SSS/OBE/IBE/APC and IMCR), as
    `dk_can_init` already does.
-2. Q2: the PC serial link (PIL, XCP on UART, UART blocks' default) moves to LINFlexD_1
+2. Q2: the PC serial link (XCP on UART, UART blocks' default) moves to LINFlexD_1
    (PD9/PD12). LINFlexD_0 (PB2/PB3) is the LIN transceiver: LIN Master uses instance 0,
    and the UART blocks no longer offer instance 0.
 3. Q3: ADC_CLK = 80 MHz (AC0_DC2 = PLL0/2); MOTC_CLK = 160 MHz (AC0_DC0 = PLL0/1), so
@@ -140,8 +140,8 @@ are re-checked as the first step of their TODO before any edit.
       exit; check BUSY on RX; fix or drop 1 Mbit/s; extended-ID RX (per answer); reject a
       second bit rate on a running module; detect shared (id, mask) between blocks.
 - [x] **XCP on CAN:** treat DK_E_OVERFLOW as data in `dk_xcp.c` CRO poll.
-- [x] **LINFlexD:** correct bases (0xFBE84000/0xFFE90000); route TX/RX pins; UART and
-      PIL default instance (per answer); one baud per instance enforced.
+- [x] **LINFlexD:** correct bases (0xFBE84000/0xFFE90000); route TX/RX pins; UART default
+      instance (per answer); one baud per instance enforced.
 - [x] **LIN master:** wait for INIT state; 13-bit break (MBL=3); release RMB after each
       frame; abort (ABRQ) on timeout.
 - [x] **DSPI:** correct DSPI_2/3 bases (0xFBE70000/0xFBE74000); `DK_CLK_SPI_HZ` = 40 MHz;
