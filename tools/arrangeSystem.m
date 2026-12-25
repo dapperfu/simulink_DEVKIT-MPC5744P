@@ -1,16 +1,19 @@
 function arrangeSystem(sys, opts)
 %ARRANGESYSTEM Lay out one Simulink system left to right.
-%   arrangeSystem(SYS) places the blocks of SYS (one level, not its
-%   children) in columns by signal flow: Inports and source blocks in the
-%   left column, Outports and Terminators in the right column, everything
-%   else in between by longest path from the sources. Feedback edges are
-%   found by depth-first search and left out of the column assignment, so
-%   loops through a Unit Delay do not push blocks to the right. Block order
-%   inside each column is chosen by repeated barycenter sweeps to reduce
-%   line crossings. All lines are then redrawn by routeLines: straight
-%   where level, otherwise one jog halfway to the next block, with each
-%   signal name on its direct line. Blocks with no lines at all are set out in
-%   a near-square grid below the connected blocks, in name order.
+%   arrangeSystem(SYS) styles, then places, the blocks of SYS (one level,
+%   not its children) in columns by signal flow: Inports and source blocks
+%   in the left column, Outports and Terminators in the right column,
+%   everything else in between by longest path from the sources. Feedback
+%   edges are found by depth-first search and left out of the column
+%   assignment, so loops through a Unit Delay do not push blocks to the
+%   right. Inports and Outports keep port-number order; other columns use
+%   repeated barycenter sweeps to reduce line crossings. Mux, Merge and
+%   the other 25-wide bars are then heightened so their ports meet the
+%   lines that feed them. All lines are redrawn by routeLines: each line
+%   starts on the source exit port, runs straight where level, otherwise
+%   jogs exactly halfway between the two ports, with the signal name on
+%   that original line. Blocks with no lines at all are set out in a
+%   near-square grid below the connected blocks, in name order.
 %
 %   Each Unit Delay is drawn reversed (facing left) directly below the
 %   block that drives it, with its right edge on that block's right edge,
@@ -20,7 +23,8 @@ function arrangeSystem(sys, opts)
 %     ColumnGap  horizontal space between columns (default 80)
 %     RowGap     vertical space between blocks (default 30)
 %     Sweeps     barycenter sweep pairs (default 12)
-%     Style      apply styleBlocks first (default true)
+%     Style      apply styleBlocks first (default true), so sizes and
+%                placement run as one pass
 %     ReverseDelays  place Unit Delays reversed under their driver
 %                    (default true)
 %     TermLead   line length from a port to its Terminator (default 40)
@@ -74,6 +78,7 @@ conns = conns(~toTerm);
 opts.ColumnGap = max(opts.ColumnGap, termSpace(handles(isTerm), opts));
 rank = assignColumns(n, edges, kind);
 order = orderColumns(rank, edges, opts.Sweeps);
+order = orderPorts(order, rank, handles, kind);
 order = sinkLongEdges(order, rank, edges);
 driver = zeros(1, n);
 if opts.ReverseDelays
@@ -85,6 +90,7 @@ linked(edges(:, 2)) = true;
 bottom = placeBlocks(handles, rank, order, linked, opts);
 alignEnds(handles, rank, edges, conns, driver > 0, opts);
 straighten(handles, rank, order, edges, conns, driver > 0, opts);
+fitBars(handles, conns, opts);
 alignDelays(handles, driver);
 linked(termEdges(:, 2)) = true;
 bottom = max(bottom, placeTerminators(handles, termEdges, allConns(toTerm), opts));
@@ -445,116 +451,105 @@ end
 
 function routeLines(sys, handles, conns)
 %ROUTELINES Delete every line and draw it again by the house rules.
-%   Lines from one source port are drawn as one tree:
-%     Trunk   the line to a destination level with the source runs
-%             straight; with none level, the first destination's line.
-%             The signal name goes on the trunk, so it labels the direct
-%             line and not a branch.
-%     Jog     every other line leaves the trunk at its source's jog X,
-%             drops vertically there, and runs level into its port.
-%             Branches of one source share that vertical. Jog X is
-%             halfway across the gap between the source port and the
-%             nearest block to its right; when several sources jog in one
-%             gap their verticals are spaced evenly across it (jogXs).
-%   A line that would run backwards, end on a port that is not on a
-%   block's left side, or cross a block on its level run is drawn with
-%   smart autorouting instead.
+%   Each destination is drawn from the source exit port:
+%     Straight  when the two ports share a Y, the line is that original
+%               run, and the signal name goes on it.
+%     Jog       otherwise the line leaves the port, runs level to the
+%               midpoint of the two port X values, drops or rises there,
+%               and runs level into the destination. That is -----|___
+%               rather than a jog at either end.
+%   A later destination of the same port is a branch that also starts on
+%   the exit port, so the named line stays the original run and not a
+%   stub that continues on the fork.
+%   A path that would cross a block is drawn with smart autorouting.
 lines = find_system(sys, 'SearchDepth', 1, 'FindAll', 'on', ...
     'Type', 'line');
 delete_line(lines);
 rects = zeros(numel(handles), 4);
+owners = zeros(numel(handles), 1);
 for k = 1:numel(handles)
     rects(k, :) = get_param(handles(k), 'Position');
+    owners(k) = handles(k);
 end
 src = [conns.src];
 sources = reshape(unique(src), 1, []);
-jogAt = jogXs(sources, conns, rects);
 for i = 1:numel(sources)
     s = sources(i);
     group = conns(src == s);
     from = get_param(s, 'Position');
-    jogX = jogAt(i);
+    srcBlk = get_param(get_param(s, 'Parent'), 'Handle');
     to = zeros(numel(group), 2);
-    plain = false(1, numel(group));
+    dstBlk = zeros(1, numel(group));
     for g = 1:numel(group)
         to(g, :) = get_param(group(g).dst, 'Position');
-        plain(g) = to(g, 1) > jogX && leftFacing(group(g).dst) && ...
-            ~crosses(rects, jogX, to(g, :));
+        dstBlk(g) = get_param(get_param(group(g).dst, 'Parent'), 'Handle');
     end
-    level = find(plain & abs(to(:, 2).' - from(2)) <= 1, 1);
-    trunk = [];
+    level = find(abs(to(:, 2).' - from(2)) <= 1, 1);
+    order = 1:numel(group);
     if ~isempty(level)
-        trunk = nameLine(add_line(sys, s, group(level).dst), group(1).name);
-        plain(level) = false;
+        order = [level, order(order ~= level)];
     end
-    for g = find(plain)
-        pts = [jogX from(2); jogX to(g, 2); to(g, :)];
-        if isempty(trunk)
-            trunk = nameLine(add_line(sys, [from; pts]), group(1).name);
-        else
-            add_line(sys, pts);
-        end
-    end
-    for g = 1:numel(group)
-        if ~isequal(g, level) && ~plain(g) && ...
-                ~isConnected(group(g).dst)
-            line = add_line(sys, s, group(g).dst, 'autorouting', 'smart');
-            if isempty(trunk)
-                trunk = nameLine(line, group(1).name);
+    named = false;
+    for g = order
+        pts = jogPoints(from, to(g, :));
+        if pathHits(rects, owners, pts, srcBlk, dstBlk(g))
+            if isConnected(group(g).dst)
+                continue
             end
+            line = add_line(sys, s, group(g).dst, 'autorouting', 'smart');
+        else
+            line = add_line(sys, pts);
+        end
+        if ~named
+            nameLine(line, group(1).name);
+            named = true;
         end
     end
 end
 end
 
-function x = jogXs(sources, conns, rects)
-%JOGXS Jog X of each source port.
-%   The gap of a source runs from its port to the left edge of the nearest
-%   block to its right. Sources that jog (some destination not level)
-%   and share a gap end split it into equal steps from the rightmost
-%   such port: rising lines take the left steps, lower source further
-%   right, falling lines the right steps, higher source further right, so
-%   no vertical crosses another source's level run. A source alone in its
-%   gap jogs at the middle.
-n = numel(sources);
-x = zeros(1, n);
-from = zeros(n, 2);
-gapEnd = zeros(1, n);
-dir = zeros(1, n);
-src = [conns.src];
-for i = 1:n
-    from(i, :) = get_param(sources(i), 'Position');
-    right = rects(rects(:, 1) > from(i, 1), 1);
-    if isempty(right)
-        gapEnd(i) = from(i, 1) + 40;
-    else
-        gapEnd(i) = min(right);
-    end
-    x(i) = round((from(i, 1) + gapEnd(i)) / 2);
-    dy = [];
-    for c = conns(src == sources(i))
-        xy = get_param(c.dst, 'Position');
-        if abs(xy(2) - from(i, 2)) > 1
-            dy(end+1) = xy(2) - from(i, 2); %#ok<AGROW>
+function pts = jogPoints(from, to)
+%JOGPOINTS Straight when level, otherwise one jog halfway between the ports.
+if abs(from(2) - to(2)) <= 1
+    pts = [from; to];
+    return
+end
+jogX = round((from(1) + to(1)) / 2);
+pts = [from; jogX from(2); jogX to(2); to];
+end
+
+function tf = pathHits(rects, owners, pts, srcBlk, dstBlk)
+%PATHHITS True when a segment of PTS runs through a block other than the ends.
+tf = false;
+for s = 1:size(pts, 1) - 1
+    a = pts(s, :);
+    b = pts(s + 1, :);
+    for k = 1:size(rects, 1)
+        if owners(k) == srcBlk || owners(k) == dstBlk
+            continue
+        end
+        if segmentHits(rects(k, :), a, b)
+            tf = true;
+            return
         end
     end
-    if ~isempty(dy)
-        dir(i) = sign(mean(dy));
-    end
 end
-for e = unique(gapEnd(dir ~= 0))
-    members = find(gapEnd == e & dir ~= 0);
-    if numel(members) < 2
-        continue
-    end
-    up = members(dir(members) < 0);
-    down = members(dir(members) > 0);
-    [~, a] = sort(from(up, 2));
-    [~, b] = sort(from(down, 2), 'descend');
-    ordered = [up(a), down(b)];
-    left = max(from(members, 1));
-    step = (e - left) / (numel(ordered) + 1);
-    x(ordered) = round(left + step * (1:numel(ordered)));
+end
+
+function tf = segmentHits(rect, a, b)
+%SEGMENTHITS True when the axis-aligned segment A-B enters RECT.
+if a(2) == b(2)
+    y = a(1) * 0 + a(2);
+    x0 = min(a(1), b(1));
+    x1 = max(a(1), b(1));
+    tf = rect(2) < y && rect(4) > y && rect(3) > x0 + 1 && rect(1) < x1 - 1;
+elseif a(1) == b(1)
+    x = a(1);
+    y0 = min(a(2), b(2));
+    y1 = max(a(2), b(2));
+    tf = rect(1) < x && rect(3) > x && rect(4) > y0 + 1 && rect(2) < y1 - 1;
+else
+    tf = true;
 end
 end
 
@@ -564,20 +559,6 @@ function line = nameLine(line, name)
 if ~isempty(name)
     set_param(line, 'Name', name);
 end
-end
-
-function tf = leftFacing(port)
-%LEFTFACING True for an input port on the left side of a right-facing block.
-blk = get_param(port, 'Parent');
-tf = strcmp(get_param(port, 'PortType'), 'inport') && ...
-    strcmp(get_param(blk, 'Orientation'), 'right');
-end
-
-function tf = crosses(rects, x0, to)
-%CROSSES True when the level run from X0 to port TO passes through a block.
-inRow = rects(:, 2) < to(2) & rects(:, 4) > to(2);
-between = rects(:, 3) > x0 & rects(:, 1) < to(1) - 1;
-tf = any(inRow & between);
 end
 
 function tf = isConnected(port)
@@ -659,7 +640,8 @@ for c = cols(2:end)
         p = get_param(handles(k), 'Position');
         h = p(4) - p(2);
         if nIn >= 2 && isequal(idx(:).', 1:nIn) && ...
-                all(abs(diff(srcY, 2)) <= 1) && srcY(2) > srcY(1)
+                all(abs(diff(srcY, 2)) <= 1) && srcY(2) > srcY(1) && ...
+                ~fixedSize(handles(k))
             % Port spacing differs between block types, so the pitch is
             % measured and the height scaled to match it.
             got = portY(ph.Inport(1:2));
@@ -713,6 +695,128 @@ if fontSize <= 0
     fontSize = 10;
 end
 h = ceil(1.6 * fontSize);
+end
+
+function order = orderPorts(order, rank, handles, kind)
+%ORDERPORTS Keep Inports and Outports in port-number order.
+ends = find(strcmp(kind, 'in') | strcmp(kind, 'out'));
+if isempty(ends)
+    return
+end
+cols = unique(rank(ends));
+for c = cols
+    members = find(rank == c & (strcmp(kind, 'in') | strcmp(kind, 'out')));
+    if numel(members) < 2
+        continue
+    end
+    port = zeros(size(members));
+    for m = 1:numel(members)
+        port(m) = str2double(get_param(handles(members(m)), 'Port'));
+        if isnan(port(m))
+            port(m) = m;
+        end
+    end
+    [~, s] = sort(port);
+    order(members(s)) = 1:numel(members);
+end
+end
+
+function fitBars(handles, conns, opts)
+%FITBARS Width 25, height set so bar ports meet the lines that feed them.
+%   Mux, Merge and BusCreator fit their input ports to the source Y of
+%   each connected input. Demux and BusSelector fit their output ports to
+%   the destination Y. The block is then moved so the first fitted port
+%   sits on its line, which removes those jogs. Height stays at least 25.
+bars = {'Mux', 'Merge', 'Demux', 'BusCreator', 'BusSelector'};
+for k = 1:numel(handles)
+    if ~any(strcmp(get_param(handles(k), 'BlockType'), bars))
+        continue
+    end
+    p = get_param(handles(k), 'Position');
+    set_param(handles(k), 'Position', [p(1), p(2), p(1) + 25, p(4)]);
+    bt = get_param(handles(k), 'BlockType');
+    ph = get_param(handles(k), 'PortHandles');
+    if any(strcmp(bt, {'Demux', 'BusSelector'}))
+        ports = ph.Outport;
+        target = targetY(ports, conns, true);
+    else
+        ports = ph.Inport;
+        target = targetY(ports, conns, false);
+    end
+    known = find(~isnan(target));
+    if isempty(known)
+        continue
+    end
+    if numel(known) >= 2 && target(known(end)) > target(known(1))
+        got = portY(ports(known([1 end])));
+        span = got(2) - got(1);
+        if span > 0
+            p = get_param(handles(k), 'Position');
+            height = (p(4) - p(2)) * (target(known(end)) - target(known(1))) / span;
+            minH = max(25, 16 * (numel(ports) - 1) + 20);
+            height = max(minH, height);
+            set_param(handles(k), 'Position', ...
+                round([p(1), p(2), p(1) + 25, p(2) + height]));
+        end
+    end
+    p = get_param(handles(k), 'Position');
+    got = portY(ports(known(1)));
+    set_param(handles(k), 'Position', ...
+        round(p + (target(known(1)) - got) * [0 1 0 1]));
+end
+separateBars(handles, opts);
+end
+
+function y = targetY(ports, conns, fromOut)
+%TARGETY Y of the far port of each connection on PORTS, NaN if open.
+y = nan(size(ports));
+for k = 1:numel(ports)
+    if fromOut
+        hit = find([conns.src] == ports(k), 1);
+        if ~isempty(hit)
+            xy = get_param(conns(hit).dst, 'Position');
+            y(k) = xy(2);
+        end
+    else
+        hit = find([conns.dst] == ports(k), 1);
+        if ~isempty(hit)
+            xy = get_param(conns(hit).src, 'Position');
+            y(k) = xy(2);
+        end
+    end
+end
+end
+
+function separateBars(handles, opts)
+%SEPARATEBARS Push overlapping blocks apart after a bar changes height.
+n = numel(handles);
+box = zeros(n, 4);
+for k = 1:n
+    box(k, :) = get_param(handles(k), 'Position');
+end
+[~, order] = sort(box(:, 2));
+for a = 1:n
+    i = order(a);
+    for b = a+1:n
+        j = order(b);
+        overlapX = box(i, 1) < box(j, 3) && box(j, 1) < box(i, 3);
+        if ~overlapX
+            continue
+        end
+        gap = box(i, 4) + opts.RowGap - box(j, 2);
+        if gap > 0
+            box(j, [2 4]) = box(j, [2 4]) + gap;
+            set_param(handles(j), 'Position', round(box(j, :)));
+        end
+    end
+end
+end
+
+function tf = fixedSize(h)
+%FIXEDSIZE True for blocks whose styled size must not be grown to straighten.
+bt = get_param(h, 'BlockType');
+tf = any(strcmp(bt, {'Constant', 'Gain', 'Sum', 'Mux', 'Merge', ...
+    'Demux', 'BusCreator', 'BusSelector'}));
 end
 
 function order = sinkLongEdges(order, rank, edges)

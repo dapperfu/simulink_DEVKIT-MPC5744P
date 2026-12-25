@@ -7,3 +7,6 @@
 [submodule "third_party/trampoline-e200"]
 	path = third_party/trampoline-e200
 	url = https://github.com/dapperfu/trampoline-e200.git
+[submodule "tools/simulink_PersonalToolchainTools"]
+	path = tools/simulink_PersonalToolchainTools
+	url = https://github.com/dapperfu/simulink_PersonalToolchainTools.git

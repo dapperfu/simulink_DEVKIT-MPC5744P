@@ -108,13 +108,25 @@ line needs no name.</p>
 <code>dbcTest_grt_rtw/dbcTest.dbc</code> beside
 <code>dbcTest.elf</code>; cantools loads it and encodes
 <code>01 02 03</code>. Removing the line name gives
-<code>devkit_MPC5744P:dbc:unnamedSignal</code>. Path A was not built:
-its S-Function MEX files are not compiled in this checkout.</p>
+<code>devkit_MPC5744P:dbc:unnamedSignal</code>. Path A was first left
+untested (MEX files not compiled); see the Path A result below.</p>
 <p>Bit packing: flagA (boolean), flagB &lt;&lt; 1 and mode (uint8)
 &lt;&lt; 4 into a Bitwise OR, then Mux with gear (uint8[2]), built with
 <code>dbc=on</code>: the DBC lists flagA 0|1, flagB 1|1, mode 4|4,
 gear_0 8|8, gear_1 16|8; cantools encodes 1, 0, 3, 2, 3 as
 <code>310203</code>, the byte the OR tree makes. Clearing flagB’s name
 gives <code>devkit_MPC5744P:dbc:unnamedBit</code>.</p>
+<p>Path A (follow-up prompt: “build them and test them.”):
+<code>dk_tlc_build_mex</code> built all 29 S-Function MEX files (ignored
+by git). A TLC model with the same OR-packed byte, <code>gear</code> and
+a 5-byte <code>reserved</code> pad (the Path A data port is fixed at 8
+bytes) into FlexCAN Transmit 0x151 on FlexCAN_1, with
+<code>DkGenerateDbc</code> on, built <code>dbcTlc.elf</code> and wrote
+<code>dbcTlc_dk5744p_tlc_rtw/dbcTlc.dbc</code>; cantools encodes it as
+<code>3102030000000000</code>. An unnamed packed bit and an unnamed
+frame line each stop the build with their error; with the checkbox off
+no DBC is written. The Path B model still writes its DBC. Testing found
+that the Path A S-Function carries the mask itself, so dbcGenerator now
+reads it directly instead of its parent.</p>
 </body>
 </html>
