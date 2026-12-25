@@ -281,6 +281,70 @@ void dk_xcp_event(uint8_t transport, uint16_t channel)
     }
 }
 
+/*
+ * Purpose: Sample every live transport's DAQ lists for the rate_<ms>ms event.
+ * Rationale: xcp_server_event_by_name returns 0 when the name is missing, which is also a
+ *            valid channel, so the lookup walks the event table and fires only on a match.
+ * Assumptions: Bind copied the event table onto each transport server.
+ * Constraints: period_ms 0 is ignored.
+ * Reference: Req: SRS012, plans/20261225_014957_library-tofix-closeout.md
+ */
+void dk_xcp_event_ms(uint32_t period_ms)
+{
+    char name[16];
+    char digits[10];
+    uint8_t n = 0U;
+    uint8_t i;
+    uint8_t t;
+    uint32_t v = period_ms;
+
+    if (period_ms == 0U) { return; }
+    name[0] = 'r'; name[1] = 'a'; name[2] = 't'; name[3] = 'e'; name[4] = '_';
+    do {
+        digits[n] = (char)('0' + (v % 10U));
+        n++;
+        v /= 10U;
+    } while ((v != 0U) && (n < 10U));
+    i = 5U;
+    while (n > 0U) {
+        n--;
+        name[i] = digits[n];
+        i++;
+    }
+    name[i] = 'm'; i++;
+    name[i] = 's'; i++;
+    name[i] = '\0';
+
+    for (t = 0U; t < DK_XCP_TRANSPORTS; t++) {
+        const xcp_server_t *s;
+        uint8_t e;
+        if (g_xcp[t].on == 0U) { continue; }
+        s = &g_xcp[t].srv;
+        if (s->events == NULL) { continue; }
+        for (e = 0U; e < s->n_events; e++) {
+            if ((s->events[e].name != NULL) && (strcmp(s->events[e].name, name) == 0)) {
+                xcp_server_event(&g_xcp[t].srv, e);
+                break;
+            }
+        }
+    }
+}
+
+void dk_xcp_event_all(uint8_t transport)
+{
+    const xcp_server_t *s;
+    uint8_t e;
+    if ((transport >= DK_XCP_TRANSPORTS) || (g_xcp[transport].on == 0U)) { return; }
+    s = &g_xcp[transport].srv;
+    if ((s->events == NULL) || (s->n_events == 0U)) {
+        xcp_server_event(&g_xcp[transport].srv, 0U);
+        return;
+    }
+    for (e = 0U; e < s->n_events; e++) {
+        xcp_server_event(&g_xcp[transport].srv, e);
+    }
+}
+
 uint8_t dk_xcp_connected(uint8_t transport)
 {
     if ((transport >= DK_XCP_TRANSPORTS) || (g_xcp[transport].on == 0U)) { return 0U; }
