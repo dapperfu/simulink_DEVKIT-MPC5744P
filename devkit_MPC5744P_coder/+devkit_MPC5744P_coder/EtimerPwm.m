@@ -23,6 +23,10 @@ classdef EtimerPwm < devkit_MPC5744P_coder.DriverBlock
         active_lowSet = matlab.system.StringSet({'Active high (pin high for the duty)', 'Active low (pin low for the duty, e.g. board LEDs)'})
     end
 
+    properties (Constant, Hidden)
+        IconParams = reshape({'output', '', 'frequency_hz', '', 'active_low', ''}, 2, [])'
+    end
+
     methods
         function obj = EtimerPwm(varargin)
             setProperties(obj, nargin, varargin{:});

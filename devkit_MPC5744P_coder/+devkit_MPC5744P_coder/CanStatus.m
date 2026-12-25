@@ -17,6 +17,10 @@ classdef CanStatus < devkit_MPC5744P_coder.DriverBlock
         moduleSet = matlab.system.StringSet({'FlexCAN_0', 'FlexCAN_1', 'FlexCAN_2'})
     end
 
+    properties (Constant, Hidden)
+        IconParams = reshape({'module', ''}, 2, [])'
+    end
+
     methods
         function obj = CanStatus(varargin)
             setProperties(obj, nargin, varargin{:});

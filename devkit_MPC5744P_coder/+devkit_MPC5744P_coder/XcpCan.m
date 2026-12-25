@@ -30,6 +30,10 @@ classdef XcpCan < devkit_MPC5744P_coder.DriverBlock
         extendedSet = matlab.system.StringSet({'Standard (11-bit)', 'Extended (29-bit)'})
     end
 
+    properties (Constant, Hidden)
+        IconParams = reshape({'module', '', 'cro_id', 'CRO 0x%03X', 'dto_id', 'DTO 0x%03X', 'extended', ''}, 2, [])'
+    end
+
     methods
         function obj = XcpCan(varargin)
             setProperties(obj, nargin, varargin{:});

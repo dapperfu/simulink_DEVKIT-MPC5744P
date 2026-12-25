@@ -20,6 +20,10 @@ classdef DigitalInput < devkit_MPC5744P_coder.DriverBlock
         pullSet = matlab.system.StringSet({'None', 'Pull-up', 'Pull-down'})
     end
 
+    properties (Constant, Hidden)
+        IconParams = reshape({'pad', '', 'pull', ''}, 2, [])'
+    end
+
     methods
         function obj = DigitalInput(varargin)
             setProperties(obj, nargin, varargin{:});

@@ -20,6 +20,10 @@ classdef DigitalOutput < devkit_MPC5744P_coder.DriverBlock
         init_levelSet = matlab.system.StringSet({'Low (0)', 'High (1)'})
     end
 
+    properties (Constant, Hidden)
+        IconParams = reshape({'pad', '', 'init_level', ''}, 2, [])'
+    end
+
     methods
         function obj = DigitalOutput(varargin)
             setProperties(obj, nargin, varargin{:});

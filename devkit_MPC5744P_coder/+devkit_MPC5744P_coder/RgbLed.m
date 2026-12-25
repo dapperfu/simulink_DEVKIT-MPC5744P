@@ -17,6 +17,10 @@ classdef RgbLed < devkit_MPC5744P_coder.DriverBlock
         colorSet = matlab.system.StringSet({'Red', 'Green', 'Blue'})
     end
 
+    properties (Constant, Hidden)
+        IconParams = reshape({'color', ''}, 2, [])'
+    end
+
     methods
         function obj = RgbLed(varargin)
             setProperties(obj, nargin, varargin{:});

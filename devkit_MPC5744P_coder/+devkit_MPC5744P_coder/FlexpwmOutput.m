@@ -27,6 +27,10 @@ classdef FlexpwmOutput < devkit_MPC5744P_coder.DriverBlock
         channelSet = matlab.system.StringSet({'A', 'B'})
     end
 
+    properties (Constant, Hidden)
+        IconParams = reshape({'module', '', 'submodule', '', 'channel', '', 'pad', 'Pad %d', 'frequency_hz', '%d Hz'}, 2, [])'
+    end
+
     methods
         function obj = FlexpwmOutput(varargin)
             setProperties(obj, nargin, varargin{:});

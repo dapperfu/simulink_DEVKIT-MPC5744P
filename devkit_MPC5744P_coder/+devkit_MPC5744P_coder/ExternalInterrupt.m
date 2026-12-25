@@ -23,6 +23,10 @@ classdef ExternalInterrupt < devkit_MPC5744P_coder.DriverBlock
         pullSet = matlab.system.StringSet({'None', 'Pull-up', 'Pull-down'})
     end
 
+    properties (Constant, Hidden)
+        IconParams = reshape({'eirq', '', 'edge', '', 'pull', ''}, 2, [])'
+    end
+
     methods
         function obj = ExternalInterrupt(varargin)
             setProperties(obj, nargin, varargin{:});

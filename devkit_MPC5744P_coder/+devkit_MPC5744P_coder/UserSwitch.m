@@ -17,6 +17,10 @@ classdef UserSwitch < devkit_MPC5744P_coder.DriverBlock
         swSet = matlab.system.StringSet({'SW1', 'SW2'})
     end
 
+    properties (Constant, Hidden)
+        IconParams = reshape({'sw', ''}, 2, [])'
+    end
+
     methods
         function obj = UserSwitch(varargin)
             setProperties(obj, nargin, varargin{:});

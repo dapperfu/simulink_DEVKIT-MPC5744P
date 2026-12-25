@@ -20,6 +20,10 @@ classdef EtimerCapture < devkit_MPC5744P_coder.DriverBlock
         channelSet = matlab.system.StringSet({'Channel 0', 'Channel 1', 'Channel 2', 'Channel 3', 'Channel 4', 'Channel 5'})
     end
 
+    properties (Constant, Hidden)
+        IconParams = reshape({'module', '', 'channel', ''}, 2, [])'
+    end
+
     methods
         function obj = EtimerCapture(varargin)
             setProperties(obj, nargin, varargin{:});

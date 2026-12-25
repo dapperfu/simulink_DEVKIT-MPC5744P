@@ -20,6 +20,10 @@ classdef SpiTransfer < devkit_MPC5744P_coder.DriverBlock
         csSet = matlab.system.StringSet({'PCS0', 'PCS1', 'PCS2', 'PCS3', 'PCS4', 'PCS5', 'PCS6', 'PCS7'})
     end
 
+    properties (Constant, Hidden)
+        IconParams = reshape({'module', '', 'cs', ''}, 2, [])'
+    end
+
     methods
         function obj = SpiTransfer(varargin)
             setProperties(obj, nargin, varargin{:});

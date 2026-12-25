@@ -107,6 +107,23 @@ if ~isempty(params)
         end
         L{end + 1} = '    end';
     end
+    % Icon lines in dialog order: a dropdown shows its label (format ''),
+    % a numeric parameter with an 'icon' format shows sprintf(format, value).
+    icon = {};
+    for i = 1:numel(params)
+        if ~isempty(opts{i})
+            icon(end + 1, :) = {params{i}.name, ''};
+        elseif isfield(params{i}, 'icon')
+            icon(end + 1, :) = {params{i}.name, params{i}.icon};
+        end
+    end
+    if ~isempty(icon)
+        cells = strjoin(cellfun(@(x) ['''' x ''''], icon', 'UniformOutput', false), ', ');
+        L{end + 1} = '';
+        L{end + 1} = '    properties (Constant, Hidden)';
+        L{end + 1} = sprintf('        IconParams = reshape({%s}, 2, [])''', cells);
+        L{end + 1} = '    end';
+    end
 end
 L{end + 1} = '';
 L{end + 1} = '    methods';

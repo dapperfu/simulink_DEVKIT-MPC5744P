@@ -23,6 +23,10 @@ classdef LinMaster < devkit_MPC5744P_coder.DriverBlock
         publishSet = matlab.system.StringSet({'Slave responds', 'Master publishes'})
     end
 
+    properties (Constant, Hidden)
+        IconParams = reshape({'instance', '', 'frame_id', '', 'publish', ''}, 2, [])'
+    end
+
     methods
         function obj = LinMaster(varargin)
             setProperties(obj, nargin, varargin{:});

@@ -20,6 +20,10 @@ classdef SentReceive < devkit_MPC5744P_coder.DriverBlock
         channelSet = matlab.system.StringSet({'Channel 0', 'Channel 1'})
     end
 
+    properties (Constant, Hidden)
+        IconParams = reshape({'module', '', 'channel', ''}, 2, [])'
+    end
+
     methods
         function obj = SentReceive(varargin)
             setProperties(obj, nargin, varargin{:});

@@ -19,6 +19,10 @@ classdef PitCounter < devkit_MPC5744P_coder.DriverBlock
         channelSet = matlab.system.StringSet({'PIT channel 1', 'PIT channel 2', 'PIT channel 3'})
     end
 
+    properties (Constant, Hidden)
+        IconParams = reshape({'channel', '', 'period_ticks', '%d ticks'}, 2, [])'
+    end
+
     methods
         function obj = PitCounter(varargin)
             setProperties(obj, nargin, varargin{:});

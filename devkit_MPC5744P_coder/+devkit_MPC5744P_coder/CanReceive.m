@@ -24,6 +24,10 @@ classdef CanReceive < devkit_MPC5744P_coder.DriverBlock
         extendedSet = matlab.system.StringSet({'Standard (11-bit)', 'Extended (29-bit)'})
     end
 
+    properties (Constant, Hidden)
+        IconParams = reshape({'module', '', 'id', 'ID 0x%03X', 'extended', '', 'id_mask', 'Mask 0x%03X'}, 2, [])'
+    end
+
     methods
         function obj = CanReceive(varargin)
             setProperties(obj, nargin, varargin{:});

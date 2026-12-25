@@ -25,6 +25,10 @@ classdef CanTransmit < devkit_MPC5744P_coder.DriverBlock
         dlcSet = matlab.system.StringSet({'0 bytes', '1 bytes', '2 bytes', '3 bytes', '4 bytes', '5 bytes', '6 bytes', '7 bytes', '8 bytes'})
     end
 
+    properties (Constant, Hidden)
+        IconParams = reshape({'module', '', 'id', 'ID 0x%03X', 'extended', '', 'dlc', ''}, 2, [])'
+    end
+
     methods
         function obj = CanTransmit(varargin)
             setProperties(obj, nargin, varargin{:});

@@ -17,6 +17,10 @@ classdef UartReceive < devkit_MPC5744P_coder.DriverBlock
         instanceSet = matlab.system.StringSet({'LINFlexD_1'})
     end
 
+    properties (Constant, Hidden)
+        IconParams = reshape({'instance', ''}, 2, [])'
+    end
+
     methods
         function obj = UartReceive(varargin)
             setProperties(obj, nargin, varargin{:});

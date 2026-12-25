@@ -13,6 +13,10 @@ classdef Watchdog < devkit_MPC5744P_coder.DriverBlock
         timeout_ms = 100
     end
 
+    properties (Constant, Hidden)
+        IconParams = reshape({'timeout_ms', '%d ms'}, 2, [])'
+    end
+
     methods
         function obj = Watchdog(varargin)
             setProperties(obj, nargin, varargin{:});

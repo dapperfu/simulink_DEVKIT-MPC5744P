@@ -20,6 +20,10 @@ classdef SoftwareInterrupt < devkit_MPC5744P_coder.DriverBlock
         prioSet = matlab.system.StringSet({'1 (lowest)', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15 (highest)'})
     end
 
+    properties (Constant, Hidden)
+        IconParams = reshape({'channel', '', 'prio', ''}, 2, [])'
+    end
+
     methods
         function obj = SoftwareInterrupt(varargin)
             setProperties(obj, nargin, varargin{:});
