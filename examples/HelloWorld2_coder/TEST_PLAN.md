@@ -9,7 +9,7 @@ CAN layout: `HelloWorld2.dbc`. Parameters and signals: `HelloWorld2_init.m`.
    copies each atomic algorithm subsystem into a scratch harness model, drives it with
    known inputs and checks the outputs. Whole-model behavior (heartbeat) is checked by
    simulating `HelloWorld2_coder` itself with signal logging on its test points.
-2. **Code generation (automated where Embedded Coder is licensed).** The model builds
+2. **Code generation (automated).** The model builds
    with `devkit_MPC5744P_coder.targetConfig('Runtime', 'freertos')`; every test point
    and calibration parameter is an exported global in the generated code.
 3. **On target (manual, needs the board, a CAN interface and an XCP tool).**
