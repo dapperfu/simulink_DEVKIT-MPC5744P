@@ -3,9 +3,8 @@
 %% Rationale: The main is generated from the model (plan decision 1), so the
 %%   rate list always matches the generated step functions. Scheduling is the
 %%   runtime's job; this file only describes the rates.
-%% Assumptions: GRT (included through the CustomFileTemplate TLC variable) or
-%%   ERT (ERTCustomFileTemplate with GenerateSampleERTMain off); nonreusable code
-%%   (CodeInterfacePackaging), fixed-step discrete solver. Step functions use the
+%% Assumptions: GRT (included through the CustomFileTemplate TLC variable);
+%%   nonreusable code (CodeInterfacePackaging), fixed-step discrete solver. Step functions use the
 %%   names: <model>_step for single tasking or a single rate, <model>_step<tid>
 %%   for multitasking. Rates are whole multiples of the runtime tick: 1 ms,
 %%   or the fundamental step when it is shorter (DK_RT_TICK_HZ, DP-012-10).
@@ -15,7 +14,6 @@
 %%
 %selectfile NULL_FILE
 
-%if !EXISTS(GenerateSampleERTMain) || !GenerateSampleERTMain
   %assign dkMdl      = LibGetModelName()
   %% DP-012-10: 1 ms tick, or the fundamental step when shorter (whole us, >= 20 us).
   %assign dkTickSec  = 0.001
@@ -85,4 +83,3 @@ int main(void)
   %assign cFile = LibCreateSourceFile("Source", "Custom", "ert_main")
   %<LibSetSourceFileSection(cFile, "Includes", dkIncludes)>
   %<LibSetSourceFileSection(cFile, "Functions", dkFunctions)>
-%endif
