@@ -46,7 +46,7 @@
 
 /* Number of event channels reported to the master (xcp_event(0..N-1)). */
 #ifndef XCP_MAX_EVENT
-#  define XCP_MAX_EVENT 4
+#  define XCP_MAX_EVENT 8
 #endif
 
 /* Station identifier returned by GET_ID type 0/1 (A2L name without path). */
