@@ -6,6 +6,7 @@
 #define DK_CFG_CAN0_BITRATE 500000U
 /* Turn_Signal_MPC5744P_coder/UartConfig */
 #define DK_CFG_UART1_USED 1U
+#define DK_CFG_UART1_PINS 0U
 #define DK_CFG_UART1_BAUD 19200U
 #define DK_CFG_UART1_PARITY 0U
 #define DK_CFG_UART1_STOP_BITS 1U

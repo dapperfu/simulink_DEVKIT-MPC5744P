@@ -6,9 +6,9 @@
  *
  * Code generation for model "Turn_Signal_MPC5744P_coder".
  *
- * Model version              : 1.0
+ * Model version              : 2.4
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Thu Dec 24 16:58:01 2026
+ * C source code generated on : Fri Dec 25 11:05:13 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -27,18 +27,18 @@
 #include "num_8LT3ce43.h"
 
 /* Exported block signals */
-uint16_T XCP_MEAS(potentiometer, "xcp");                /* '<S4>/Raw' */
-uint16_T XCP_MEAS(flash_period_ms, "xcp");              /* '<S1>/App' */
-uint16_T XCP_MEAS(flash_timer_ms, "xcp");               /* '<S1>/App' */
-uint8_T XCP_MEAS(button1, "xcp");                       /* '<S4>/Debounce' */
-uint8_T XCP_MEAS(button2, "xcp");                       /* '<S4>/Debounce' */
-uint8_T XCP_MEAS(led_red, "xcp");                       /* '<S1>/App' */
-uint8_T XCP_MEAS(led_green, "xcp");                     /* '<S1>/App' */
-uint8_T XCP_MEAS(led_blue, "xcp");                      /* '<S1>/App' */
-uint8_T XCP_MEAS(turn_mode, "xcp");                     /* '<S1>/App' */
-uint8_T XCP_MEAS(lane_change, "xcp");                   /* '<S1>/App' */
-uint8_T XCP_MEAS(flashes_left, "xcp");                  /* '<S1>/App' */
-uint8_T XCP_MEAS(flash_count, "xcp");                   /* '<S1>/App' */
+uint16_T XCP_MEAS(potentiometer, "rate_1ms");                /* '<S4>/Raw' */
+uint16_T XCP_MEAS(flash_period_ms, "rate_1ms");              /* '<S1>/App' */
+uint16_T XCP_MEAS(flash_timer_ms, "rate_1ms");               /* '<S1>/App' */
+uint8_T XCP_MEAS(button1, "rate_1ms");                       /* '<S4>/Debounce' */
+uint8_T XCP_MEAS(button2, "rate_1ms");                       /* '<S4>/Debounce' */
+uint8_T XCP_MEAS(led_red, "rate_1ms");                       /* '<S1>/App' */
+uint8_T XCP_MEAS(led_green, "rate_1ms");                     /* '<S1>/App' */
+uint8_T XCP_MEAS(led_blue, "rate_1ms");                      /* '<S1>/App' */
+uint8_T XCP_MEAS(turn_mode, "rate_1ms");                     /* '<S1>/App' */
+uint8_T XCP_MEAS(lane_change, "rate_1ms");                   /* '<S1>/App' */
+uint8_T XCP_MEAS(flashes_left, "rate_1ms");                  /* '<S1>/App' */
+uint8_T XCP_MEAS(flash_count, "rate_1ms");                   /* '<S1>/App' */
 
 /* Exported block parameters */
 extern __typeof__(cal_period_fast_ms) XCP_CAL(cal_period_fast_ms);

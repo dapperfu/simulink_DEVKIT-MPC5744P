@@ -57,9 +57,9 @@ void dk_blk_reset_cause_step(uint32_t *cause, uint8_t *status);
 uint8_t dk_blk_flexpwm_output_init(uint8_t module, uint8_t submodule, uint8_t channel, uint16_t pad, uint32_t frequency_hz);
 void dk_blk_flexpwm_output_step(uint8_t module, uint8_t submodule, uint8_t channel, uint16_t pad, uint32_t frequency_hz, float duty, uint32_t freq_in, uint8_t *status);
 uint8_t dk_blk_etimer_pwm_init(uint8_t output, uint32_t frequency_hz, uint8_t active_low);
-void dk_blk_etimer_pwm_step(uint8_t output, uint32_t frequency_hz, uint8_t active_low, float duty, uint8_t *status);
+void dk_blk_etimer_pwm_step(uint8_t output, uint32_t frequency_hz, uint8_t active_low, float duty, uint32_t freq_hz, uint8_t *status);
 uint8_t dk_blk_etimer_capture_init(uint8_t module, uint8_t channel);
-void dk_blk_etimer_capture_step(uint8_t module, uint8_t channel, uint32_t *period, uint8_t *fresh, uint8_t *status);
+void dk_blk_etimer_capture_step(uint8_t module, uint8_t channel, uint32_t *period, uint32_t *high, uint8_t *fresh, uint8_t *status);
 uint8_t dk_blk_can_status_init(uint8_t module);
 void dk_blk_can_status_step(uint8_t module, uint8_t *tx_err, uint8_t *rx_err, uint8_t *bus_off, uint8_t *status);
 uint8_t dk_blk_lin_master_init(uint8_t instance, uint8_t frame_id, uint8_t publish);
@@ -84,5 +84,8 @@ uint8_t dk_blk_xcp_uart_init(uint8_t instance, uint16_t max_cto, uint16_t max_dt
                              uint16_t max_daq, uint16_t max_odt_entries, const char *station_id);
 void dk_blk_xcp_uart_step(uint8_t instance, uint16_t max_cto, uint16_t max_dto,
                           uint16_t max_daq, uint16_t max_odt_entries, const char *station_id);
+
+uint8_t dk_blk_rt_profile_init(uint8_t task);
+void dk_blk_rt_profile_step(uint8_t task, uint32_t profile[6], uint8_t *status);
 
 #endif /* DK_BLOCKS_H */
