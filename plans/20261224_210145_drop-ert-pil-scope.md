@@ -32,4 +32,4 @@ need Embedded Coder, so they go too.
 - [x] Rewrite README, docs pages and conference material
 - [x] Rewrite past plan files
 - [x] Regenerate `docs/reqs` and `docs/plans`
-- [ ] Verify: init, example build, MATLAB tests, shared `make check`
+- [x] Verify: init, example build, MATLAB tests, shared `make check`
