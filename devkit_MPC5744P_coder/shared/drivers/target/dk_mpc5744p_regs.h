@@ -113,6 +113,8 @@
 #define DK_ETM_CMPLD1_OFF  0x18UL
 #define DK_ETM_CMPLD2_OFF  0x1AUL
 #define DK_ETM_CTRL1_PWM   0x3840U   /* CNTMODE 001, PRISRC 11000 (IP bus /1; add prescale<<8), LENGTH 1 */
+#define DK_ETM_CTRL1_CASC  0xE040U   /* CNTMODE 111 cascaded, LENGTH 1; add (0x10+helper)<<8 for that counter output */
+#define DK_ETM_CTRL2_TOGGLE 0x0003U  /* OUTMODE 0011: toggle OFLAG on COMP1 */
 #define DK_ETM_CTRL2_OEN   0x8000U   /* drive OFLAG on the pin */
 #define DK_ETM_CTRL2_VAL   0x1000U   /* OFLAG value a FORCE writes */
 #define DK_ETM_CTRL2_FORCE 0x0800U   /* write OFLAG = VAL; only in OUTMODE 0000 */
