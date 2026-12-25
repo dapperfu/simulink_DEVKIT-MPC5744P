@@ -1,9 +1,9 @@
 function cs = targetConfig(varargin)
-% Purpose: Build the Path B production configuration set, derived from GRT.
-% Rationale: Both paths generate code for the same PowerPC e200 VLE ABI with
-%   the same GRT system target file (DP-012, DP-003 allows a shared target).
-%   GRT is used because no Embedded Coder license is available; the generated
-%   main comes from dk_file_process.tlc via the CustomFileTemplate TLC variable.
+% Purpose: Build the Path B production configuration set on devkit_MPC5744P_coder.tlc.
+% Rationale: Path B has its own GRT-derived system target file, so the
+%   DEVKIT-MPC5744P options (runtime, memory, PIL, DBC) appear in Configuration
+%   Parameters as on Path A. GRT is used because no Embedded Coder license is
+%   available; the STF wires dk_file_process.tlc as the custom file template.
 %   The implementation path is recorded in the configuration description so
 %   build caches and reports carry the selected implementation (LIB-002).
 % Assumptions: Simulink Coder is licensed. The LLVM PowerPC VLE toolchain is
@@ -12,6 +12,7 @@ function cs = targetConfig(varargin)
 % Reference: Req: DP-012, DP-012-3, DP-012-5, LIB-002, SIL-002-1, plans/20261222_125823_path-b-system-object-target.md
 % Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
 % Reference: Req: DP-012-9, plans/20261224_162159_trampoline-os-runtime.md
+% Reference: Req: DP-003, plans/20261222_125823_path-b-system-object-target.md
 p = inputParser;
 p.addParameter('Name', 'devkit_MPC5744P_coder');
 p.addParameter('Toolchain', 'DEVKIT-MPC5744P LLVM PowerPC VLE | gmake makefile (64-bit Linux)');
@@ -27,7 +28,7 @@ cs.Name = opts.Name;
 % dk_add_runtime reads runtime= and memory= back from this description.
 cs.Description = sprintf('devkit_MPC5744P target, implementation=coder, runtime=%s, memory=%s', ...
     opts.Runtime, opts.Memory);
-cs.switchTarget('grt.tlc', []);
+cs.switchTarget('devkit_MPC5744P_coder.tlc', []);
 settings = {
     'SolverType', 'Fixed-step'
     'Solver', 'FixedStepDiscrete'
@@ -43,7 +44,8 @@ settings = {
     'CodeInterfacePackaging', 'Nonreusable function'
     'MatFileLogging', 'off'
     'ZeroExternalMemoryAtStartup', 'on'
-    'TLCOptions', sprintf('-aCustomFileTemplate="%s"', customFileTemplate())
+    'DkRuntime', popup(opts.Runtime, {'BareMetal', 'FreeRTOS', 'Trampoline'})
+    'DkMemory', popup(opts.Memory, {'Flash', 'RAM'})
     'EnableMultiTasking', 'on'
     'AutoInsertRateTranBlk', 'on'
     'PostCodeGenCommand', 'dk_add_runtime(buildInfo)'};
@@ -59,14 +61,7 @@ catch err
 end
 end
 
-function file = customFileTemplate()
-% Purpose: Give GRT the full path of the main generator template.
-% Rationale: GRT looks up CustomFileTemplate only on the TLC include path,
-%   unlike ERTCustomFileTemplate, which Simulink resolves on the MATLAB path.
-% Assumptions: devkit_MPC5744P_coder/shared/runtime/codegen is on the MATLAB path.
-file = which('dk_file_process.tlc');
-if isempty(file)
-    error('devkit_MPC5744P:coder:missingTemplate', ...
-        'dk_file_process.tlc is not on the MATLAB path. Run devkit_MPC5744P_init first.');
-end
+function value = popup(choice, strings)
+% Purpose: Map a lower-case option to the STF popup string with that spelling.
+value = strings{strcmpi(strings, choice)};
 end
