@@ -89,9 +89,9 @@ hz = str2double(tok{1});
 end
 
 function tf = dbcEnabled(model)
-% Path A: the DkGenerateDbc checkbox. Path B: dbc=on in the configuration set description.
+% DEVKIT STF: the DkGenerateDbc checkbox. Older Path B sets: dbc=on in the description.
 cs = getActiveConfigSet(model);
-if strcmp(get_param(cs, 'SystemTargetFile'), 'devkit_MPC5744P_tlc.tlc')
+if any(strcmp(get_param(cs, 'SystemTargetFile'), {'devkit_MPC5744P_tlc.tlc', 'devkit_MPC5744P_coder.tlc'}))
     tf = strcmp(get_param(cs, 'DkGenerateDbc'), 'on');
 else
     tf = strcmp(field(get_param(cs, 'Description'), 'dbc', 'off'), 'on');
@@ -101,7 +101,7 @@ end
 function [runtime, memory] = selection(model)
 % Runtime and memory of the active configuration set, lower case.
 cs = getActiveConfigSet(model);
-if strcmp(get_param(cs, 'SystemTargetFile'), 'devkit_MPC5744P_tlc.tlc')
+if any(strcmp(get_param(cs, 'SystemTargetFile'), {'devkit_MPC5744P_tlc.tlc', 'devkit_MPC5744P_coder.tlc'}))
     runtime = get_param(cs, 'DkRuntime');
     memory = get_param(cs, 'DkMemory');
 else
