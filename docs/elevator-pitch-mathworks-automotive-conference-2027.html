@@ -13,16 +13,16 @@ before submitting.</p>
 <p>Model-based design is the automotive standard, but the path from a
 Simulink model to a running ECU still usually runs through a proprietary
 compiler, a vendor IDE and a closed driver SDK.
-<strong>simulink_DEVKIT-MPC5744P</strong> is an open Embedded Coder
+<strong>simulink_DEVKIT-MPC5744P</strong> is an open Simulink Coder
 target for the NXP DEVKIT-MPC5744P, a low-cost dual-core Power
-Architecture automotive MCU board. Once Embedded Coder has generated C,
+Architecture automotive MCU board. Once Simulink Coder has generated C,
 the firmware builds, deploys and verifies with LLVM, QEMU, OpenSDA and
 FreeRTOS, and needs no MATLAB licence. Every peripheral ships twice:
 once as a classic S-Function with TLC and once as a MATLAB System
-object. Paired MIL, SIL, PIL and HIL runs show that both paths give the
+object. Paired MIL, SIL and HIL runs show that both paths give the
 same answer on the same board.</p>
 <h2 id="the-one-line-hook">The one-line hook</h2>
-<p><em>Same model, two Embedded Coder implementation paths, one board,
+<p><em>Same model, two Simulink Coder implementation paths, one board,
 an open toolchain, and requirements traceable from StrictDoc to the bit
 on the wire.</em></p>
 <h2 id="why-this-audience">Why this audience</h2>
@@ -52,7 +52,7 @@ build hooks, <code>coder.ceval</code>,
 <tr class="odd">
 <td>Verification and functional safety leads</td>
 <td>Requirements-first development: StrictDoc SRS/SSS, a coverage matrix
-derived from the reference manual, PIL over CAN and UART, and honest “no
+derived from the reference manual, paired SIL runs, and honest “no
 certification claimed” boundaries.</td>
 </tr>
 <tr class="even">
@@ -81,7 +81,6 @@ href="../reqs/">reqs/</a>:
 <li>SRS-001 dual-path system</li>
 <li>SRS-002 hardware capability matrix, HW-01 to HW-15</li>
 <li>SSS-001 libraries, packaging and SIL</li>
-<li>SSS-002 processor-in-the-loop over CAN and UART</li>
 <li>SSS-003 automatic XCP calibration and measurement</li>
 </ul></li>
 <li><strong>Architecture and toolchain</strong>: <a
@@ -92,9 +91,9 @@ e200 VLE and QEMU e200 SIL projects.</li>
 outline</h2>
 <ol type="1">
 <li><strong>Problem (2 min)</strong>: vendor lock-in downstream of
-Embedded Coder, and the cost of entry for automotive MCU work.</li>
+Simulink Coder, and the cost of entry for automotive MCU work.</li>
 <li><strong>Architecture (4 min)</strong>: the README flowchart, from
-model to Embedded Coder to HAL/runtime to LLVM to OpenSDA or QEMU.</li>
+model to Simulink Coder to HAL/runtime to LLVM to OpenSDA or QEMU.</li>
 <li><strong>Two paths, one contract (5 min)</strong>: the DP-001 to
 DP-004 table. Why the project keeps both the TLC and the System object
 routes, and how equivalence is proved instead of assumed.</li>
@@ -137,7 +136,7 @@ built through Path A and Path B.</td>
 </tr>
 <tr class="even">
 <td>Roadmap phase 6</td>
-<td>Live XCP calibration over CAN of a running model, plus PIL
+<td>Live XCP calibration over CAN of a running model, plus SIL
 equivalence results for both paths.</td>
 </tr>
 </tbody>
@@ -145,16 +144,16 @@ equivalence results for both paths.</td>
 <h2 id="abstract-about-150-words-for-the-submission-form">Abstract
 (about 150 words, for the submission form)</h2>
 <blockquote>
-<p><strong>One Model, Two Targets, Zero Lock-in: An Open Embedded Coder
+<p><strong>One Model, Two Targets, Zero Lock-in: An Open Simulink Coder
 Target for the NXP MPC5744P</strong></p>
-<p>Automotive teams depend on Simulink and Embedded Coder, yet the path
+<p>Automotive teams depend on Simulink and Simulink Coder, yet the path
 from generated C to hardware still often runs through proprietary
-compilers, IDEs and driver SDKs. This talk presents an open Embedded
+compilers, IDEs and driver SDKs. This talk presents an open Simulink
 Coder target for the NXP DEVKIT-MPC5744P. Once code is generated, the
 firmware builds with LLVM, runs in QEMU or deploys through OpenSDA, and
 needs no MATLAB licence. Each peripheral is implemented twice, as an
 S-Function with TLC and as a MATLAB System object, under one formal
-contract. Paired SIL and PIL runs demonstrate behavioural equivalence.
+contract. Paired SIL runs demonstrate behavioural equivalence.
 Requirements are written in StrictDoc and traced to a coverage matrix
 derived from the silicon reference manual. XCP and A2L are generated
 automatically from unmodified models. Attendees will learn practical
@@ -164,7 +163,7 @@ automotive MCU development in teams and classrooms.</p>
 </blockquote>
 <h2 id="points-to-state-on-stage">Points to state on stage</h2>
 <ul>
-<li>MATLAB, Simulink and Embedded Coder remain proprietary
+<li>MATLAB, Simulink and Simulink Coder remain proprietary
 prerequisites. “Open” applies downstream of code generation.</li>
 <li>The project claims no ISO 26262 certification, ASIL compliance or
 tool qualification.</li>
