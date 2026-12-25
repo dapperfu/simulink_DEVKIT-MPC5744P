@@ -9,6 +9,9 @@ function styleBlocks(handles)
 %                        port labels, the icon text and the output port
 %                        labels sit side by side without overlap, and
 %                        heightened to 50 per port on the busier side.
+%     MATLABSystem       sized from the System object's layoutText:
+%                        icon centred between equal label margins, tall
+%                        enough for every icon line; may shrink.
 %   Each block keeps its left edge and vertical centre.
 %
 %   Example:
@@ -26,6 +29,8 @@ for k = 1:numel(handles)
             styleSum(h);
         case 'SubSystem'
             fitPorts(h);
+        case 'MATLABSystem'
+            fitSystem(h);
     end
 end
 end
@@ -65,18 +70,13 @@ function fitPorts(h)
 %FITPORTS Size a subsystem so port labels and icon text do not overlap.
 % Labels are the names of the Inport and Outport blocks inside. The icon
 % text is the function name of a MATLAB Function block, else none.
-fontSize = get_param(h, 'FontSize');
-if fontSize <= 0
-    fontSize = 10;
-end
-glyph = 0.65 * fontSize;
 sys = getfullname(h);
 ins = find_system(sys, 'SearchDepth', 1, 'LookUnderMasks', 'all', ...
     'FollowLinks', 'on', 'BlockType', 'Inport');
 outs = find_system(sys, 'SearchDepth', 1, 'LookUnderMasks', 'all', ...
     'FollowLinks', 'on', 'BlockType', 'Outport');
-inText = longest(get_param(ins, 'Name'));
-outText = longest(get_param(outs, 'Name'));
+inText = longest(blockNames(ins));
+outText = longest(blockNames(outs));
 iconText = 0;
 iconExtra = 0;
 if strcmp(get_param(h, 'SFBlockType'), 'MATLAB Function')
@@ -90,22 +90,76 @@ if strcmp(get_param(h, 'SFBlockType'), 'MATLAB Function')
     end
     iconExtra = 20;
 end
+fitBox(h, inText, outText, iconText, iconExtra, 1, ...
+    max(numel(ins), numel(outs)), false);
+end
+
+function fitSystem(h)
+%FITSYSTEM Size a System object block from its layoutText.
+% The object is built with the block's dialog values so the icon shows
+% what the block will. Classes without layoutText keep their size.
+try
+    obj = feval(get_param(h, 'System'));
+catch
+    return
+end
+if ~ismethod(obj, 'layoutText')
+    return
+end
+names = fieldnames(get_param(h, 'DialogParameters'));
+for k = 1:numel(names)
+    value = get_param(h, names{k});
+    try
+        obj.(names{k}) = value;
+    catch
+        try
+            obj.(names{k}) = slResolve(value, h);
+        catch
+        end
+    end
+end
+t = obj.layoutText();
+side = max(longest(t.inputs), longest(t.outputs));
+fitBox(h, side, side, longest(t.icon), 0, numel(t.icon), ...
+    max(numel(t.inputs), numel(t.outputs)), true);
+end
+
+function fitBox(h, inText, outText, iconText, iconExtra, iconLines, nPorts, exact)
+%FITBOX Size a block so labels and icon text sit side by side.
+%   Widths are in characters. Height is 50 per port, and at least the
+%   icon lines at 1.4 line spacing plus a margin. With EXACT false the
+%   block only grows; with EXACT true it takes the computed size.
+fontSize = get_param(h, 'FontSize');
+if fontSize <= 0
+    fontSize = 10;
+end
+glyph = 0.65 * fontSize;
 width = ceil(glyph * (inText + outText + iconText)) + iconExtra + 50;
-height = 50 * max([numel(ins), numel(outs), 1]);
+height = max(50 * max(nPorts, 1), ceil(1.4 * fontSize * iconLines) + 20);
 p = get_param(h, 'Position');
 centre = (p(2) + p(4)) / 2;
-width = max(width, p(3) - p(1));
-height = max(height, p(4) - p(2));
+if ~exact
+    width = max(width, p(3) - p(1));
+    height = max(height, p(4) - p(2));
+end
 set_param(h, 'Position', round([p(1), centre - height / 2, ...
     p(1) + width, centre + height / 2]));
 end
 
 function n = longest(names)
 %LONGEST Length of the longest name, 0 for none.
-names = cellstr(names);
+names = string(names);
 if isempty(names)
     n = 0;
 else
     n = max(strlength(names));
+end
+end
+
+function names = blockNames(blocks)
+%BLOCKNAMES Names of BLOCKS, empty for none.
+names = strings(1, 0);
+for k = 1:numel(blocks)
+    names(k) = get_param(blocks{k}, 'Name');
 end
 end
