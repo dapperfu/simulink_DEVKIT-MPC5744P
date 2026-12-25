@@ -6,9 +6,9 @@
  *
  * Code generation for model "HelloTick_FreeRTOS_tlc".
  *
- * Model version              : 1.0
+ * Model version              : 18.2
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Thu Dec 24 17:59:19 2026
+ * C source code generated on : Thu Dec 24 23:32:13 2026
  *
  * Target selection: devkit_MPC5744P_tlc.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping

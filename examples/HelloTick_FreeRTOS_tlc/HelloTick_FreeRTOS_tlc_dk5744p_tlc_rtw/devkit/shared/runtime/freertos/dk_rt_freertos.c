@@ -8,7 +8,7 @@
  *   high-water mark in dk_rt_prof (decision 13).
  * Assumptions: rates[0] is the fastest rate. At one tick where several rates
  *   are due, the faster task runs first because it has the higher priority,
- *   which is the order ERT multitasking expects (model_step0 before stepN).
+ *   which is the order Simulink Coder multitasking expects (model_step0 before stepN).
  * Constraints: Tasks are created once from heap_4 and never deleted.
  *   UNVERIFIED on hardware.
  * Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
@@ -25,7 +25,7 @@
  * Rationale: A base-rate task costs two interrupts and two context switches
  *   per tick (tick ISR, then the xTaskDelayUntil yield), more than a 50 us tick
  *   leaves. In the tick interrupt the base rate still runs before every slower
- *   rate task, the order ERT multitasking expects. At the 1 ms tick every rate
+ *   rate task, the order Simulink Coder multitasking expects. At the 1 ms tick every rate
  *   keeps its own task.
  * Assumptions: With a sub-millisecond tick the tick equals the fundamental step
  *   (dk_file_process.tlc), so rates[0] has a period of one tick.
