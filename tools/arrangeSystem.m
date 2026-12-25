@@ -450,10 +450,12 @@ function routeLines(sys, handles, conns)
 %             straight; with none level, the first destination's line.
 %             The signal name goes on the trunk, so it labels the direct
 %             line and not a branch.
-%     Jog     every other line leaves the trunk at jog X, halfway between
-%             the source port and the left edge of the nearest block to
-%             its right, drops vertically there, and runs level into its
-%             port. Branches share that one vertical.
+%     Jog     every other line leaves the trunk at its source's jog X,
+%             drops vertically there, and runs level into its port.
+%             Branches of one source share that vertical. Jog X is
+%             halfway across the gap between the source port and the
+%             nearest block to its right; when several sources jog in one
+%             gap their verticals are spaced evenly across it (jogXs).
 %   A line that would run backwards, end on a port that is not on a
 %   block's left side, or cross a block on its level run is drawn with
 %   smart autorouting instead.
@@ -465,15 +467,13 @@ for k = 1:numel(handles)
     rects(k, :) = get_param(handles(k), 'Position');
 end
 src = [conns.src];
-for s = unique(src)
+sources = reshape(unique(src), 1, []);
+jogAt = jogXs(sources, conns, rects);
+for i = 1:numel(sources)
+    s = sources(i);
     group = conns(src == s);
     from = get_param(s, 'Position');
-    right = rects(rects(:, 1) > from(1), 1);
-    if isempty(right)
-        jogX = from(1) + 20;
-    else
-        jogX = round((from(1) + min(right)) / 2);
-    end
+    jogX = jogAt(i);
     to = zeros(numel(group), 2);
     plain = false(1, numel(group));
     for g = 1:numel(group)
@@ -504,6 +504,57 @@ for s = unique(src)
             end
         end
     end
+end
+end
+
+function x = jogXs(sources, conns, rects)
+%JOGXS Jog X of each source port.
+%   The gap of a source runs from its port to the left edge of the nearest
+%   block to its right. Sources that jog (some destination not level)
+%   and share a gap end split it into equal steps from the rightmost
+%   such port: rising lines take the left steps, lower source further
+%   right, falling lines the right steps, higher source further right, so
+%   no vertical crosses another source's level run. A source alone in its
+%   gap jogs at the middle.
+n = numel(sources);
+x = zeros(1, n);
+from = zeros(n, 2);
+gapEnd = zeros(1, n);
+dir = zeros(1, n);
+src = [conns.src];
+for i = 1:n
+    from(i, :) = get_param(sources(i), 'Position');
+    right = rects(rects(:, 1) > from(i, 1), 1);
+    if isempty(right)
+        gapEnd(i) = from(i, 1) + 40;
+    else
+        gapEnd(i) = min(right);
+    end
+    x(i) = round((from(i, 1) + gapEnd(i)) / 2);
+    dy = [];
+    for c = conns(src == sources(i))
+        xy = get_param(c.dst, 'Position');
+        if abs(xy(2) - from(i, 2)) > 1
+            dy(end+1) = xy(2) - from(i, 2); %#ok<AGROW>
+        end
+    end
+    if ~isempty(dy)
+        dir(i) = sign(mean(dy));
+    end
+end
+for e = unique(gapEnd(dir ~= 0))
+    members = find(gapEnd == e & dir ~= 0);
+    if numel(members) < 2
+        continue
+    end
+    up = members(dir(members) < 0);
+    down = members(dir(members) > 0);
+    [~, a] = sort(from(up, 2));
+    [~, b] = sort(from(down, 2), 'descend');
+    ordered = [up(a), down(b)];
+    left = max(from(members, 1));
+    step = (e - left) / (numel(ordered) + 1);
+    x(ordered) = round(left + step * (1:numel(ordered)));
 end
 end
 
@@ -573,7 +624,8 @@ function straighten(handles, rank, order, edges, conns, skip, opts)
 %   the left count; lines from further left jog. A block whose every input is driven
 %   from an earlier column by equally spaced ports is resized so its own
 %   ports have that pitch, and moved level with them. A block with any
-%   other inputs, or that would grow by more than MaxGrow, keeps its size
+%   other inputs, or that would shrink or grow by more than MaxGrow
+%   (its styled size is a minimum), keeps its size
 %   (its other lines jog) and is moved so its first driven input is level with its
 %   source. Blocks in a column are then pushed apart, keeping order,
 %   until no two are closer than RowGap. Blocks marked in SKIP stay.
@@ -612,7 +664,7 @@ for c = cols(2:end)
             % measured and the height scaled to match it.
             got = portY(ph.Inport(1:2));
             scale = (srcY(2) - srcY(1)) / (got(2) - got(1));
-            if scale > opts.MaxGrow
+            if scale < 1 || scale > opts.MaxGrow
                 scale = 1;
             end
             h = h * scale;
