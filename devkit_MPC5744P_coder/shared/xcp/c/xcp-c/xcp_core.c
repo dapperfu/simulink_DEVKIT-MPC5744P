@@ -202,6 +202,16 @@ int xcp_server_init(xcp_server_t *s, xcp_send_fn send, void *ctx,
     s->max_dto = max_dto;
     s->station_id = station_id ? station_id : XCP_STATION_ID;
     xcp_symbols_bind();
+    /*
+     * Purpose: Give every server instance the event table bind built from XCP_MEAS.
+     * Rationale: Bind writes the default server; CAN and UART servers are separate instances
+     *            and otherwise report no named events.
+     * Assumptions: Bind has filled xcp_default_server when any XCP_MEAS record is linked.
+     * Constraints: The table is static in xcp_symbols.c and lives for the image.
+     * Reference: Req: SRS012, plans/20261225_014957_library-tofix-closeout.md
+     */
+    if (s != &xcp_default_server && xcp_default_server.n_events)
+        xcp_server_set_events(s, xcp_default_server.events, xcp_default_server.n_events);
     return 0;
 }
 
