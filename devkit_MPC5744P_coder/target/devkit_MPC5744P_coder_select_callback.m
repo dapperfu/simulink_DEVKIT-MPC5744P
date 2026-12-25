@@ -14,7 +14,6 @@ settings = {
     'TargetLang', 'C'
     'GenerateMakefile', 'on'
     'SupportVariableSizeSignals', 'off'
-    'SupportContinuousTime', 'off'
     'CodeInterfacePackaging', 'Nonreusable function'
     'TargetLangStandard', 'C99 (ISO)'
     'MatFileLogging', 'off'
