@@ -1,9 +1,8 @@
 function cs = targetConfig(varargin)
 % Purpose: Build the Path B production configuration set on devkit_MPC5744P_coder.tlc.
 % Rationale: Path B has its own GRT-derived system target file, so the
-%   DEVKIT-MPC5744P options (runtime, memory, PIL, DBC) appear in Configuration
-%   Parameters as on Path A. GRT is used because no Embedded Coder license is
-%   available; the STF wires dk_file_process.tlc as the custom file template.
+%   DEVKIT-MPC5744P options (runtime, memory, DBC) appear in Configuration
+%   Parameters as on Path A. The STF derives from GRT and wires dk_file_process.tlc as the custom file template.
 %   The implementation path is recorded in the configuration description so
 %   build caches and reports carry the selected implementation (LIB-002).
 % Assumptions: Simulink Coder is licensed. The LLVM PowerPC VLE toolchain is
