@@ -10,7 +10,6 @@ function report = dk_resource_report(model, outFile)
 % Reference: Req: DP-009, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: DP-009-1, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: HW-02-1, plans/20261222_125834_path-a-sfunction-tlc-target.md
-% Reference: Req: PIL-007, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: HW-01-4, plans/20261223_003204_hal-peripheral-audit-fixes.md
 validateattributes(model, {'char'}, {}, mfilename, 'model');
 if nargin < 2
