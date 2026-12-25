@@ -1,5 +1,5 @@
 [DOCUMENT]
-TITLE: SRS-001 DEVKIT-MPC5744P Dual-path Embedded Coder System Requirements
+TITLE: SRS-001 DEVKIT-MPC5744P Dual-path Simulink Coder System Requirements
 VERSION: 1.2
 
 [TEXT]
@@ -20,7 +20,7 @@ UID: DP-001
 STATUS: Draft
 TITLE: Two independently selectable implementations
 STATEMENT: >>>
-Every peripheral, board function and supported operating mode shall be accessible through two independently selectable Simulink implementations, Path A and Path B. Both shall support host simulation, Embedded Coder production C generation, compilation, deployment and verification on the same board. Neither path shall be designated a reduced feature set or a fallback.
+Every peripheral, board function and supported operating mode shall be accessible through two independently selectable Simulink implementations, Path A and Path B. Both shall support host simulation, Simulink Coder production C generation, compilation, deployment and verification on the same board. Neither path shall be designated a reduced feature set or a fallback.
 <<<
 COMMENT: >>>
 Path A contract: Level-2 C MEX S-Function; simulation through S-Function callbacks using the host driver interface; matching block TLC emits direct C or shared driver calls; build dependencies via TLC build hooks or rtwmakecfg.m; statically allocated C on the MCU.
@@ -59,7 +59,7 @@ UID: DP-003
 STATUS: Draft
 TITLE: Build independence of paths
 STATEMENT: >>>
-Path A shall build without invoking Path B's peripheral classes. Path B shall build without invoking Path A's block TLC or custom S-Functions. Both may use the same ERT system target file, board support package, C drivers, host models, configuration schema, resource manager, scheduler and XCP server. A wrapper delegating to the opposite implementation shall fail acceptance.
+Path A shall build without invoking Path B's peripheral classes. Path B shall build without invoking Path A's block TLC or custom S-Functions. Each path has its own Simulink Coder GRT-derived system target file. Both may use the same board support package, C drivers, host models, configuration schema, resource manager, scheduler and XCP server. A wrapper delegating to the opposite implementation shall fail acceptance.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -255,7 +255,7 @@ STATUS: Draft
 TAGS: derived
 TITLE: Supported MATLAB releases declared
 STATEMENT: >>>
-The toolbox shall declare its supported MATLAB releases and required products (Simulink, MATLAB Coder, Simulink Coder, Embedded Coder). Initialization shall fail with a specific diagnostic on an unsupported release or a missing product.
+The toolbox shall declare its supported MATLAB releases and required products (Simulink, MATLAB Coder, Simulink Coder). Initialization shall fail with a specific diagnostic on an unsupported release or a missing product.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -315,10 +315,10 @@ STATUS: Draft
 TAGS: derived
 TITLE: Supported host operating systems
 STATEMENT: >>>
-The toolbox shall declare its supported host operating systems. Linux shall be supported for all features, including SocketCAN PIL. Any feature not available on another declared host shall be listed with the reason.
+The toolbox shall declare its supported host operating systems. Linux shall be supported for all features, including SocketCAN. Any feature not available on another declared host shall be listed with the reason.
 <<<
 RATIONALE: >>>
-PIL-004 names SocketCAN, which is Linux-specific; the source does not state host OS scope.
+SocketCAN, used by the CAN blocks and XCP on CAN host tools, is Linux-specific; the source does not state host OS scope.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -425,7 +425,7 @@ UID: DP-015
 STATUS: Draft
 TITLE: Completion and release criteria
 STATEMENT: >>>
-A feature is complete only when both implementations and all applicable tests pass. Release requires passing ST-01 through ST-04 for both targets, PK-01 through PK-03, and PT-01 through PT-04 in all four PIL cells, and zero unresolved inventory entries, missing implementations, unsupported stubs, unexplained differences or unverified accessible routes. Coverage shall be reported by path and by physical route. Averages shall not conceal gaps.
+A feature is complete only when both implementations and all applicable tests pass. Release requires passing ST-01 through ST-04 for both targets, PK-01 through PK-03, and zero unresolved inventory entries, missing implementations, unsupported stubs, unexplained differences or unverified accessible routes. Coverage shall be reported by path and by physical route. Averages shall not conceal gaps.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -484,7 +484,7 @@ UID: DP-016
 STATUS: Draft
 TITLE: Deliverables
 STATEMENT: >>>
-The supplier shall deliver both independent libraries, shared drivers, board profile, coverage matrix, reproducible paired example builds, ELF and A2L pairs, resource reports, PIL adapters, harnesses and per-cell results, test procedures and evidence.
+The supplier shall deliver both independent libraries, shared drivers, board profile, coverage matrix, reproducible paired example builds, ELF and A2L pairs, resource reports, harnesses and results, test procedures and evidence.
 <<<
 RELATIONS:
 - TYPE: Parent
