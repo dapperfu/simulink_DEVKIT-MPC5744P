@@ -15,7 +15,7 @@ function added = devkit_MPC5744P_init(target)
 %   devkit_MPC5744P_init('coder') Path B only
 %
 % Set environment variable DEVKIT_MPC5744P_ALLOW_MISSING_PRODUCTS=1 to downgrade a missing
-% required product to a warning (development hosts without Embedded Coder).
+% required product to a warning (development hosts without Simulink Coder).
 root = fileparts(mfilename('fullpath'));
 if nargin == 0
     targets = {'tlc', 'coder'};
@@ -69,7 +69,7 @@ for k = 1:numel(plan)
 end
 setappdata(0, 'devkit_MPC5744P_init', state);
 % The target registry reads rtwTargetInfo.m once per session; reload it so the
-% LLVM PowerPC VLE toolchain and the PIL configuration in the new folders register.
+% LLVM PowerPC VLE toolchain in the new folders registers.
 if ~isempty(added)
     RTW.TargetRegistry.getInstance('reset');
 end
@@ -82,8 +82,7 @@ if v(1) < 9 || (v(1) == 9 && v(2) < 4)
     error('devkit_MPC5744P:init:unsupportedRelease', ...
         'MATLAB %s is older than R2018a, the minimum release. Use R2018a or newer.', version('-release'));
 end
-% Both targets generate code from GRT, so Embedded Coder is not required; only
-% PIL needs it, and the PIL setup checks for it itself.
+% Both targets generate code from GRT.
 products = {'Simulink', 'Simulink'; 'MATLAB_Coder', 'MATLAB Coder'; ...
     'Real-Time_Workshop', 'Simulink Coder'};
 missing = products(~cellfun(@(p) license('test', p) == 1, products(:, 1)), 2);
