@@ -4,7 +4,7 @@ function cleanup_example_layout(models)
 %   cleanup_example_layout({'path/a.slx', ...}) cleans the given models.
 %
 %   For each system (top level and every editable subsystem):
-%     1. Every block name is shown.
+%     1. Every block name is shown, but automatic Inport/Outport names.
 %     2. tools/arrangeSystem applies the house style (styleBlocks: Constant,
 %        Gain and subsystem blocks sized so values and port labels show),
 %        places blocks left to right in signal-flow order, lines Inports and
@@ -54,8 +54,11 @@ blocks = find_system(sys, 'SearchDepth', 1, 'LookUnderMasks', 'all', ...
     'FollowLinks', 'off', 'Type', 'Block');
 blocks = setdiff(blocks, {sys}, 'stable');
 
+% An Inport or Outport shows its number, so its automatic name stays hidden.
 for k = 1:numel(blocks)
-    set_param(blocks{k}, 'ShowName', 'on', 'HideAutomaticName', 'off');
+    port = any(strcmp(get_param(blocks{k}, 'BlockType'), {'Inport', 'Outport'}));
+    set_param(blocks{k}, 'ShowName', 'on', ...
+        'HideAutomaticName', char(matlab.lang.OnOffSwitchState(port)));
 end
 
 arrangeSystem(sys);
