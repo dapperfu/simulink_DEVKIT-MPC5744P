@@ -175,11 +175,16 @@ int main(int argc, char **argv)
         CHECK(dk_etimer_pwm_set(6U, 0.5f) == DK_E_DEVICE);                  /* out 6 = eTimer_0 ETC5 on PC12 */
         CHECK(k_etm_out[6].module == 0U && k_etm_out[6].channel == 5U && k_etm_out[6].pad == 44U && k_etm_out[6].sss == 1U);
         CHECK(dk_etimer_pwm_init(DK_ETM_OUTS, 20000U, 1U) == DK_E_PARAM);
-        CHECK(dk_etimer_pwm_init(6U, 19U, 1U) == DK_E_PARAM);
+        CHECK(dk_etimer_pwm_init(6U, 0U, 1U) == DK_E_PARAM);
+        CHECK(dk_etimer_pwm_init(6U, 19U, 1U) == DK_OK);                     /* 32-bit period below 20 Hz */
+        CHECK(dk_etimer_pwm_init(6U, 1U, 1U) == DK_OK);
         CHECK(dk_etimer_pwm_init(6U, 100001U, 1U) == DK_E_PARAM);
         CHECK(dk_etimer_pwm_init(6U, 20000U, 2U) == DK_E_PARAM);
         CHECK(dk_etimer_pwm_init(6U, 50U, 1U) == DK_OK);                     /* /64: 50000 counts */
         CHECK(dk_etimer_pwm_init(6U, 20000U, 1U) == DK_OK);                  /* /1: 8000 counts */
+        CHECK(k_etm_out[28].pad == 7U && k_etm_out[29].pad == 8U);
+        CHECK(dk_etimer_pwm_init(28U, 1U, 0U) == DK_OK);                     /* COMPARE0 PA7 */
+        CHECK(dk_etimer_pwm_init(29U, 1U, 0U) == DK_OK);                     /* COMPARE1 PA8 */
         CHECK(dk_etimer_pwm_set(6U, 0.0f / 0.0f) == DK_E_PARAM);
         CHECK(dk_etimer_pwm_set(6U, -1.0f) == DK_OK);
         CHECK(dk_etimer_pwm_set(6U, 2.0f) == DK_OK);
