@@ -132,6 +132,30 @@ __attribute__((weak)) void dk_rt_background(void)
 {
 }
 
+__attribute__((weak)) void dk_xcp_event_ms(uint32_t period_ms);
+
+/*
+ * Purpose: After one rate step, fire the XCP DAQ event for that rate's period.
+ * Rationale: Measurements are bound to rate_<ms>ms; the runtime is the only place that
+ *            knows which rate just ran on the target.
+ * Assumptions: dk_xcp_event_ms is linked when the image has an XCP server; otherwise the weak stub is empty.
+ * Constraints: period_ticks 0 is ignored. A sub-millisecond period rounds to at least 1 ms.
+ * Reference: Req: SRS012, plans/20261225_014957_library-tofix-closeout.md
+ */
+void dk_rt_after_rate_step(uint32_t period_ticks)
+{
+    uint32_t ms;
+    if (period_ticks == 0U) { return; }
+    ms = ((period_ticks * 1000UL) + (DK_RT_TICK_HZ / 2U)) / DK_RT_TICK_HZ;
+    if (ms == 0U) { ms = 1U; }
+    if (dk_xcp_event_ms != 0) { dk_xcp_event_ms(ms); }
+}
+
+__attribute__((weak)) void dk_xcp_event_ms(uint32_t period_ms)
+{
+    (void)period_ms;
+}
+
 /*
  * Purpose: Task profile for the Runtime Task Profile block (IRS011 per-task measurements).
  * Rationale: Converts dk_rt_prof STM counts to microseconds; CPU load is the run time added since
