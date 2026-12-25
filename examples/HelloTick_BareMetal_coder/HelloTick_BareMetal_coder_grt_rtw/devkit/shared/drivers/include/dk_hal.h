@@ -90,12 +90,14 @@ dk_status_t dk_can_rx_filter(uint8_t module, uint32_t id, uint32_t mask, uint8_t
 dk_status_t dk_can_rx(uint8_t module, uint32_t id, uint32_t mask, uint8_t extended, uint8_t data[8], uint8_t *dlc, uint8_t *fresh);
 
 /* LINFlexD UART (HW-07). format packs the frame: parity (DK_UART_PARITY_*) in bits 0..1 and
- * 2 stop bits in bit 2; data is 8 bits. One baud and format per instance: a second init asking
+ * 2 stop bits in bit 2; bit 3 (DK_UART_ALT_PINS) routes LINFlexD_1 to PF14 TX / PF15 RX
+ * instead of PD9 / PD12; data is 8 bits. One baud and format per instance: a second init asking
  * for another returns DK_E_PARAM. */
 #define DK_UART_PARITY_NONE 0U
 #define DK_UART_PARITY_EVEN 1U
 #define DK_UART_PARITY_ODD  2U
 #define DK_UART_FORMAT(parity, stop_bits) ((uint8_t)((parity) | (((stop_bits) == 2U) ? 4U : 0U)))
+#define DK_UART_ALT_PINS 8U
 #define DK_UART_8N1 DK_UART_FORMAT(DK_UART_PARITY_NONE, 1U)
 dk_status_t dk_uart_init(uint8_t instance, uint32_t baud, uint8_t format);
 dk_status_t dk_uart_tx(uint8_t instance, const uint8_t *data, uint16_t len, uint16_t *sent);
@@ -165,14 +167,20 @@ dk_status_t dk_pwm_set_freq(uint8_t module, uint8_t submodule, uint32_t frequenc
 #define DK_ETM_EDGE_FALLING 1U
 dk_status_t dk_etimer_capture_init(uint8_t module, uint8_t channel, uint16_t pad, uint8_t prescale, uint8_t edge);
 dk_status_t dk_etimer_capture_read(uint8_t module, uint8_t channel, uint32_t *period, uint8_t *fresh);
+/* As dk_etimer_capture_read, and high is the time in ticks from the capture edge to the opposite
+ * edge of the same pulse (capture 2), for duty = high / period. */
+dk_status_t dk_etimer_capture_read_duty(uint8_t module, uint8_t channel, uint32_t *period, uint32_t *high, uint8_t *fresh);
 /* eTimer PWM output (HW-05-2). out indexes k_etm_out (dk_periph_gen.h): one channel and the pad it
  * drives. frequency_hz: DK_ETM_PWM_MIN_HZ..DK_ETM_PWM_MAX_HZ; the driver picks the channel prescaler.
  * active_low inverts the pin. duty is a fraction clamped to 0..1, NaN rejected; 0 and 1 hold the
  * output steadily inactive and active. The output starts inactive. */
-#define DK_ETM_PWM_MIN_HZ 50UL
+#define DK_ETM_PWM_MIN_HZ 1UL    /* below 20 Hz a spare channel is the 32-bit low word */
 #define DK_ETM_PWM_MAX_HZ 100000UL
 dk_status_t dk_etimer_pwm_init(uint8_t out, uint32_t frequency_hz, uint8_t active_low);
 dk_status_t dk_etimer_pwm_set(uint8_t out, float duty);
+/* Retune an initialized output to frequency_hz at run time, keeping its polarity and duty. Out of
+ * range returns DK_E_PARAM and leaves the output unchanged. */
+dk_status_t dk_etimer_pwm_set_freq(uint8_t out, uint32_t frequency_hz);
 
 /* FlexCAN error state (HW-06, DK-0017): transmit and receive error counters and bus-off flag.
  * The module must be initialized by dk_can_init. */
@@ -219,5 +227,12 @@ dk_status_t dk_sent_read(uint8_t module, uint8_t channel, uint8_t nibbles[6], ui
  * and waits for completion; done is 1 in that step. Without start, dst is left unchanged. */
 dk_status_t dk_edma_init(uint8_t channel);
 dk_status_t dk_edma_copy8(uint8_t channel, uint8_t start, const uint8_t src[8], uint8_t dst[8], uint8_t *done);
+
+/* Runtime task profile (IRS011): task 0..5 = model rates, 6 = background (XCP). out[] =
+ * response_us, response_max_us, deadline_miss, jitter_us, cpu_permille, stack_free_words. cpu_permille
+ * is the share of time the task ran since the previous read of the same task. */
+#define DK_RT_PROFILE_TASKS 7U
+#define DK_RT_PROFILE_FIELDS 6U
+dk_status_t dk_rt_profile_read(uint8_t task, uint32_t out[6]);
 
 #endif /* DK_HAL_H */
