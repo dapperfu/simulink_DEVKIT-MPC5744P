@@ -6,7 +6,7 @@ function file = buildHelloWorld2Coder(outDir)
 %   ports only, apart from the driver blocks, so the test harness can copy and
 %   exercise it without hardware.
 % Assumptions: devkit_MPC5744P_coder is on the path. HelloWorld2_init.m is next
-%   to this file. The target is GRT based, so Embedded Coder is not needed.
+%   to this file. The target is GRT based.
 % Constraints: Saved for R2026a and later.
 % Reference: plans/20261222_202657_helloworld2-coder-freertos-can-xcp.md
 arguments
