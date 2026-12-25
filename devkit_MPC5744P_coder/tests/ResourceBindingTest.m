@@ -1,7 +1,7 @@
 classdef ResourceBindingTest < matlab.unittest.TestCase
     % Purpose: Check model-wide resource conflicts, the resource report, library
     %   binding rules, rebinding and target-local setup behavior.
-    % Reference: Req: DP-002, DP-002-1, DP-009, DP-009-1, HW-02-1, LIB-003, LIB-003-2, DP-012-1, PIL-006-2, VT-02, PK-04, plans/20261222_125823_path-b-system-object-target.md
+    % Reference: Req: DP-002, DP-002-1, DP-009, DP-009-1, HW-02-1, LIB-003, LIB-003-2, DP-012-1, VT-02, PK-04, plans/20261222_125823_path-b-system-object-target.md
 
     properties
         Model
@@ -184,13 +184,6 @@ classdef ResourceBindingTest < matlab.unittest.TestCase
             addpath(extra);
             devkit_MPC5744P_coder_cleanup({extra});
             tc.verifyEqual(path, before);
-        end
-
-        function pilTimeoutsAreBounded(tc)
-            c = devkit_MPC5744P_coder.pilConfig('uart');
-            tc.verifyEqual([c.responseTimeoutMs c.retries c.connectTimeoutMs], [500 3 2000]);
-            tc.verifyError(@() devkit_MPC5744P_coder.pilConfig('can', struct('connectTimeoutMs', 50)), 'devkit_MPC5744P:param:outOfRange');
-            tc.verifyError(@() devkit_MPC5744P_coder.pilConfig('can', struct('responseId', hex2dec('7F0'))), 'devkit_MPC5744P:resource:conflict');
         end
     end
 end

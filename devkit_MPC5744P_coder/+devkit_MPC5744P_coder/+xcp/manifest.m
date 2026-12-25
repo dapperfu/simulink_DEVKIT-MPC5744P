@@ -6,7 +6,7 @@ function m = manifest(model, file, transport)
 %   the PowerPC build; until then they are recorded as PENDING, never guessed.
 % Reference: Req: XCP-009, XCP-010, XCP-011, plans/20261222_125823_path-b-system-object-target.md
 if nargin < 3
-    transport = devkit_MPC5744P_coder.pilConfig('can');
+    transport = struct('transport', 'can');
 end
 inv = devkit_MPC5744P_coder.xcp.discover(model);
 for k = 1:numel(inv)
