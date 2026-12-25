@@ -18,6 +18,13 @@
       "action": "Add it to block_id_map.json or relink it to a library block."
     },
     {
+      "id": "devkit_MPC5744P:cmake:write",
+      "severity": "error",
+      "paths": "both",
+      "condition": "The CMake emitter cannot write an output file.",
+      "action": "Check folder permissions."
+    },
+    {
       "id": "devkit_MPC5744P:coder:badDriverImpl",
       "severity": "error",
       "paths": "coder",
@@ -39,11 +46,116 @@
       "action": "Register the pinned toolchain before building."
     },
     {
+      "id": "devkit_MPC5744P:commit:git",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A git command that records the generated build folder failed.",
+      "action": "Read the git output in the message and fix the repository state."
+    },
+    {
+      "id": "devkit_MPC5744P:config:clock",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A block needs a clock that the Clock Config block does not run.",
+      "action": "Choose another clock, or remove the block."
+    },
+    {
+      "id": "devkit_MPC5744P:config:duplicate",
+      "severity": "error",
+      "paths": "both",
+      "condition": "Two config blocks name the same peripheral module.",
+      "action": "Keep one config block per module."
+    },
+    {
+      "id": "devkit_MPC5744P:config:missing",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A block uses a module that has no matching config block.",
+      "action": "Add the config block from the library."
+    },
+    {
+      "id": "devkit_MPC5744P:config:missingEdit",
+      "severity": "warning",
+      "paths": "both",
+      "condition": "While editing, a block uses a module that has no matching config block.",
+      "action": "Add the config block from the library."
+    },
+    {
+      "id": "devkit_MPC5744P:config:unset",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A block needs a pin or setting that the config block still leaves unset.",
+      "action": "Choose the pin or setting on the config block."
+    },
+    {
+      "id": "devkit_MPC5744P:config:unsetEdit",
+      "severity": "warning",
+      "paths": "both",
+      "condition": "While editing, a block needs a pin or setting that the config block still leaves unset.",
+      "action": "Choose the pin or setting on the config block."
+    },
+    {
       "id": "devkit_MPC5744P:coverage:invalid",
       "severity": "error",
       "paths": "both",
       "condition": "Coverage matrix rows fail validation.",
       "action": "Fix the rows listed."
+    },
+    {
+      "id": "devkit_MPC5744P:export:absolute",
+      "severity": "error",
+      "paths": "both",
+      "condition": "An exported build file names a path outside the build folder.",
+      "action": "Keep every source and include inside the folders the export copies."
+    },
+    {
+      "id": "devkit_MPC5744P:export:copy",
+      "severity": "error",
+      "paths": "both",
+      "condition": "The standalone export cannot copy a source into the build folder.",
+      "action": "Check folder permissions and that the source exists."
+    },
+    {
+      "id": "devkit_MPC5744P:export:deps",
+      "severity": "error",
+      "paths": "both",
+      "condition": "The compiler dependency scan of an exported source failed.",
+      "action": "Read the compiler output in the message."
+    },
+    {
+      "id": "devkit_MPC5744P:export:ewl",
+      "severity": "error",
+      "paths": "both",
+      "condition": "Listing the EWL sources for the standalone export failed.",
+      "action": "Read the make output in the message."
+    },
+    {
+      "id": "devkit_MPC5744P:export:outside",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A build source lies outside the folders the export knows.",
+      "action": "Move the source into the build folder, toolbox, third_party, MATLAB, model folder or DK_LLVM."
+    },
+    {
+      "id": "devkit_MPC5744P:export:source",
+      "severity": "error",
+      "paths": "both",
+      "condition": "An exported source is not on any source path.",
+      "action": "Add the folder that holds the source to the build."
+    },
+    {
+      "id": "devkit_MPC5744P:export:token",
+      "severity": "error",
+      "paths": "both",
+      "condition": "An exported makefile still contains an unresolved $(TOKEN).",
+      "action": "Define the token in the build, or remove the reference."
+    },
+    {
+      "id": "devkit_MPC5744P:export:write",
+      "severity": "error",
+      "paths": "both",
+      "condition": "The standalone export cannot write an output file.",
+      "action": "Check folder permissions."
     },
     {
       "id": "devkit_MPC5744P:gen:write",
@@ -186,6 +298,13 @@
       "action": "Enter a value in range."
     },
     {
+      "id": "devkit_MPC5744P:param:range",
+      "severity": "error",
+      "paths": "tlc",
+      "condition": "An S-Function parameter is outside its declared range or not an integer.",
+      "action": "Enter a value in range."
+    },
+    {
       "id": "devkit_MPC5744P:param:sampleTime",
       "severity": "error",
       "paths": "both",
@@ -200,6 +319,13 @@
       "action": "Enter a quoted name within the stated length."
     },
     {
+      "id": "devkit_MPC5744P:param:type",
+      "severity": "error",
+      "paths": "tlc",
+      "condition": "An S-Function parameter is not a numeric scalar.",
+      "action": "Enter one numeric value."
+    },
+    {
       "id": "devkit_MPC5744P:resource:conflict",
       "severity": "error",
       "paths": "both",
@@ -207,11 +333,46 @@
       "action": "Change one block's parameters."
     },
     {
+      "id": "devkit_MPC5744P:resource:conflictEdit",
+      "severity": "warning",
+      "paths": "both",
+      "condition": "While editing, a block shares a pin or resource with another block.",
+      "action": "Change one block's parameters."
+    },
+    {
+      "id": "devkit_MPC5744P:resource:missing",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A block needs a resource that no other block in the model provides.",
+      "action": "Add the block named in the message."
+    },
+    {
       "id": "devkit_MPC5744P:runtime:make",
       "severity": "error",
       "paths": "both",
       "condition": "Building the FreeRTOS runtime or link step after code generation failed.",
       "action": "Read the make output in the message; check the LLVM PowerPC VLE toolchain is installed and on the path."
+    },
+    {
+      "id": "devkit_MPC5744P:runtime:swi",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A software-interrupt handler is used with the bare-metal runtime.",
+      "action": "Select FreeRTOS or Trampoline, or remove the handler."
+    },
+    {
+      "id": "devkit_MPC5744P:runtime:tick",
+      "severity": "error",
+      "paths": "both",
+      "condition": "The model needs a runtime tick that Trampoline does not run.",
+      "action": "Select FreeRTOS or bare metal, or use a fixed step of 1 ms or more."
+    },
+    {
+      "id": "devkit_MPC5744P:runtime:tickMissing",
+      "severity": "error",
+      "paths": "both",
+      "condition": "Generated ert_main.c has no runtime tick check.",
+      "action": "Regenerate with dk_file_process.tlc as the custom file template."
     },
     {
       "id": "devkit_MPC5744P:target:setting",
@@ -233,6 +394,20 @@
       "paths": "both",
       "condition": "One XCP identifier names more than one model object.",
       "action": "Rename one of the objects so their A2L names differ."
+    },
+    {
+      "id": "devkit_MPC5744P:xcp:limitType",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A calibration data type is outside the XCP range-check set.",
+      "action": "Use (u)int8/16/32, single or boolean."
+    },
+    {
+      "id": "devkit_MPC5744P:xcp:untunable",
+      "severity": "error",
+      "paths": "both",
+      "condition": "An XCP object cannot be tuned or measured over XCP.",
+      "action": "Give the object a supported storage class and a wrapper."
     }
   ]
 }
