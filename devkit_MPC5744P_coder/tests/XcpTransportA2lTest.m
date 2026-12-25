@@ -22,6 +22,9 @@ classdef XcpTransportA2lTest < matlab.unittest.TestCase
         function copyExample(tc)
             root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
             example = fullfile(root, 'examples', 'HelloWorld2_coder');
+            tc.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+            devkit_MPC5744P_init('coder');
+            tc.addTeardown(@() devkit_MPC5744P_cleanup('coder'));
             tc.applyFixture(matlab.unittest.fixtures.WorkingFolderFixture);
             copyfile(fullfile(example, 'HelloWorld2_coder.slx'), pwd);
             copyfile(fullfile(example, 'HelloWorld2_init.m'), pwd);
