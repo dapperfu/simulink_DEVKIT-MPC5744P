@@ -345,8 +345,9 @@ function alignEnds(handles, rank, edges, conns, skip, opts)
 %ALIGNENDS Line up the first column with the ports it drives.
 %   Each block in the first column moves level with the input port it
 %   drives, so its line runs straight (straighten handles later columns). Blocks are then pushed apart, keeping
-%   that order, until no two are closer than EndGap (10), which is below
-%   RowGap so ports on one block can be met straight. Blocks marked in
+%   that order, until no two are closer than 10 plus the height of the
+%   upper block's name, which is below RowGap so ports on one block can
+%   be met straight. Blocks marked in
 %   SKIP keep their place.
 first = min(rank);
 last = max(rank);
@@ -384,7 +385,7 @@ for c = first
         upper = max(target(m) - h / 2, floorY);
         set_param(handles(members(m)), 'Position', ...
             round([p(1), upper, p(3), upper + h]));
-        floorY = upper + h + 10;
+        floorY = upper + h + 10 + nameHeight(handles(members(m)));
     end
 end
 end
@@ -530,4 +531,22 @@ for k = 1:numel(ports)
     xy = get_param(ports(k), 'Position');
     y(k) = xy(2);
 end
+end
+
+function h = nameHeight(blk)
+%NAMEHEIGHT Space a block's name takes below it: 0 when hidden.
+%   An automatic name such as In1 is hidden by HideAutomaticName.
+h = 0;
+if strcmp(get_param(blk, 'ShowName'), 'off')
+    return
+end
+auto = ~isempty(regexp(get_param(blk, 'Name'), '^(In|Out)\d+$', 'once'));
+if auto && strcmp(get_param(blk, 'HideAutomaticName'), 'on')
+    return
+end
+fontSize = get_param(blk, 'FontSize');
+if fontSize <= 0
+    fontSize = 10;
+end
+h = ceil(1.6 * fontSize);
 end
