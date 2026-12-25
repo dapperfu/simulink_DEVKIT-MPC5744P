@@ -729,7 +729,12 @@ dk_status_t dk_etimer_pwm_init(uint8_t out, uint32_t frequency_hz, uint8_t activ
         counts = ((160000000UL >> n) + (frequency_hz / 2UL)) / frequency_hz;
         if (counts <= 0xFFFFUL) { break; }
     }
-    if ((n == 8U) || (counts < 2UL)) { return DK_E_PARAM; }
+    /* Below 20 Hz the target uses a spare channel as a 32-bit low word; host keeps the full count. */
+    if ((n == 8U) && (frequency_hz < 20UL)) {
+        counts = (160000000UL + (frequency_hz / 2UL)) / frequency_hz;
+        n = 0U;
+    }
+    if ((counts < 2UL) || ((n == 8U) && (counts > 0xFFFFUL))) { return DK_E_PARAM; }
     g_etmpwm_period[out] = counts;
     g_etmpwm_hz[out] = frequency_hz;
     g_etmpwm_low[out] = active_low;
