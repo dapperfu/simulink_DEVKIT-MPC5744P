@@ -200,55 +200,6 @@
       "action": "Enter a quoted name within the stated length."
     },
     {
-      "id": "devkit_MPC5744P:pil:aborted",
-      "severity": "error",
-      "paths": "both",
-      "condition": "PIL run aborted; explicit reinitialization is required.",
-      "action": "Restart the PIL simulation."
-    },
-    {
-      "id": "devkit_MPC5744P:pil:flash",
-      "severity": "error",
-      "paths": "coder",
-      "condition": "Flashing the PIL executable to the board failed.",
-      "action": "Check the OpenSDA connection and the flash tool output in the message."
-    },
-    {
-      "id": "devkit_MPC5744P:pil:hostLibrary",
-      "severity": "error",
-      "paths": "coder",
-      "condition": "Building the host rtiostream library failed.",
-      "action": "Check the host compiler output in the message."
-    },
-    {
-      "id": "devkit_MPC5744P:pil:identity",
-      "severity": "error",
-      "paths": "both",
-      "condition": "Target firmware identity or protocol version does not match the host.",
-      "action": "Rebuild and flash the PIL application."
-    },
-    {
-      "id": "devkit_MPC5744P:pil:noTargetFramework",
-      "severity": "error",
-      "paths": "tlc",
-      "condition": "PIL registration runs on a release without the target framework.",
-      "action": "Register PIL on a newer release with Embedded Coder."
-    },
-    {
-      "id": "devkit_MPC5744P:pil:protocol",
-      "severity": "error",
-      "paths": "both",
-      "condition": "Malformed, out-of-order, duplicate or corrupted PIL frame.",
-      "action": "Check the link; reinitialize the run."
-    },
-    {
-      "id": "devkit_MPC5744P:pil:timeout",
-      "severity": "error",
-      "paths": "both",
-      "condition": "No confirmed response within the bounded retries.",
-      "action": "Check wiring and transport settings; reinitialize."
-    },
-    {
       "id": "devkit_MPC5744P:resource:conflict",
       "severity": "error",
       "paths": "both",
