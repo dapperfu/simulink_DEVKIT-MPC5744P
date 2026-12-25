@@ -41,6 +41,7 @@ void dk_rt_run(const dk_rt_rate_t *rates, uint32_t n)
             if ((tick % rates[i].period_ticks) == 0U) {
                 uint32_t start = dk_rt_time();
                 rates[i].step();
+                dk_rt_after_rate_step(rates[i].period_ticks);
                 dk_rt_prof_step(i, start);
             }
         }
