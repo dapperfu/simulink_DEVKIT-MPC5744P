@@ -2,8 +2,7 @@
 
 Everything in this folder is target-neutral: the block interface description,
 block ID map, diagnostic catalog, driver C interface with host and MPC5744P
-implementations, block-level C functions, the PIL protocol and the coverage
-matrix. It includes nothing from `devkit_MPC5744P_tlc/` outside this folder, so
+implementations, block-level C functions and the coverage matrix. It includes nothing from `devkit_MPC5744P_tlc/` outside this folder, so
 it can be moved to a root location (LIB-001-1) or vendored by Path B from the
 same commit (LIB-002). Record the vendored commit in `PINNED_REVISION`.
 
@@ -13,7 +12,6 @@ same commit (LIB-002). Record the vendored commit in `PINNED_REVISION`.
 | `drivers/include` | `dk_hal.h` driver interface | SIL-002-1 |
 | `drivers/host` | deterministic host drivers with stimulus and trace files | DP-011, SIL-002 |
 | `drivers/target` | MPC5744P register-level drivers | HW-01..HW-07 |
-| `pil/` | versioned PIL protocol shared by CAN and UART | PIL-006-1 |
 | `coverage/` | coverage matrix and schema | DP-005, DP-005-1 |
 
 ## Host stimulus and trace format `dkvec v1` (SIL-003-1)
