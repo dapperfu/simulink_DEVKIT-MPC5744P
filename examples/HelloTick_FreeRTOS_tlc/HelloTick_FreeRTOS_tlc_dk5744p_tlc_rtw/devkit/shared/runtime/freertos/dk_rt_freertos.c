@@ -18,6 +18,9 @@
 
 #include "dk_rt.h"
 #include "derivative.h"
+#if DK_TRACE_SCHEDULER
+#include "dk_mpc5744p_regs.h"
+#endif
 
 /*
  * Purpose: Under a sub-millisecond tick, step the base rate from the tick hook
@@ -44,6 +47,91 @@
 #define DK_RT_TOP_PRIORITY   (configMAX_PRIORITIES - 1U)
 
 static dk_rt_rate_t g_rates[DK_RT_MAX_RATES];
+volatile uint32_t dk_rt_tick_time;
+
+#if DK_TRACE_SCHEDULER
+/*
+ * Purpose: Task-to-pad map for scheduler-mode trace (SSS013); 0xFFFF = no trace pin.
+ * Rationale: Defaults follow the design pin map (IRS001): rate 0 (ADC) PF4, rate 2 (control) PF5,
+ *            rate 4 (slow model) PF6 and the background XCP task PF7. A build overrides one with
+ *            -DDK_TRACE_PAD_<n>=<pad>.
+ * Reference: Req: SSS013, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ */
+#ifndef DK_TRACE_PAD_0
+#define DK_TRACE_PAD_0 84U
+#endif
+#ifndef DK_TRACE_PAD_1
+#define DK_TRACE_PAD_1 0xFFFFU
+#endif
+#ifndef DK_TRACE_PAD_2
+#define DK_TRACE_PAD_2 85U
+#endif
+#ifndef DK_TRACE_PAD_3
+#define DK_TRACE_PAD_3 0xFFFFU
+#endif
+#ifndef DK_TRACE_PAD_4
+#define DK_TRACE_PAD_4 86U
+#endif
+#ifndef DK_TRACE_PAD_5
+#define DK_TRACE_PAD_5 0xFFFFU
+#endif
+#ifndef DK_TRACE_PAD_BG
+#define DK_TRACE_PAD_BG 87U
+#endif
+static const uint16_t k_trace_pad[DK_RT_MAX_RATES + 1U] = {
+    DK_TRACE_PAD_0, DK_TRACE_PAD_1, DK_TRACE_PAD_2, DK_TRACE_PAD_3, DK_TRACE_PAD_4, DK_TRACE_PAD_5, DK_TRACE_PAD_BG };
+static TaskHandle_t g_trace_task[DK_RT_MAX_RATES + 1U];
+
+void dk_rt_trace_switch(const void *task, uint8_t running)
+{
+    uint32_t i;
+    for (i = 0U; i <= DK_RT_MAX_RATES; i++) {
+        if ((g_trace_task[i] != NULL) && ((const void *)g_trace_task[i] == task) && (k_trace_pad[i] != 0xFFFFU)) {
+            DK_SIUL2_GPDO(k_trace_pad[i]) = running;
+            return;
+        }
+    }
+}
+
+static void prv_trace_init(void)
+{
+    uint32_t i;
+    for (i = 0U; i <= DK_RT_MAX_RATES; i++) {
+        if (k_trace_pad[i] != 0xFFFFU) {
+            DK_SIUL2_GPDO(k_trace_pad[i]) = 0U;
+            DK_SIUL2_MSCR(k_trace_pad[i]) = DK_MSCR_SRC_FULL | DK_MSCR_OBE;
+        }
+    }
+}
+#define DK_TRACE_HANDLE(i) (&g_trace_task[(i)])
+#else
+#define DK_TRACE_HANDLE(i) (NULL)
+#endif
+
+/*
+ * Purpose: Record release jitter and response time of one rate step (SRS013, IRS011).
+ * Rationale: The release time is the tick time stamp of the tick the task was due at. When ticks
+ *            passed before the task read it, the release is moved back by those whole ticks.
+ * Constraints: STM counts; unsigned differences stay correct across the 32-bit wrap.
+ * Reference: Req: SRS013, plans/20261224_233358_agenticmbd-path-a-model-and-library-patches.md
+ */
+static uint32_t prv_release_time(TickType_t due)
+{
+    uint32_t tick_time = dk_rt_tick_time;
+    TickType_t behind = xTaskGetTickCount() - due;
+    return tick_time - ((uint32_t)behind * (dk_rt_time_hz() / DK_RT_TICK_HZ));
+}
+
+static void prv_profile_release(uint32_t idx, uint32_t release, uint32_t start)
+{
+    volatile dk_rt_prof_t *p = &dk_rt_prof[idx];
+    uint32_t jitter = start - release;
+    uint32_t response = dk_rt_time() - release;
+    p->jitter_last = jitter;
+    if (jitter > p->jitter_max) { p->jitter_max = jitter; }
+    p->response_last = response;
+    if (response > p->response_max) { p->response_max = response; }
+}
 
 /*
  * Purpose: Steps between stack high-water mark scans of one rate task.
@@ -73,10 +161,13 @@ static void prv_rate_task(void *arg)
 
     for (;;) {
         uint32_t start = dk_rt_time();
+        uint32_t release = prv_release_time(last);
         TickType_t late;
 
         g_rates[idx].step();
+        dk_rt_after_rate_step((uint32_t)period);
         dk_rt_prof_step(idx, start);
+        prv_profile_release(idx, release, start);
         if ((dk_rt_prof[idx].steps % stride) == 0U) {
             prv_profile_stack(idx);
         }
@@ -121,13 +212,17 @@ void dk_rt_run(const dk_rt_rate_t *rates, uint32_t n)
             continue;   /* stepped by vApplicationTickHook */
         }
         if (xTaskCreate(prv_rate_task, names[i], DK_RT_STACK_WORDS, (void *)i,
-                        (UBaseType_t)(DK_RT_TOP_PRIORITY - i), NULL) != pdPASS) {
+                        (UBaseType_t)(DK_RT_TOP_PRIORITY - i), DK_TRACE_HANDLE(i)) != pdPASS) {
             dk_rt_fatal();
         }
     }
-    if (xTaskCreate(prv_background_task, "bg", DK_RT_STACK_WORDS, NULL, DK_RT_BG_PRIORITY, NULL) != pdPASS) {
+    if (xTaskCreate(prv_background_task, "bg", DK_RT_STACK_WORDS, NULL, DK_RT_BG_PRIORITY,
+                    DK_TRACE_HANDLE(DK_RT_BACKGROUND)) != pdPASS) {
         dk_rt_fatal();
     }
+#if DK_TRACE_SCHEDULER
+    prv_trace_init();
+#endif
     vTaskStartScheduler();  /* does not return */
     dk_rt_fatal();
 }
@@ -138,6 +233,7 @@ void vApplicationTickHook(void)
     uint32_t start = dk_rt_time();
 
     g_rates[0].step();
+    dk_rt_after_rate_step(g_rates[0].period_ticks);
     dk_rt_prof_step(0U, start);
     /* The next tick already came due: this step overran its period. */
     if (PIT_0.TIMER[0].TFLG.R != 0UL) { dk_rt_prof[0].overruns++; }

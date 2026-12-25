@@ -8,7 +8,7 @@
  *
  * Model version              : 18.2
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Thu Dec 24 23:32:13 2026
+ * C source code generated on : Fri Dec 25 11:03:14 2026
  *
  * Target selection: devkit_MPC5744P_tlc.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -24,12 +24,12 @@
 #include <string.h>
 
 /* Exported block signals */
-real32_T XCP_MEAS(pot, "xcp");                          /* '<S3>/Counts' */
-real32_T XCP_MEAS(sine, "xcp");                         /* '<S5>/Scale' */
-real32_T XCP_MEAS(potFiltered, "xcp");                  /* '<S3>/Lowpass' */
-boolean_T XCP_MEAS(blueLed, "xcp");                     /* '<S1>/Gate' */
-boolean_T XCP_MEAS(greenLed, "xcp");                    /* '<S2>/Gate' */
-boolean_T XCP_MEAS(redLed, "xcp");                      /* '<S4>/Gate' */
+real32_T XCP_MEAS(pot, "rate_1ms");                          /* '<S3>/Counts' */
+real32_T XCP_MEAS(sine, "rate_1ms");                         /* '<S5>/Scale' */
+real32_T XCP_MEAS(potFiltered, "rate_1ms");                  /* '<S3>/Lowpass' */
+boolean_T XCP_MEAS(blueLed, "rate_1ms");                     /* '<S1>/Gate' */
+boolean_T XCP_MEAS(greenLed, "rate_1ms");                    /* '<S2>/Gate' */
+boolean_T XCP_MEAS(redLed, "rate_1ms");                      /* '<S4>/Gate' */
 
 /* Exported block parameters */
 extern __typeof__(sineAmp) XCP_CAL(sineAmp);

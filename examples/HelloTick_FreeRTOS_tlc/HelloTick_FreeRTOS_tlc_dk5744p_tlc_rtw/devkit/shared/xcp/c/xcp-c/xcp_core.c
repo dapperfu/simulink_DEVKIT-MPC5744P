@@ -202,6 +202,16 @@ int xcp_server_init(xcp_server_t *s, xcp_send_fn send, void *ctx,
     s->max_dto = max_dto;
     s->station_id = station_id ? station_id : XCP_STATION_ID;
     xcp_symbols_bind();
+    /*
+     * Purpose: Give every server instance the event table bind built from XCP_MEAS.
+     * Rationale: Bind writes the default server; CAN and UART servers are separate instances
+     *            and otherwise report no named events.
+     * Assumptions: Bind has filled xcp_default_server when any XCP_MEAS record is linked.
+     * Constraints: The table is static in xcp_symbols.c and lives for the image.
+     * Reference: Req: SRS012, plans/20261225_014957_library-tofix-closeout.md
+     */
+    if (s != &xcp_default_server && xcp_default_server.n_events)
+        xcp_server_set_events(s, xcp_default_server.events, xcp_default_server.n_events);
     return 0;
 }
 
@@ -278,6 +288,16 @@ void xcp_server_event(xcp_server_t *s, uint16_t event)
         }
     }
     UNLOCK();
+}
+
+/* Default calibration value check: accept whatever XCP_WRITE_ALLOWED accepted. Weak, so an
+ * integration (e.g. the DEVKIT target's per-object range table) can replace it. */
+__attribute__((weak)) uint8_t xcp_write_check(uint8_t *ptr, const uint8_t *data, uint8_t len)
+{
+    (void)ptr;
+    (void)data;
+    (void)len;
+    return 0;
 }
 
 #define NEED(n) do { if (len < (n)) { err = ERR_CMD_SYNTAX; goto done; } } while (0)
@@ -401,6 +421,11 @@ void xcp_server_command(xcp_server_t *s, const uint8_t *c, uint16_t len)
         NEED((uint16_t)(2 + c[1]));
         if (!XCP_WRITE_ALLOWED(s->mta, c[1]))
             FAIL(ERR_WRITE_PROTECTED);
+        {
+            uint8_t chk = XCP_WRITE_CHECK(s->mta, c + 2, c[1]);
+            if (chk != 0)
+                FAIL(chk);
+        }
         memcpy(s->mta, c + 2, c[1]);
         s->mta += c[1];
         break;
@@ -413,6 +438,11 @@ void xcp_server_command(xcp_server_t *s, const uint8_t *c, uint16_t len)
         s->mta = XCP_ADDR_TO_PTR(get32(c + 4), c[3]);
         if (!XCP_WRITE_ALLOWED(s->mta, c[1]))
             FAIL(ERR_WRITE_PROTECTED);
+        {
+            uint8_t chk = XCP_WRITE_CHECK(s->mta, c + 8, c[1]);
+            if (chk != 0)
+                FAIL(chk);
+        }
         memcpy(s->mta, c + 8, c[1]);
         s->mta += c[1];
         break;
@@ -715,6 +745,13 @@ void xcp_server_command(xcp_server_t *s, const uint8_t *c, uint16_t len)
         mx = get16(c + 4);
         v = (uint32_t)s->mta[0] | ((uint32_t)s->mta[1] << 8) | ((uint32_t)s->mta[2] << 16) | ((uint32_t)s->mta[3] << 24);
         v = (v & ~(((uint32_t)ma) << sh)) ^ (((uint32_t)mx) << sh);
+        {
+            uint8_t nb[4], chk;
+            nb[0] = (uint8_t)v; nb[1] = (uint8_t)(v >> 8); nb[2] = (uint8_t)(v >> 16); nb[3] = (uint8_t)(v >> 24);
+            chk = XCP_WRITE_CHECK(s->mta, nb, 4);
+            if (chk != 0)
+                FAIL(chk);
+        }
         s->mta[0] = (uint8_t)v;
         s->mta[1] = (uint8_t)(v >> 8);
         s->mta[2] = (uint8_t)(v >> 16);
