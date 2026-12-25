@@ -38,6 +38,13 @@ static const uint32_t dk_cfg_can_bitrate[3] = { DK_CFG_CAN0_BITRATE, DK_CFG_CAN1
 #define DK_CFG_UART1_USED 0U   /* 1 when the model has this config block */
 #endif
 static const uint8_t dk_cfg_uart_used[2] = { DK_CFG_UART0_USED, DK_CFG_UART1_USED };
+#ifndef DK_CFG_UART0_PINS
+#define DK_CFG_UART0_PINS 0U
+#endif
+#ifndef DK_CFG_UART1_PINS
+#define DK_CFG_UART1_PINS 0U
+#endif
+static const uint8_t dk_cfg_uart_pins[2] = { DK_CFG_UART0_PINS, DK_CFG_UART1_PINS };   /* TX/RX pads */
 #ifndef DK_CFG_UART0_BAUD
 #define DK_CFG_UART0_BAUD 115200U
 #endif

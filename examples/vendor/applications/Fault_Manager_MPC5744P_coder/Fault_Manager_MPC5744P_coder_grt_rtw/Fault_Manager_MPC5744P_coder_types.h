@@ -6,9 +6,9 @@
  *
  * Code generation for model "Fault_Manager_MPC5744P_coder".
  *
- * Model version              : 1.0
+ * Model version              : 2.3
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Thu Dec 24 17:02:13 2026
+ * C source code generated on : Fri Dec 25 11:03:46 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping

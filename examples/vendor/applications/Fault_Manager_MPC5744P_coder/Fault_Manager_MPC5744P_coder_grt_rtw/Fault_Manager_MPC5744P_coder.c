@@ -6,9 +6,9 @@
  *
  * Code generation for model "Fault_Manager_MPC5744P_coder".
  *
- * Model version              : 1.0
+ * Model version              : 2.3
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Thu Dec 24 17:02:13 2026
+ * C source code generated on : Fri Dec 25 11:03:46 2026
  *
  * Target selection: grt.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -28,22 +28,22 @@
 #include "num_8LT3ce43.h"
 
 /* Exported block signals */
-uint16_T XCP_MEAS(potentiometer, "xcp");                /* '<S4>/Raw' */
-uint16_T XCP_MEAS(sensor_raw, "xcp");                   /* '<S1>/App' */
-uint16_T XCP_MEAS(sensor_value, "xcp");                 /* '<S1>/App' */
-uint16_T XCP_MEAS(dtc_low_timer_ms, "xcp");             /* '<S1>/App' */
-uint16_T XCP_MEAS(dtc_high_timer_ms, "xcp");            /* '<S1>/App' */
-uint16_T XCP_MEAS(heal_timer_ms, "xcp");                /* '<S1>/App' */
-uint8_T XCP_MEAS(button1, "xcp");                       /* '<S4>/Debounce' */
-uint8_T XCP_MEAS(button2, "xcp");                       /* '<S4>/Debounce' */
-uint8_T XCP_MEAS(led_red, "xcp");                       /* '<S1>/App' */
-uint8_T XCP_MEAS(led_green, "xcp");                     /* '<S1>/App' */
-uint8_T XCP_MEAS(led_blue, "xcp");                      /* '<S1>/App' */
-uint8_T XCP_MEAS(fault_state, "xcp");                   /* '<S1>/App' */
-uint8_T XCP_MEAS(inject_open, "xcp");                   /* '<S1>/App' */
-uint8_T XCP_MEAS(dtc_low_status, "xcp");                /* '<S1>/App' */
-uint8_T XCP_MEAS(dtc_high_status, "xcp");               /* '<S1>/App' */
-uint8_T XCP_MEAS(fault_count, "xcp");                   /* '<S1>/App' */
+uint16_T XCP_MEAS(potentiometer, "rate_1ms");                /* '<S4>/Raw' */
+uint16_T XCP_MEAS(sensor_raw, "rate_1ms");                   /* '<S1>/App' */
+uint16_T XCP_MEAS(sensor_value, "rate_1ms");                 /* '<S1>/App' */
+uint16_T XCP_MEAS(dtc_low_timer_ms, "rate_1ms");             /* '<S1>/App' */
+uint16_T XCP_MEAS(dtc_high_timer_ms, "rate_1ms");            /* '<S1>/App' */
+uint16_T XCP_MEAS(heal_timer_ms, "rate_1ms");                /* '<S1>/App' */
+uint8_T XCP_MEAS(button1, "rate_1ms");                       /* '<S4>/Debounce' */
+uint8_T XCP_MEAS(button2, "rate_1ms");                       /* '<S4>/Debounce' */
+uint8_T XCP_MEAS(led_red, "rate_1ms");                       /* '<S1>/App' */
+uint8_T XCP_MEAS(led_green, "rate_1ms");                     /* '<S1>/App' */
+uint8_T XCP_MEAS(led_blue, "rate_1ms");                      /* '<S1>/App' */
+uint8_T XCP_MEAS(fault_state, "rate_1ms");                   /* '<S1>/App' */
+uint8_T XCP_MEAS(inject_open, "rate_1ms");                   /* '<S1>/App' */
+uint8_T XCP_MEAS(dtc_low_status, "rate_1ms");                /* '<S1>/App' */
+uint8_T XCP_MEAS(dtc_high_status, "rate_1ms");               /* '<S1>/App' */
+uint8_T XCP_MEAS(fault_count, "rate_1ms");                   /* '<S1>/App' */
 
 /* Exported block parameters */
 extern __typeof__(cal_confirm_ms) XCP_CAL(cal_confirm_ms);
