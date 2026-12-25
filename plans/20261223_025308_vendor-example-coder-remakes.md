@@ -41,8 +41,7 @@ Spec: `plans/20261222_125823_path-b-system-object-target.md`. Requirements: `req
 
 ## Constraints
 
-- Embedded Coder is unlicensed here: model ELFs come from the registered GRT + LLVM PowerPC VLE
-  path used by XCPTest. ERT evidence stays PENDING.
+- Model ELFs come from the registered GRT + LLVM PowerPC VLE path used by XCPTest.
 - MATLAB: main checkout uses matlab1; parallel workers use matlab2..4, one each, no shared state.
 - The working tree has uncommitted Path A edits not made by this plan; they are not touched.
 - Every edit is its own commit and push (`.claude/rules/git/`).
