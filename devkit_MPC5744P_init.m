@@ -129,6 +129,8 @@ paths = cellfun(@(r) fullfile(base, r), rel, 'UniformOutput', false);
 % Both paths call dbcGenerator from dk_add_runtime.
 % Reference: plans/20261224_110320_dbc-generator.md
 paths{end + 1} = fullfile(root, 'tools', 'dbcGenerator');
+% Personal Simulink tools, including arrangeSystem, live in the submodule.
+paths{end + 1} = fullfile(root, 'tools', 'simulink_PersonalToolchainTools');
 paths = regexprep(paths, '[\\/]$', '');
 missing = paths(~cellfun(@isfolder, paths));
 if ~isempty(missing)
