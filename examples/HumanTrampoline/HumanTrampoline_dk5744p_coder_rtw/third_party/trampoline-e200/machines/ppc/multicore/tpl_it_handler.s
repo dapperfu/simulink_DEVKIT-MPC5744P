@@ -116,6 +116,13 @@ TPL_GLOBAL_REF(tpl_it_handler):
    */
   e_bl      TPL_EXTERN_REF(tpl_enter_kernel)
 
+  /*
+   * Save r3 in the kernel stack. tpl_save_context takes the interrupted
+   * process's r3 from KS_RETURN_CODE, and the exit path reloads r3 from it,
+   * so without this store a preempted task resumes with a stale r3.
+   */
+  e_stw     r3,KS_RETURN_CODE(r1)
+
 
   /*
    * Save the context of the running process.
