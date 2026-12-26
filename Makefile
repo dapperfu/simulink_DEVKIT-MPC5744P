@@ -8,6 +8,7 @@
 #
 #   make              generate code and build all examples
 #   make third_party  build the third_party libraries (EWL libc99/libm/librt)
+#   make tlc_mex      build the Path A S-Function MEX files (rebuilt when stale)
 #   make models       regenerate the example .slx files from their scripts
 #   make <model>      generate code and build one example
 #   make test         run the HelloWorld2 harness
@@ -29,7 +30,7 @@ GEN_HelloWorld2_coder   := buildHelloWorld2Coder
 # $(call matlab,<commands>): one headless MATLAB session with the target on the path.
 matlab = $(MATLAB) $(MATLAB_FLAGS) "cd('$(ROOT)'); devkit_MPC5744P_init; $(1)"
 
-.PHONY: all third_party models test clean $(EXAMPLES) $(EXAMPLES:%=model-%)
+.PHONY: all third_party tlc_mex models test clean $(EXAMPLES) $(EXAMPLES:%=model-%)
 
 all: $(EXAMPLES)
 
@@ -39,6 +40,16 @@ all: $(EXAMPLES)
 RUNTIME_MK := $(ROOT)/devkit_MPC5744P_coder/shared/runtime/runtime.mk
 third_party:
 	$(MAKE) -f $(RUNTIME_MK) ewl
+
+# devkit_MPC5744P_init skips the tlc target until its S-Function MEX files
+# exist, so every *_tlc example depends on them. Rebuilt when a source is newer.
+TLC_SFUN := $(ROOT)/devkit_MPC5744P_tlc/sfun
+TLC_SRC  := $(wildcard $(TLC_SFUN)/sfun_dk5744p_*.c)
+TLC_MEX  := $(TLC_SRC:.c=.mexa64)
+tlc_mex: $(TLC_MEX)
+$(TLC_MEX) &: $(TLC_SRC)
+	$(MATLAB) $(MATLAB_FLAGS) "cd('$(ROOT)'); addpath('devkit_MPC5744P_tlc/tools'); dk_tlc_build_mex(false)"
+$(filter %_tlc,$(EXAMPLES)) $(filter %_tlc,$(EXAMPLES:%=model-%)): $(TLC_MEX)
 
 # Generate code and build (ForceTopModelBuild so template changes are picked up),
 # then write the XCP setup files from the new A2L into <example>/xcp.
