@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "matlab1": {
-      "command": "matlab-mcp-server",
+      "command": "/home/jed/.local/bin/matlab-mcp-server",
       "args": [
         "--matlab-root=/opt/MATLAB/R2026b",
         "--matlab-session-mode=new",
@@ -10,7 +10,7 @@
       ]
     },
     "matlab2": {
-      "command": "matlab-mcp-server",
+      "command": "/home/jed/.local/bin/matlab-mcp-server",
       "args": [
         "--matlab-root=/opt/MATLAB/R2026b",
         "--matlab-session-mode=new",
@@ -19,7 +19,7 @@
       ]
     },
     "matlab3": {
-      "command": "matlab-mcp-server",
+      "command": "/home/jed/.local/bin/matlab-mcp-server",
       "args": [
         "--matlab-root=/opt/MATLAB/R2026b",
         "--matlab-session-mode=new",
@@ -28,7 +28,7 @@
       ]
     },
     "matlab4": {
-      "command": "matlab-mcp-server",
+      "command": "/home/jed/.local/bin/matlab-mcp-server",
       "args": [
         "--matlab-root=/opt/MATLAB/R2026b",
         "--matlab-session-mode=new",
