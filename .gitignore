@@ -21,6 +21,8 @@
 !**/*_rtw/**/*.mk
 !**/*_rtw/**/*.cmake
 !**/*_rtw/**/CMakeLists.txt
+# grt.tlc build folders are from the superseded configuration; never tracked.
+**/*_grt_rtw/
 
 # Example build output.
 examples/**/*.elf
