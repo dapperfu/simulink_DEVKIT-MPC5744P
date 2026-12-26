@@ -28,3 +28,4 @@
 examples/**/*.elf
 examples/**/*.a2l
 examples/**/*_cgxe.mexa64
+**/*.hex

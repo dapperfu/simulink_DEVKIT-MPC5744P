@@ -2,7 +2,7 @@
   "schema": "devkit-xcp-manifest",
   "version": 1,
   "model": "HelloWorld2_coder",
-  "build": "sha256:400b308a78bf5ff3f54d6c7da64c49ab25cc4418b61fea7eef836d3da5e48211",
+  "build": "sha256:709f56e3edf66ebe1443f66640e715d83f03a4aaf0054bd39ba2fffb17d87ff1",
   "transport": {
     "block": "HelloWorld2_coder/XcpUart",
     "transport": "uart",
