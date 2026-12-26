@@ -29,22 +29,22 @@ file = fullfile(outDir, [m '.slx']);
 save_system(src, file);
 closer = onCleanup(@() close_system(m, 0));
 
-% Point every DEVKIT library link at the chosen backend, keeping the dialog values.
+% Point every DEVKIT library link at the chosen backend, keeping the dialog values. replace_block
+% swaps all blocks with one reference at once, so record every block's values before any swap.
 linked = find_system(m, 'LookUnderMasks', 'none', 'FollowLinks', 'off', 'Type', 'Block');
+linked = linked(startsWith(get_param(linked, 'ReferenceBlock'), 'devkit_MPC5744P_'));
+vals = cellfun(@dialogValues, linked, 'UniformOutput', false);
+refs = unique(get_param(linked, 'ReferenceBlock'));
+for k = 1:numel(refs)
+    newRef = [lib refs{k}(strfind(refs{k}, '/'):end)];
+    if ~strcmp(refs{k}, newRef)
+        replace_block(m, 'ReferenceBlock', refs{k}, newRef, 'noprompt');
+    end
+end
 for k = 1:numel(linked)
-    ref = get_param(linked{k}, 'ReferenceBlock');
-    if ~startsWith(ref, 'devkit_MPC5744P_')
-        continue
-    end
-    newRef = [lib ref(strfind(ref, '/'):end)];
-    if strcmp(ref, newRef)
-        continue
-    end
-    vals = dialogValues(linked{k});
-    replace_block(m, 'ReferenceBlock', ref, newRef, 'noprompt');
-    f = fieldnames(vals);
+    f = fieldnames(vals{k});
     for j = 1:numel(f)
-        set_param(linked{k}, f{j}, vals.(f{j}));
+        set_param(linked{k}, f{j}, vals{k}.(f{j}));
     end
 end
 
