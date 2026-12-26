@@ -1,13 +1,13 @@
 # Build output of slbuild('HelloWorld2_coder'). The generated .c/.h, makefile
-# and CMake files in HelloWorld2_coder_grt_rtw/ are tracked; the rest is not.
+# and CMake files in HelloWorld2_coder_dk5744p_coder_rtw/ are tracked; the rest is not.
 *.elf
 *.a2l
 *.hex
-HelloWorld2_coder_grt_rtw/*.o
-HelloWorld2_coder_grt_rtw/*.mat
-HelloWorld2_coder_grt_rtw/*.dmr
-HelloWorld2_coder_grt_rtw/*.tmw
-HelloWorld2_coder_grt_rtw/html/
-HelloWorld2_coder_grt_rtw/tmwinternal/
+HelloWorld2_coder_dk5744p_coder_rtw/*.o
+HelloWorld2_coder_dk5744p_coder_rtw/*.mat
+HelloWorld2_coder_dk5744p_coder_rtw/*.dmr
+HelloWorld2_coder_dk5744p_coder_rtw/*.tmw
+HelloWorld2_coder_dk5744p_coder_rtw/html/
+HelloWorld2_coder_dk5744p_coder_rtw/tmwinternal/
 # Simulation build of the MATLAB Function blocks (harness and sim runs).
 *_cgxe.mexa64
