@@ -30,6 +30,7 @@ else
 end
 
 dk_check_release();
+dk_update_submodules(root);
 
 plan = struct('target', {}, 'paths', {});
 for k = 1:numel(targets)
@@ -140,4 +141,25 @@ if ~isempty(missing)
 end
 ok = true;
 why = '';
+end
+
+
+function dk_update_submodules(root)
+% Purpose: Check out the git submodules (third_party, tools) the targets build against.
+% Rationale: A plain clone leaves submodule folders empty; init is the one entry point users run.
+%   A missing git, a non-git folder or a failed update only warns, so init still works offline.
+if ~isfile(fullfile(root, '.gitmodules'))
+    return
+end
+[status, ~] = system('git --version');
+if status ~= 0
+    warning('devkit_MPC5744P:init:noGit', ...
+        'git is not installed; submodules under %s were not updated.', root);
+    return
+end
+[status, out] = system(sprintf('git -C "%s" submodule update --init --recursive', root));
+if status ~= 0
+    warning('devkit_MPC5744P:init:submoduleUpdate', ...
+        'git submodule update failed in %s:\n%s', root, strtrim(out));
+end
 end
