@@ -24,7 +24,7 @@ classdef (Abstract) DriverBlock < matlab.System & coder.ExternalDependency
     methods
         function t = layoutText(obj)
             % Icon lines and port labels, for sizing the block so its mask
-            % reads cleanly (tools/arrangeSystem).
+            % reads cleanly (tools/simulink_PersonalToolchainTools/arrangeSystem).
             t.icon = string(getIconImpl(obj));
             t.inputs = portNames(obj, getNumInputs(obj), @getInputNamesImpl);
             t.outputs = portNames(obj, getNumOutputs(obj), @getOutputNamesImpl);
