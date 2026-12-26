@@ -1,0 +1,66 @@
+/* Trampoline configuration of HumanTrampoline, written by dkOilEmit. Do not edit. */
+OIL_VERSION = "4.0";
+
+IMPLEMENTATION dk {
+  TASK { UINT32 STACKSIZE = 2048; };
+  ISR { UINT32 STACKSIZE = 1024; };
+};
+
+CPU HumanTrampoline {
+  OS os {
+    NUMBER_OF_CORES = 1;
+    SCALABILITYCLASS = AUTO;
+    STATUS = EXTENDED;
+    USEVLE = TRUE;
+    SYSTEM_CALL = TRUE;
+    STACKMONITORING = TRUE;
+    ERRORHOOK = TRUE;
+    PROTECTIONHOOK = TRUE;
+    USEGETSERVICEID = TRUE;
+    USEPARAMETERACCESS = TRUE;
+    BUILD = FALSE;
+    MEMMAP = TRUE {
+      COMPILER = gcc;
+      LINKER = gnu_ld { SCRIPT = "tpl_unused.ld"; };
+      ASSEMBLER = gnu_as;
+      MEMORY_PROTECTION = FALSE;
+    };
+  };
+
+  APPMODE dk_appmode {};
+
+  /* PIT_0 channel 0; dk_rt_trampoline.c sets the exact 1 ms reload. */
+  COUNTER SystemCounter {
+    TICKSPERBASE = 1;
+    MAXALLOWEDVALUE = 65535;
+    MINCYCLE = 1;
+    SOURCE = pit_ch0;
+    FREQUENCY = 40000;
+  };
+
+  TASK dk_rate0 { PRIORITY = 4; ACTIVATION = 1; SCHEDULE = FULL; AUTOSTART = FALSE; };
+  ALARM dk_alarm_rate0 {
+    COUNTER = SystemCounter;
+    ACTION = ACTIVATETASK { TASK = dk_rate0; };
+    AUTOSTART = FALSE;
+  };
+
+  TASK dk_rate1 { PRIORITY = 3; ACTIVATION = 1; SCHEDULE = FULL; AUTOSTART = FALSE; };
+  ALARM dk_alarm_rate1 {
+    COUNTER = SystemCounter;
+    ACTION = ACTIVATETASK { TASK = dk_rate1; };
+    AUTOSTART = FALSE;
+  };
+
+  TASK dk_rate2 { PRIORITY = 2; ACTIVATION = 1; SCHEDULE = FULL; AUTOSTART = FALSE; };
+  ALARM dk_alarm_rate2 {
+    COUNTER = SystemCounter;
+    ACTION = ACTIVATETASK { TASK = dk_rate2; };
+    AUTOSTART = FALSE;
+  };
+
+  TASK dk_background {
+    PRIORITY = 1; ACTIVATION = 1; SCHEDULE = FULL;
+    AUTOSTART = TRUE { APPMODE = dk_appmode; };
+  };
+};
