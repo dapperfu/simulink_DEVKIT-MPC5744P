@@ -71,8 +71,8 @@ classdef ExportStandaloneTest < matlab.unittest.TestCase
             end
             work = tc.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder;
             tc.assertEqual(system(sprintf(['rsync -a --exclude build --exclude "*.o" ' ...
-                '--exclude .rules "%s" "%s/"'], fullfile(example, 'HelloWorld2_coder_grt_rtw'), work)), 0);
-            dst = fullfile(work, 'HelloWorld2_coder_grt_rtw');
+                '--exclude .rules "%s" "%s/"'], fullfile(example, 'HelloWorld2_coder_dk5744p_coder_rtw'), work)), 0);
+            dst = fullfile(work, 'HelloWorld2_coder_dk5744p_coder_rtw');
             [status, out] = run(dst, 'make -j8');
             tc.assertEqual(status, 0, out);
             % The Simulink ELF stands in as the reference side of the pair.
