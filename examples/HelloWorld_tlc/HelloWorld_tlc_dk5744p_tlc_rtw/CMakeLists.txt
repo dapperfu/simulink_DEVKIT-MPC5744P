@@ -132,6 +132,7 @@ target_link_options(HelloWorld_tlc PRIVATE
   "${DK_LLVM}/lib/llvm/lib/clang-runtimes/e200z4251n3/lib/libclang_rt.builtins.a"
   "-Wl,--end-group"
 )
+
 add_custom_command(TARGET HelloWorld_tlc POST_BUILD
   COMMAND "${DK_XCP_A2L}" -q --elf $<TARGET_FILE:HelloWorld_tlc> -o "${CMAKE_CURRENT_BINARY_DIR}/HelloWorld_tlc.a2l"
   COMMENT "xcp-a2l: HelloWorld_tlc.a2l")

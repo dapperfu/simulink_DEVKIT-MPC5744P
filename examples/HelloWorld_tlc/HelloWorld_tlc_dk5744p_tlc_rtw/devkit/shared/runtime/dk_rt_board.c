@@ -3,7 +3,7 @@
  * Rationale: Same sequence as Hello_World_FreeRTOS (DEVKIT-MPC5744P-Examples):
  *   vectors and INTC first, then clocks, interrupts left disabled.
  * Assumptions: STM_0 runs from the peripheral bridge clock (dk_clock.h: 40 MHz, or
- *   8 MHz at 16 MHz IRC) with a prescaler of 1. UNVERIFIED on hardware (no board run, no Embedded Coder).
+ *   8 MHz at 16 MHz IRC) with a prescaler of 1. UNVERIFIED on hardware (no board run).
  * Constraints: Every peripheral is clocked in every run mode, so the drivers
  *   in drivers/target need no per-peripheral clock gating.
  * Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
