@@ -2,7 +2,7 @@
 ## Makefile generated for component 'HumanTrampoline'. 
 ## 
 ## Makefile     : HumanTrampoline.mk
-## Generated on : Sat Dec 26 03:02:18 2026
+## Generated on : Sat Dec 26 03:14:20 2026
 ## Final product: $(RELATIVE_PATH_TO_ANCHOR)/HumanTrampoline.elf
 ## Product type : executable
 ## 
@@ -21,7 +21,7 @@ MAKEFILE                  = HumanTrampoline.mk
 MATLAB_ROOT               = /opt/MATLAB/R2026b
 MATLAB_BIN                = /opt/MATLAB/R2026b/bin
 MATLAB_ARCH_BIN           = $(MATLAB_BIN)/glnxa64
-START_DIR                 = /tun/projects/simulink_DEVKIT-MPC5744P/examples
+START_DIR                 = /tun/projects/simulink_DEVKIT-MPC5744P/examples/HumanTrampoline
 SOLVER                    = 
 SOLVER_OBJ                = 
 CLASSIC_INTERFACE         = 0

@@ -1804,16 +1804,14 @@ CONST(tpl_it_vector_entry, OS_CONST) tpl_it_table[1024] = {
 
 FUNC(void, OS_CODE) tpl_init_isr_prio(void)
 {
-  VAR(uint16, AUTOMATIC) isr_index;
 
   /* =====================
    *    CORE 0
    */
-  /* Reset priorities */
-  for(isr_index = 0; isr_index < 1024; isr_index++)
-  {
-    TPL_INTC(0).PSR[isr_index] = TPL_PSR_VALUE(0);
-  }
+  /* No reset loop: INTC_PSRn are 0 out of reset, and a write to a reserved
+   * source (16-31 and others on the MPC5744P) takes a machine check
+   * (BUS_WRERR, MCAR 0xFC040080 for PSR16). Only used sources are written below.
+   */
 
   /* ISR Priorities */
 
