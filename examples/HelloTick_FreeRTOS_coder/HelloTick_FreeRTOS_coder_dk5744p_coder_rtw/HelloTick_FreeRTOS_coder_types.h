@@ -1,0 +1,88 @@
+/*
+ * HelloTick_FreeRTOS_coder_types.h
+ *
+ * Trial License - for use to evaluate programs for possible purchase as
+ * an end-user only.
+ *
+ * Code generation for model "HelloTick_FreeRTOS_coder".
+ *
+ * Model version              : 18.3
+ * Simulink Coder version : 26.2 (R2026b) 22-May-2026
+ * C source code generated on : Sat Dec 26 01:51:59 2026
+ *
+ * Target selection: devkit_MPC5744P_coder.tlc
+ * Note: GRT includes extra infrastructure and instrumentation for prototyping
+ * Embedded hardware selection: Freescale->32-bit PowerPC
+ * Code generation objectives: Unspecified
+ * Validation result: Not run
+ */
+
+#ifndef HelloTick_FreeRTOS_coder_types_h_
+#define HelloTick_FreeRTOS_coder_types_h_
+#include "rtwtypes.h"
+#ifndef struct_tag_ZyNgIzNLqHPNQ0i6zqUEk
+#define struct_tag_ZyNgIzNLqHPNQ0i6zqUEk
+
+struct tag_ZyNgIzNLqHPNQ0i6zqUEk
+{
+  boolean_T matlabCodegenIsDeleted;
+  int32_T isInitialized;
+  boolean_T isSetupComplete;
+  uint8_T InitStatus;
+};
+
+#endif                                 /* struct_tag_ZyNgIzNLqHPNQ0i6zqUEk */
+
+#ifndef typedef_devkit_MPC5744P_coder_RgbLed__T
+#define typedef_devkit_MPC5744P_coder_RgbLed__T
+
+typedef struct tag_ZyNgIzNLqHPNQ0i6zqUEk devkit_MPC5744P_coder_RgbLed__T;
+
+#endif                             /* typedef_devkit_MPC5744P_coder_RgbLed__T */
+
+#ifndef struct_tag_hRTGkx71S11biwtX5rsabE
+#define struct_tag_hRTGkx71S11biwtX5rsabE
+
+struct tag_hRTGkx71S11biwtX5rsabE
+{
+  boolean_T matlabCodegenIsDeleted;
+  int32_T isInitialized;
+  boolean_T isSetupComplete;
+  uint8_T InitStatus;
+};
+
+#endif                                 /* struct_tag_hRTGkx71S11biwtX5rsabE */
+
+#ifndef typedef_devkit_MPC5744P_coder_Potenti_T
+#define typedef_devkit_MPC5744P_coder_Potenti_T
+
+typedef struct tag_hRTGkx71S11biwtX5rsabE devkit_MPC5744P_coder_Potenti_T;
+
+#endif                             /* typedef_devkit_MPC5744P_coder_Potenti_T */
+
+#ifndef struct_tag_pdSl7ugx5DOAnwpPJrsA3D
+#define struct_tag_pdSl7ugx5DOAnwpPJrsA3D
+
+struct tag_pdSl7ugx5DOAnwpPJrsA3D
+{
+  boolean_T matlabCodegenIsDeleted;
+  int32_T isInitialized;
+  boolean_T isSetupComplete;
+};
+
+#endif                                 /* struct_tag_pdSl7ugx5DOAnwpPJrsA3D */
+
+#ifndef typedef_devkit_MPC5744P_coder_XcpCan__T
+#define typedef_devkit_MPC5744P_coder_XcpCan__T
+
+typedef struct tag_pdSl7ugx5DOAnwpPJrsA3D devkit_MPC5744P_coder_XcpCan__T;
+
+#endif                             /* typedef_devkit_MPC5744P_coder_XcpCan__T */
+
+/* Parameters (default storage) */
+typedef struct P_HelloTick_FreeRTOS_coder_T_ P_HelloTick_FreeRTOS_coder_T;
+
+/* Forward declaration for rtModel */
+typedef struct tag_RTM_HelloTick_FreeRTOS_co_T RT_MODEL_HelloTick_FreeRTOS_c_T;
+
+#endif                                 /* HelloTick_FreeRTOS_coder_types_h_ */
