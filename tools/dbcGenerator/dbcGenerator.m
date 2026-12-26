@@ -34,8 +34,13 @@ if strcmp(get_param(model, 'SimulationStatus'), 'stopped')
     feval(model, [], [], [], 'compile');
     cleanup = onCleanup(@() feval(model, [], [], [], 'term'));
 end
-messages = cellfun(@readMessage, transmitBlocks(model));
-checkIds(messages);
+blocks = transmitBlocks(model);
+% With no CAN Transmit blocks cellfun returns [] (double), not a struct: the DBC keeps only its header.
+messages = [];
+if ~isempty(blocks)
+    messages = cellfun(@readMessage, blocks);
+    checkIds(messages);
+end
 writeDbc(file, model, messages);
 end
 
