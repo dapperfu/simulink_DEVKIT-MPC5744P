@@ -4,7 +4,7 @@ function dk_add_runtime(buildInfo)
 % Rationale: Runs as PostCodeGenCommand for both paths. The file lists come
 %   from runtime.mk (`make print`), the same lists target-runtime links, so
 %   the Simulink build and the shared check cannot differ (plan decision 7).
-% Assumptions: GNU make is on the PATH. Path A records the runtime and memory
+% Assumptions: GNU make is available (dkHost). Path A records the runtime and memory
 %   in its rtwoptions DkRuntime/DkMemory; Path B in the configuration set
 %   description as runtime=<x> and memory=<y> (targetConfig).
 % Constraints: Builds the EWL C library once into build/e200_ewl2.
@@ -125,7 +125,8 @@ end
 
 function vars = make(mk, target, args)
 % Run runtime.mk and return its print output as a struct of cellstr values.
-[status, out] = system(sprintf('make -s -f "%s" %s %s', mk, target, args));
+host = dkHost();
+[status, out] = system(sprintf('%s -s -f "%s" %s %s', host.make, mk, target, args));
 if status ~= 0
     error('devkit_MPC5744P:runtime:make', 'make -f %s %s failed:\n%s', mk, target, out);
 end
