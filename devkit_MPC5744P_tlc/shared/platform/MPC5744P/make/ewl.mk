@@ -146,8 +146,9 @@ libhosted.a:
 	@echo "make/ewl.mk: the e200_ewl2 sources have no libhosted. Set VLE_EWL_DIR to an EWL that has it" >&2; exit 1
 
 # The sources of the libraries named in EWL_PRINT, one per line, so that
-# dkExportDeps copies exactly what this makefile compiles.
+# dkExportDeps copies exactly what this makefile compiles. make prints them itself:
+# the whole list is longer than a Windows command line may be.
 # Reference: Req: DP-012-8, plans/20261224_154841_standalone-rtw-source-export.md
 .PHONY: print-srcs
 print-srcs:
-	@printf '%s\n' ${sort ${foreach l,${EWL_PRINT},${EWL_SRC_${l}}}}
+	@:${foreach f,${sort ${foreach l,${EWL_PRINT},${EWL_SRC_${l}}}},${info ${f}}}
