@@ -4,15 +4,20 @@ if(NOT CMAKE_TOOLCHAIN_FILE)
   set(CMAKE_TOOLCHAIN_FILE "${CMAKE_CURRENT_LIST_DIR}/dk_vle_toolchain.cmake")
 endif()
 project(HeartBeatCAN_coder LANGUAGES C ASM)
+# The compiler runtime library, whose folder differs between toolchain packages.
+execute_process(COMMAND "${CMAKE_C_COMPILER}" --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -print-libgcc-file-name
+  OUTPUT_VARIABLE DK_RTLIB OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+file(TO_CMAKE_PATH "${DK_RTLIB}" DK_RTLIB)
 # The EWL C, math and runtime libraries, built from the copied sources.
 find_program(DK_MAKE NAMES gmake make REQUIRED)
 add_custom_command(OUTPUT
   "${CMAKE_CURRENT_LIST_DIR}/build/ewl/lib/libc99.a"
   "${CMAKE_CURRENT_LIST_DIR}/build/ewl/lib/libm.a"
   "${CMAKE_CURRENT_LIST_DIR}/build/ewl/lib/librt.a"
-  COMMAND "${DK_MAKE}" -s -f "${CMAKE_CURRENT_LIST_DIR}/devkit/shared/platform/MPC5744P/make/ewl.mk" "EWL_SRC=${CMAKE_CURRENT_LIST_DIR}/third_party/e200_ewl2" "EWL_OUT=${CMAKE_CURRENT_LIST_DIR}/build/ewl/lib"
-    "EWL_OBJ=${CMAKE_CURRENT_LIST_DIR}/build/ewl/obj" "CC=${CMAKE_C_COMPILER}" "AR=${CMAKE_AR}" "EWL_PATH="
+  COMMAND "${DK_MAKE}" -s -f "devkit/shared/platform/MPC5744P/make/ewl.mk" "EWL_SRC=third_party/e200_ewl2" "EWL_OUT=build/ewl/lib"
+    "EWL_OBJ=build/ewl/obj" "CC=${CMAKE_C_COMPILER}" "AR=${CMAKE_AR}" "EWL_PATH="
     "EWL_FLAGS=--target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float" libc99.a libm.a librt.a
+  WORKING_DIRECTORY "${CMAKE_CURRENT_LIST_DIR}"
   COMMENT "EWL libraries" VERBATIM)
 add_custom_target(dk_ewl DEPENDS
   "${CMAKE_CURRENT_LIST_DIR}/build/ewl/lib/libc99.a"
@@ -132,7 +137,7 @@ target_link_options(HeartBeatCAN_coder PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/build/ewl/lib/libc99.a"
   "${CMAKE_CURRENT_LIST_DIR}/build/ewl/lib/libm.a"
   "${CMAKE_CURRENT_LIST_DIR}/build/ewl/lib/librt.a"
-  "${DK_LLVM}/lib/llvm/lib/clang-runtimes/e200z4251n3/lib/libclang_rt.builtins.a"
+  "${DK_RTLIB}"
   "-Wl,--end-group"
 )
 
