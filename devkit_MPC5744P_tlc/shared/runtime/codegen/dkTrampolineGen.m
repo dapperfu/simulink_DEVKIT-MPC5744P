@@ -28,9 +28,10 @@ end
 writelines(oil, fullfile(buildDir, [model '.oil']));
 goil = dkGoilFetch(root);
 templates = fullfile(root, 'third_party', 'trampoline-e200', 'goil', 'templates');
+host = dkHost();
 % goil writes the project folder relative to its working directory.
-[status, out] = system(sprintf('cd "%s" && "%s" -q -t=ppc/mpc5744p --templates="%s/" --project=trampoline "%s.oil"', ...
-    buildDir, goil, templates, model));
+[status, out] = system(sprintf('%s "%s" && "%s" -q -t=ppc/mpc5744p --templates="%s/" --project=trampoline "%s.oil"', ...
+    host.cd, buildDir, goil, templates, model));
 if status ~= 0
     error('dk:goil', 'goil failed on %s.oil:\n%s', fullfile(buildDir, model), out);
 end
