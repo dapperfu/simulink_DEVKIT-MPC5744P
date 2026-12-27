@@ -3,4 +3,4 @@
 RTW := HelloTick_BareMetal_tlc_dk5744p_tlc_rtw
 .PHONY: all flash clean
 all flash clean:
-	$(MAKE) -C $(RTW) $@
+	"$(MAKE)" -C $(RTW) $@
