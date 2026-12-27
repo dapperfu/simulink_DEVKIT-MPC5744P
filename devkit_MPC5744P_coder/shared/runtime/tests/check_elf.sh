@@ -4,8 +4,12 @@
 # Reference: plans/20261222_170714_freertos-runtime-wiring.md
 elf=$1
 rt=$2
-nm=/opt/e200-toolchain/bin/powerpc-unknown-eabi-llvm-nm
-rd=/opt/e200-toolchain/bin/powerpc-unknown-eabi-llvm-readelf
+case $(uname -s) in
+  MINGW*|MSYS*|CYGWIN*) tool=${DK_LLVM:-C:/e200-toolchain}/bin/ ;;   # no program prefix on Windows
+  *) tool=${DK_LLVM:-/opt/e200-toolchain}/bin/powerpc-unknown-eabi- ;;
+esac
+nm=${tool}llvm-nm
+rd=${tool}llvm-readelf
 need="main _start dk_rt_run dk_rt_board_init dk_rt_prof standin_step0 standin_step1 VTABLE IntcIsrVectorTable"
 if [ "$rt" = freertos ]; then
   need="$need vTaskStartScheduler vPortTickISR vPortYieldISR IVOR4_Handler uxTaskGetStackHighWaterMark"
