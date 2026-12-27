@@ -67,7 +67,8 @@ classdef CommitRtwTest < matlab.unittest.TestCase
         end
 
         function out = gitRun(tc, args)
-            [status, out] = system(sprintf('git --no-pager -C "%s" %s < /dev/null', tc.repo, args));
+            host = dkHost();
+            [status, out] = system(sprintf('git --no-pager -C "%s" %s < %s', tc.repo, args, host.null));
             tc.assertEqual(status, 0, out);
         end
     end

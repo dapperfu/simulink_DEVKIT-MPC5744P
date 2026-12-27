@@ -30,7 +30,8 @@ end
 
 function [status, out] = git(folder, args, mustPass)
 % Run git in folder; with mustPass, fail with git's own output.
-[status, out] = system(sprintf('git --no-pager -C "%s" %s < /dev/null', folder, args));
+host = dkHost();
+[status, out] = system(sprintf('git --no-pager -C "%s" %s < %s', folder, args, host.null));
 if mustPass && status ~= 0
     error('devkit_MPC5744P:commit:git', 'git %s failed in %s:\n%s', args, folder, out);
 end
