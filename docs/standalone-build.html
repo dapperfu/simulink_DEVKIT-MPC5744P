@@ -20,10 +20,12 @@ make clean</code></pre>
   <p>The model folder's <code>Makefile</code> forwards each target to the build folder, which also builds on its own: <code>make -C &lt;model&gt;_grt_rtw</code>. CMake works too: <code>cmake -S &lt;model&gt;_grt_rtw -B &lt;model&gt;_grt_rtw/build/cmake &amp;&amp; cmake --build &lt;model&gt;_grt_rtw/build/cmake</code>.</p>
   <table>
     <tr><th>Needs</th><th>Where it is looked for</th></tr>
-    <tr><td>LLVM PowerPC VLE toolchain</td><td><code>DK_LLVM</code>, else <code>/opt/e200-toolchain</code></td></tr>
+    <tr><td>LLVM PowerPC VLE toolchain</td><td><code>DK_LLVM</code>, else <code>/opt/e200-toolchain</code> on Linux or <code>C:\e200-toolchain</code> on Windows</td></tr>
     <tr><td><code>xcp-a2l</code> (the build fails without it)</td><td><code>DK_XCP_TOOLS/bin</code>, then the <code>PATH</code>, then <code>/opt/xcp-tools/bin</code></td></tr>
-    <tr><td>GNU make; CMake 3.20 for the CMake build</td><td><code>PATH</code></td></tr>
+    <tr><td>GNU make; CMake 3.20 for the CMake build; on Windows also <code>sh</code> and the usual file tools (MSYS2)</td><td><code>PATH</code></td></tr>
   </table>
+
+  <p>The folder can be generated on Linux or Windows, committed, and built on either. The build picks the toolchain on the machine that runs it: Linux programs are named <code>powerpc-unknown-eabi-clang</code>, Windows ones <code>clang.exe</code> with no prefix. On Windows give CMake a generator that uses the cross compiler: <code>cmake -G Ninja -S ...</code>.</p>
 
   <h2>What is in the build folder</h2>
   <table>
