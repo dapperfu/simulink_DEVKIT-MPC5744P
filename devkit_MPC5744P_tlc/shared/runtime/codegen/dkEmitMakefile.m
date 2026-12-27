@@ -8,7 +8,9 @@ function files = dkEmitMakefile(x)
 %   folder builds after a git clone with only the toolchain installed.
 % Assumptions: x comes from dkExportDeps and the files are already copied
 %   (dkExportCopy). make runs in the build folder.
-% Constraints: GNU make. Compile and link flags keep Simulink's order (-Os -g
+% Constraints: GNU make 3.81 or newer with sh; on Windows MSYS make or MATLAB's
+%   gmake. The Makefile picks the toolchain on the machine that runs make, so
+%   nothing here may depend on the machine that generates it. Compile and link flags keep Simulink's order (-Os -g
 %   before the runtime flags, link flags before the objects, main last), so
 %   both builds flash the same image.
 % Reference: Req: DP-012-8, plans/20261224_154841_standalone-rtw-source-export.md
@@ -65,20 +67,35 @@ t = strjoin({
     '# Usage: make                      ELF, HEX and A2L (fails without xcp-a2l)'
     '#        make flash                program the board: DK_FLASH_CMD with %s for the ELF'
     '#        make clean'
-    '# Tools: DK_LLVM (default /opt/e200-toolchain); xcp-a2l from DK_XCP_TOOLS/bin,'
+    '# Tools: DK_LLVM (default /opt/e200-toolchain, on Windows C:/e200-toolchain);'
+    '#        xcp-a2l from DK_XCP_TOOLS/bin,'
     '#        then the PATH, then /opt/xcp-tools/bin.'
     ''
     sprintf('MODEL    := %s', x.model)
+    '# The host running make picks the tools: the Windows toolchain has no program prefix.'
+    '# OS is not exported by every Windows shell, so uname is asked when it is unset.'
+    'ifneq ($(or $(filter Windows_NT,$(OS)),$(filter MINGW% MSYS% CYGWIN%,$(shell uname -s))),)'
+    'DK_LLVM  ?= C:/e200-toolchain'
+    'override DK_LLVM := $(subst \,/,$(DK_LLVM))'
+    'override DK_XCP_TOOLS := $(subst \,/,$(DK_XCP_TOOLS))'
+    'DK_TOOL  := $(DK_LLVM)/bin/'
+    'DK_EXE   := .exe'
+    'else'
     'DK_LLVM  ?= /opt/e200-toolchain'
-    'CC       := $(DK_LLVM)/bin/powerpc-unknown-eabi-clang'
-    'AR       := $(DK_LLVM)/bin/powerpc-unknown-eabi-llvm-ar'
-    'OBJCOPY  := $(DK_LLVM)/bin/powerpc-unknown-eabi-llvm-objcopy'
-    'XCP_A2L  := $(firstword $(wildcard $(DK_XCP_TOOLS)/bin/xcp-a2l) $(shell command -v xcp-a2l) $(wildcard /opt/xcp-tools/bin/xcp-a2l))'
+    'DK_TOOL  := $(DK_LLVM)/bin/powerpc-unknown-eabi-'
+    'DK_EXE   :='
+    'endif'
+    'CC       := $(DK_TOOL)clang$(DK_EXE)'
+    'AR       := $(DK_TOOL)llvm-ar$(DK_EXE)'
+    'OBJCOPY  := $(DK_TOOL)llvm-objcopy$(DK_EXE)'
+    'XCP_A2L  := $(firstword $(wildcard $(DK_XCP_TOOLS)/bin/xcp-a2l$(DK_EXE)) $(shell sh -c "command -v xcp-a2l") $(wildcard /opt/xcp-tools/bin/xcp-a2l))'
     'OUT      := build/make'
     'ELF      := build/$(MODEL).elf'
     sprintf('EWL_LIB  := %s', mk(x.ewl.lib))
     ''
     ['CPU := ' strjoin(x.cpu, ' ')]
+    '# The compiler runtime library, whose folder differs between toolchain packages.'
+    'DK_RTLIB := $(subst \,/,$(shell $(CC) $(CPU) -print-libgcc-file-name))'
     ['DEFINES := ' list(strcat('-D', x.defs))]
     ['INCLUDES := ' list(strcat('-I', mk(x.incs)))]
     ['CFLAGS_DK := ' list(mk(regexprep(x.cflags, '^SHELL:', '')))]
@@ -105,8 +122,8 @@ t = strjoin({
     ''
     '# The EWL C, math and runtime libraries, built from the copied sources.'
     sprintf('%s:', ewlLibs{1})
-    sprintf(['\t$(MAKE) -s -f %s EWL_SRC=$(CURDIR)/%s EWL_OUT=$(CURDIR)/$(EWL_LIB) ' ...
-    'EWL_OBJ=$(CURDIR)/build/ewl/obj CC=$(CC) AR=$(AR) EWL_PATH= EWL_FLAGS="$(CPU)" libc99.a libm.a librt.a'], ...
+    sprintf(['\t"$(MAKE)" -s -f %s EWL_SRC=%s EWL_OUT=$(EWL_LIB) ' ...
+    'EWL_OBJ=build/ewl/obj CC=$(CC) AR=$(AR) EWL_PATH= EWL_FLAGS="$(CPU)" libc99.a libm.a librt.a'], ...
     mk(x.ewl.mk), mk(x.ewl.src))
     sprintf('%s %s: %s', ewlLibs{2}, ewlLibs{3}, ewlLibs{1})
     ''
@@ -134,7 +151,7 @@ t = strjoin({
     sprintf('RTW := %s', rtwName)
     '.PHONY: all flash clean'
     'all flash clean:'
-    '	$(MAKE) -C $(RTW) $@'
+    '	"$(MAKE)" -C $(RTW) $@'
     ''}, newline);
 end
 
@@ -142,7 +159,7 @@ function out = mk(paths)
 % Relocated paths in make syntax: relative to the build folder.
 out = strrep(paths, '<R>/', '');
 out = regexprep(out, '<R>(?=\s|$)', '.');
-out = strrep(out, '<LLVM>', '$(DK_LLVM)');
+out = strrep(out, '<RTLIB>', '$(DK_RTLIB)');
 end
 
 function t = list(items)
