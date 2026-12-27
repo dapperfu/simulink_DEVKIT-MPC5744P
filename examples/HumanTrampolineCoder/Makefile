@@ -3,4 +3,4 @@
 RTW := HumanTrampolineCoder_dk5744p_coder_rtw
 .PHONY: all flash clean
 all flash clean:
-	$(MAKE) -C $(RTW) $@
+	"$(MAKE)" -C $(RTW) $@
