@@ -3,4 +3,4 @@
 RTW := FreeRTOS_XCP_MPC5744P_coder_dk5744p_coder_rtw
 .PHONY: all flash clean
 all flash clean:
-	$(MAKE) -C $(RTW) $@
+	"$(MAKE)" -C $(RTW) $@
