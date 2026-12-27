@@ -8,9 +8,23 @@
 #        make -f runtime.mk ewl      (build the EWL C library once)
 # Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
 
-DK_SHARED   := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
-DK_ROOT     ?= $(abspath $(DK_SHARED)/../..)
+# gmake 3.81 on Windows gives a wrong abspath for C:/..., so a path with a drive
+# letter is taken as absolute and folders above it are found by name.
+DK_SELF     := $(subst \,/,$(lastword $(MAKEFILE_LIST)))
+DK_SHARED   := $(patsubst %/runtime/runtime.mk,%,$(if $(findstring :,$(DK_SELF)),$(DK_SELF),$(abspath $(DK_SELF))))
+DK_ROOT     ?= $(patsubst %/,%,$(dir $(patsubst %/,%,$(dir $(DK_SHARED)))))
+# The Windows toolchain has no program prefix. OS is not exported by every
+# Windows shell, so uname is asked when it is unset.
+ifneq ($(or $(filter Windows_NT,$(OS)),$(filter MINGW% MSYS% CYGWIN%,$(shell uname -s))),)
+DK_LLVM     ?= C:/e200-toolchain
+override DK_LLVM := $(subst \,/,$(DK_LLVM))
+DK_TOOL     := $(DK_LLVM)/bin/
+DK_EXE      := .exe
+else
 DK_LLVM     ?= /opt/e200-toolchain
+DK_TOOL     := $(DK_LLVM)/bin/powerpc-unknown-eabi-
+DK_EXE      :=
+endif
 DK_FREERTOS ?= $(DK_ROOT)/third_party/FreeRTOS
 DK_TRAMPOLINE ?= $(DK_ROOT)/third_party/trampoline-e200
 DK_EWL_SRC  ?= $(DK_ROOT)/third_party/e200_ewl2
@@ -28,8 +42,8 @@ ifeq ($(filter flash ram,$(DK_MEMORY)),)
 $(error DK_MEMORY=$(DK_MEMORY): use flash or ram)
 endif
 
-DK_CC   := $(DK_LLVM)/bin/powerpc-unknown-eabi-clang
-DK_AR   := $(DK_LLVM)/bin/powerpc-unknown-eabi-llvm-ar
+DK_CC   := $(DK_TOOL)clang$(DK_EXE)
+DK_AR   := $(DK_TOOL)llvm-ar$(DK_EXE)
 DK_CPU  := --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float
 BSP     := $(DK_SHARED)/platform/MPC5744P
 RT      := $(DK_SHARED)/runtime
@@ -84,15 +98,17 @@ DK_CFLAGS  += -fno-builtin-fmaxf -fno-builtin-fminf
 DK_EWL_LIB := $(DK_EWL_OUT)/lib
 DK_LDFLAGS := $(DK_CPU) -nostartfiles -nostdlib -Wl,--gc-sections $(addprefix -T,$(DK_LDSCRIPTS))
 DK_LIBS    := -Wl,--start-group $(DK_EWL_LIB)/libc99.a $(DK_EWL_LIB)/libm.a $(DK_EWL_LIB)/librt.a \
-              $(shell $(DK_CC) $(DK_CPU) -print-libgcc-file-name 2>/dev/null) -Wl,--end-group
+              $(subst \,/,$(shell $(DK_CC) $(DK_CPU) -print-libgcc-file-name)) -Wl,--end-group
 
 DK_VARS := DK_CC DK_RUNTIME DK_MEMORY DK_RT_SRCS DK_RT_ASM DK_RT_INCS DK_RT_DEFS DK_LDSCRIPTS DK_CFLAGS DK_LDFLAGS DK_LIBS
 print:
 	@$(foreach v,$(DK_VARS),echo '$(v)=$($(v))';)
 
+# NUMBER_OF_PROCESSORS is set by Windows only, where gmake 3.81 has no job server:
+# without -j here MATLAB would compile the libraries one file at a time.
 ewl: $(DK_EWL_LIB)/libc99.a
 $(DK_EWL_LIB)/libc99.a:
-	$(MAKE) -s -f $(BSP)/make/ewl.mk EWL_SRC=$(DK_EWL_SRC) EWL_OUT=$(DK_EWL_LIB) EWL_OBJ=$(DK_EWL_OUT)/obj \
+	"$(MAKE)" -s $(addprefix -j,$(NUMBER_OF_PROCESSORS)) -f $(BSP)/make/ewl.mk EWL_SRC=$(DK_EWL_SRC) EWL_OUT=$(DK_EWL_LIB) EWL_OBJ=$(DK_EWL_OUT)/obj \
 	  CC=$(DK_CC) AR=$(DK_AR) EWL_PATH= EWL_FLAGS="$(DK_CPU)" libc99.a libm.a librt.a
 
 .PHONY: print ewl
