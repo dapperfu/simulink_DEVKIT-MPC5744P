@@ -1,26 +1,26 @@
 function tc = dk_vle_toolchain()
-% Purpose: Describe the LLVM PowerPC VLE toolchain in /opt/e200-toolchain to
+% Purpose: Describe the LLVM PowerPC VLE toolchain (dkHost) to
 %   the Simulink build, for both paths.
 % Rationale: A registered ToolchainInfo is the supported way to make
 %   generated code with a cross compiler (plan decision 7). It holds only the
 %   tools; CPU, runtime and link flags come from dk_add_runtime/runtime.mk.
 % Assumptions: The toolchain is installed at DK_LLVM; make it different with
 %   the DK_LLVM environment variable before registering.
-% Constraints: Linux 64-bit host, gmake makefile, C and assembly (.S) sources.
+%   The toolchain name says Linux on every host: models store it in their
+%   Toolchain parameter, so one name lets the same model build on both.
+% Constraints: 64-bit Linux or Windows host, gmake makefile, C and assembly (.S) sources.
 % Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
-llvm = getenv('DK_LLVM');
-if isempty(llvm)
-    llvm = '/opt/e200-toolchain';
-end
+host = dkHost();
+tool = @(name) ['$(DK_LLVM)/bin/' host.prefix name host.exe];
 tc = coder.make.ToolchainInfo('BuildArtifact', 'gmake makefile', 'SupportedLanguages', {'Asm/C'});
 tc.Name = 'DEVKIT-MPC5744P LLVM PowerPC VLE | gmake makefile (64-bit Linux)';
-tc.Platform = 'glnxa64';
+tc.Platform = computer('arch');
 tc.SupportedVersion = '24';
 tc.addAttribute('TransformPathsWithSpaces');
-tc.addMacro('DK_LLVM', llvm);
+tc.addMacro('DK_LLVM', host.llvm);
 % XCP tools: DK_XCP_TOOLS, else xcp-a2l on the PATH (the xcp-tools package), else /opt/xcp-tools.
 tc.addMacro('DK_XCP_TOOLS', dkXcpToolsDir());
-clang = '$(DK_LLVM)/bin/powerpc-unknown-eabi-clang';
+clang = tool('clang');
 
 cc = tc.getBuildTool('C Compiler');
 cc.setName('LLVM VLE C compiler');
@@ -57,7 +57,7 @@ ld.setFileExtension('Shared Library', '.so');
 
 ar = tc.getBuildTool('Archiver');
 ar.setName('LLVM archiver');
-ar.setCommand('$(DK_LLVM)/bin/powerpc-unknown-eabi-llvm-ar');
+ar.setCommand(tool('llvm-ar'));
 ar.setDirective('OutputFlag', '');
 ar.setFileExtension('Static Library', '.a');
 
@@ -69,7 +69,7 @@ a2l = coder.make.BuildTool('XCP A2L generator');
 a2l.setName('xcp-a2l');
 % A named BuildItem makes the makefile define XCP_A2L; a plain command string
 % is not written to the postbuild recipe.
-a2l.setCommand(coder.make.BuildItem('XCP_A2L', '$(DK_XCP_TOOLS)/bin/xcp-a2l'));
+a2l.setCommand(coder.make.BuildItem('XCP_A2L', ['$(DK_XCP_TOOLS)/bin/xcp-a2l' host.exe]));
 a2l.OptionsRegistry = {'XCP A2L generator', 'XCP_A2L_FLAGS'};
 a2l.SupportedOutputs = {coder.make.enum.BuildOutput.EXECUTABLE};
 a2l.CommandPattern = '|>TOOL<| |>TOOL_OPTIONS<|';
@@ -83,7 +83,7 @@ tc.setBuildConfigurationOption('all', 'XCP A2L generator', '-q --elf $(PRODUCT) 
 % programmers that take Intel HEX. The CMake path does the same (dkEmitCmake).
 hex = coder.make.BuildTool('Intel HEX converter');
 hex.setName('llvm-objcopy');
-hex.setCommand(coder.make.BuildItem('DK_OBJCOPY', '$(DK_LLVM)/bin/powerpc-unknown-eabi-llvm-objcopy'));
+hex.setCommand(coder.make.BuildItem('DK_OBJCOPY', tool('llvm-objcopy')));
 hex.OptionsRegistry = {'Intel HEX converter', 'DK_OBJCOPY_FLAGS'};
 hex.SupportedOutputs = {coder.make.enum.BuildOutput.EXECUTABLE};
 hex.CommandPattern = '|>TOOL<| |>TOOL_OPTIONS<|';

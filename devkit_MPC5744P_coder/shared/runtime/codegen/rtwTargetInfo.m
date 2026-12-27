@@ -26,5 +26,5 @@ config = coder.make.ToolchainInfoRegistry;
 config.Name = 'DEVKIT-MPC5744P LLVM PowerPC VLE | gmake makefile (64-bit Linux)';
 config.FileName = file;
 config.TargetHWDeviceType = {'*'};
-config.Platform = {'glnxa64'};
+config.Platform = {computer('arch')};
 end
