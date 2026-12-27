@@ -3,20 +3,35 @@
 # Usage: make                      ELF, HEX and A2L (fails without xcp-a2l)
 #        make flash                program the board: DK_FLASH_CMD with %s for the ELF
 #        make clean
-# Tools: DK_LLVM (default /opt/e200-toolchain); xcp-a2l from DK_XCP_TOOLS/bin,
+# Tools: DK_LLVM (default /opt/e200-toolchain, on Windows C:/e200-toolchain);
+#        xcp-a2l from DK_XCP_TOOLS/bin,
 #        then the PATH, then /opt/xcp-tools/bin.
 
 MODEL    := HelloTick_FreeRTOS_tlc
+# The host running make picks the tools: the Windows toolchain has no program prefix.
+# OS is not exported by every Windows shell, so uname is asked when it is unset.
+ifneq ($(or $(filter Windows_NT,$(OS)),$(filter MINGW% MSYS% CYGWIN%,$(shell uname -s))),)
+DK_LLVM  ?= C:/e200-toolchain
+override DK_LLVM := $(subst \,/,$(DK_LLVM))
+override DK_XCP_TOOLS := $(subst \,/,$(DK_XCP_TOOLS))
+DK_TOOL  := $(DK_LLVM)/bin/
+DK_EXE   := .exe
+else
 DK_LLVM  ?= /opt/e200-toolchain
-CC       := $(DK_LLVM)/bin/powerpc-unknown-eabi-clang
-AR       := $(DK_LLVM)/bin/powerpc-unknown-eabi-llvm-ar
-OBJCOPY  := $(DK_LLVM)/bin/powerpc-unknown-eabi-llvm-objcopy
-XCP_A2L  := $(firstword $(wildcard $(DK_XCP_TOOLS)/bin/xcp-a2l) $(shell command -v xcp-a2l) $(wildcard /opt/xcp-tools/bin/xcp-a2l))
+DK_TOOL  := $(DK_LLVM)/bin/powerpc-unknown-eabi-
+DK_EXE   :=
+endif
+CC       := $(DK_TOOL)clang$(DK_EXE)
+AR       := $(DK_TOOL)llvm-ar$(DK_EXE)
+OBJCOPY  := $(DK_TOOL)llvm-objcopy$(DK_EXE)
+XCP_A2L  := $(firstword $(wildcard $(DK_XCP_TOOLS)/bin/xcp-a2l$(DK_EXE)) $(shell sh -c "command -v xcp-a2l") $(wildcard /opt/xcp-tools/bin/xcp-a2l))
 OUT      := build/make
 ELF      := build/$(MODEL).elf
 EWL_LIB  := build/ewl/lib
 
 CPU := --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float
+# The compiler runtime library, whose folder differs between toolchain packages.
+DK_RTLIB := $(subst \,/,$(shell $(CC) $(CPU) -print-libgcc-file-name))
 DEFINES := \
   -DMODEL=HelloTick_FreeRTOS_tlc \
   -DNUMST=4 \
@@ -94,7 +109,7 @@ LDFLAGS := \
   build/ewl/lib/libc99.a \
   build/ewl/lib/libm.a \
   build/ewl/lib/librt.a \
-  $(DK_LLVM)/lib/llvm/lib/clang-runtimes/e200z4251n3/lib/libclang_rt.builtins.a \
+  $(DK_RTLIB) \
   -Wl,--end-group
 OBJS := \
   $(OUT)/HelloTick_FreeRTOS_tlc.o \
@@ -165,7 +180,7 @@ $(ELF:.elf=.a2l): $(ELF)
 
 # The EWL C, math and runtime libraries, built from the copied sources.
 $(EWL_LIB)/libc99.a:
-	$(MAKE) -s -f devkit/shared/platform/MPC5744P/make/ewl.mk EWL_SRC=$(CURDIR)/third_party/e200_ewl2 EWL_OUT=$(CURDIR)/$(EWL_LIB) EWL_OBJ=$(CURDIR)/build/ewl/obj CC=$(CC) AR=$(AR) EWL_PATH= EWL_FLAGS="$(CPU)" libc99.a libm.a librt.a
+	"$(MAKE)" -s -f devkit/shared/platform/MPC5744P/make/ewl.mk EWL_SRC=third_party/e200_ewl2 EWL_OUT=$(EWL_LIB) EWL_OBJ=build/ewl/obj CC=$(CC) AR=$(AR) EWL_PATH= EWL_FLAGS="$(CPU)" libc99.a libm.a librt.a
 $(EWL_LIB)/libm.a $(EWL_LIB)/librt.a: $(EWL_LIB)/libc99.a
 
 $(OUT):
