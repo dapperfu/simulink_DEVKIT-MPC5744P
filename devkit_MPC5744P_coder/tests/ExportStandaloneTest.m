@@ -8,7 +8,7 @@ classdef ExportStandaloneTest < matlab.unittest.TestCase
     %   exactly those, with a minimal environment (env -i) so nothing leaks in from MATLAB.
     % Assumptions: Each example was built with slbuild after the export was added, so its
     %   build folder and <model>.hex are current. The toolchain is at DK_LLVM or
-    %   /opt/e200-toolchain, xcp-a2l is installed, and for the QEMU test vcan7 is up and the
+    %   the host's default (dkHost), xcp-a2l is installed, and for the QEMU test vcan7 is up and the
     %   e200 QEMU is at DK_QEMU or its workstation default.
     % Constraints: Builds run in temporary folders; the examples are not changed.
     % Reference: Req: DP-012-8, plans/20261224_154841_standalone-rtw-source-export.md
@@ -23,20 +23,19 @@ classdef ExportStandaloneTest < matlab.unittest.TestCase
             model = modelName(rtw);
             work = tc.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder;
             dst = fullfile(work, name);
-            tc.assertEqual(system(sprintf(['rsync -a --exclude build --exclude "*.o" ' ...
-                '--exclude .rules "%s" "%s/"'], rtw, work)), 0);
+            copySource(rtw, dst);
 
             root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
             for f = {'Makefile', 'CMakeLists.txt', 'dk_vle_toolchain.cmake'}
                 text = fileread(fullfile(dst, f{1}));
-                for r = {root, matlabroot, anchor}
+                for r = strrep({root, matlabroot, anchor}, '\', '/')
                     tc.verifyFalse(contains(text, r{1}), sprintf('%s names %s', f{1}, r{1}));
                 end
             end
 
             [status, out] = run(dst, 'make -j8');
             tc.assertEqual(status, 0, out);
-            [status, out] = run(dst, 'cmake -S . -B build/cmake && cmake --build build/cmake -j8');
+            [status, out] = run(dst, 'cmake -G "Unix Makefiles" -S . -B build/cmake && cmake --build build/cmake -j8');
             tc.assertEqual(status, 0, out);
             for out = {fullfile(dst, 'build'), fullfile(dst, 'build', 'cmake')}
                 for ext = {'.elf', '.hex', '.a2l'}
@@ -70,9 +69,8 @@ classdef ExportStandaloneTest < matlab.unittest.TestCase
                 qemu = '/projects/qemu/qemu-powerpc-e200-eabi/build/qemu-system-e200';
             end
             work = tc.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder;
-            tc.assertEqual(system(sprintf(['rsync -a --exclude build --exclude "*.o" ' ...
-                '--exclude .rules "%s" "%s/"'], fullfile(example, 'HelloWorld2_coder_dk5744p_coder_rtw'), work)), 0);
             dst = fullfile(work, 'HelloWorld2_coder_dk5744p_coder_rtw');
+            copySource(fullfile(example, 'HelloWorld2_coder_dk5744p_coder_rtw'), dst);
             [status, out] = run(dst, 'make -j8');
             tc.assertEqual(status, 0, out);
             % The Simulink ELF stands in as the reference side of the pair.
@@ -85,17 +83,27 @@ classdef ExportStandaloneTest < matlab.unittest.TestCase
     end
 end
 
-function [status, out] = run(folder, command)
-% Run a shell command in folder with a minimal environment.
-env = sprintf('env -i PATH=/usr/bin:/bin HOME="%s" DK_LLVM="%s"', tempdir, llvm());
-[status, out] = system(sprintf('cd "%s" && %s bash -c ''%s'' 2>&1', folder, env, command));
+function copySource(rtw, dst)
+% Copy a build folder without its build outputs.
+copyfile(rtw, dst);
+if isfolder(fullfile(dst, 'build'))
+    rmdir(fullfile(dst, 'build'), 's');
+end
+delete(fullfile(dst, '*.o'));
 end
 
-function p = llvm()
-% The toolchain folder: DK_LLVM, else the default.
-p = getenv('DK_LLVM');
-if isempty(p)
-    p = '/opt/e200-toolchain';
+function [status, out] = run(folder, command)
+% Run a shell command in folder. Linux gets a minimal environment; Windows
+% programs need more of theirs, so there only DK_LLVM is set.
+host = dkHost();
+if ispc
+    old = getenv('DK_LLVM');
+    restore = onCleanup(@() setenv('DK_LLVM', old));
+    setenv('DK_LLVM', host.llvm);
+    [status, out] = system(sprintf('cd /d "%s" && %s 2>&1', folder, command));
+else
+    env = sprintf('env -i PATH=/usr/bin:/bin HOME="%s" DK_LLVM="%s"', tempdir, host.llvm);
+    [status, out] = system(sprintf('cd "%s" && %s bash -c ''%s'' 2>&1', folder, env, command));
 end
 end
 
