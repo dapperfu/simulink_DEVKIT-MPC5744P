@@ -44,8 +44,14 @@ for k = 1:numel(blocks)
         init{end + 1} = sprintf('%s_v = %s; %s_v = %s_v(%s);', q.name, mat2str([o.value]), ...
             q.name, q.name, q.name); %#ok<AGROW> one line per parameter
     end
+    % Icon: title, id, then the settings, e.g. ADC_0 | 80 MHz
+    % (plans/20261228_184925_can-id-input-and-config-icons.md).
+    vals = strjoin(cellfun(@(q) sprintf('''%s'', %s_v', q.name, q.name), params, ...
+        'UniformOutput', false), ', ');
+    init{end + 1} = sprintf(['dkIcon = strjoin([{''%s'', ''%s''}, cellstr(dkBlockIcon(gcbh, ' ...
+        '''%s'', struct(%s)))], newline);'], b.title, b.id, b.name, vals); %#ok<AGROW> last line
     m.Initialization = strjoin(init, newline);
-    m.Display = sprintf('disp(''%s\\n%s'');', b.title, b.id);
+    m.Display = 'disp(dkIcon);';
 end
 end
 

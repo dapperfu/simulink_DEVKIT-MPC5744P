@@ -47,7 +47,7 @@
 - [x] Add `dkCanId` with unit tests
 - [x] `_tlc` library builder: CAN ID conversion and full icons
 - [ ] `_coder` class generator and DriverBlock: CAN ID conversion and full icons; regenerate classes
-- [ ] Config block builder: icons from short labels
+- [x] Config block builder: icons from short labels
 - [ ] Rebuild both libraries
 - [ ] Convert CAN examples to `'0x..'` strings, one with a variable
 - [ ] Verify: unit tests, CAN examples build to ELF
