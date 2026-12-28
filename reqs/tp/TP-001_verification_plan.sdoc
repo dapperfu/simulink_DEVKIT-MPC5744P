@@ -420,4 +420,18 @@ RELATIONS:
 - TYPE: Parent
   VALUE: DP-012-9
 
+[REQUIREMENT]
+UID: AT-13
+STATUS: Draft
+TAGS: derived
+TITLE: Rate-named DAQ events
+STATEMENT: >>>
+Build a model with two rates and an XCP server. Verify that the A2L lists one event per rate, named after its period and fastest first, and that each measurement refers to the event of the rate that produces it. Verify the names of millisecond and microsecond periods and the suffixes of equal names. On the host, start a DAQ list on one rate's event and verify that only that rate's step sends samples, and that an event raised while the server is busy is sent when the server is free.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-012-5
+- TYPE: Parent
+  VALUE: XCP-012-3
+
 [[/SECTION]]
