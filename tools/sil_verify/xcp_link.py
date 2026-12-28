@@ -46,6 +46,14 @@ def a2l_objects(path: Path) -> dict[str, tuple[int, str]]:
     return out
 
 
+# Reference: Req: XCP-012-5, reqs/sss/SSS-003_xcp_calibration_measurement.sdoc
+def a2l_events(path: Path) -> dict[str, int]:
+    """DAQ event name -> channel."""
+    text = Path(path).read_text(errors="replace")
+    return {m.group(1): int(m.group(2))
+            for m in re.finditer(r'/begin EVENT\s+"([^"]*)"\s+"[^"]*"\s+(\d+)', text)}
+
+
 @contextlib.contextmanager
 def own_argv() -> Iterator[None]:
     """Hide the caller's command line: pyxcp parses sys.argv when it configures and connects."""
@@ -73,6 +81,7 @@ class XcpLink:
 
     def __init__(self, session: Any, a2l: Path, cro: int, dto: int, budget_ms: float = 2000):
         self.s, self.objects, self.budget = session, a2l_objects(a2l), budget_ms
+        self.events = a2l_events(a2l)
         self.cro, self.dto = cro, dto
         self.master: Master | None = None
         self.collector: _Collector | None = None
@@ -106,8 +115,13 @@ class XcpLink:
             raise box["error"]
         return box.get("value")
 
-    def connect(self, daq_names: list[str] | None = None, event: int = 0) -> dict[str, Any]:
-        """CONNECT (and prepare one DAQ list on event for daq_names); return the slave's answer."""
+    def connect(self, daq_names: list[str] | None = None, event: int | str = 0) -> dict[str, Any]:
+        """CONNECT (and prepare one DAQ list on event for daq_names); return the slave's answer.
+
+        event is a channel number, or an event name of the A2L such as "event_10ms" (XCP-012-5).
+        """
+        if isinstance(event, str):
+            event = self.events[event]
         policy = None
         if daq_names:
             meas = [(n, self.objects[n][0], 0, TYPES[self.objects[n][1]][0]) for n in daq_names]
