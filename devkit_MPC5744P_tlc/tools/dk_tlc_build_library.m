@@ -33,8 +33,10 @@ for k = 1:numel(spec.blocks)
     h = add_block('simulink/User-Defined Functions/S-Function', path, ...
         'Position', [40 + 220 * col, 40 + 110 * row, 190 + 220 * col, 100 + 110 * row]);
     opts = cellfun(@(p) dk_options(p, spec.option_sets), allp, 'UniformOutput', false);
-    % A popup gives its 1-based index; the S-Function gets the value through <name>_v.
-    names = cellfun(@(p, o) [p.name repmat('_v', 1, ~isempty(o))], allp, opts, 'UniformOutput', false);
+    % A popup gives its 1-based index, and a CAN ID may be a '0x..' string; the S-Function
+    % gets the number through <name>_v.
+    conv = cellfun(@(p, o) ~isempty(o) || isCanId(p), allp, opts);
+    names = cellfun(@(p, c) [p.name repmat('_v', 1, c)], allp, num2cell(conv), 'UniformOutput', false);
     set_param(h, 'FunctionName', ['sfun_dk5744p_' b.name], 'Parameters', strjoin(names, ','), ...
         'Tag', b.id, 'Description', sprintf('%s %s (%s)', b.id, b.title, b.hw_row));
     m = Simulink.Mask.create(h);
@@ -44,30 +46,34 @@ for k = 1:numel(spec.blocks)
         b.title, ['sfun_dk5744p_' b.name], b.hw_row, plist);
     m.Help = sprintf('web(fullfile(fileparts(which(''devkit_MPC5744P_tlc.slx'')), ''doc'', ''%s.html''))', b.name);
     init = {};
-    % Icon lines: title, id, then each popup's chosen label, so the setting
-    % (e.g. LED color) is visible on the block without relying on its name.
-    icon = {sprintf('''%s''', b.title), sprintf('''%s''', b.id)};
+    % Icon lines: title, id, then the settings dkBlockIcon picks from devkit_blocks.json
+    % (plans/20261228_184925_can-id-input-and-config-icons.md).
+    vals = {};
     for i = 1:numel(allp)
         q = allp{i};
         o = opts{i};
         if isempty(o)
             m.addParameter('Name', q.name, 'Prompt', q.label, ...
                 'Type', 'edit', 'Value', dk_default_text(q), 'Evaluate', 'on', 'Tunable', 'off');
-            if isfield(q, 'icon')
-                % Numeric setting on the icon through its JSON format, e.g. "ID 0x01A".
-                icon{end + 1} = sprintf('sprintf(''%s'', %s)', q.icon, q.name); %#ok<AGROW>
-            end
         else
             m.addParameter('Name', q.name, 'Prompt', q.label, 'Type', 'popup', ...
                 'TypeOptions', {o.label}, 'Value', o([o.value] == q.default).label, ...
                 'Evaluate', 'on', 'Tunable', 'off');
             init{end + 1} = sprintf('%s_v = %s; %s_v = %s_v(%s);', q.name, mat2str([o.value]), ...
                 q.name, q.name, q.name); %#ok<AGROW>
-            icon{end + 1} = sprintf('get_param(gcbh, ''%s'')', q.name); %#ok<AGROW>
         end
+        vals{end + 1} = sprintf('''%s'', %s', q.name, names{i}); %#ok<AGROW>
     end
+    for i = find(cellfun(@isCanId, allp))
+        init{end + 1} = sprintf('%s_v = dkCanId(%s, %s, ''%s'', gcb);', allp{i}.name, ...
+            allp{i}.name, extendedOf(allp), allp{i}.name); %#ok<AGROW> after extended_v is set
+    end
+    % Last init line, so every <name>_v it reads is already set.
+    iconInit = sprintf(['dkIcon = strjoin([{''%s'', ''%s''}, cellstr(dkBlockIcon(gcbh, ' ...
+        '''%s'', struct(%s)))], newline);'], b.title, b.id, b.name, strjoin(vals, ', '));
+    init = [init, {iconInit}]; %#ok<AGROW> one line per parameter, then the icon line
     m.Initialization = strjoin(init, newline);
-    m.Display = sprintf('disp(strjoin({%s}, newline));', strjoin(icon, ', '));
+    m.Display = 'disp(dkIcon);';
 end
 % Module config blocks (HW-01-6), after the I/O blocks.
 addpath(fullfile(fileparts(root), 'shared', 'runtime', 'codegen'));
@@ -77,6 +83,19 @@ dkAddConfigBlocks(lib, cfgSpec, ceil(numel(spec.blocks) / 4));
 dkAddConfigCallbacks(lib, cfgSpec);
 set_param(lib, 'EnableLBRepository', 'on');
 dk_save_r2018a(lib, libFile);
+end
+
+function tf = isCanId(p)
+% A parameter entered as a CAN ID (number, variable or '0x..' string).
+tf = isfield(p, 'input') && strcmp(p.input, 'can_id');
+end
+
+function e = extendedOf(allp)
+% Mask expression of the frame format that bounds a CAN ID: extended_v, or 29-bit if none.
+e = '1';
+if any(cellfun(@(p) strcmp(p.name, 'extended'), allp))
+    e = 'extended_v';
+end
 end
 
 function c = dk_list(s)
