@@ -8,6 +8,8 @@ function save_for_release(model, file, release)
 if nargin < 3
     release = 'R2018A';
 end
+% Every generated model gets the same clean layout, fitted to its window.
+arrangeSubsystems(model);
 % exportToVersion needs a saved source file with the model's own name.
 src = tempname;
 dst = tempname;
