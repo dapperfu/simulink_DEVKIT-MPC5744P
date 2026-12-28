@@ -31,7 +31,8 @@ else
         'starting with 0x.'], blk, name);
 end
 if v > limit
-    error('devkit:canId:range', '%s: %s 0x%X is above 0x%X for a %d-bit identifier.', ...
-        blk, name, v, limit, 11 + 18 * logical(extended));
+    kinds = {'a standard (11-bit)', 'an extended (29-bit)'};
+    error('devkit:canId:range', '%s: %s 0x%X is above 0x%X, the largest for %s identifier.', ...
+        blk, name, v, limit, kinds{1 + logical(extended)});
 end
 end
