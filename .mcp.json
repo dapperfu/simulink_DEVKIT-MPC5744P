@@ -1,36 +1,36 @@
 {
   "mcpServers": {
     "matlab1": {
-      "command": "/home/jed/.local/bin/matlab-mcp-server-linux-x64",
+      "command": "matlab-mcp-server",
       "args": [
-        "--matlab-root=/opt/MATLAB/R2026b",
+        "--matlab-root=C:\\Program Files\\MATLAB\\R2026b",
         "--matlab-session-mode=new",
         "--initialize-matlab-on-startup=true",
         "--matlab-display-mode=nodesktop"
       ]
     },
     "matlab2": {
-      "command": "/home/jed/.local/bin/matlab-mcp-server-linux-x64",
+      "command": "matlab-mcp-server",
       "args": [
-        "--matlab-root=/opt/MATLAB/R2026b",
+        "--matlab-root=C:\\Program Files\\MATLAB\\R2026b",
         "--matlab-session-mode=new",
         "--initialize-matlab-on-startup=true",
         "--matlab-display-mode=nodesktop"
       ]
     },
     "matlab3": {
-      "command": "/home/jed/.local/bin/matlab-mcp-server-linux-x64",
+      "command": "matlab-mcp-server",
       "args": [
-        "--matlab-root=/opt/MATLAB/R2026b",
+        "--matlab-root=C:\\Program Files\\MATLAB\\R2026b",
         "--matlab-session-mode=new",
         "--initialize-matlab-on-startup=true",
         "--matlab-display-mode=nodesktop"
       ]
     },
     "matlab4": {
-      "command": "/home/jed/.local/bin/matlab-mcp-server-linux-x64",
+      "command": "matlab-mcp-server",
       "args": [
-        "--matlab-root=/opt/MATLAB/R2026b",
+        "--matlab-root=C:\\Program Files\\MATLAB\\R2026b",
         "--matlab-session-mode=new",
         "--initialize-matlab-on-startup=true",
         "--matlab-display-mode=nodesktop"
