@@ -54,6 +54,8 @@ DK_RT_ASM  := $(BSP)/src/startup.S
 DK_RT_INCS := $(BSP)/include $(RT) $(DK_SHARED)/drivers/include $(DK_SHARED)/xcp/c/xcp-c \
               $(DK_EWL_SRC)/EWL_C/include $(DK_EWL_SRC)/EWL_C/include/pa
 DK_RT_DEFS := MPC574xP __PPC_EABI__
+# One DAQ event per model rate: DK_RT_MAX_RATES of dk_rt.h (XCP-012-5).
+DK_RT_DEFS += XCP_MAX_EVENT=6
 
 ifeq ($(DK_RUNTIME),freertos)
 DK_RT_SRCS += $(addprefix $(DK_FREERTOS)/,tasks.c queue.c list.c portable/MemMang/heap_4.c \
