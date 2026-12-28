@@ -18,6 +18,13 @@
       "action": "Add it to block_id_map.json or relink it to a library block."
     },
     {
+      "id": "devkit_MPC5744P:cmake:write",
+      "severity": "error",
+      "paths": "both",
+      "condition": "The CMake files cannot be written to the build folder.",
+      "action": "Close programs that hold the file and check that the folder is writable."
+    },
+    {
       "id": "devkit_MPC5744P:coder:badDriverImpl",
       "severity": "error",
       "paths": "coder",
@@ -39,6 +46,55 @@
       "action": "Register the pinned toolchain before building."
     },
     {
+      "id": "devkit_MPC5744P:commit:git",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A git command failed while the generated source was being committed.",
+      "action": "Fix the cause in the git output, then build again."
+    },
+    {
+      "id": "devkit_MPC5744P:config:clock",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A block or option needs a clock that the Clock Config block does not run.",
+      "action": "Choose the clock option named in the message, or remove the block."
+    },
+    {
+      "id": "devkit_MPC5744P:config:duplicate",
+      "severity": "error",
+      "paths": "both",
+      "condition": "Two config blocks configure the same module instance.",
+      "action": "Keep one config block per module."
+    },
+    {
+      "id": "devkit_MPC5744P:config:missing",
+      "severity": "error",
+      "paths": "both",
+      "condition": "At build, a block uses a module that has no config block.",
+      "action": "Add the config block from the library."
+    },
+    {
+      "id": "devkit_MPC5744P:config:missingEdit",
+      "severity": "warning",
+      "paths": "both",
+      "condition": "While editing, a block uses a module that has no config block.",
+      "action": "Add the config block from the library."
+    },
+    {
+      "id": "devkit_MPC5744P:config:unset",
+      "severity": "error",
+      "paths": "both",
+      "condition": "At build, a block needs a pin that its config block leaves unset.",
+      "action": "Choose the pin in the config block."
+    },
+    {
+      "id": "devkit_MPC5744P:config:unsetEdit",
+      "severity": "warning",
+      "paths": "both",
+      "condition": "While editing, a block needs a pin that its config block leaves unset.",
+      "action": "Choose the pin in the config block."
+    },
+    {
       "id": "devkit_MPC5744P:coverage:invalid",
       "severity": "error",
       "paths": "both",
@@ -46,11 +102,81 @@
       "action": "Fix the rows listed."
     },
     {
+      "id": "devkit_MPC5744P:export:absolute",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A file of the standalone export names a folder outside the build folder.",
+      "action": "Remove the absolute path from the model build settings."
+    },
+    {
+      "id": "devkit_MPC5744P:export:copy",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A source file cannot be copied into the build folder.",
+      "action": "Check that the file is readable and the build folder is writable."
+    },
+    {
+      "id": "devkit_MPC5744P:export:deps",
+      "severity": "error",
+      "paths": "both",
+      "condition": "The compiler could not list the headers of a source file.",
+      "action": "Fix the compile error in the message."
+    },
+    {
+      "id": "devkit_MPC5744P:export:ewl",
+      "severity": "error",
+      "paths": "both",
+      "condition": "GNU make could not list the EWL library sources.",
+      "action": "Check out the third_party/e200_ewl2 submodule and see the make output."
+    },
+    {
+      "id": "devkit_MPC5744P:export:llvm",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A build flag names a file inside the toolchain folder.",
+      "action": "Remove the flag; the toolchain layout differs between hosts."
+    },
+    {
+      "id": "devkit_MPC5744P:export:outside",
+      "severity": "error",
+      "paths": "both",
+      "condition": "The build uses a file outside the folders the export knows.",
+      "action": "Move the file into the model folder."
+    },
+    {
+      "id": "devkit_MPC5744P:export:source",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A source file is on no source path of the build.",
+      "action": "Add its folder to the model source paths."
+    },
+    {
+      "id": "devkit_MPC5744P:export:token",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A build setting holds a $(...) token the export cannot resolve.",
+      "action": "Replace the token with a path."
+    },
+    {
+      "id": "devkit_MPC5744P:export:write",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A generated file of the standalone export cannot be written.",
+      "action": "Close programs that hold the file and check that the folder is writable."
+    },
+    {
       "id": "devkit_MPC5744P:gen:write",
       "severity": "error",
       "paths": "tlc",
       "condition": "Generator cannot write an output file.",
       "action": "Check folder permissions."
+    },
+    {
+      "id": "devkit_MPC5744P:host:noShell",
+      "severity": "error",
+      "paths": "both",
+      "condition": "GNU make on Windows finds no sh.exe to run its recipes.",
+      "action": "Install MSYS2 or Git for Windows, or add the folder of its sh.exe to the PATH."
     },
     {
       "id": "devkit_MPC5744P:init:badArgument",
@@ -74,11 +200,25 @@
       "action": "Install and license the product."
     },
     {
+      "id": "devkit_MPC5744P:init:noGit",
+      "severity": "warning",
+      "paths": "both",
+      "condition": "git is not installed, so the submodules were not updated.",
+      "action": "Install git, or check out the submodules by hand."
+    },
+    {
       "id": "devkit_MPC5744P:init:noTarget",
       "severity": "error",
       "paths": "both",
       "condition": "No target could be initialized.",
       "action": "Check the installation."
+    },
+    {
+      "id": "devkit_MPC5744P:init:submoduleUpdate",
+      "severity": "warning",
+      "paths": "both",
+      "condition": "git could not update the submodules.",
+      "action": "Fix the cause in the git output and run devkit_MPC5744P_init again."
     },
     {
       "id": "devkit_MPC5744P:init:targetMissing",
@@ -179,6 +319,13 @@
       "action": "Enter a value in range."
     },
     {
+      "id": "devkit_MPC5744P:param:range",
+      "severity": "error",
+      "paths": "tlc",
+      "condition": "An S-Function parameter is out of range or not an integer.",
+      "action": "Enter an integer within the range in the message."
+    },
+    {
       "id": "devkit_MPC5744P:param:sampleTime",
       "severity": "error",
       "paths": "both",
@@ -193,6 +340,13 @@
       "action": "Enter a quoted name within the stated length."
     },
     {
+      "id": "devkit_MPC5744P:param:type",
+      "severity": "error",
+      "paths": "tlc",
+      "condition": "An S-Function parameter is not a numeric scalar.",
+      "action": "Enter one number."
+    },
+    {
       "id": "devkit_MPC5744P:resource:conflict",
       "severity": "error",
       "paths": "both",
@@ -200,11 +354,46 @@
       "action": "Change one block's parameters."
     },
     {
+      "id": "devkit_MPC5744P:resource:conflictEdit",
+      "severity": "warning",
+      "paths": "both",
+      "condition": "While editing, two blocks claim the same pin or resource.",
+      "action": "Change one block's parameters."
+    },
+    {
+      "id": "devkit_MPC5744P:resource:missing",
+      "severity": "error",
+      "paths": "both",
+      "condition": "A block needs a resource that no block in the model provides.",
+      "action": "Add the block named in the message."
+    },
+    {
       "id": "devkit_MPC5744P:runtime:make",
       "severity": "error",
       "paths": "both",
       "condition": "Building the FreeRTOS runtime or link step after code generation failed.",
       "action": "Read the make output in the message; check the LLVM PowerPC VLE toolchain is installed and on the path."
+    },
+    {
+      "id": "devkit_MPC5744P:runtime:swi",
+      "severity": "error",
+      "paths": "tlc",
+      "condition": "A Software Interrupt block is used with the bare-metal runtime, which keeps interrupts disabled.",
+      "action": "Select the FreeRTOS or Trampoline runtime."
+    },
+    {
+      "id": "devkit_MPC5744P:runtime:tick",
+      "severity": "error",
+      "paths": "both",
+      "condition": "The model needs a runtime tick that Trampoline does not run.",
+      "action": "Select FreeRTOS or bare metal, or use a fixed step of 1 ms or more."
+    },
+    {
+      "id": "devkit_MPC5744P:runtime:tickMissing",
+      "severity": "error",
+      "paths": "both",
+      "condition": "The generated ert_main.c has no runtime tick check.",
+      "action": "Regenerate with dk_file_process.tlc as the custom file template."
     },
     {
       "id": "devkit_MPC5744P:target:setting",
@@ -226,6 +415,13 @@
       "paths": "both",
       "condition": "One XCP identifier names more than one model object.",
       "action": "Rename one of the objects so their A2L names differ."
+    },
+    {
+      "id": "devkit_MPC5744P:xcp:untunable",
+      "severity": "error",
+      "paths": "both",
+      "condition": "An XCP object cannot be tuned or measured.",
+      "action": "Fix each object listed in the message."
     }
   ]
 }
