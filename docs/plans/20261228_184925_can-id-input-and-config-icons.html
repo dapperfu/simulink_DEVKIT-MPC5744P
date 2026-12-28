@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>can-id-input-and-config-icons</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<div class="site-nav"><a href="../index.html">&larr; simulink_DEVKIT-MPC5744P docs</a></div>
+<header id="title-block-header">
+<h1 class="title">can-id-input-and-config-icons</h1>
+</header>
+<h1 id="can-id-input-forms-and-configuration-on-every-block-icon">CAN ID
+input forms and configuration on every block icon</h1>
+<h2 id="goal">Goal</h2>
+<ol type="1">
+<li>Every CAN identifier and mask parameter (CAN Transmit
+<code>id</code>, CAN Receive <code>id</code> and <code>id_mask</code>,
+XCP-on-CAN <code>cro_id</code> and <code>dto_id</code>) accepts a
+number, a workspace variable, or a <code>'0x..'</code> string. Strings
+are converted with <code>hex2dec</code> behind the scenes. Both paths
+(<code>_coder</code> System objects, <code>_tlc</code> masked
+S-Functions).</li>
+<li>Every block with parameters shows its configuration on its icon,
+config blocks included. ADC Config shows its module and conversion clock
+in MHz.</li>
+</ol>
+<h2 id="decisions-from-the-planning-questions">Decisions (from the
+planning questions)</h2>
+<table>
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 47%" />
+<col style="width: 38%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Which ID fields</td>
+<td>All CAN IDs and masks, including XCP CRO/DTO</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Icon when the ID is a variable</td>
+<td>Both: <code>ID kHeartbeat (0x21A)</code></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Accepted strings</td>
+<td>Only <code>'0x'</code> prefixed; other strings are an error</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Invalid or out-of-range</td>
+<td>Error at model update naming the block and value</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Which blocks show config</td>
+<td>Every block with parameters</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>ADC clock</td>
+<td>Resolved MHz (<code>80 MHz</code>)</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Long blocks (SENT, eTimer)</td>
+<td>Key settings only</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Units</td>
+<td>SI prefixes: <code>500 kbit/s</code>, <code>115200 baud</code>,
+<code>10 MHz</code></td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>Paths</td>
+<td>Both, driven from <code>shared/blocks/devkit_blocks.json</code></td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Examples</td>
+<td>Existing CAN examples use <code>'0x..'</code> strings; one also
+shows a variable</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>Extended vs ID</td>
+<td>Standard frame with ID &gt; 0x7FF is an error</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>Verification</td>
+<td>Unit tests plus library rebuild and CAN example builds to ELF</td>
+</tr>
+</tbody>
+</table>
+<h2 id="design">Design</h2>
+<ul>
+<li>Data: a parameter gains <code>"input": "can_id"</code> in
+<code>devkit_blocks.json</code>. Options gain an optional
+<code>"short"</code> label for the icon; parameters gain or keep
+<code>"icon"</code> formats; a block may list <code>"icon_params"</code>
+to pick key settings when it has many.</li>
+<li>One shared converter <code>shared/runtime/codegen/dkCanId.m</code>:
+number or <code>'0x..'</code> string in, validated <code>double</code>
+out; errors name the block, parameter and value; checks 11-bit vs 29-bit
+from <code>extended</code>.</li>
+<li><code>_tlc</code>: mask init computes
+<code>&lt;name&gt;_v = dkCanId(&lt;name&gt;, ...)</code>, the S-Function
+gets <code>&lt;name&gt;_v</code>. Icon text from the typed mask string,
+so a variable shows its name and value.</li>
+<li><code>_coder</code>: the generated class converts the property
+through <code>dkCanId</code> as a constant at code generation; the icon
+reads the typed dialog text when it is available.</li>
+<li>Config blocks (<code>dkAddConfigBlocks</code>): icon lines from each
+parameter’s short label.</li>
+</ul>
+<h2 id="todo">TODO</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />Save this plan to
+<code>plans/</code></label></li>
+<li><label><input type="checkbox" />Add <code>input</code>,
+<code>short</code> and <code>icon_params</code> data to
+<code>shared/blocks/devkit_blocks.json</code></label></li>
+<li><label><input type="checkbox" />Add <code>dkCanId</code> with unit
+tests</label></li>
+<li><label><input type="checkbox" /><code>_tlc</code> library builder:
+CAN ID conversion and full icons</label></li>
+<li><label><input type="checkbox" /><code>_coder</code> class generator
+and DriverBlock: CAN ID conversion and full icons; regenerate
+classes</label></li>
+<li><label><input type="checkbox" />Config block builder: icons from
+short labels</label></li>
+<li><label><input type="checkbox" />Rebuild both libraries</label></li>
+<li><label><input type="checkbox" />Convert CAN examples to
+<code>'0x..'</code> strings, one with a variable</label></li>
+<li><label><input type="checkbox" />Verify: unit tests, CAN examples
+build to ELF</label></li>
+</ul>
+</body>
+</html>
