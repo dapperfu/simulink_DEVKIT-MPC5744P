@@ -5,6 +5,9 @@ function dk_save_r2018a(model, file)
 %   first because export needs a saved model, then the export replaces the target file.
 % Constraints: The model is closed afterwards, since the open copy no longer matches the file.
 % Reference: plans/20261222_125834_path-a-sfunction-tlc-target.md
+
+% Every generated model gets the same clean layout, fitted to its window.
+arrangeSubsystems(model);
 src = tempname;
 dst = tempname;
 mkdir(src);
