@@ -4,7 +4,7 @@ function d = layoutDefects(sys)
 %   through blocks and lines on top of other lines, and ask for few crossings.
 % Assumptions: The model that holds SYS is loaded.
 % Constraints: Fields are blockOverlaps, lineOnBlock, sharedRuns (two signals drawn on
-%   one run), slanted (lines neither level nor upright), hiddenValues (a Constant or
+%   one run, or too close to tell apart), slanted (lines neither level nor upright), hiddenValues (a Constant or
 %   Gain too narrow for its value), crossings, bends, and score, in which any rule
 %   violation outweighs all crossings and bends.
 blocks = find_system(sys, 'SearchDepth', 1, 'LookUnderMasks', 'all', 'Type', 'Block');
@@ -28,8 +28,11 @@ d.lineOnBlock = 0;
 for s = 1:size(seg, 1)
     lo = min(seg(s, 1:2), seg(s, 3:4));
     hi = max(seg(s, 1:2), seg(s, 3:4));
-    d.lineOnBlock = d.lineOnBlock + nnz(hi(1) > box(:, 1) + 1 & lo(1) < box(:, 3) - 1 & ...
-        hi(2) > box(:, 2) + 1 & lo(2) < box(:, 4) - 1);
+    % A line along an edge reads as part of the block, so 3 px beside one counts too.
+    beside = 4 * [seg(s, 1) == seg(s, 3), seg(s, 2) == seg(s, 4)] - 1;
+    d.lineOnBlock = d.lineOnBlock + nnz( ...
+        hi(1) > box(:, 1) - beside(1) & lo(1) < box(:, 3) + beside(1) & ...
+        hi(2) > box(:, 2) - beside(2) & lo(2) < box(:, 4) + beside(2));
 end
 level = seg(:, 2) == seg(:, 4);
 upright = seg(:, 1) == seg(:, 3);
@@ -72,8 +75,8 @@ end
 end
 
 function tf = onOneRun(a, b, across, along)
-% True when parallel pieces A and B lie within 4 px of each other and overlap.
-tf = abs(a(across) - b(across)) < 4 && ...
+% True when parallel pieces A and B lie within 6 px of each other and overlap.
+tf = abs(a(across) - b(across)) < 6 && ...
     min(max(a([along along + 2])), max(b([along along + 2]))) > ...
     max(min(a([along along + 2])), min(b([along along + 2]))) + 1;
 end
