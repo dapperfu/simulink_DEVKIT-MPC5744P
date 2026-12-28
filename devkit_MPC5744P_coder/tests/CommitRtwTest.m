@@ -44,6 +44,24 @@ classdef CommitRtwTest < matlab.unittest.TestCase
             tc.verifyFalse(dkCommitRtw(rtw, 'm'));
         end
 
+        function exportedSharedUtilitiesCommitted(tc)
+            % Simulink's shared utilities are copied to model/slprj/ and the
+            % build reads them; the build folder's own slprj/ is a cache. The
+            % parent .gitignore excludes both, as this repository's does.
+            write(fullfile(tc.repo, '.gitignore'), sprintf('**/slprj/**\n'));
+            rtw = fullfile(tc.repo, 'm_grt_rtw');
+            mkdir(fullfile(rtw, 'slprj'));
+            write(fullfile(rtw, 'slprj', 'cache.c'), 'int c;');
+            src = fullfile(tc.repo, 'rtwtypes.h');
+            write(src, 'typedef int T;');
+            shared = 'model/slprj/target/_sharedutils/rtwtypes.h';
+            dkExportCopy(struct('rtw', rtw, 'copy', {{src, shared}}));
+            tc.verifyTrue(dkCommitRtw(rtw, 'm'));
+            files = splitlines(strtrim(gitRun(tc, 'show --name-only --format= HEAD')));
+            tc.verifyEqual(sort(files), sort({'m_grt_rtw/.dk_export_manifest'; ...
+                'm_grt_rtw/.gitignore'; ['m_grt_rtw/' shared]}));
+        end
+
         function ignoredFolderSkipped(tc)
             write(fullfile(tc.repo, '.gitignore'), 'build/');
             rtw = tc.rtwFolder(fullfile('build', 'm_grt_rtw'));
