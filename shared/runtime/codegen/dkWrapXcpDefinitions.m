@@ -7,13 +7,14 @@ function dkWrapXcpDefinitions(buildInfo)
 %   static record, so a definition with an initializer or array bounds cannot
 %   take the macro inline; those get the record on the line above, through
 %   __typeof__ of the declaration in <model>.h. Plain scalar definitions are
-%   wrapped in place. The XCP blocks raise only event channel 0, so every
-%   measurement uses the one event "xcp".
+%   wrapped in place. Each measurement names the DAQ event of the rate that
+%   computes it (dk_file_process.tlc), so the A2L shows where it runs.
 % Assumptions: Runs from dk_add_runtime (PostCodeGenCommand) on freshly
 %   generated files. Definitions are at file scope, start in column 0 and are
 %   declared extern in <model>.h, as GRT writes ExportedGlobal data.
 % Constraints: Objects whose storage is not ExportedGlobal have no definition
 %   to wrap; dkCheckXcpRecords then fails the build (XCP-008).
+% Reference: Req: XCP-012-5, reqs/sss/SSS-003_xcp_calibration_measurement.sdoc
 % Reference: Req: XCP-005, XCP-006, XCP-013, plans/20261222_202657_helloworld2-coder-freertos-can-xcp.md
 model = buildInfo.ModelName;
 objects = dkXcpObjects(model);
@@ -23,6 +24,7 @@ end
 buildDir = RTW.getBuildDir(model).BuildDirectory;
 xcpDir = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'xcp', 'c', 'xcp-c');
 buildInfo.addIncludePaths(xcpDir, 'DK_XCP');
+objects = nameEvents(objects, buildDir, model);
 for f = reshape(dir(fullfile(buildDir, '*.c')), 1, [])
     file = fullfile(f.folder, f.name);
     text = fileread(file);
@@ -39,6 +41,22 @@ for f = reshape(dir(fullfile(buildDir, '*.c')), 1, [])
 end
 end
 
+function objects = nameEvents(objects, buildDir, model)
+% Add the DAQ event of each measurement, from the list dk_file_process.tlc wrote.
+[objects.event] = deal('');
+rows = regexp(fileread(fullfile(buildDir, 'dk_xcp_events.txt')), '(\w+) (\S+)', 'tokens');
+rows = vertcat(cell(0, 2), rows{:});
+for k = find(strcmp({objects.kind}, 'MEAS'))
+    event = rows(strcmp(rows(:, 1), objects(k).name), 2);
+    if isempty(event) || strcmp(event{1}, 'none')
+        event = regexp(fileread(fullfile(buildDir, 'ert_main.c')), '"(event_[^"]+)"', 'tokens', 'once');
+        warning('devkit_MPC5744P:xcp:noRate', ['%s in %s is not computed at a model rate; ' ...
+            'its DAQ event is the base rate, %s.'], objects(k).name, model, event{1});
+    end
+    objects(k).event = event{1};
+end
+end
+
 function text = wrapOne(text, o)
 % Wrap the file-scope definition of one object, if this file defines it.
 name = regexptranslate('escape', o.name);
@@ -46,7 +64,7 @@ if contains(text, ['XCP_' o.kind '(' o.name])
     return
 end
 if strcmp(o.kind, 'MEAS')
-    macro = sprintf('XCP_MEAS(%s, "xcp")', o.name);
+    macro = sprintf('XCP_MEAS(%s, "%s")', o.name, o.event);
 else
     macro = sprintf('XCP_CAL(%s)', o.name);
 end
