@@ -11,6 +11,7 @@
  * Reference: Req: XCP-012-2, plans/20261222_154813_xcp-server-config-blocks.md
  * Reference: Req: XCP-012-3, plans/20261222_154813_xcp-server-config-blocks.md
  * Reference: Req: XCP-012-4, plans/20261222_154813_xcp-server-config-blocks.md
+ * Reference: Req: XCP-012-5, reqs/sss/SSS-003_xcp_calibration_measurement.sdoc
  */
 #if !defined(DK_XCP_HOST_LINK) && !defined(DK_XCP_TARGET_LINK) && (defined(__linux__) || defined(__APPLE__))
 #  define DK_XCP_HOST_LINK
@@ -33,6 +34,8 @@
 
 typedef struct {
     uint8_t on;
+    volatile uint8_t busy;      /* one step is inside the server */
+    volatile uint32_t pending;  /* event channels raised while busy, one bit each */
     uint8_t inst;
     uint32_t cro_id;
     uint8_t extended;
@@ -51,6 +54,8 @@ typedef struct {
 } dk_xcp_t;
 
 static dk_xcp_t g_xcp[DK_XCP_TRANSPORTS];
+static uint8_t g_rate_events;                   /* the runtime raises one event per rate */
+static uint8_t g_rate_channel[XCP_MAX_EVENT];   /* per rate: 0 not looked up, else event channel + 1 */
 #if !defined(DK_XCP_HOST_LINK)
 static uint8_t g_xcp_rx_clean[DK_ECHO_MAX + DK_UART_BUF];   /* UART bytes left after dk_echo_filter */
 #endif
@@ -59,6 +64,68 @@ uint16_t dk_xcp_limit_daq(void) { return (uint16_t)XCP_MAX_DAQ; }
 uint16_t dk_xcp_limit_odt_entry(void) { return (uint16_t)XCP_MAX_ODT_ENTRY; }
 uint16_t dk_xcp_limit_cto(void) { return (uint16_t)XCP_MAX_CTO; }
 uint16_t dk_xcp_limit_dto(void) { return (uint16_t)XCP_MAX_DTO; }
+
+/* Mask external interrupts and return the old MSR; the host is single threaded. */
+static uint32_t dk_xcp_mask(void)
+{
+    uint32_t msr = 0U;
+#if defined(__PPC__) || defined(__powerpc__)
+    __asm__ volatile ("mfmsr %0" : "=r" (msr));
+    __asm__ volatile ("wrteei 0" ::: "memory");
+#endif
+    return msr;
+}
+
+static void dk_xcp_unmask(uint32_t msr)
+{
+#if defined(__PPC__) || defined(__powerpc__)
+    __asm__ volatile ("wrtee %0" :: "r" (msr) : "memory");
+#else
+    (void)msr;
+#endif
+}
+
+/*
+ * Purpose: Let one step at a time into a server; an event raised meanwhile is left for the holder.
+ * Rationale: Each rate raises its own event, so a faster rate can preempt a slower one inside the server
+ *            and would overwrite its DTO buffer. A UART DTO takes milliseconds to send, so interrupts
+ *            cannot stay masked for it, and the tick interrupt cannot wait for an RTOS lock. Deferring
+ *            works the same on every runtime and masks interrupts for a few instructions only.
+ * Constraints: dk_xcp_leave sends one batch, so a slow rate is never held here by faster ones; an event
+ *              raised during that batch goes out when the server is left next. The same event raised twice
+ *              before that is sent once. A deferred event is sampled by the slower rate, so a faster step
+ *              can run between two of its values.
+ * Reference: Req: XCP-012-3, reqs/sss/SSS-003_xcp_calibration_measurement.sdoc
+ */
+static uint8_t dk_xcp_enter(dk_xcp_t *x, uint32_t event_bit)
+{
+    uint32_t msr = dk_xcp_mask();
+    uint8_t entered = (x->busy == 0U) ? 1U : 0U;
+    if (entered != 0U) { x->busy = 1U; } else { x->pending |= event_bit; }
+    dk_xcp_unmask(msr);
+    return entered;
+}
+
+static void dk_xcp_leave(dk_xcp_t *x)
+{
+    uint32_t msr = dk_xcp_mask();
+    uint32_t due = x->pending;
+    uint16_t ch;
+    x->pending = 0U;
+    dk_xcp_unmask(msr);
+    for (ch = 0U; due != 0U; ch++) {
+        if ((due & 1U) != 0U) { xcp_server_event(&x->srv, ch); }
+        due >>= 1;
+    }
+    x->busy = 0U;
+}
+
+/* Give the server the event names of the XCP_MEAS records, in the order xcp-a2l numbers them. */
+static void dk_xcp_name_events(dk_xcp_t *x)
+{
+    const xcp_server_t *records = xcp_server_default();   /* filled by xcp_symbols_bind */
+    xcp_server_set_events(&x->srv, records->events, records->n_events);
+}
 
 static dk_status_t dk_xcp_budget(uint16_t max_daq, uint16_t max_odt_entry, const char *station_id)
 {
@@ -174,6 +241,7 @@ dk_status_t dk_xcp_can_init(uint8_t module, uint32_t bitrate, uint32_t cro_id, u
 #else
     if (xcp_can_attach(&x->can, &x->srv, dk_xcp_can_tx, x, dto_id, x->station) != 0) { return DK_E_DEVICE; }
 #endif
+    dk_xcp_name_events(x);
     x->on = 1U;
     return DK_OK;
 }
@@ -219,16 +287,14 @@ dk_status_t dk_xcp_uart_init(uint8_t instance, uint32_t baud, uint8_t format, ui
     x->tx_ctr = 0U;
     if (xcp_server_init(&x->srv, dk_xcp_uart_tx, x, (uint8_t)max_cto, max_dto, x->station) != 0) { return DK_E_DEVICE; }
 #endif
+    dk_xcp_name_events(x);
     x->on = 1U;
     return DK_OK;
 }
 
-dk_status_t dk_xcp_service(uint8_t transport)
+/* Receive and answer the pending commands of a server the caller has entered. */
+static dk_status_t dk_xcp_poll(uint8_t transport, dk_xcp_t *x)
 {
-    dk_xcp_t *x;
-    if (transport >= DK_XCP_TRANSPORTS) { return DK_E_PARAM; }
-    x = &g_xcp[transport];
-    if (x->on == 0U) { return DK_E_DEVICE; }
 #if defined(DK_XCP_HOST_LINK)
     if (x->linked == 0U) { return DK_OK; }
     if (transport == DK_XCP_CAN) {
@@ -274,10 +340,59 @@ dk_status_t dk_xcp_service(uint8_t transport)
 #endif
 }
 
+dk_status_t dk_xcp_service(uint8_t transport)
+{
+    dk_xcp_t *x;
+    dk_status_t st;
+    if (transport >= DK_XCP_TRANSPORTS) { return DK_E_PARAM; }
+    x = &g_xcp[transport];
+    if (x->on == 0U) { return DK_E_DEVICE; }
+    if (dk_xcp_enter(x, 0U) == 0U) { return DK_OK; }
+    st = dk_xcp_poll(transport, x);
+    dk_xcp_leave(x);
+    return st;
+}
+
 void dk_xcp_event(uint8_t transport, uint16_t channel)
 {
-    if ((transport < DK_XCP_TRANSPORTS) && (g_xcp[transport].on != 0U)) {
-        xcp_server_event(&g_xcp[transport].srv, channel);
+    dk_xcp_t *x;
+    if ((transport >= DK_XCP_TRANSPORTS) || (channel > 31U)) { return; }
+    x = &g_xcp[transport];
+    if ((x->on == 0U) || (xcp_server_daq_running(&x->srv) == 0U)) { return; }
+    if (dk_xcp_enter(x, (uint32_t)1U << channel) != 0U) {
+        xcp_server_event(&x->srv, channel);
+        dk_xcp_leave(x);
+    }
+}
+
+void dk_xcp_block_event(uint8_t transport)
+{
+    if (g_rate_events == 0U) { dk_xcp_event(transport, 0U); }
+}
+
+/*
+ * Purpose: Raise the DAQ event of a model rate at the end of that rate's step.
+ * Rationale: The channel is found by name, because channels follow the order of the linked XCP_MEAS
+ *            records. It is looked up once per rate; a sub-millisecond step has no time for a string search.
+ * Assumptions: Every server has the same event names (dk_xcp_name_events).
+ * Constraints: A rate whose event has no record raises nothing.
+ * Reference: Req: XCP-012-5, reqs/sss/SSS-003_xcp_calibration_measurement.sdoc
+ */
+void dk_rt_rate_done(uint32_t idx, const char *event)
+{
+    uint8_t t;
+    g_rate_events = 1U;
+    if ((idx >= (uint32_t)XCP_MAX_EVENT) || (event == NULL)) { return; }
+    for (t = 0U; t < DK_XCP_TRANSPORTS; t++) {
+        dk_xcp_t *x = &g_xcp[t];
+        if ((x->on == 0U) || (xcp_server_daq_running(&x->srv) == 0U)) { continue; }
+        if (g_rate_channel[idx] == 0U) {
+            uint8_t i;
+            for (i = 0U; i < x->srv.n_events; i++) {
+                if (strcmp(x->srv.events[i].name, event) == 0) { g_rate_channel[idx] = (uint8_t)(i + 1U); break; }
+            }
+        }
+        if (g_rate_channel[idx] != 0U) { dk_xcp_event(t, (uint16_t)(g_rate_channel[idx] - 1U)); }
     }
 }
 
@@ -291,4 +406,11 @@ void dk_xcp_reset(void)
 {
     dk_xcp_close(DK_XCP_CAN);
     dk_xcp_close(DK_XCP_UART);
+    g_rate_events = 0U;
+    (void)memset(g_rate_channel, 0, sizeof(g_rate_channel));
+}
+
+struct xcp_server *dk_xcp_server(uint8_t transport)
+{
+    return (transport < DK_XCP_TRANSPORTS) ? &g_xcp[transport].srv : NULL;
 }
