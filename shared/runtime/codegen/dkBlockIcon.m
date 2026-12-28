@@ -46,8 +46,8 @@ end
 end
 
 function b = findBlock(spec, name)
-% The block or config block entry called name.
-entries = [toCell(spec.blocks); toCell(spec.config_blocks)];
+% The block, planned block or config block entry called name.
+entries = [toCell(spec.blocks); toCell(spec.planned_blocks); toCell(spec.config_blocks)];
 hit = cellfun(@(x) strcmp(x.name, name), entries);
 if ~any(hit)
     error('devkit:icon:block', 'No block %s in devkit_blocks.json.', name);
