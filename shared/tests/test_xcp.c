@@ -5,12 +5,14 @@
  * Reference: Req: XCP-012, plans/20261222_154813_xcp-server-config-blocks.md
  * Reference: Req: XCP-012-2, plans/20261222_154813_xcp-server-config-blocks.md
  * Reference: Req: XCP-012-4, plans/20261222_154813_xcp-server-config-blocks.md
+ * Reference: Req: XCP-012-5, reqs/sss/SSS-003_xcp_calibration_measurement.sdoc
  * Verification: test-xcp, test-xcp-link in shared/Makefile
  */
 #include "dk_hal.h"
 #include "dk_hal_host.h"
 #include "dk_xcp.h"
 #include "dk_echo.h"
+#include "xcp.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -38,6 +40,76 @@ static int trace_has(const char *path, const char *needle)
     while (!hit && fgets(line, sizeof line, f) != NULL) { hit = strstr(line, needle) != NULL; }
     fclose(f);
     return hit;
+}
+
+/* Two rates with one measurement each: the channels follow the record order. */
+static uint8_t XCP_MEAS(fast_val, "event_1ms");
+static uint8_t XCP_MEAS(slow_val, "event_10ms-2");
+
+static int sent;
+static uint8_t sent_last;
+static int preempt;
+static int count_tx(void *ctx, uint8_t *pkt, uint16_t len)
+{
+    (void)ctx;
+    sent++;
+    sent_last = pkt[len - 1U];
+    if (preempt != 0) {                 /* a faster rate ends its step while this DTO is being sent */
+        preempt = 0;
+        dk_rt_rate_done(0U, "event_1ms");
+        CHECK(sent == 1);               /* deferred, not sent from inside */
+        CHECK(dk_xcp_service(DK_XCP_CAN) == DK_OK);
+    }
+    return 0;
+}
+
+/* One running DAQ list with one 1-byte entry on event ch. */
+static void daq_list(xcp_server_t *s, uint8_t n, uint16_t ch, uint8_t *var)
+{
+    s->entry[n].ptr = var;
+    s->entry[n].size = 1U;
+    s->odt[n].first_entry = n;
+    s->odt[n].n_entries = 1U;
+    s->daq[n].first_odt = n;
+    s->daq[n].n_odt = 1U;
+    s->daq[n].event = ch;
+    s->daq[n].prescaler = 1U;
+    s->daq[n].mode = 0x40U;             /* RUNNING */
+    s->running++;
+    s->n_daq++;
+}
+
+/* XCP-012-5: each rate samples its own event only, and an event raised inside the server is deferred. */
+static void test_rate_events(void)
+{
+    xcp_server_t *s = dk_xcp_server(DK_XCP_CAN);
+    int fast, slow;
+    CHECK(s->n_events == 2U);
+    if (s->n_events != 2U) { return; }
+    fast = (strcmp(s->events[0].name, "event_1ms") == 0) ? 0 : 1;   /* the compiler may reorder the records */
+    slow = 1 - fast;
+    CHECK(strcmp(s->events[fast].name, "event_1ms") == 0 && strcmp(s->events[slow].name, "event_10ms-2") == 0);
+    s->send = count_tx;
+    daq_list(s, 0U, (uint16_t)fast, &fast_val);
+    daq_list(s, 1U, (uint16_t)slow, &slow_val);
+    fast_val = 0x11U;
+    slow_val = 0x22U;
+
+    dk_xcp_block_event(DK_XCP_CAN);                     /* no runtime yet: the block raises event 0 */
+    CHECK(sent == 1);
+    sent = 0;
+    dk_rt_rate_done(1U, "event_10ms-2");
+    CHECK(sent == 1 && sent_last == 0x22U);
+    dk_xcp_block_event(DK_XCP_CAN);                     /* the runtime raises the events now */
+    CHECK(sent == 1);
+    dk_rt_rate_done(2U, "event_500ms");                 /* a rate without a record is not event 0 */
+    CHECK(sent == 1);
+    sent = 0;
+    preempt = 1;
+    dk_rt_rate_done(1U, "event_10ms-2");
+    CHECK(sent == 2 && sent_last == 0x11U);             /* the deferred event follows */
+    dk_rt_rate_done(0U, "event_1ms");
+    CHECK(sent == 3);                                   /* and the server is free again */
 }
 
 int main(int argc, char **argv)
@@ -79,6 +151,7 @@ int main(int argc, char **argv)
     CHECK(trace_has(tr, "w:uart.1.tx,08000000FF"));                               /* framed, LEN 8 CTR 0 */
 
     dk_xcp_event(DK_XCP_CAN, 0U);                                                 /* no DAQ running: no-op */
+    test_rate_events();
     dk_xcp_reset();
     CHECK(dk_xcp_connected(DK_XCP_CAN) == 0U);
     {   /* HW-07-2 echo cancel: a full echo is dropped, a partial match is passed on unchanged */
