@@ -2,7 +2,7 @@
 ## Makefile generated for component 'HelloWorld2_coder'. 
 ## 
 ## Makefile     : HelloWorld2_coder.mk
-## Generated on : Sun Dec 27 22:10:41 2026
+## Generated on : Sun Dec 27 22:12:25 2026
 ## Final product: $(RELATIVE_PATH_TO_ANCHOR)/HelloWorld2_coder.elf
 ## Product type : executable
 ## 
@@ -46,7 +46,7 @@ CPP_STANDARD_OPTS         =
 #-----------
 
 DK_LLVM      = C:/e200-toolchain
-DK_XCP_TOOLS = /opt/xcp-tools
+DK_XCP_TOOLS = C:/e200-toolchain
 
 TOOLCHAIN_SRCS = 
 TOOLCHAIN_INCS = 
