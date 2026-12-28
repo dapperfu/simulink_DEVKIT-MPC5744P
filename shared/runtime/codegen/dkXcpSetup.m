@@ -6,10 +6,11 @@ function files = dkXcpSetup(model, outDir)
 %   the same way. Objects come from dkXcpObjects (Simulink.Parameter is a
 %   calibration, Simulink.Signal a measurement), the same list the code
 %   wrapper uses. Transport settings are read from the XCP server blocks, and
-%   addresses, types and sizes from <model>.a2l, which xcp-a2l resolves
+%   addresses, types, sizes and DAQ events from <model>.a2l, which xcp-a2l resolves
 %   against the linked ELF (XCP-010), so nothing here is hand-edited (XCP-003).
 % Assumptions: The model and its .a2l/.elf sit in the same folder; the target
 %   build has run. Without an A2L, address, type and size stay PENDING.
+% Reference: Req: XCP-012-5, reqs/sss/SSS-003_xcp_calibration_measurement.sdoc
 % Reference: Req: XCP-003, XCP-009, XCP-013, plans/20261222_202657_helloworld2-coder-freertos-can-xcp.md
 arguments
     model (1,:) char
@@ -51,18 +52,21 @@ if strcmp(x.kind, 'CAL')
 else
     o.kind = 'measurement';
     o.access = 'read';
-    o.event = 'xcp';
+    o.event = 'PENDING';
 end
 if isKey(a2l, x.name)
     e = a2l(x.name);
     o.address = e.address;
     o.type = e.type;
     o.byteLength = e.size;
+    if strcmp(x.kind, 'MEAS')
+        o.event = e.event;
+    end
 end
 end
 
 function map = readA2l(file)
-% Name -> address, A2L type and byte size, for each CHARACTERISTIC and MEASUREMENT.
+% Name -> address, A2L type, byte size and DAQ event, for each CHARACTERISTIC and MEASUREMENT.
 map = containers.Map();
 if ~isfile(file)
     return
@@ -72,16 +76,20 @@ sizes = struct('UBYTE', 1, 'SBYTE', 1, 'UWORD', 2, 'SWORD', 2, 'ULONG', 4, 'SLON
     'A_UINT64', 8, 'A_INT64', 8, 'FLOAT32_IEEE', 4, 'FLOAT64_IEEE', 8);
 cal = regexp(text, '/begin CHARACTERISTIC (\w+) "[^"]*" VALUE (0x[0-9A-Fa-f]+) RL_(\w+)', 'tokens');
 for k = 1:numel(cal)
-    map(cal{k}{1}) = entry(cal{k}{2}, cal{k}{3}, sizes);
+    map(cal{k}{1}) = entry(cal{k}{2}, cal{k}{3}, sizes, '');
 end
-meas = regexp(text, '/begin MEASUREMENT (\w+) "[^"]*" (\w+)[^\n]*\n\s*ECU_ADDRESS (0x[0-9A-Fa-f]+)', 'tokens');
+list = regexp(text, '/begin EVENT "([^"]*)" "[^"]*" (\d+)', 'tokens');
+events = containers.Map(cellfun(@(e) e{2}, list, 'UniformOutput', false), ...
+    cellfun(@(e) e{1}, list, 'UniformOutput', false));
+meas = regexp(text, ['/begin MEASUREMENT (\w+) "[^"]*" (\w+)[^\n]*\n\s*ECU_ADDRESS (0x[0-9A-Fa-f]+)' ...
+    '.*?FIXED_EVENT_LIST EVENT (\d+).*?/end MEASUREMENT'], 'tokens');
 for k = 1:numel(meas)
-    map(meas{k}{1}) = entry(meas{k}{3}, meas{k}{2}, sizes);
+    map(meas{k}{1}) = entry(meas{k}{3}, meas{k}{2}, sizes, events(meas{k}{4}));
 end
 end
 
-function e = entry(address, type, sizes)
-e = struct('address', address, 'type', type, 'size', 'PENDING');
+function e = entry(address, type, sizes, event)
+e = struct('address', address, 'type', type, 'size', 'PENDING', 'event', event);
 if isfield(sizes, type)
     e.size = sizes.(type);
 end
@@ -139,11 +147,11 @@ for t = transports
     end
     lines{end + 1} = ''; %#ok<AGROW> one blank line per transport.
 end
-lines = [lines, {'## Objects', '', '| Kind | Name | Access | Address | Type | Bytes |', ...
-    '|---|---|---|---|---|---|'}];
+lines = [lines, {'## Objects', '', '| Kind | Name | Access | Address | Type | Bytes | Event |', ...
+    '|---|---|---|---|---|---|---|'}];
 for o = objects
-    lines{end + 1} = sprintf('| %s | %s | %s | %s | %s | %s |', o.kind, o.name, o.access, ...
-        o.address, o.type, num2str(o.byteLength)); %#ok<AGROW> one row per object.
+    lines{end + 1} = sprintf('| %s | %s | %s | %s | %s | %s | %s |', o.kind, o.name, o.access, ...
+        o.address, o.type, num2str(o.byteLength), o.event); %#ok<AGROW> one row per object.
 end
 text = strjoin(lines, newline);
 end
