@@ -108,15 +108,18 @@
           "options": [
             {
               "value": 0,
-              "label": "None"
+              "label": "None",
+              "short": "No pull"
             },
             {
               "value": 1,
-              "label": "Pull-up"
+              "label": "Pull-up",
+              "short": "Pull-up"
             },
             {
               "value": 2,
-              "label": "Pull-down"
+              "label": "Pull-down",
+              "short": "Pull-down"
             }
           ]
         }
@@ -863,15 +866,18 @@
           "options": [
             {
               "value": 0,
-              "label": "None"
+              "label": "None",
+              "short": "No pull"
             },
             {
               "value": 1,
-              "label": "Pull-up"
+              "label": "Pull-up",
+              "short": "Pull-up"
             },
             {
               "value": 2,
-              "label": "Pull-down"
+              "label": "Pull-down",
+              "short": "Pull-down"
             }
           ]
         }
@@ -2428,63 +2434,78 @@
           "options": [
             {
               "value": 1,
-              "label": "1 (lowest)"
+              "label": "1 (lowest)",
+              "short": "Priority 1"
             },
             {
               "value": 2,
-              "label": "2"
+              "label": "2",
+              "short": "Priority 2"
             },
             {
               "value": 3,
-              "label": "3"
+              "label": "3",
+              "short": "Priority 3"
             },
             {
               "value": 4,
-              "label": "4"
+              "label": "4",
+              "short": "Priority 4"
             },
             {
               "value": 5,
-              "label": "5"
+              "label": "5",
+              "short": "Priority 5"
             },
             {
               "value": 6,
-              "label": "6"
+              "label": "6",
+              "short": "Priority 6"
             },
             {
               "value": 7,
-              "label": "7"
+              "label": "7",
+              "short": "Priority 7"
             },
             {
               "value": 8,
-              "label": "8"
+              "label": "8",
+              "short": "Priority 8"
             },
             {
               "value": 9,
-              "label": "9"
+              "label": "9",
+              "short": "Priority 9"
             },
             {
               "value": 10,
-              "label": "10"
+              "label": "10",
+              "short": "Priority 10"
             },
             {
               "value": 11,
-              "label": "11"
+              "label": "11",
+              "short": "Priority 11"
             },
             {
               "value": 12,
-              "label": "12"
+              "label": "12",
+              "short": "Priority 12"
             },
             {
               "value": 13,
-              "label": "13"
+              "label": "13",
+              "short": "Priority 13"
             },
             {
               "value": 14,
-              "label": "14"
+              "label": "14",
+              "short": "Priority 14"
             },
             {
               "value": 15,
-              "label": "15 (highest)"
+              "label": "15 (highest)",
+              "short": "Priority 15"
             }
           ]
         }
@@ -4161,15 +4182,18 @@
           "options": [
             {
               "value": 0,
-              "label": "None"
+              "label": "None",
+              "short": "No parity"
             },
             {
               "value": 1,
-              "label": "Even"
+              "label": "Even",
+              "short": "Even parity"
             },
             {
               "value": 2,
-              "label": "Odd"
+              "label": "Odd",
+              "short": "Odd parity"
             }
           ]
         },
