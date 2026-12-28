@@ -6,6 +6,7 @@ classdef UserSwitch < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0004'
+        BlockName = 'user_switch'
     end
 
     properties (Nontunable)
@@ -15,10 +16,6 @@ classdef UserSwitch < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         swSet = matlab.system.StringSet({'SW1', 'SW2'})
-    end
-
-    properties (Constant, Hidden)
-        IconParams = reshape({'sw', ''}, 2, [])'
     end
 
     methods

@@ -6,6 +6,7 @@ classdef CanStatus < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0017'
+        BlockName = 'can_status'
     end
 
     properties (Nontunable)
@@ -15,10 +16,6 @@ classdef CanStatus < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         moduleSet = matlab.system.StringSet({'FlexCAN_0', 'FlexCAN_1', 'FlexCAN_2'})
-    end
-
-    properties (Constant, Hidden)
-        IconParams = reshape({'module', ''}, 2, [])'
     end
 
     methods

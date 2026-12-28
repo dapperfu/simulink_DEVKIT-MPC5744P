@@ -6,6 +6,7 @@ classdef EdmaTransfer < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0022'
+        BlockName = 'edma_transfer'
     end
 
     properties (Nontunable)
@@ -15,10 +16,6 @@ classdef EdmaTransfer < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         channelSet = matlab.system.StringSet({'Channel 0', 'Channel 1', 'Channel 2', 'Channel 3', 'Channel 4', 'Channel 5', 'Channel 6', 'Channel 7', 'Channel 8', 'Channel 9', 'Channel 10', 'Channel 11', 'Channel 12', 'Channel 13', 'Channel 14', 'Channel 15'})
-    end
-
-    properties (Constant, Hidden)
-        IconParams = reshape({'channel', ''}, 2, [])'
     end
 
     methods

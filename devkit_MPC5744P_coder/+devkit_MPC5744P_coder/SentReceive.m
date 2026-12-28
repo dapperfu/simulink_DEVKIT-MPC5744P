@@ -6,6 +6,7 @@ classdef SentReceive < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0020'
+        BlockName = 'sent_receive'
     end
 
     properties (Nontunable)
@@ -18,10 +19,6 @@ classdef SentReceive < devkit_MPC5744P_coder.DriverBlock
     properties (Constant, Hidden)
         moduleSet = matlab.system.StringSet({'SENT_0', 'SENT_1'})
         channelSet = matlab.system.StringSet({'Channel 0', 'Channel 1'})
-    end
-
-    properties (Constant, Hidden)
-        IconParams = reshape({'module', '', 'channel', ''}, 2, [])'
     end
 
     methods

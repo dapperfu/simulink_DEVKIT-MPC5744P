@@ -6,6 +6,7 @@ classdef StmCounter < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0008'
+        BlockName = 'stm_counter'
     end
 
     methods

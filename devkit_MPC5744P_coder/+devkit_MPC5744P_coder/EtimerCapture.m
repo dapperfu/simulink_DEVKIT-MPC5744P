@@ -6,6 +6,7 @@ classdef EtimerCapture < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0016'
+        BlockName = 'etimer_capture'
     end
 
     properties (Nontunable)
@@ -18,10 +19,6 @@ classdef EtimerCapture < devkit_MPC5744P_coder.DriverBlock
     properties (Constant, Hidden)
         moduleSet = matlab.system.StringSet({'eTimer_0', 'eTimer_1', 'eTimer_2'})
         channelSet = matlab.system.StringSet({'Channel 0', 'Channel 1', 'Channel 2', 'Channel 3', 'Channel 4', 'Channel 5'})
-    end
-
-    properties (Constant, Hidden)
-        IconParams = reshape({'module', '', 'channel', ''}, 2, [])'
     end
 
     methods

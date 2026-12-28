@@ -6,6 +6,7 @@ classdef CanTransmit < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0009'
+        BlockName = 'can_transmit'
     end
 
     properties (Nontunable)
@@ -25,10 +26,6 @@ classdef CanTransmit < devkit_MPC5744P_coder.DriverBlock
         dlcSet = matlab.system.StringSet({'0 bytes', '1 bytes', '2 bytes', '3 bytes', '4 bytes', '5 bytes', '6 bytes', '7 bytes', '8 bytes'})
     end
 
-    properties (Constant, Hidden)
-        IconParams = reshape({'module', '', 'id', 'ID 0x%03X', 'extended', '', 'dlc', ''}, 2, [])'
-    end
-
     methods
         function obj = CanTransmit(varargin)
             setProperties(obj, nargin, varargin{:});
@@ -36,6 +33,10 @@ classdef CanTransmit < devkit_MPC5744P_coder.DriverBlock
     end
 
     methods (Hidden)
+        function v = idValue(obj)
+            v = uint32(coder.const(@dkCanId, obj.id, double(extendedValue(obj)), 'id'));
+        end
+
         function v = moduleValue(obj)
             switch obj.module
                 case 'FlexCAN_0'
@@ -90,7 +91,7 @@ classdef CanTransmit < devkit_MPC5744P_coder.DriverBlock
         function validatePropertiesImpl(obj)
             validateSampleTime(obj);
             if coder.target('MATLAB')
-                devkit_MPC5744P_coder.DriverBlock.checkRange('id', obj.id, 0, 536870911);
+                dkCanId(obj.id, double(extendedValue(obj)), 'id', class(obj));
             end
         end
 
@@ -98,13 +99,13 @@ classdef CanTransmit < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_can_transmit_init', moduleValue(obj), uint32(obj.id), extendedValue(obj), dlcValue(obj));
+            st = coder.ceval('dk_blk_can_transmit_init', moduleValue(obj), idValue(obj), extendedValue(obj), dlcValue(obj));
             obj.InitStatus = st;
         end
 
         function status = stepImpl(obj, data)
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_can_transmit_step', moduleValue(obj), uint32(obj.id), extendedValue(obj), dlcValue(obj), coder.rref(data), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_can_transmit_step', moduleValue(obj), idValue(obj), extendedValue(obj), dlcValue(obj), coder.rref(data), coder.wref(c_status(1)));
             status = c_status;
             if obj.InitStatus ~= 0
                 status = obj.InitStatus;

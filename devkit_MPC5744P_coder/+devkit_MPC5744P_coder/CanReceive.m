@@ -6,6 +6,7 @@ classdef CanReceive < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0010'
+        BlockName = 'can_receive'
     end
 
     properties (Nontunable)
@@ -24,10 +25,6 @@ classdef CanReceive < devkit_MPC5744P_coder.DriverBlock
         extendedSet = matlab.system.StringSet({'Standard (11-bit)', 'Extended (29-bit)'})
     end
 
-    properties (Constant, Hidden)
-        IconParams = reshape({'module', '', 'id', 'ID 0x%03X', 'extended', '', 'id_mask', 'Mask 0x%03X'}, 2, [])'
-    end
-
     methods
         function obj = CanReceive(varargin)
             setProperties(obj, nargin, varargin{:});
@@ -35,6 +32,14 @@ classdef CanReceive < devkit_MPC5744P_coder.DriverBlock
     end
 
     methods (Hidden)
+        function v = idValue(obj)
+            v = uint32(coder.const(@dkCanId, obj.id, double(extendedValue(obj)), 'id'));
+        end
+
+        function v = id_maskValue(obj)
+            v = uint32(coder.const(@dkCanId, obj.id_mask, double(extendedValue(obj)), 'id_mask'));
+        end
+
         function v = moduleValue(obj)
             switch obj.module
                 case 'FlexCAN_0'
@@ -64,8 +69,8 @@ classdef CanReceive < devkit_MPC5744P_coder.DriverBlock
         function validatePropertiesImpl(obj)
             validateSampleTime(obj);
             if coder.target('MATLAB')
-                devkit_MPC5744P_coder.DriverBlock.checkRange('id', obj.id, 0, 536870911);
-                devkit_MPC5744P_coder.DriverBlock.checkRange('id_mask', obj.id_mask, 0, 536870911);
+                dkCanId(obj.id, double(extendedValue(obj)), 'id', class(obj));
+                dkCanId(obj.id_mask, double(extendedValue(obj)), 'id_mask', class(obj));
             end
         end
 
@@ -73,7 +78,7 @@ classdef CanReceive < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_can_receive_init', moduleValue(obj), uint32(obj.id), extendedValue(obj), uint32(obj.id_mask));
+            st = coder.ceval('dk_blk_can_receive_init', moduleValue(obj), idValue(obj), extendedValue(obj), id_maskValue(obj));
             obj.InitStatus = st;
         end
 
@@ -82,7 +87,7 @@ classdef CanReceive < devkit_MPC5744P_coder.DriverBlock
             c_dlc = zeros(1, 1, 'uint8');
             c_fresh = zeros(1, 1, 'uint8');
             c_status = zeros(1, 1, 'uint8');
-            coder.ceval('dk_blk_can_receive_step', moduleValue(obj), uint32(obj.id), extendedValue(obj), uint32(obj.id_mask), coder.wref(c_data), coder.wref(c_dlc(1)), coder.wref(c_fresh(1)), coder.wref(c_status(1)));
+            coder.ceval('dk_blk_can_receive_step', moduleValue(obj), idValue(obj), extendedValue(obj), id_maskValue(obj), coder.wref(c_data), coder.wref(c_dlc(1)), coder.wref(c_fresh(1)), coder.wref(c_status(1)));
             data = c_data;
             dlc = c_dlc;
             fresh = c_fresh ~= 0;

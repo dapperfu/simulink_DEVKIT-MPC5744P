@@ -6,6 +6,7 @@ classdef PitCounter < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0007'
+        BlockName = 'pit_counter'
     end
 
     properties (Nontunable)
@@ -17,10 +18,6 @@ classdef PitCounter < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         channelSet = matlab.system.StringSet({'PIT channel 1', 'PIT channel 2', 'PIT channel 3'})
-    end
-
-    properties (Constant, Hidden)
-        IconParams = reshape({'channel', '', 'period_ticks', '%d ticks'}, 2, [])'
     end
 
     methods

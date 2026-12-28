@@ -6,6 +6,7 @@ classdef UartTransmit < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0011'
+        BlockName = 'uart_transmit'
     end
 
     properties (Nontunable)
@@ -15,10 +16,6 @@ classdef UartTransmit < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         instanceSet = matlab.system.StringSet({'LINFlexD_1'})
-    end
-
-    properties (Constant, Hidden)
-        IconParams = reshape({'instance', ''}, 2, [])'
     end
 
     methods

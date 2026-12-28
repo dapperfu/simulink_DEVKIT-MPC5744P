@@ -6,15 +6,12 @@ classdef Watchdog < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0024'
+        BlockName = 'watchdog'
     end
 
     properties (Nontunable)
         % timeout_ms Timeout (ms, 1..10000)
         timeout_ms = 100
-    end
-
-    properties (Constant, Hidden)
-        IconParams = reshape({'timeout_ms', '%d ms'}, 2, [])'
     end
 
     methods

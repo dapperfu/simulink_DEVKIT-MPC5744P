@@ -6,6 +6,7 @@ classdef AdcInjected < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0014'
+        BlockName = 'adc_injected'
     end
 
     properties (Nontunable)
@@ -18,10 +19,6 @@ classdef AdcInjected < devkit_MPC5744P_coder.DriverBlock
     properties (Constant, Hidden)
         moduleSet = matlab.system.StringSet({'ADC_0', 'ADC_1', 'ADC_2', 'ADC_3'})
         channelSet = matlab.system.StringSet({'Channel 0', 'Channel 1', 'Channel 2', 'Channel 3', 'Channel 4', 'Channel 5', 'Channel 6', 'Channel 7', 'Channel 8', 'Channel 9', 'Channel 10', 'Channel 11', 'Channel 12', 'Channel 13', 'Channel 14', 'Channel 15'})
-    end
-
-    properties (Constant, Hidden)
-        IconParams = reshape({'module', '', 'channel', ''}, 2, [])'
     end
 
     methods

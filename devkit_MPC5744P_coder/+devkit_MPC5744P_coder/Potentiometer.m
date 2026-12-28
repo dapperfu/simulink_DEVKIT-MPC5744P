@@ -6,6 +6,7 @@ classdef Potentiometer < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0005'
+        BlockName = 'potentiometer'
     end
 
     methods

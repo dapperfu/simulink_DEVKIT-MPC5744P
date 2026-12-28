@@ -6,6 +6,7 @@ classdef XcpCan < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0027'
+        BlockName = 'xcp_can'
     end
 
     properties (Nontunable)
@@ -30,10 +31,6 @@ classdef XcpCan < devkit_MPC5744P_coder.DriverBlock
         extendedSet = matlab.system.StringSet({'Standard (11-bit)', 'Extended (29-bit)'})
     end
 
-    properties (Constant, Hidden)
-        IconParams = reshape({'module', '', 'cro_id', 'CRO 0x%03X', 'dto_id', 'DTO 0x%03X', 'extended', ''}, 2, [])'
-    end
-
     methods
         function obj = XcpCan(varargin)
             setProperties(obj, nargin, varargin{:});
@@ -41,6 +38,14 @@ classdef XcpCan < devkit_MPC5744P_coder.DriverBlock
     end
 
     methods (Hidden)
+        function v = cro_idValue(obj)
+            v = uint32(coder.const(@dkCanId, obj.cro_id, double(extendedValue(obj)), 'cro_id'));
+        end
+
+        function v = dto_idValue(obj)
+            v = uint32(coder.const(@dkCanId, obj.dto_id, double(extendedValue(obj)), 'dto_id'));
+        end
+
         function v = moduleValue(obj)
             switch obj.module
                 case 'FlexCAN_0'
@@ -70,8 +75,8 @@ classdef XcpCan < devkit_MPC5744P_coder.DriverBlock
         function validatePropertiesImpl(obj)
             validateSampleTime(obj);
             if coder.target('MATLAB')
-                devkit_MPC5744P_coder.DriverBlock.checkRange('cro_id', obj.cro_id, 0, 536870911);
-                devkit_MPC5744P_coder.DriverBlock.checkRange('dto_id', obj.dto_id, 0, 536870911);
+                dkCanId(obj.cro_id, double(extendedValue(obj)), 'cro_id', class(obj));
+                dkCanId(obj.dto_id, double(extendedValue(obj)), 'dto_id', class(obj));
                 devkit_MPC5744P_coder.DriverBlock.checkRange('max_daq', obj.max_daq, 1, 8);
                 devkit_MPC5744P_coder.DriverBlock.checkRange('max_odt_entries', obj.max_odt_entries, 1, 256);
                 devkit_MPC5744P_coder.DriverBlock.checkRange('station_id', numel(obj.station_id), 1, 31);
@@ -82,12 +87,12 @@ classdef XcpCan < devkit_MPC5744P_coder.DriverBlock
             requireGeneratedCode(obj);
             coder.cinclude('dk_blocks.h');
             st = uint8(0);
-            st = coder.ceval('dk_blk_xcp_can_init', moduleValue(obj), uint32(obj.cro_id), uint32(obj.dto_id), extendedValue(obj), uint16(obj.max_daq), uint16(obj.max_odt_entries), [obj.station_id char(0)]);
+            st = coder.ceval('dk_blk_xcp_can_init', moduleValue(obj), cro_idValue(obj), dto_idValue(obj), extendedValue(obj), uint16(obj.max_daq), uint16(obj.max_odt_entries), [obj.station_id char(0)]);
             obj.InitStatus = st;
         end
 
         function stepImpl(obj)
-            coder.ceval('dk_blk_xcp_can_step', moduleValue(obj), uint32(obj.cro_id), uint32(obj.dto_id), extendedValue(obj), uint16(obj.max_daq), uint16(obj.max_odt_entries), [obj.station_id char(0)]);
+            coder.ceval('dk_blk_xcp_can_step', moduleValue(obj), cro_idValue(obj), dto_idValue(obj), extendedValue(obj), uint16(obj.max_daq), uint16(obj.max_odt_entries), [obj.station_id char(0)]);
         end
 
         function releaseImpl(obj)

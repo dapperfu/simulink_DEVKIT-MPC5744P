@@ -57,21 +57,19 @@ classdef (Abstract) DriverBlock < matlab.System & coder.ExternalDependency
         end
 
         function icon = getIconImpl(obj)
-            % Block name, then each IconParams entry (generated from the 'icon'
-            % fields of devkit_blocks.json): a dropdown's label, or a number
-            % through its format, e.g. "ID 0x01A", so the settings are visible.
+            % Block name, then the settings dkBlockIcon picks from devkit_blocks.json
+            % (dropdown short labels, "ID 0x01A", ...), so a printed diagram shows them.
+            % Reference: plans/20261228_184925_can-id-input-and-config-icons.md
             names = split(string(class(obj)), '.');
             icon = names(end);
-            if isprop(obj, 'IconParams')
-                for i = 1:size(obj.IconParams, 1)
-                    [name, fmt] = obj.IconParams{i, :};
-                    if isempty(fmt)
-                        icon(end + 1) = string(obj.(name)); %#ok<AGROW>
-                    else
-                        icon(end + 1) = sprintf(fmt, double(obj.(name))); %#ok<AGROW>
-                    end
-                end
+            if ~isprop(obj, 'BlockName')
+                return
             end
+            vals = struct();
+            for p = string(properties(obj))'
+                vals.(p) = obj.(p);
+            end
+            icon = [icon, dkBlockIcon(ownBlock(obj), obj.BlockName, vals)];
         end
 
         function releaseDrivers(~)
@@ -204,4 +202,19 @@ end
 c = cell(1, n);
 [c{:}] = getter(obj);
 names = string(c);
+end
+
+function blk = ownBlock(obj)
+% The MATLAB System block drawing obj's icon, so a CAN ID typed as a variable shows its name;
+% '' when the current block is not this System object (e.g. a command-line object).
+blk = '';
+try
+    h = gcbh;
+    if strcmp(get_param(h, 'BlockType'), 'MATLABSystem') && ...
+            strcmp(get_param(h, 'System'), class(obj))
+        blk = h;
+    end
+catch
+    % No current block: show the values without variable names.
+end
 end

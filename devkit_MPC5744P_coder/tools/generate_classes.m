@@ -76,6 +76,8 @@ L{end + 1} = sprintf('    %% Reference: Req: %s, DP-004-1, plans/20261222_125823
 L{end + 1} = '';
 L{end + 1} = '    properties (Constant, Hidden)';
 L{end + 1} = sprintf('        BlockId = ''%s''', b.id);
+% Name of the devkit_blocks.json entry, which dkBlockIcon reads to draw the icon.
+L{end + 1} = sprintf('        BlockName = ''%s''', b.name);
 L{end + 1} = '    end';
 if ~isempty(params)
     L{end + 1} = '';
@@ -107,23 +109,6 @@ if ~isempty(params)
         end
         L{end + 1} = '    end';
     end
-    % Icon lines in dialog order: a dropdown shows its label (format ''),
-    % a numeric parameter with an 'icon' format shows sprintf(format, value).
-    icon = {};
-    for i = 1:numel(params)
-        if ~isempty(opts{i})
-            icon(end + 1, :) = {params{i}.name, ''};
-        elseif isfield(params{i}, 'icon')
-            icon(end + 1, :) = {params{i}.name, params{i}.icon};
-        end
-    end
-    if ~isempty(icon)
-        cells = strjoin(cellfun(@(x) ['''' x ''''], icon', 'UniformOutput', false), ', ');
-        L{end + 1} = '';
-        L{end + 1} = '    properties (Constant, Hidden)';
-        L{end + 1} = sprintf('        IconParams = reshape({%s}, 2, [])''', cells);
-        L{end + 1} = '    end';
-    end
 end
 L{end + 1} = '';
 L{end + 1} = '    methods';
@@ -131,10 +116,21 @@ L{end + 1} = sprintf('        function obj = %s(varargin)', cls);
 L{end + 1} = '            setProperties(obj, nargin, varargin{:});';
 L{end + 1} = '        end';
 L{end + 1} = '    end';
-if any(~cellfun(@isempty, opts))
+canIds = find(cellfun(@isCanId, params));
+if any(~cellfun(@isempty, opts)) || ~isempty(canIds)
     % Code generation cannot read a StringSet, so each label maps to its value by switch.
     L{end + 1} = '';
     L{end + 1} = '    methods (Hidden)';
+    for i = canIds
+        % A CAN ID may be a number or a '0x..' string; dkCanId turns it into the number at
+        % compile time (plans/20261228_184925_can-id-input-and-config-icons.md).
+        p = params{i};
+        L{end + 1} = sprintf('        function v = %sValue(obj)', p.name);
+        L{end + 1} = sprintf('            v = uint32(coder.const(@dkCanId, obj.%s, %s, ''%s''));', ...
+            p.name, extendedArg(params), p.name);
+        L{end + 1} = '        end';
+        L{end + 1} = '';
+    end
     for i = find(~cellfun(@isempty, opts))
         p = params{i};
         o = opts{i};
@@ -161,6 +157,11 @@ for i = find(cellfun(@isempty, opts))
     p = params{i};
     % A string parameter's min and max bound its length.
     value = sprintf('obj.%s', p.name);
+    if isCanId(p)
+        L{end + 1} = sprintf('                dkCanId(obj.%s, %s, ''%s'', class(obj));', ...
+            p.name, extendedArg(params), p.name);
+        continue
+    end
     if strcmp(p.type, 'string')
         value = sprintf('numel(obj.%s)', p.name);
     end
@@ -291,6 +292,8 @@ function a = paramArg(p, o)
 % String parameters pass a NUL-terminated char array (const char * in C).
 if strcmp(p.type, 'string')
     a = sprintf('[obj.%s char(0)]', p.name);
+elseif isCanId(p)
+    a = sprintf('%sValue(obj)', p.name);
 elseif isempty(o)
     a = sprintf('%s(obj.%s)', p.type, p.name);
 else
@@ -309,5 +312,18 @@ else
 end
 if iscell(o)
     o = [o{:}];
+end
+end
+
+function tf = isCanId(p)
+% A parameter entered as a CAN ID (number, variable or '0x..' string).
+tf = isfield(p, 'input') && strcmp(p.input, 'can_id');
+end
+
+function e = extendedArg(params)
+% Expression of the frame format that bounds a CAN ID: the extended dropdown, or 29-bit.
+e = '1';
+if any(cellfun(@(p) strcmp(p.name, 'extended'), params))
+    e = 'double(extendedValue(obj))';
 end
 end

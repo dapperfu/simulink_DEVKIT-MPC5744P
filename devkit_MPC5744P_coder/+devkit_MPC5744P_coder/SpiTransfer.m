@@ -6,6 +6,7 @@ classdef SpiTransfer < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0019'
+        BlockName = 'spi_transfer'
     end
 
     properties (Nontunable)
@@ -18,10 +19,6 @@ classdef SpiTransfer < devkit_MPC5744P_coder.DriverBlock
     properties (Constant, Hidden)
         moduleSet = matlab.system.StringSet({'DSPI_0', 'DSPI_1', 'DSPI_2', 'DSPI_3'})
         csSet = matlab.system.StringSet({'PCS0', 'PCS1', 'PCS2', 'PCS3', 'PCS4', 'PCS5', 'PCS6', 'PCS7'})
-    end
-
-    properties (Constant, Hidden)
-        IconParams = reshape({'module', '', 'cs', ''}, 2, [])'
     end
 
     methods

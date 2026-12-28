@@ -6,6 +6,7 @@ classdef ResetCause < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0023'
+        BlockName = 'reset_cause'
     end
 
     methods

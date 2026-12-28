@@ -6,6 +6,7 @@ classdef XcpUart < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0028'
+        BlockName = 'xcp_uart'
     end
 
     properties (Nontunable)
@@ -25,10 +26,6 @@ classdef XcpUart < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         instanceSet = matlab.system.StringSet({'LINFlexD_1'})
-    end
-
-    properties (Constant, Hidden)
-        IconParams = reshape({'instance', ''}, 2, [])'
     end
 
     methods

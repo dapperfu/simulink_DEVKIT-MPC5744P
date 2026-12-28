@@ -6,6 +6,7 @@ classdef ExternalInterrupt < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0013'
+        BlockName = 'external_interrupt'
     end
 
     properties (Nontunable)
@@ -21,10 +22,6 @@ classdef ExternalInterrupt < devkit_MPC5744P_coder.DriverBlock
         eirqSet = matlab.system.StringSet({'PA0 (EIRQ[0])', 'PA1 (EIRQ[1])', 'PA2 (EIRQ[2])', 'PA3 (EIRQ[3])', 'PA4 (EIRQ[4])', 'PA5 (EIRQ[5])', 'PA6 (EIRQ[6])', 'PA7 (EIRQ[7])', 'PA8 (EIRQ[8])', 'PA10 (EIRQ[9])', 'PA11 (EIRQ[10])', 'PA12 (EIRQ[11])', 'PA13 (EIRQ[12])', 'PA14 (EIRQ[13])', 'PA15 (EIRQ[14])', 'PB0 (EIRQ[15])', 'PB1 (EIRQ[16])', 'PB2 (EIRQ[17])', 'PB6 (EIRQ[18])', 'PB14 (EIRQ[19])', 'PB15 (EIRQ[20])', 'PG8 (EIRQ[21])', 'PC4 (EIRQ[22])', 'PC5 (EIRQ[23])', 'PC6 (EIRQ[24])', 'PE13 (EIRQ[25])', 'PE14 (EIRQ[26])', 'PE15 (EIRQ[27])', 'PF0 (EIRQ[28])', 'PG9 (EIRQ[29])', 'PF12 (EIRQ[30])', 'PF13 (EIRQ[31])'})
         edgeSet = matlab.system.StringSet({'Rising', 'Falling', 'Both'})
         pullSet = matlab.system.StringSet({'None', 'Pull-up', 'Pull-down'})
-    end
-
-    properties (Constant, Hidden)
-        IconParams = reshape({'eirq', '', 'edge', '', 'pull', ''}, 2, [])'
     end
 
     methods

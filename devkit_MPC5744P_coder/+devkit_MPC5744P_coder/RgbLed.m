@@ -6,6 +6,7 @@ classdef RgbLed < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0003'
+        BlockName = 'rgb_led'
     end
 
     properties (Nontunable)
@@ -15,10 +16,6 @@ classdef RgbLed < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         colorSet = matlab.system.StringSet({'Red', 'Green', 'Blue'})
-    end
-
-    properties (Constant, Hidden)
-        IconParams = reshape({'color', ''}, 2, [])'
     end
 
     methods

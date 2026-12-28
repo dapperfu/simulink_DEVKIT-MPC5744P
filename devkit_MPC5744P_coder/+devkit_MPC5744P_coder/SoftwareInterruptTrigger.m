@@ -6,6 +6,7 @@ classdef SoftwareInterruptTrigger < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0029'
+        BlockName = 'software_interrupt_trigger'
     end
 
     properties (Nontunable)
@@ -15,10 +16,6 @@ classdef SoftwareInterruptTrigger < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         channelSet = matlab.system.StringSet({'SWI 1 (INTC vector 1)', 'SWI 2 (INTC vector 2)', 'SWI 3 (INTC vector 3)', 'SWI 4 (INTC vector 4)', 'SWI 5 (INTC vector 5)', 'SWI 6 (INTC vector 6)', 'SWI 7 (INTC vector 7)', 'SWI 8 (INTC vector 8)', 'SWI 9 (INTC vector 9)', 'SWI 10 (INTC vector 10)', 'SWI 11 (INTC vector 11)', 'SWI 12 (INTC vector 12)', 'SWI 13 (INTC vector 13)', 'SWI 14 (INTC vector 14)', 'SWI 15 (INTC vector 15)'})
-    end
-
-    properties (Constant, Hidden)
-        IconParams = reshape({'channel', ''}, 2, [])'
     end
 
     methods

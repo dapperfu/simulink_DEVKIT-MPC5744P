@@ -6,6 +6,7 @@ classdef FlexpwmOutput < devkit_MPC5744P_coder.DriverBlock
 
     properties (Constant, Hidden)
         BlockId = 'DK-0015'
+        BlockName = 'flexpwm_output'
     end
 
     properties (Nontunable)
@@ -25,10 +26,6 @@ classdef FlexpwmOutput < devkit_MPC5744P_coder.DriverBlock
         moduleSet = matlab.system.StringSet({'FlexPWM_0', 'FlexPWM_1'})
         submoduleSet = matlab.system.StringSet({'Submodule 0', 'Submodule 1', 'Submodule 2', 'Submodule 3'})
         channelSet = matlab.system.StringSet({'A', 'B'})
-    end
-
-    properties (Constant, Hidden)
-        IconParams = reshape({'module', '', 'submodule', '', 'channel', '', 'pad', 'Pad %d', 'frequency_hz', '%d Hz'}, 2, [])'
     end
 
     methods
