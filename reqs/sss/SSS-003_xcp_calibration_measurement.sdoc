@@ -360,4 +360,18 @@ RELATIONS:
 - TYPE: Parent
   VALUE: XCP-012
 
+[REQUIREMENT]
+UID: XCP-012-5
+STATUS: Draft
+TAGS: derived
+TITLE: DAQ events named after the model rate
+STATEMENT: >>>
+The A2L shall list one DAQ event per model rate, fastest rate first, and the XCP server shall report the same events in the same order. Each event shall be named event_<period>, with the period in whole milliseconds (event_10ms) or, when it is not a whole number of milliseconds, in microseconds (event_50us). When several rates would have the same name, the second and later ones shall get the suffix -2, -3 and so on. Each measurement shall be assigned to the event of the rate that produces it. A measurement whose producer has no model rate shall be assigned to the base rate event, and the build shall warn with its name.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: XCP-012-3
+- TYPE: Parent
+  VALUE: XCP-009
+
 [[/SECTION]]
