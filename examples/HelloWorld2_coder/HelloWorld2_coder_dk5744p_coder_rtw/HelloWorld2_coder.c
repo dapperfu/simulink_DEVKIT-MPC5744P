@@ -8,7 +8,7 @@
  *
  * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Sun Dec 27 22:12:07 2026
+ * C source code generated on : Sun Dec 27 23:43:07 2026
  *
  * Target selection: devkit_MPC5744P_coder.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -17,8 +17,8 @@
  * Validation result: Not run
  */
 
-#include "xcp.h"
 #include "HelloWorld2_coder.h"
+#include "xcp.h"
 #include "dk_blocks.h"
 #include "dk_coder_release.h"
 #include "rtwtypes.h"
@@ -27,17 +27,17 @@
 #include <stddef.h>
 
 /* Exported block signals */
-real32_T XCP_MEAS(sw1Float, "xcp");                     /* '<S25>/ToSingle' */
-real32_T XCP_MEAS(sw1Filt1s, "xcp");                    /* '<S25>/AccFast' */
-real32_T XCP_MEAS(sw1Filt10s, "xcp");                   /* '<S25>/AccSlow' */
-real32_T XCP_MEAS(greenFreqHz, "xcp");                  /* '<S9>/PotToFreq' */
-uint16_T XCP_MEAS(potRaw, "xcp");                       /* '<S2>/Pot' */
-uint8_T XCP_MEAS(heartbeat, "xcp");                     /* '<S3>/ToU8' */
-uint8_T XCP_MEAS(sw1Raw, "xcp");                        /* '<S6>/Sw1Raw' */
-uint8_T XCP_MEAS(squareWave, "xcp");                    /* '<S17>/ToU8' */
-boolean_T XCP_MEAS(sw2Pressed, "xcp");                  /* '<S4>/Pressed' */
-boolean_T XCP_MEAS(greenLed, "xcp");                    /* '<S9>/Blink' */
-boolean_T XCP_MEAS(blueCmd, "xcp");                     /* '<S7>/Hold' */
+real32_T XCP_MEAS(sw1Float, "event_100ms");                     /* '<S25>/ToSingle' */
+real32_T XCP_MEAS(sw1Filt1s, "event_100ms");                    /* '<S25>/AccFast' */
+real32_T XCP_MEAS(sw1Filt10s, "event_100ms");                   /* '<S25>/AccSlow' */
+real32_T XCP_MEAS(greenFreqHz, "event_100ms");                  /* '<S9>/PotToFreq' */
+uint16_T XCP_MEAS(potRaw, "event_100ms");                       /* '<S2>/Pot' */
+uint8_T XCP_MEAS(heartbeat, "event_100ms");                     /* '<S3>/ToU8' */
+uint8_T XCP_MEAS(sw1Raw, "event_100ms");                        /* '<S6>/Sw1Raw' */
+uint8_T XCP_MEAS(squareWave, "event_100ms");                    /* '<S17>/ToU8' */
+boolean_T XCP_MEAS(sw2Pressed, "event_100ms");                  /* '<S4>/Pressed' */
+boolean_T XCP_MEAS(greenLed, "event_1ms");                    /* '<S9>/Blink' */
+boolean_T XCP_MEAS(blueCmd, "event_100ms");                     /* '<S7>/Hold' */
 
 /* Exported block parameters */
 extern __typeof__(greenFreqHighHz) XCP_CAL(greenFreqHighHz);

@@ -2,7 +2,7 @@
 ## Makefile generated for component 'HelloWorld2_coder'. 
 ## 
 ## Makefile     : HelloWorld2_coder.mk
-## Generated on : Sun Dec 27 22:12:25 2026
+## Generated on : Sun Dec 27 23:41:13 2026
 ## Final product: $(RELATIVE_PATH_TO_ANCHOR)/HelloWorld2_coder.elf
 ## Product type : executable
 ## 
@@ -18,10 +18,10 @@
 
 PRODUCT_NAME              = HelloWorld2_coder
 MAKEFILE                  = HelloWorld2_coder.mk
-MATLAB_ROOT               = C:/PROGRA~1/MATLAB/R2026b
-MATLAB_BIN                = C:/PROGRA~1/MATLAB/R2026b/bin
-MATLAB_ARCH_BIN           = $(MATLAB_BIN)/win64
-START_DIR                 = C:/projects/simulink_DEVKIT-MPC5744P/examples/HelloWorld2_coder
+MATLAB_ROOT               = /opt/MATLAB/R2026b
+MATLAB_BIN                = /opt/MATLAB/R2026b/bin
+MATLAB_ARCH_BIN           = $(MATLAB_BIN)/glnxa64
+START_DIR                 = /projects/simulink_DEVKIT-MPC5744P-2/examples/HelloWorld2_coder
 SOLVER                    = 
 SOLVER_OBJ                = 
 CLASSIC_INTERFACE         = 0
@@ -45,53 +45,63 @@ CPP_STANDARD_OPTS         =
 # MACROS
 #-----------
 
-DK_LLVM      = C:/e200-toolchain
-DK_XCP_TOOLS = C:/e200-toolchain
+DK_LLVM      = /opt/e200-toolchain
+DK_XCP_TOOLS = /opt/xcp-tools
 
 TOOLCHAIN_SRCS = 
 TOOLCHAIN_INCS = 
 TOOLCHAIN_LIBS = 
 
-FORMAT_FOR_ECHO_CMD              = $(strip $(subst >,^>,\
-	$(subst <,^<,\
-	$(subst |,^|,\
-	$(subst &,^&,\
-	$(subst ",^",\
-	$(subst ^,^^,\
-	$1)))))))
 FORMAT_FOR_ECHO_SH               = ""'$1'
-SHELL_IS_CMD_EXE                := $(if $(findstring "$$SHELL",$(shell echo "$$SHELL")),1,)
-FORMAT_FOR_ECHO                  = $(if $(SHELL_IS_CMD_EXE),$(FORMAT_FOR_ECHO_CMD),$(FORMAT_FOR_ECHO_SH))
+FORMAT_FOR_ECHO                  = $(FORMAT_FOR_ECHO_SH)
 HASH                             = \#
 SEMICOLON                        = ;
-UNESCAPE_SEMICOLONS              = $(subst \;,;,$1)
-ADD_QUOTES                       = $(foreach aPath,$1,"$(aPath)")
+OPEN_PAREN                       = (
+CLOSE_PAREN                      = )
+ESCAPE_SPECIAL_CHARS             = $(strip $(subst $(CLOSE_PAREN),\$(CLOSE_PAREN),\
+	$(subst $(OPEN_PAREN),\$(OPEN_PAREN),\
+	$(subst &,\&,\
+	$(subst ~,\~,\
+	$(subst ?,\?,\
+	$(subst *,\*,\
+	$(subst },\},\
+	$(subst {,\{,\
+	$(subst >,\>,\
+	$(subst <,\<,\
+	$(subst !,\!,\
+	$(subst ],\],\
+	$(subst [,\[,\
+	$(subst $(HASH),\$(HASH),\
+	$(subst \\,\\\,\
+	$(subst ',\',\
+	$(subst ",\",\
+	$1))))))))))))))))))
 
 #------------------------
 # BUILD TOOL COMMANDS
 #------------------------
 
 # Assembler: LLVM VLE assembler
-AS = $(DK_LLVM)/bin/clang.exe
+AS = $(DK_LLVM)/bin/powerpc-unknown-eabi-clang
 
 # C Compiler: LLVM VLE C compiler
-CC = $(DK_LLVM)/bin/clang.exe
+CC = $(DK_LLVM)/bin/powerpc-unknown-eabi-clang
 
 # Linker: LLVM VLE linker
-LD = $(DK_LLVM)/bin/clang.exe
+LD = $(DK_LLVM)/bin/powerpc-unknown-eabi-clang
 
 # Archiver: LLVM archiver
-AR = $(DK_LLVM)/bin/llvm-ar.exe
+AR = $(DK_LLVM)/bin/powerpc-unknown-eabi-llvm-ar
 
 # MEX Tool: MEX Tool
 MEX_PATH = $(MATLAB_ARCH_BIN)
 MEX = "$(MEX_PATH)/mex"
 
 # XCP A2L generator: xcp-a2l
-XCP_A2L = $(DK_XCP_TOOLS)/bin/xcp-a2l.exe
+XCP_A2L = $(DK_XCP_TOOLS)/bin/xcp-a2l
 
 # Intel HEX converter: llvm-objcopy
-DK_OBJCOPY = $(DK_LLVM)/bin/llvm-objcopy.exe
+DK_OBJCOPY = $(DK_LLVM)/bin/powerpc-unknown-eabi-llvm-objcopy
 
 # Download: Download
 DOWNLOAD =
@@ -100,7 +110,7 @@ DOWNLOAD =
 EXECUTE = $(PRODUCT)
 
 # Builder: GMAKE Utility
-MAKE_PATH = %MATLAB%/bin/win64
+MAKE_PATH = %MATLAB%/bin/glnxa64
 MAKE = "$(MAKE_PATH)/gmake"
 
 
@@ -117,9 +127,9 @@ OUTPUT_FLAG         = -o
 ARDEBUG             =
 STATICLIB_OUTPUT_FLAG =
 MEX_DEBUG           = -g
-RM                  = @del /F
+RM                  = @rm -f
 ECHO                = @echo
-MV                  = @move
+MV                  = @mv
 RUN                 =
 
 #----------------------------------------
@@ -155,7 +165,7 @@ BUILD_TYPE = "Top-Level Standalone Executable"
 ## INCLUDE PATHS
 ###########################################################################
 
-INCLUDES_BUILDINFO = -I$(START_DIR) -IC:/projects/simulink_DEVKIT-MPC5744P/shared/drivers/include -IC:/projects/simulink_DEVKIT-MPC5744P/shared/blocks/c -IC:/projects/simulink_DEVKIT-MPC5744P/devkit_MPC5744P_coder/src -IC:/projects/simulink_DEVKIT-MPC5744P/shared/drivers/target -IC:/projects/simulink_DEVKIT-MPC5744P/shared/xcp/c -IC:/projects/simulink_DEVKIT-MPC5744P/shared/xcp/c/xcp-c -I$(START_DIR)/HelloWorld2_coder_dk5744p_coder_rtw -I$(MATLAB_ROOT)/extern/include -I$(MATLAB_ROOT)/simulink/include -I$(MATLAB_ROOT)/rtw/c/src -I$(MATLAB_ROOT)/rtw/c/src/ext_mode/common -IC:/projects/simulink_DEVKIT-MPC5744P/shared/platform/MPC5744P/include -IC:/projects/simulink_DEVKIT-MPC5744P/shared/runtime -IC:/projects/simulink_DEVKIT-MPC5744P/third_party/e200_ewl2/EWL_C/include -IC:/projects/simulink_DEVKIT-MPC5744P/third_party/e200_ewl2/EWL_C/include/pa -IC:/projects/simulink_DEVKIT-MPC5744P/shared/runtime/freertos -IC:/projects/simulink_DEVKIT-MPC5744P/third_party/FreeRTOS/include -IC:/projects/simulink_DEVKIT-MPC5744P/third_party/FreeRTOS/portable/GCC/MPC5744P
+INCLUDES_BUILDINFO = -I$(START_DIR) -I/projects/simulink_DEVKIT-MPC5744P-2/shared/drivers/include -I/projects/simulink_DEVKIT-MPC5744P-2/shared/blocks/c -I/projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/src -I/projects/simulink_DEVKIT-MPC5744P-2/shared/drivers/target -I/projects/simulink_DEVKIT-MPC5744P-2/shared/xcp/c -I/projects/simulink_DEVKIT-MPC5744P-2/shared/xcp/c/xcp-c -I$(START_DIR)/HelloWorld2_coder_dk5744p_coder_rtw -I$(MATLAB_ROOT)/extern/include -I$(MATLAB_ROOT)/simulink/include -I$(MATLAB_ROOT)/rtw/c/src -I$(MATLAB_ROOT)/rtw/c/src/ext_mode/common -I/projects/simulink_DEVKIT-MPC5744P-2/shared/platform/MPC5744P/include -I/projects/simulink_DEVKIT-MPC5744P-2/shared/runtime -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/e200_ewl2/EWL_C/include -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/e200_ewl2/EWL_C/include/pa -I/projects/simulink_DEVKIT-MPC5744P-2/shared/runtime/freertos -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/include -I/projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/GCC/MPC5744P
 
 INCLUDES = $(INCLUDES_BUILDINFO)
 
@@ -166,7 +176,7 @@ INCLUDES = $(INCLUDES_BUILDINFO)
 DEFINES_ = -DDK_DRIVER_IMPL_TARGET
 DEFINES_BUILD_ARGS = -DCLASSIC_INTERFACE=0 -DALLOCATIONFCN=0 -DMAT_FILE=0 -DONESTEPFCN=1 -DTERMFCN=1 -DMULTI_INSTANCE_CODE=0 -DINTEGER_CODE=0 -DMT=1
 DEFINES_CUSTOM = 
-DEFINES_DK_RUNTIME = -DDK_CFG_MODEL -DMPC574xP -D__PPC_EABI__ -DSTART_FROM_FLASH
+DEFINES_DK_RUNTIME = -DDK_CFG_MODEL -DMPC574xP -D__PPC_EABI__ -DXCP_MAX_EVENT=6 -DSTART_FROM_FLASH
 DEFINES_OPTS = -DTID01EQ=0
 DEFINES_STANDARD = -DMODEL=HelloWorld2_coder -DNUMST=2 -DNCSTATES=0 -DHAVESTDIO -DRT -DUSE_RTMODEL
 
@@ -176,7 +186,7 @@ DEFINES = $(DEFINES_) $(DEFINES_BUILD_ARGS) $(DEFINES_CUSTOM) $(DEFINES_DK_RUNTI
 ## SOURCE FILES
 ###########################################################################
 
-SRCS = C:/projects/simulink_DEVKIT-MPC5744P/shared/blocks/c/dk_blocks.c C:/projects/simulink_DEVKIT-MPC5744P/shared/blocks/c/dk_blocks_planned.c C:/projects/simulink_DEVKIT-MPC5744P/devkit_MPC5744P_coder/src/dk_coder_release.c C:/projects/simulink_DEVKIT-MPC5744P/shared/drivers/target/dk_hal_mpc5744p.c C:/projects/simulink_DEVKIT-MPC5744P/shared/xcp/c/dk_xcp.c C:/projects/simulink_DEVKIT-MPC5744P/shared/xcp/c/xcp-c/xcp_core.c C:/projects/simulink_DEVKIT-MPC5744P/shared/xcp/c/xcp-c/xcp_symbols.c $(START_DIR)/HelloWorld2_coder_dk5744p_coder_rtw/HelloWorld2_coder.c $(START_DIR)/HelloWorld2_coder_dk5744p_coder_rtw/HelloWorld2_coder_data.c $(START_DIR)/HelloWorld2_coder_dk5744p_coder_rtw/rtmodel.c $(START_DIR)/HelloWorld2_coder_dk5744p_coder_rtw/dk_xcp_transport_cfg.c C:/projects/simulink_DEVKIT-MPC5744P/shared/platform/MPC5744P/src/flashrchw.c C:/projects/simulink_DEVKIT-MPC5744P/shared/platform/MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.c C:/projects/simulink_DEVKIT-MPC5744P/shared/platform/MPC5744P/src/MPC57xx__Interrupt_Init.c C:/projects/simulink_DEVKIT-MPC5744P/shared/platform/MPC5744P/src/mode_entry.c C:/projects/simulink_DEVKIT-MPC5744P/shared/platform/MPC5744P/src/Vector.c C:/projects/simulink_DEVKIT-MPC5744P/shared/runtime/dk_rt_board.c C:/projects/simulink_DEVKIT-MPC5744P/third_party/FreeRTOS/tasks.c C:/projects/simulink_DEVKIT-MPC5744P/third_party/FreeRTOS/queue.c C:/projects/simulink_DEVKIT-MPC5744P/third_party/FreeRTOS/list.c C:/projects/simulink_DEVKIT-MPC5744P/third_party/FreeRTOS/portable/MemMang/heap_4.c C:/projects/simulink_DEVKIT-MPC5744P/third_party/FreeRTOS/portable/GCC/MPC5744P/port.c C:/projects/simulink_DEVKIT-MPC5744P/shared/runtime/freertos/dk_rt_freertos.c C:/projects/simulink_DEVKIT-MPC5744P/shared/platform/MPC5744P/src/startup.S C:/projects/simulink_DEVKIT-MPC5744P/third_party/FreeRTOS/portable/GCC/MPC5744P/portasm.S
+SRCS = /projects/simulink_DEVKIT-MPC5744P-2/shared/blocks/c/dk_blocks.c /projects/simulink_DEVKIT-MPC5744P-2/shared/blocks/c/dk_blocks_planned.c /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/src/dk_coder_release.c /projects/simulink_DEVKIT-MPC5744P-2/shared/drivers/target/dk_hal_mpc5744p.c /projects/simulink_DEVKIT-MPC5744P-2/shared/xcp/c/dk_xcp.c /projects/simulink_DEVKIT-MPC5744P-2/shared/xcp/c/xcp-c/xcp_core.c /projects/simulink_DEVKIT-MPC5744P-2/shared/xcp/c/xcp-c/xcp_symbols.c $(START_DIR)/HelloWorld2_coder_dk5744p_coder_rtw/HelloWorld2_coder.c $(START_DIR)/HelloWorld2_coder_dk5744p_coder_rtw/HelloWorld2_coder_data.c $(START_DIR)/HelloWorld2_coder_dk5744p_coder_rtw/rtmodel.c $(START_DIR)/HelloWorld2_coder_dk5744p_coder_rtw/dk_xcp_transport_cfg.c /projects/simulink_DEVKIT-MPC5744P-2/shared/platform/MPC5744P/src/flashrchw.c /projects/simulink_DEVKIT-MPC5744P-2/shared/platform/MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.c /projects/simulink_DEVKIT-MPC5744P-2/shared/platform/MPC5744P/src/MPC57xx__Interrupt_Init.c /projects/simulink_DEVKIT-MPC5744P-2/shared/platform/MPC5744P/src/mode_entry.c /projects/simulink_DEVKIT-MPC5744P-2/shared/platform/MPC5744P/src/Vector.c /projects/simulink_DEVKIT-MPC5744P-2/shared/runtime/dk_rt_board.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/tasks.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/queue.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/list.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/MemMang/heap_4.c /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/GCC/MPC5744P/port.c /projects/simulink_DEVKIT-MPC5744P-2/shared/runtime/freertos/dk_rt_freertos.c /projects/simulink_DEVKIT-MPC5744P-2/shared/platform/MPC5744P/src/startup.S /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/GCC/MPC5744P/portasm.S
 
 MAIN_SRC = $(START_DIR)/HelloWorld2_coder_dk5744p_coder_rtw/ert_main.c
 
@@ -218,7 +228,7 @@ SYSTEM_LIBS =
 # C Compiler
 #---------------
 
-CFLAGS_DK_RUNTIME = --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -std=c99 -fsigned-char -ffunction-sections -fdata-sections -nostdinc -include C:/projects/simulink_DEVKIT-MPC5744P/shared/runtime/dk_ewl_fp.h -include lib_c99.prefix -fno-builtin-fmaxf -fno-builtin-fminf
+CFLAGS_DK_RUNTIME = --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -std=c99 -fsigned-char -ffunction-sections -fdata-sections -nostdinc -include /projects/simulink_DEVKIT-MPC5744P-2/shared/runtime/dk_ewl_fp.h -include lib_c99.prefix -fno-builtin-fmaxf -fno-builtin-fminf
 CFLAGS_BASIC = $(DEFINES) $(INCLUDES)
 
 CFLAGS += $(CFLAGS_DK_RUNTIME) $(CFLAGS_BASIC)
@@ -227,7 +237,7 @@ CFLAGS += $(CFLAGS_DK_RUNTIME) $(CFLAGS_BASIC)
 # Linker
 #-----------
 
-LDFLAGS_DK_RUNTIME = --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -nostartfiles -nostdlib -Wl,--gc-sections -TC:/projects/simulink_DEVKIT-MPC5744P/shared/platform/MPC5744P/ld/libs.ld -TC:/projects/simulink_DEVKIT-MPC5744P/shared/platform/MPC5744P/ld/57xx_flash.ld -TC:/projects/simulink_DEVKIT-MPC5744P/shared/runtime/region_flash.ld -TC:/projects/simulink_DEVKIT-MPC5744P/shared/runtime/xcp_symbols.ld -Wl,--start-group C:/projects/simulink_DEVKIT-MPC5744P/build/e200_ewl2/lib/libc99.a C:/projects/simulink_DEVKIT-MPC5744P/build/e200_ewl2/lib/libm.a C:/projects/simulink_DEVKIT-MPC5744P/build/e200_ewl2/lib/librt.a C:/e200-toolchain/bin/../lib/clang-runtimes/e200z4251n3/lib/libclang_rt.builtins.a -Wl,--end-group
+LDFLAGS_DK_RUNTIME = --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -nostartfiles -nostdlib -Wl,--gc-sections -T/projects/simulink_DEVKIT-MPC5744P-2/shared/platform/MPC5744P/ld/libs.ld -T/projects/simulink_DEVKIT-MPC5744P-2/shared/platform/MPC5744P/ld/57xx_flash.ld -T/projects/simulink_DEVKIT-MPC5744P-2/shared/runtime/region_flash.ld -T/projects/simulink_DEVKIT-MPC5744P-2/shared/runtime/xcp_symbols.ld -Wl,--start-group /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/libc99.a /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/libm.a /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/librt.a /opt/e200-toolchain/lib/llvm/bin/../lib/clang-runtimes/e200z4251n3/lib/libclang_rt.builtins.a -Wl,--end-group
 
 LDFLAGS += $(LDFLAGS_DK_RUNTIME)
 
@@ -235,7 +245,7 @@ LDFLAGS += $(LDFLAGS_DK_RUNTIME)
 # Shared Library Linker
 #--------------------------
 
-SHAREDLIB_LDFLAGS_DK_RUNTIME = --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -nostartfiles -nostdlib -Wl,--gc-sections -TC:/projects/simulink_DEVKIT-MPC5744P/shared/platform/MPC5744P/ld/libs.ld -TC:/projects/simulink_DEVKIT-MPC5744P/shared/platform/MPC5744P/ld/57xx_flash.ld -TC:/projects/simulink_DEVKIT-MPC5744P/shared/runtime/region_flash.ld -TC:/projects/simulink_DEVKIT-MPC5744P/shared/runtime/xcp_symbols.ld -Wl,--start-group C:/projects/simulink_DEVKIT-MPC5744P/build/e200_ewl2/lib/libc99.a C:/projects/simulink_DEVKIT-MPC5744P/build/e200_ewl2/lib/libm.a C:/projects/simulink_DEVKIT-MPC5744P/build/e200_ewl2/lib/librt.a C:/e200-toolchain/bin/../lib/clang-runtimes/e200z4251n3/lib/libclang_rt.builtins.a -Wl,--end-group
+SHAREDLIB_LDFLAGS_DK_RUNTIME = --target=powerpc-unknown-eabi -mcpu=e200z4251n3 -mbig-endian -mvle -mregnames -mhard-float -nostartfiles -nostdlib -Wl,--gc-sections -T/projects/simulink_DEVKIT-MPC5744P-2/shared/platform/MPC5744P/ld/libs.ld -T/projects/simulink_DEVKIT-MPC5744P-2/shared/platform/MPC5744P/ld/57xx_flash.ld -T/projects/simulink_DEVKIT-MPC5744P-2/shared/runtime/region_flash.ld -T/projects/simulink_DEVKIT-MPC5744P-2/shared/runtime/xcp_symbols.ld -Wl,--start-group /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/libc99.a /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/libm.a /projects/simulink_DEVKIT-MPC5744P-2/build/e200_ewl2/lib/librt.a /opt/e200-toolchain/lib/llvm/bin/../lib/clang-runtimes/e200z4251n3/lib/libclang_rt.builtins.a -Wl,--end-group
 
 SHAREDLIB_LDFLAGS += $(SHAREDLIB_LDFLAGS_DK_RUNTIME)
 
@@ -360,31 +370,31 @@ $(PRODUCT) : $(OBJS) $(PREBUILT_OBJS) $(MAIN_OBJ)
 	$(AS) $(ASFLAGS) -o "$@" "$<"
 
 
-dk_blocks.o : C:/projects/simulink_DEVKIT-MPC5744P/shared/blocks/c/dk_blocks.c
+dk_blocks.o : /projects/simulink_DEVKIT-MPC5744P-2/shared/blocks/c/dk_blocks.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-dk_blocks_planned.o : C:/projects/simulink_DEVKIT-MPC5744P/shared/blocks/c/dk_blocks_planned.c
+dk_blocks_planned.o : /projects/simulink_DEVKIT-MPC5744P-2/shared/blocks/c/dk_blocks_planned.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-dk_coder_release.o : C:/projects/simulink_DEVKIT-MPC5744P/devkit_MPC5744P_coder/src/dk_coder_release.c
+dk_coder_release.o : /projects/simulink_DEVKIT-MPC5744P-2/devkit_MPC5744P_coder/src/dk_coder_release.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-dk_hal_mpc5744p.o : C:/projects/simulink_DEVKIT-MPC5744P/shared/drivers/target/dk_hal_mpc5744p.c
+dk_hal_mpc5744p.o : /projects/simulink_DEVKIT-MPC5744P-2/shared/drivers/target/dk_hal_mpc5744p.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-dk_xcp.o : C:/projects/simulink_DEVKIT-MPC5744P/shared/xcp/c/dk_xcp.c
+dk_xcp.o : /projects/simulink_DEVKIT-MPC5744P-2/shared/xcp/c/dk_xcp.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-xcp_core.o : C:/projects/simulink_DEVKIT-MPC5744P/shared/xcp/c/xcp-c/xcp_core.c
+xcp_core.o : /projects/simulink_DEVKIT-MPC5744P-2/shared/xcp/c/xcp-c/xcp_core.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-xcp_symbols.o : C:/projects/simulink_DEVKIT-MPC5744P/shared/xcp/c/xcp-c/xcp_symbols.c
+xcp_symbols.o : /projects/simulink_DEVKIT-MPC5744P-2/shared/xcp/c/xcp-c/xcp_symbols.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
@@ -408,59 +418,59 @@ dk_xcp_transport_cfg.o : $(START_DIR)/HelloWorld2_coder_dk5744p_coder_rtw/dk_xcp
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-flashrchw.o : C:/projects/simulink_DEVKIT-MPC5744P/shared/platform/MPC5744P/src/flashrchw.c
+flashrchw.o : /projects/simulink_DEVKIT-MPC5744P-2/shared/platform/MPC5744P/src/flashrchw.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-intc_SW_mode_isr_vectors_MPC5744P.o : C:/projects/simulink_DEVKIT-MPC5744P/shared/platform/MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.c
+intc_SW_mode_isr_vectors_MPC5744P.o : /projects/simulink_DEVKIT-MPC5744P-2/shared/platform/MPC5744P/src/intc_SW_mode_isr_vectors_MPC5744P.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-MPC57xx__Interrupt_Init.o : C:/projects/simulink_DEVKIT-MPC5744P/shared/platform/MPC5744P/src/MPC57xx__Interrupt_Init.c
+MPC57xx__Interrupt_Init.o : /projects/simulink_DEVKIT-MPC5744P-2/shared/platform/MPC5744P/src/MPC57xx__Interrupt_Init.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-mode_entry.o : C:/projects/simulink_DEVKIT-MPC5744P/shared/platform/MPC5744P/src/mode_entry.c
+mode_entry.o : /projects/simulink_DEVKIT-MPC5744P-2/shared/platform/MPC5744P/src/mode_entry.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-Vector.o : C:/projects/simulink_DEVKIT-MPC5744P/shared/platform/MPC5744P/src/Vector.c
+Vector.o : /projects/simulink_DEVKIT-MPC5744P-2/shared/platform/MPC5744P/src/Vector.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-dk_rt_board.o : C:/projects/simulink_DEVKIT-MPC5744P/shared/runtime/dk_rt_board.c
+dk_rt_board.o : /projects/simulink_DEVKIT-MPC5744P-2/shared/runtime/dk_rt_board.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-tasks.o : C:/projects/simulink_DEVKIT-MPC5744P/third_party/FreeRTOS/tasks.c
+tasks.o : /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/tasks.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-queue.o : C:/projects/simulink_DEVKIT-MPC5744P/third_party/FreeRTOS/queue.c
+queue.o : /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/queue.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-list.o : C:/projects/simulink_DEVKIT-MPC5744P/third_party/FreeRTOS/list.c
+list.o : /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/list.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-heap_4.o : C:/projects/simulink_DEVKIT-MPC5744P/third_party/FreeRTOS/portable/MemMang/heap_4.c
+heap_4.o : /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/MemMang/heap_4.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-port.o : C:/projects/simulink_DEVKIT-MPC5744P/third_party/FreeRTOS/portable/GCC/MPC5744P/port.c
+port.o : /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/GCC/MPC5744P/port.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-dk_rt_freertos.o : C:/projects/simulink_DEVKIT-MPC5744P/shared/runtime/freertos/dk_rt_freertos.c
+dk_rt_freertos.o : /projects/simulink_DEVKIT-MPC5744P-2/shared/runtime/freertos/dk_rt_freertos.c
 	$(CC) $(CFLAGS) -o "$@" "$<"
 
 
-startup.o : C:/projects/simulink_DEVKIT-MPC5744P/shared/platform/MPC5744P/src/startup.S
+startup.o : /projects/simulink_DEVKIT-MPC5744P-2/shared/platform/MPC5744P/src/startup.S
 	$(AS) $(ASFLAGS) -o "$@" "$<"
 
 
-portasm.o : C:/projects/simulink_DEVKIT-MPC5744P/third_party/FreeRTOS/portable/GCC/MPC5744P/portasm.S
+portasm.o : /projects/simulink_DEVKIT-MPC5744P-2/third_party/FreeRTOS/portable/GCC/MPC5744P/portasm.S
 	$(AS) $(ASFLAGS) -o "$@" "$<"
 
 
@@ -505,8 +515,8 @@ info :
 
 clean : 
 	$(ECHO) "### Deleting all derived files ..."
-	$(RM) $(subst /,\,$(PRODUCT))
-	$(RM) $(subst /,\,$(ALL_OBJS))
+	$(RM) $(PRODUCT)
+	$(RM) $(ALL_OBJS)
 	$(ECHO) "### Deleted all derived files."
 
 

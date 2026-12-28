@@ -1,0 +1,11 @@
+sw1Float event_100ms
+sw1Filt1s event_100ms
+sw1Filt10s event_100ms
+greenFreqHz event_100ms
+potRaw event_100ms
+heartbeat event_100ms
+sw1Raw event_100ms
+squareWave event_100ms
+sw2Pressed event_100ms
+greenLed event_1ms
+blueCmd event_100ms
