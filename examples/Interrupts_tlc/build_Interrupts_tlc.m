@@ -52,6 +52,7 @@ add_line(h, 'Not/1', 'Red/1');
 add_line(h, 'Red/1', 'LED status/1');
 add_line(m, 'SWI 1 handler/1', 'Toggle red LED/Trigger', 'autorouting', 'on');
 
+arrangeSubsystems(m);
 file = fullfile(here, [m '.slx']);
 save_system(m, file);
 close_system(m, 0);
