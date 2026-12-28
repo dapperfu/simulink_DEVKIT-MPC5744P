@@ -70,8 +70,8 @@ classdef PackagingTest < matlab.unittest.TestCase
             b = files(startsWith(files, 'devkit_MPC5744P_coder/'));
             tc.verifyNotEmpty(b);
             for f = {'devkit_MPC5744P_coder/devkit_MPC5744P_coder.slx', 'devkit_MPC5744P_coder/paths.txt', ...
-                    'devkit_MPC5744P_coder/shared/blocks/devkit_blocks.json', ...
-                    'devkit_MPC5744P_coder/shared/xcp/+dk_xcp/identifier.m'}
+                    'shared/blocks/devkit_blocks.json', ...
+                    'shared/xcp/+dk_xcp/identifier.m'}
                 tc.verifyTrue(any(strcmp(files, f{1})), ['missing ' f{1}]);
             end
             tc.verifyFalse(any(contains(b, {'/bin/', '/slprj/', '.slxc'})), 'no build products');

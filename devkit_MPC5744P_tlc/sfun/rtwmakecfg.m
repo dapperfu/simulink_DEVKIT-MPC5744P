@@ -3,10 +3,10 @@ function makeInfo = rtwmakecfg()
 % Rationale: Host builds (SIL) link dk_hal_host.c and target builds link dk_hal_mpc5744p.c behind
 %   the same dk_hal.h, so generated algorithm code is identical in both (SIL-002-1).
 % Assumptions: The model's production hardware device type identifies a PowerPC target build.
-% Constraints: Only sources under devkit_MPC5744P_tlc are referenced; Path B is never used (DP-003).
+% Constraints: Only sources under the common shared/ are referenced; Path B is never used (DP-003).
 % Reference: Req: SIL-002-1, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: DP-003, plans/20261222_125834_path-a-sfunction-tlc-target.md
-shared = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'shared');
+shared = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'shared');
 blocks = fullfile(shared, 'blocks', 'c');
 inc = fullfile(shared, 'drivers', 'include');
 if dk_is_target_build()

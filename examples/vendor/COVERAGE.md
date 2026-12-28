@@ -2,7 +2,7 @@
 
 Plan: `plans/20261223_025308_vendor-example-coder-remakes.md`, TODO 2.
 Vendor source: `/projects/DEVKIT-MPC5744P-Examples/examples/`. Block set:
-`devkit_MPC5744P_coder/shared/blocks/devkit_blocks.json`. QEMU: fork
+`shared/blocks/devkit_blocks.json`. QEMU: fork
 `/projects/qemu/qemu-powerpc-e200-eabi` at `7c5ef67321`.
 
 ## Findings that change the plan

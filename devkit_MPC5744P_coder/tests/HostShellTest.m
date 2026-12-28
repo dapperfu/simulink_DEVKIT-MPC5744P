@@ -11,7 +11,7 @@ classdef HostShellTest < matlab.unittest.TestCase
             tc.assumeTrue(ispc, 'Linux always has sh');
             root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
             tc.applyFixture(matlab.unittest.fixtures.PathFixture( ...
-                fullfile(root, 'devkit_MPC5744P_coder', 'shared', 'runtime', 'codegen')));
+                fullfile(root, 'shared', 'runtime', 'codegen')));
         end
     end
 

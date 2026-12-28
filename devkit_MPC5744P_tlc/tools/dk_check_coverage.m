@@ -6,7 +6,7 @@ function problems = dk_check_coverage(matrixFile, reqsDir)
 % Reference: Req: DP-006, plans/20261222_125834_path-a-sfunction-tlc-target.md
 % Reference: Req: VT-08, plans/20261222_125834_path-a-sfunction-tlc-target.md
 if nargin < 1
-    matrixFile = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'shared', 'coverage', 'coverage_matrix.csv');
+    matrixFile = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'shared', 'coverage', 'coverage_matrix.csv');
 end
 validateattributes(matrixFile, {'char'}, {}, mfilename, 'matrixFile');
 if nargin < 2

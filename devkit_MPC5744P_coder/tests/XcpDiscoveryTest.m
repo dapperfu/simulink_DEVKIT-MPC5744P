@@ -12,7 +12,7 @@ classdef XcpDiscoveryTest < matlab.unittest.TestCase
         function addPaths(tc)
             root = fileparts(fileparts(mfilename('fullpath')));
             tc.applyFixture(matlab.unittest.fixtures.PathFixture(root));
-            tc.applyFixture(matlab.unittest.fixtures.PathFixture(fullfile(root, 'shared', 'xcp')));
+            tc.applyFixture(matlab.unittest.fixtures.PathFixture(fullfile(fileparts(root), 'shared', 'xcp')));
             tc.applyFixture(matlab.unittest.fixtures.WorkingFolderFixture);
         end
     end

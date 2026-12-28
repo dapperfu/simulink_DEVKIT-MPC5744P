@@ -12,7 +12,7 @@
 # Reference: Req: HW-01-4, plans/20261223_003204_hal-peripheral-audit-fixes.md
 # Reference: Req: HW-01-5, plans/20261223_003204_hal-peripheral-audit-fixes.md
 """Usage: pdftotext -layout MPC5744PRM_Rev6.1.pdf rm.txt
-       python3 scripts/rm_pin_table.py rm.txt devkit_MPC5744P_tlc/shared/blocks/pins.json"""
+       python3 scripts/rm_pin_table.py rm.txt shared/blocks/pins.json"""
 import json
 import re
 import sys

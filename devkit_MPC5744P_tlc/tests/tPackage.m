@@ -48,12 +48,11 @@ classdef tPackage < matlab.unittest.TestCase
         end
 
         function sharedSourcesPinned(tc)
-            pin = strtrim(fileread(fullfile(tc.Result.stage, 'devkit_MPC5744P_tlc', 'shared', 'PINNED_REVISION')));
+            pin = strtrim(fileread(fullfile(tc.Result.stage, 'shared', 'PINNED_REVISION')));
             tc.verifyEqual(pin, tc.Result.commit);
-            coderPin = fullfile(tc.Root, 'devkit_MPC5744P_coder', 'shared', 'PINNED_REVISION');
-            if isfile(coderPin)
-                staged = fileread(fullfile(tc.Result.stage, 'devkit_MPC5744P_coder', 'shared', 'PINNED_REVISION'));
-                tc.verifyEqual(staged, fileread(coderPin), 'Path B PINNED_REVISION must ship unchanged.');
+            for t = {'tlc', 'coder'}
+                tc.verifyFalse(isfolder(fullfile(tc.Result.stage, ['devkit_MPC5744P_' t{1}], 'shared')), ...
+                    'The common sources ship once.');
             end
         end
 

@@ -12,7 +12,7 @@ classdef ResourceBindingTest < matlab.unittest.TestCase
             root = fileparts(fileparts(mfilename('fullpath')));
             tc.applyFixture(matlab.unittest.fixtures.PathFixture(root));
             tc.applyFixture(matlab.unittest.fixtures.PathFixture(fullfile(root, 'tools')));
-            tc.applyFixture(matlab.unittest.fixtures.PathFixture(fullfile(root, 'shared', 'runtime', 'codegen')));
+            tc.applyFixture(matlab.unittest.fixtures.PathFixture(fullfile(fileparts(root), 'shared', 'runtime', 'codegen')));
             tc.applyFixture(matlab.unittest.fixtures.WorkingFolderFixture);
         end
     end

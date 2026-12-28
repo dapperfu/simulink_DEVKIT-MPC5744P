@@ -11,7 +11,7 @@ classdef CommitRtwTest < matlab.unittest.TestCase
     methods (TestClassSetup)
         function addCodegen(tc)
             tc.applyFixture(matlab.unittest.fixtures.PathFixture( ...
-                fullfile(repoRoot(), 'devkit_MPC5744P_coder', 'shared', 'runtime', 'codegen')));
+                fullfile(repoRoot(), 'shared', 'runtime', 'codegen')));
         end
     end
 

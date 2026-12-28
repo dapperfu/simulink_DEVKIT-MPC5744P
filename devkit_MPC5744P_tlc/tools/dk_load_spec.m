@@ -4,7 +4,7 @@ function spec = dk_load_spec(file)
 %   iterates spec.blocks as a struct array, so missing fields are filled with [] here, once.
 % Reference: Req: DP-004-1, plans/20261222_125834_path-a-sfunction-tlc-target.md
 if nargin < 1
-    file = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'shared', 'blocks', 'devkit_blocks.json');
+    file = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'shared', 'blocks', 'devkit_blocks.json');
 end
 spec = jsondecode(fileread(file));
 if iscell(spec.blocks)

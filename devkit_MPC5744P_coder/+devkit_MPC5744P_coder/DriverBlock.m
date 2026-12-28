@@ -101,7 +101,7 @@ classdef (Abstract) DriverBlock < matlab.System & coder.ExternalDependency
 
         function updateBuildInfo(buildInfo, context)
             shared = devkit_MPC5744P_coder.DriverBlock.sharedRoot();
-            src = fullfile(fileparts(shared), 'src');
+            src = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'src');
             isSim = context.isCodeGenTarget('sfun') || context.isCodeGenTarget('mex');
             tc = '';
             if ~isSim
@@ -136,7 +136,7 @@ classdef (Abstract) DriverBlock < matlab.System & coder.ExternalDependency
         end
 
         function root = sharedRoot()
-            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'shared');
+            root = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'shared');
         end
 
         function v = paramValue(cls, name, raw)

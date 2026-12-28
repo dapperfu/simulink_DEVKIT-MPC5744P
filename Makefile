@@ -37,7 +37,7 @@ all: $(EXAMPLES)
 # The prebuilt libraries every example links against. FreeRTOS and xcp-c are
 # compiled from source in each example build; only the EWL is a library.
 # runtime.mk owns the EWL build so the Simulink hook and this target agree.
-RUNTIME_MK := $(ROOT)/devkit_MPC5744P_coder/shared/runtime/runtime.mk
+RUNTIME_MK := $(ROOT)/shared/runtime/runtime.mk
 third_party:
 	$(MAKE) -f $(RUNTIME_MK) ewl
 

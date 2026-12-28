@@ -56,8 +56,12 @@ if isempty(state)
 end
 current = strsplit(path, pathsep);
 added = {};
+ours = struct2cell(state);
+ours = [{}, ours{:}];
 for k = 1:numel(plan)
     new = plan(k).paths(~ismember(plan(k).paths, current));
+    current = [current, new]; %#ok<AGROW>
+    ours = [ours, new]; %#ok<AGROW>
     if ~isempty(new)
         addpath(new{:}, '-end');
     end
@@ -65,7 +69,9 @@ for k = 1:numel(plan)
     if isfield(state, plan(k).target)
         prior = state.(plan(k).target);
     end
-    state.(plan(k).target) = unique([prior, new], 'stable');
+    % A folder both targets use is recorded for both, so cleanup of one keeps it for the other.
+    used = plan(k).paths(ismember(plan(k).paths, ours));
+    state.(plan(k).target) = unique([prior, used], 'stable');
     added = [added, new]; %#ok<AGROW>
 end
 setappdata(0, 'devkit_MPC5744P_init', state);
@@ -112,7 +118,7 @@ if ~isfile(lib)
 end
 switch target
     case 'tlc'
-        rel = {'', 'sfun', 'target', 'tools', fullfile('shared', 'runtime', 'codegen')};
+        rel = {'', 'sfun', 'target', 'tools'};
         mexes = dir(fullfile(base, 'sfun', ['sfun_dk5744p_*.' mexext]));
         if isempty(mexes)
             why = sprintf('no S-Function MEX files in %s; run dk_tlc_build_mex', fullfile(base, 'sfun'));
@@ -127,6 +133,8 @@ switch target
         end
 end
 paths = cellfun(@(r) fullfile(base, r), rel, 'UniformOutput', false);
+% The build hook, runtime and XCP name rule are common to both targets (LIB-001-1).
+paths = [paths, fullfile(root, 'shared', {'xcp', fullfile('runtime', 'codegen')})];
 % Both paths call dbcGenerator from dk_add_runtime.
 % Reference: plans/20261224_110320_dbc-generator.md
 paths{end + 1} = fullfile(root, 'tools', 'dbcGenerator');

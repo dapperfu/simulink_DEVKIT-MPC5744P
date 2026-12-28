@@ -24,7 +24,7 @@ classdef tInit < matlab.unittest.TestCase
             original = path;
             tc.addTeardown(@() path(original));
             entries = strsplit(path, pathsep);
-            stale = entries(contains(entries, [tc.Root filesep 'devkit_MPC5744P_']));
+            stale = entries(contains(entries, {[tc.Root filesep 'devkit_MPC5744P_'], [tc.Root filesep 'shared']}));
             if ~isempty(stale)
                 rmpath(stale{:});   % start from a session where no target is initialized
             end
@@ -57,6 +57,19 @@ classdef tInit < matlab.unittest.TestCase
             tc.verifyEqual(numel(entries), numel(unique(entries)));
             tc.verifyNotEmpty(which('sfun_dk5744p_digital_output'));
             devkit_MPC5744P_cleanup('tlc');
+            tc.verifyEqual(path, tc.PathBefore);
+        end
+
+        function commonFolderIsOneCopyAndOutlivesOneTarget(tc)
+            % Reference: Req: LIB-001-1, LIB-003-2
+            tc.assumeNotEmpty(dir(fullfile(tc.Root, 'devkit_MPC5744P_tlc', 'sfun', ['*.' mexext])), 'Path A MEX files are not built.');
+            hook = fullfile(tc.Root, 'shared', 'runtime', 'codegen', 'dk_add_runtime.m');
+            devkit_MPC5744P_init();
+            tc.verifyEqual(which('dk_add_runtime', '-all'), {hook});
+            devkit_MPC5744P_cleanup('tlc');
+            tc.verifyEqual(which('dk_add_runtime'), hook, 'The coder target still needs the common folder.');
+            tc.verifyFalse(any(contains(strsplit(path, pathsep), 'devkit_MPC5744P_tlc')));
+            devkit_MPC5744P_cleanup('coder');
             tc.verifyEqual(path, tc.PathBefore);
         end
 

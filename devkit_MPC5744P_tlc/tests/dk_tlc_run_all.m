@@ -6,7 +6,7 @@ function results = dk_tlc_run_all()
 % Reference: Req: DP-015-2, plans/20261222_125834_path-a-sfunction-tlc-target.md
 here = fileparts(mfilename('fullpath'));
 tlc = fileparts(here);
-[status, out] = system(sprintf('make -C "%s" check', fullfile(tlc, 'shared')));
+[status, out] = system(sprintf('make -C "%s" check', fullfile(fileparts(tlc), 'shared')));
 fprintf('%s', out);
 results = runtests(here);
 disp(table(results));

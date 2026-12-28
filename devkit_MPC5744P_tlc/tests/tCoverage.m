@@ -13,12 +13,12 @@ classdef tCoverage < matlab.unittest.TestCase
             here = fileparts(mfilename('fullpath'));
             p = addpath(fullfile(fileparts(here), 'tools'));
             tc.addTeardown(@() path(p));
-            tc.Matrix = fullfile(fileparts(here), 'shared', 'coverage', 'coverage_matrix.csv');
+            tc.Matrix = fullfile(fileparts(fileparts(here)), 'shared', 'coverage', 'coverage_matrix.csv');
             tc.Tmp = tempname;
             mkdir(fullfile(tc.Tmp, 'shared', 'coverage'));
             mkdir(fullfile(tc.Tmp, 'shared', 'blocks'));
             copyfile(fullfile(fileparts(tc.Matrix), 'coverage_schema.json'), fullfile(tc.Tmp, 'shared', 'coverage'));
-            copyfile(fullfile(fileparts(here), 'shared', 'blocks', 'block_id_map.json'), fullfile(tc.Tmp, 'shared', 'blocks'));
+            copyfile(fullfile(fileparts(fileparts(here)), 'shared', 'blocks', 'block_id_map.json'), fullfile(tc.Tmp, 'shared', 'blocks'));
             tc.addTeardown(@() rmdir(tc.Tmp, 's'));
         end
     end

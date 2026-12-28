@@ -6,13 +6,13 @@ function files = generate_classes(outDir)
 %   drift (DP-004, DP-004-1). Each class calls dk_blk_<name>_init and
 %   dk_blk_<name>_step from shared/blocks/c/dk_blocks.h, the same C as Path A.
 % Constraints: Generated files carry a header saying so and are not edited by
-%   hand; rerun this function after refreshing the vendored shared/ folder.
+%   hand; rerun this function after changing it.
 % Reference: Req: DP-004, DP-004-1, DP-002-1, LIB-002, plans/20261222_125823_path-b-system-object-target.md
 % Reference: plans/20261222_155722_readable-mask-dropdowns.md (readable prompts, dropdowns)
 if nargin < 1
     outDir = fullfile(fileparts(fileparts(mfilename('fullpath'))), '+devkit_MPC5744P_coder');
 end
-shared = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'shared');
+shared = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'shared');
 ifc = jsondecode(fileread(fullfile(shared, 'blocks', 'devkit_blocks.json')));
 % Planned blocks (interface only, C returns DK_E_DEVICE) are paired too, so
 % their IDs, names and ports are fixed on both paths before a driver exists.

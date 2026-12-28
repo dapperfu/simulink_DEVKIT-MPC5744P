@@ -2,7 +2,7 @@
 
 Path A's branch fast-forwarded to dev/mcp first (main lacked reqs/ and plans/).
 
-Shared, target-neutral files live in `devkit_MPC5744P_tlc/shared/` (self-contained; vendor from a pinned commit, LIB-002):
+Shared, target-neutral files live in the root `shared/`, the one copy both paths use (LIB-001-1):
 - `blocks/devkit_blocks.json` – DP-004-1 single interface description (12 core blocks DK-0001..DK-0012, ports/types/dims/ranges/defaults/resources; common param `sample_time`).
 - `blocks/block_id_map.json` – DP-002-1 map; Path B library path assumed `devkit_MPC5744P_coder/<block title>`. Tell me if your titles differ.
 - `drivers/include/dk_hal.h` – driver C interface; `drivers/host/dk_hal_host.c` deterministic host model (dkvec v1 stimulus via DK_HOST_STIM, trace via DK_HOST_TRACE). See `shared/README.md`.

@@ -14,7 +14,7 @@ if nargin < 1
 end
 validateattributes(outDir, {'char'}, {}, mfilename, 'outDir');
 root = fileparts(fileparts(mfilename('fullpath')));
-spec = dk_load_spec(fullfile(root, 'shared', 'blocks', 'devkit_blocks.json'));
+spec = dk_load_spec(fullfile(fileparts(root), 'shared', 'blocks', 'devkit_blocks.json'));
 lib = 'devkit_MPC5744P_tlc';
 libFile = fullfile(outDir, [lib '.slx']);
 if bdIsLoaded(lib)
@@ -70,8 +70,8 @@ for k = 1:numel(spec.blocks)
     m.Display = sprintf('disp(strjoin({%s}, newline));', strjoin(icon, ', '));
 end
 % Module config blocks (HW-01-6), after the I/O blocks.
-addpath(fullfile(root, 'shared', 'runtime', 'codegen'));
-cfgSpec = jsondecode(fileread(fullfile(root, 'shared', 'blocks', 'devkit_blocks.json')));
+addpath(fullfile(fileparts(root), 'shared', 'runtime', 'codegen'));
+cfgSpec = jsondecode(fileread(fullfile(fileparts(root), 'shared', 'blocks', 'devkit_blocks.json')));
 dkAddConfigBlocks(lib, cfgSpec, ceil(numel(spec.blocks) / 4));
 % Edit-time configuration feedback on placed blocks (HW-01-8).
 dkAddConfigCallbacks(lib, cfgSpec);

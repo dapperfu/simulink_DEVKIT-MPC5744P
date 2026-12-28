@@ -12,7 +12,7 @@ validateattributes(regenerate, {'logical', 'numeric'}, {'scalar'}, mfilename, 'r
 regenerate = logical(regenerate);
 root = fileparts(fileparts(mfilename('fullpath')));
 sfunDir = fullfile(root, 'sfun');
-shared = fullfile(root, 'shared');
+shared = fullfile(fileparts(root), 'shared');
 % XCP Server blocks (XCP-012-4): host link so a calibration tool can connect to a simulation.
 xcp = fullfile(shared, 'xcp', 'c');
 xcpSrc = [{fullfile(xcp, 'dk_xcp.c')}, fullfile(xcp, 'xcp-c', {'xcp_core.c', 'xcp_symbols.c', 'xcp_posix.c', 'xcp_socketcan.c'})];
