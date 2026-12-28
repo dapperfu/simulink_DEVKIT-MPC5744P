@@ -127,6 +127,18 @@ void dk_rt_fatal(void)
     for (;;) { }
 }
 
+void dk_rt_rate_step(uint32_t idx, const dk_rt_rate_t *rate)
+{
+    rate->step();
+    dk_rt_rate_done(idx, rate->event);
+}
+
+__attribute__((weak)) void dk_rt_rate_done(uint32_t idx, const char *event)
+{
+    (void)idx;
+    (void)event;
+}
+
 __attribute__((weak)) void dk_rt_background(void)
 {
 }

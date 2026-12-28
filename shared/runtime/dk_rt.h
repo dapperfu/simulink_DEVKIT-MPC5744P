@@ -7,6 +7,7 @@
  *   is a whole multiple of the tick. The generated main checks this.
  * Constraints: Static storage only; at most DK_RT_MAX_RATES rates.
  * Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
+ * Reference: Req: XCP-012-5, reqs/sss/SSS-003_xcp_calibration_measurement.sdoc
  */
 #ifndef DK_RT_H
 #define DK_RT_H
@@ -26,6 +27,7 @@ typedef void (*dk_rt_step_fn)(void);
 typedef struct {
     dk_rt_step_fn step;          /* model_step or model_stepN */
     uint32_t period_ticks;       /* period in runtime ticks (DK_RT_TICK_HZ) */
+    const char *event;           /* DAQ event name, e.g. "event_10ms" */
 } dk_rt_rate_t;
 
 /* Profile of one task, read over XCP as the dk_rt_prof measurement.
@@ -50,6 +52,13 @@ uint32_t dk_rt_time_hz(void);
 void dk_rt_prof_step(uint32_t idx, uint32_t start);
 /* Stop with interrupts disabled. */
 void dk_rt_fatal(void);
+
+/* Run one step of rate idx, then dk_rt_rate_done; every runtime steps its rates through this. */
+void dk_rt_rate_step(uint32_t idx, const dk_rt_rate_t *rate);
+
+/* A step of rate idx has finished: raise its DAQ event. Weak; dk_xcp.c defines it when an XCP
+ * server is linked, otherwise it does nothing. May run in the tick interrupt. */
+void dk_rt_rate_done(uint32_t idx, const char *event);
 
 /* Work run below every rate (XCP service). Weak; the default does nothing. */
 void dk_rt_background(void);

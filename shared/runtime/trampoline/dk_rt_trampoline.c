@@ -65,7 +65,7 @@ void dk_rt_tpl_step(uint32_t idx)
 {
     uint32_t start = dk_rt_time();
 
-    g_rates[idx].step();
+    dk_rt_rate_step(idx, &g_rates[idx]);
     dk_rt_prof_step(idx, start);
 }
 
