@@ -26,5 +26,22 @@ if ~isempty(ws) && any(strcmp({ws.Name}, [q.name '_v']))
     v = ws(strcmp({ws.Name}, [q.name '_v'])).Value;
     return
 end
+if isfield(q, 'input') && strcmp(q.input, 'can_id')
+    v = canIdValue(raw, blk, q.name);
+    return
+end
 v = slResolve(raw, blk);
+end
+
+function v = canIdValue(raw, blk, name)
+% Purpose: Number of a CAN ID typed as a number, a variable or a '0x..' string.
+% Rationale: slResolve does not evaluate a quoted literal, so a string is read directly; the
+%   range against the frame format is checked by the block itself, so the 29-bit limit is used.
+% Reference: plans/20261228_184925_can-id-input-and-config-icons.md
+t = strtrim(raw);
+if numel(t) >= 2 && any(t(1) == '''"') && t(end) == t(1)
+    v = dkCanId(t(2:end - 1), 1, name, blk);
+else
+    v = dkCanId(slResolve(t, blk), 1, name, blk);
+end
 end
