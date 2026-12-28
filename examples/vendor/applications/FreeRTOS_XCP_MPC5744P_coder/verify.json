@@ -121,7 +121,7 @@
      },
      "model": {
       "a2l": "examples/vendor/applications/FreeRTOS_XCP_MPC5744P_coder/FreeRTOS_XCP_MPC5744P_coder.a2l",
-      "event": 0
+      "event": "event_10ms"
      }
     },
     {
