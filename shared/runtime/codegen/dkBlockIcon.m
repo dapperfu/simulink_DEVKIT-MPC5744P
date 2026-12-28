@@ -34,6 +34,9 @@ for i = 1:numel(pick)
         continue
     end
     v = labelToValue(q, vals.(q.name));
+    if isfield(q, 'input') && strcmp(q.input, 'can_id') && (ischar(v) || isstring(v))
+        v = dkCanId(v, 1, q.name);   % a '0x..' string held by a Path B property
+    end
     raw = '';
     if ~isempty(blk) && isfield(q, 'input')
         raw = get_param(blk, q.name);

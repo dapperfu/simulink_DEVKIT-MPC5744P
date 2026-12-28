@@ -21,6 +21,12 @@ classdef BlockIconTest < matlab.unittest.TestCase
             tc.verifyEqual(lines, ["FlexCAN_2", "ID 0x001", "Ext 29-bit", "8 bytes"]);
         end
 
+        function hexStringIdIsShownAsNumber(tc)
+            v = struct('module', 0, 'id', '0x21a', 'extended', 0, 'dlc', 8);
+            lines = dkBlockIcon('', 'can_transmit', v);
+            tc.verifyEqual(lines(2), "ID 0x21A");
+        end
+
         function iconParamsPickKeySettings(tc)
             v = struct('module', 0, 'prescale', 0, 'edge', 0, 'pad_ch0', 0);
             lines = dkBlockIcon('', 'etimer0_config', v);
