@@ -36,6 +36,20 @@ lines = find_system(sys, 'SearchDepth', 1, 'LookUnderMasks', 'all', 'FindAll', '
 if isempty(lines)
     return   % unconnected blocks always go on the house grid
 end
+drawn = scoreLayout(sys, 'drawn');
+house = scoreLayout(sys, 'house');
+full = scoreLayout(sys, 'full');
+if full < house
+    layout = 'full';
+end
+% 10 is one crossing: extra bends alone do not keep an unarranged diagram.
+if drawn + 10 <= min(house, full)
+    layout = 'drawn';
+end
+end
+
+function score = scoreLayout(sys, layout)
+% A fresh copy each time, because a layout also depends on where the blocks start.
 [~, scratch] = fileparts(tempname);
 new_system(scratch);
 closer = onCleanup(@() close_system(scratch, 0));
@@ -46,19 +60,8 @@ if strcmp(sys, bdroot(sys))
 else
     add_block(sys, copy);
 end
-applyLayout(copy, 'drawn');
-drawn = layoutDefects(copy).score;
-applyLayout(copy, 'house');
-house = layoutDefects(copy).score;
-applyLayout(copy, 'full');
-full = layoutDefects(copy).score;
-if full < house
-    layout = 'full';
-end
-% 10 is one crossing: extra bends alone do not keep an unarranged diagram.
-if drawn + 10 <= min(house, full)
-    layout = 'drawn';
-end
+applyLayout(copy, layout);
+score = layoutDefects(copy).score;
 end
 
 function applyLayout(sys, layout)
@@ -79,6 +82,43 @@ end
 arrangeSystem(sys);
 if strcmp(layout, 'full')
     fullLayout(sys);
+end
+snapToGrid(sys);
+lines = find_system(sys, 'SearchDepth', 1, 'LookUnderMasks', 'all', 'FindAll', 'on', 'Type', 'line');
+if ~isempty(lines) && (strcmp(layout, 'full') || layoutDefects(sys).slanted > 0)
+    Simulink.BlockDiagram.routeLine(lines);
+end
+end
+
+function snapToGrid(sys)
+% Simulink puts ports on a 5 pixel grid when it loads a model. A block off that grid
+% looks right until the file is reopened, and then its lines slant. So edges go on the
+% grid, with a height in tens to keep the middle port on it. A block with one input is
+% then moved level with its source, left to right, so a small step does not remain.
+blocks = find_system(sys, 'SearchDepth', 1, 'LookUnderMasks', 'all', 'Type', 'Block');
+blocks = blocks(~strcmp(blocks, getfullname(sys)));
+left = zeros(size(blocks));
+for k = 1:numel(blocks)
+    p = get_param(blocks{k}, 'Position');
+    height = 10 * ceil((p(4) - p(2)) / 10);
+    top = 5 * round((p(2) + p(4)) / 10) - height / 2;
+    left(k) = 5 * round(p(1) / 5);
+    set_param(blocks{k}, 'Position', [left(k), top, left(k) + 5 * ceil((p(3) - p(1)) / 5), top + height]);
+end
+[~, order] = sort(left);
+for k = reshape(order, 1, [])
+    ports = get_param(blocks{k}, 'PortHandles');
+    if numel(ports.Inport) ~= 1 || get_param(ports.Inport, 'Line') == -1
+        continue
+    end
+    source = get_param(get_param(ports.Inport, 'Line'), 'SrcPortHandle');
+    if source == -1
+        continue
+    end
+    step = get_param(source, 'Position') - get_param(ports.Inport, 'Position');
+    if step(2) ~= 0 && abs(step(2)) <= 10
+        set_param(blocks{k}, 'Position', get_param(blocks{k}, 'Position') + step(2) * [0 1 0 1]);
+    end
 end
 end
 
@@ -101,6 +141,4 @@ for k = 1:numel(blocks)
     left = round(stretch * (p(1) + p(3)) / 2 - width / 2);
     set_param(blocks{k}, 'Position', [left, p(2), left + width, p(4)]);
 end
-lines = find_system(sys, 'SearchDepth', 1, 'LookUnderMasks', 'all', 'FindAll', 'on', 'Type', 'line');
-Simulink.BlockDiagram.routeLine(lines);
 end
