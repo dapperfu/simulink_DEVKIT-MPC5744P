@@ -80,6 +80,10 @@ if strcmp(layout, 'drawn')
     return
 end
 arrangeSystem(sys);
+sums = find_system(sys, 'SearchDepth', 1, 'LookUnderMasks', 'all', 'BlockType', 'Sum', 'IconShape', 'round');
+for k = 1:numel(sums)
+    set_param(sums{k}, 'NamePlacement', 'alternate');   % the lower input runs through a name below
+end
 if strcmp(layout, 'full')
     fullLayout(sys);
 end
@@ -88,13 +92,61 @@ lines = find_system(sys, 'SearchDepth', 1, 'LookUnderMasks', 'all', 'FindAll', '
 if ~isempty(lines) && (strcmp(layout, 'full') || layoutDefects(sys).slanted > 0)
     Simulink.BlockDiagram.routeLine(lines);
 end
+if strcmp(layout, 'full')
+    separateRuns(sys, lines);
+end
+end
+
+function separateRuns(sys, lines)
+% While a rule is still broken, move single-input blocks and sources by 10 to 30 pixels
+% and keep each move that removes a violation. What such a block feeds moves with it,
+% so its output stays straight. Wide fan-outs need this: the layout can put a block
+% nearly level with an unrelated port.
+best = layoutDefects(sys).score;
+blocks = find_system(sys, 'SearchDepth', 1, 'LookUnderMasks', 'all', 'Type', 'Block');
+blocks = blocks(~strcmp(blocks, getfullname(sys)));
+for k = 1:numel(blocks)
+    ports = get_param(blocks{k}, 'PortHandles');
+    if numel(ports.Inport) > 1 || numel(ports.Outport) > 1
+        continue
+    end
+    group = [blocks(k); fedSinks(ports.Outport)];
+    for step = [10 -10 20 -20 30 -30]
+        if best < 1000   % no rule violation left, only crossings and bends
+            return
+        end
+        cellfun(@(blk) shiftDown(blk, step), group);
+        Simulink.BlockDiagram.routeLine(lines);
+        score = layoutDefects(sys).score;
+        if score <= best - 900
+            best = score;
+            break
+        end
+        cellfun(@(blk) shiftDown(blk, -step), group);
+        Simulink.BlockDiagram.routeLine(lines);
+    end
+end
+end
+
+function sinks = fedSinks(outport)
+% Blocks without outputs that OUTPORT drives.
+sinks = cell(0, 1);
+if isempty(outport) || get_param(outport, 'Line') == -1
+    return
+end
+ends = get_param(get_param(outport, 'Line'), 'DstPortHandle');
+for port = reshape(ends(ends ~= -1), 1, [])
+    target = get_param(port, 'Parent');
+    if isempty(get_param(target, 'PortHandles').Outport)
+        sinks{end + 1, 1} = target; %#ok<AGROW> few ends
+    end
+end
 end
 
 function snapToGrid(sys)
 % Simulink puts ports on a 5 pixel grid when it loads a model. A block off that grid
 % looks right until the file is reopened, and then its lines slant. So edges go on the
-% grid, with a height in tens to keep the middle port on it. A block with one input is
-% then moved level with its source, left to right, so a small step does not remain.
+% grid, with a height in tens to keep the middle port on it.
 blocks = find_system(sys, 'SearchDepth', 1, 'LookUnderMasks', 'all', 'Type', 'Block');
 blocks = blocks(~strcmp(blocks, getfullname(sys)));
 left = zeros(size(blocks));
@@ -106,20 +158,67 @@ for k = 1:numel(blocks)
     set_param(blocks{k}, 'Position', [left(k), top, left(k) + 5 * ceil((p(3) - p(1)) / 5), top + height]);
 end
 [~, order] = sort(left);
-for k = reshape(order, 1, [])
+removeSmallSteps(blocks(order));
+end
+
+function removeSmallSteps(blocks)
+% Move blocks, given left to right, by up to 15 pixels where that makes a line straight.
+% Single-input blocks follow their source. Then, right to left, what feeds a block with
+% several inputs follows that block, since the block cannot be level with every source.
+% Blocks that end a line follow last.
+moved = false(size(blocks));
+for k = 1:numel(blocks)
+    followSource(blocks{k}, false);
+end
+for k = numel(blocks):-1:1
     ports = get_param(blocks{k}, 'PortHandles');
-    if numel(ports.Inport) ~= 1 || get_param(ports.Inport, 'Line') == -1
+    if numel(ports.Outport) ~= 1 || get_param(ports.Outport, 'Line') == -1
         continue
     end
-    source = get_param(get_param(ports.Inport, 'Line'), 'SrcPortHandle');
-    if source == -1
-        continue
+    ends = get_param(get_param(ports.Outport, 'Line'), 'DstPortHandle');
+    ends = reshape(ends(ends ~= -1), 1, []);
+    steps = zeros(1, 0);
+    for port = ends
+        target = get_param(port, 'Parent');
+        inputs = get_param(target, 'PortHandles').Inport;
+        if numel(inputs) > 1 && ismember(port, inputs) || any(moved(strcmp(blocks, target)))
+            steps(end + 1) = heightOf(port) - heightOf(ports.Outport); %#ok<AGROW> few ends
+        end
     end
-    step = get_param(source, 'Position') - get_param(ports.Inport, 'Position');
-    if step(2) ~= 0 && abs(step(2)) <= 10
-        set_param(blocks{k}, 'Position', get_param(blocks{k}, 'Position') + step(2) * [0 1 0 1]);
+    if all(steps ~= 0) && any(abs(steps) <= 15)
+        shiftDown(blocks{k}, steps(find(abs(steps) <= 15, 1)));
+        moved(k) = true;
     end
 end
+for k = 1:numel(blocks)
+    followSource(blocks{k}, true);
+end
+end
+
+function followSource(blk, onlySinks)
+% Level a block that has one input with the port that drives it.
+ports = get_param(blk, 'PortHandles');
+if numel(ports.Inport) ~= 1 || get_param(ports.Inport, 'Line') == -1 || ...
+        (onlySinks && ~isempty(ports.Outport))
+    return
+end
+source = get_param(get_param(ports.Inport, 'Line'), 'SrcPortHandle');
+if source == -1
+    return
+end
+step = heightOf(source) - heightOf(ports.Inport);
+if step ~= 0 && abs(step) <= 15
+    shiftDown(blk, step);
+end
+end
+
+function y = heightOf(port)
+p = get_param(port, 'Position');
+y = p(2);
+end
+
+function shiftDown(blk, step)
+set_param(blk, 'Position', get_param(blk, 'Position') + step * [0 1 0 1]);
 end
 
 function fullLayout(sys)
