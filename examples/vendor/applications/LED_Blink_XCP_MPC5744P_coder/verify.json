@@ -77,7 +77,8 @@
       "a2l": "$VENDOR/examples/applications/LED_Blink_XCP_MPC5744P/LED_Blink_XCP_MPC5744P.a2l"
      },
      "model": {
-      "a2l": "examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.a2l"
+      "a2l": "examples/vendor/applications/LED_Blink_XCP_MPC5744P_coder/LED_Blink_XCP_MPC5744P_coder.a2l",
+      "event": "event_10ms"
      }
     },
     {
