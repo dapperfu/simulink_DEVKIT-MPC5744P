@@ -95,7 +95,7 @@ def part_pyxcp(elf: Path, a2l: Path, out: Path, can_if: str, ck: Checks) -> None
         s.step_to(300)
         x = XcpLink(s, a2l, CRO, DTO)
         try:
-            info = x.connect(["sine", "pot", "potFiltered"], event=0)
+            info = x.connect(["sine", "pot", "potFiltered"], event="event_10ms")
             ck.add(p, "connect", True, f"CONNECT on 0x7E0/0x7E1: {info}")
             for name, want in DEFAULTS.items():
                 got = x.upload(name)
