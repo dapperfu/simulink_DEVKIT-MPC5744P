@@ -125,6 +125,8 @@ endef
 
 # ewl_library: the rules of one library
 #   ${1} library (c99, c, m or rt)
+# The archiver reads the objects from a file: gmake on Windows cuts a recipe
+# line at 8191 characters, and the full object paths are longer.
 define ewl_library
 EWL_OBJS_${1} := $${foreach s,$${EWL_SRC_${1}},${EWL_OBJ}/${1}/$${basename $${notdir $${s}}}.o}
 $${foreach s,$${EWL_SRC_${1}},$${eval $${call ewl_object,${1},$${s}}}}
@@ -135,7 +137,8 @@ lib${1}.a: ${EWL_OUT}/lib${1}.a
 ${EWL_OUT}/lib${1}.a: $${EWL_OBJS_${1}}
 	@mkdir -p "$${@D}"
 	@echo "AR $$@"
-	@rm -f "$$@.$$$$$$$$" && ${AR} rcs "$$@.$$$$$$$$" $$^ && mv -f "$$@.$$$$$$$$" "$$@"
+	@printf '${EWL_OBJ}/${1}/%s\n' $${notdir $$^} > "${EWL_OBJ}/${1}/objs.rsp"
+	@rm -f "$$@.$$$$$$$$" && ${AR} rcs "$$@.$$$$$$$$" @${EWL_OBJ}/${1}/objs.rsp && mv -f "$$@.$$$$$$$$" "$$@"
 endef
 
 ${foreach l,${EWL_LIBS_ALL},${eval ${call ewl_library,${l}}}}
