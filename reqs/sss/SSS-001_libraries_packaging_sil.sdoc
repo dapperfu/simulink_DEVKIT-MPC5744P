@@ -34,7 +34,7 @@ STATUS: Draft
 TAGS: derived
 TITLE: Location of shared sources and repository infrastructure
 STATEMENT: >>>
-Shared C drivers, board profile, configuration schema, resource manager, scheduler, XCP server and host driver models shall have one pinned source location outside the two target directories. The packaging script shall copy them into each target distribution per LIB-002. Repository infrastructure directories shall not be shipped in the toolbox.
+Shared C drivers, board profile, configuration schema, resource manager, scheduler, XCP server and host driver models shall have one pinned source location outside the two target directories. Both targets shall use that one location, and neither shall hold a copy of it. The packaging script shall ship it once, beside the two targets. Repository infrastructure directories shall not be shipped in the toolbox.
 <<<
 RATIONALE: >>>
 LIB-001 permits only two target directories, while DP-003 and LIB-002 require shared sources from one pinned revision. The source does not say where those live.
