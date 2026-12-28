@@ -6,9 +6,9 @@
  *
  * Code generation for model "HelloWorld2_coder".
  *
- * Model version              : 2.9
+ * Model version              : 2.8
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Sat Dec 26 02:43:24 2026
+ * C source code generated on : Sun Dec 27 20:48:57 2026
  *
  * Target selection: devkit_MPC5744P_coder.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -18,7 +18,6 @@
  */
 
 #include "HelloWorld2_coder.h"
-#include "xcp.h"
 #include "dk_blocks.h"
 #include "dk_coder_release.h"
 #include "rtwtypes.h"
@@ -27,32 +26,28 @@
 #include <stddef.h>
 
 /* Exported block signals */
-real32_T XCP_MEAS(sw1Float, "xcp");                     /* '<S25>/ToSingle' */
-real32_T XCP_MEAS(sw1Filt1s, "xcp");                    /* '<S25>/AccFast' */
-real32_T XCP_MEAS(sw1Filt10s, "xcp");                   /* '<S25>/AccSlow' */
-real32_T XCP_MEAS(greenFreqHz, "xcp");                  /* '<S9>/PotToFreq' */
-uint16_T XCP_MEAS(potRaw, "xcp");                       /* '<S2>/Pot' */
-uint8_T XCP_MEAS(heartbeat, "xcp");                     /* '<S3>/ToU8' */
-uint8_T XCP_MEAS(sw1Raw, "xcp");                        /* '<S6>/Sw1Raw' */
-uint8_T XCP_MEAS(squareWave, "xcp");                    /* '<S17>/ToU8' */
-boolean_T XCP_MEAS(sw2Pressed, "xcp");                  /* '<S4>/Pressed' */
-boolean_T XCP_MEAS(greenLed, "xcp");                    /* '<S9>/Blink' */
-boolean_T XCP_MEAS(blueCmd, "xcp");                     /* '<S7>/Hold' */
+real32_T sw1Float;                     /* '<S25>/ToSingle' */
+real32_T sw1Filt1s;                    /* '<S25>/AccFast' */
+real32_T sw1Filt10s;                   /* '<S25>/AccSlow' */
+real32_T greenFreqHz;                  /* '<S9>/PotToFreq' */
+uint16_T potRaw;                       /* '<S2>/Pot' */
+uint8_T heartbeat;                     /* '<S3>/ToU8' */
+uint8_T sw1Raw;                        /* '<S6>/Sw1Raw' */
+uint8_T squareWave;                    /* '<S17>/ToU8' */
+boolean_T sw2Pressed;                  /* '<S4>/Pressed' */
+boolean_T greenLed;                    /* '<S9>/Blink' */
+boolean_T blueCmd;                     /* '<S7>/Hold' */
 
 /* Exported block parameters */
-extern __typeof__(greenFreqHighHz) XCP_CAL(greenFreqHighHz);
 real32_T greenFreqHighHz = 10.0F;      /* Variable: greenFreqHighHz
                                         * Referenced by: '<S9>/High'
                                         */
-extern __typeof__(greenFreqLowHz) XCP_CAL(greenFreqLowHz);
 real32_T greenFreqLowHz = 0.5F;        /* Variable: greenFreqLowHz
                                         * Referenced by: '<S9>/Low'
                                         */
-extern __typeof__(tauFast) XCP_CAL(tauFast);
 real32_T tauFast = 1.0F;               /* Variable: tauFast
                                         * Referenced by: '<S25>/TauFast'
                                         */
-extern __typeof__(tauSlow) XCP_CAL(tauSlow);
 real32_T tauSlow = 10.0F;              /* Variable: tauSlow
                                         * Referenced by: '<S25>/TauSlow'
                                         */
@@ -138,7 +133,7 @@ void HelloWorld2_coder_step1(void)     /* Sample time: [0.1s, 0.0s] */
   uint8_T c_status;
 
   /* MATLABSystem: '<S1>/CanRx' */
-  dk_blk_can_receive_step(0, 26U, 0, 2047U, &rtb_d_d[0], &c_dlc, &c_fresh,
+  dk_blk_can_receive_step(0, 192U, 0, 2047U, &rtb_d_d[0], &c_dlc, &c_fresh,
     &c_status);
 
   /* Outputs for Atomic SubSystem: '<S1>/BlueAlgorithm' */
@@ -448,7 +443,7 @@ void HelloWorld2_coder_initialize(void)
     HelloWorld2_coder_DW.obj_n.isInitialized = 1;
 
     /*  Interpreted MATLAB has no driver model; refuse instead of faking I/O. */
-    HelloWorld2_coder_DW.obj_n.InitStatus = dk_blk_can_receive_init(0, 26U, 0,
+    HelloWorld2_coder_DW.obj_n.InitStatus = dk_blk_can_receive_init(0, 192U, 0,
       2047U);
     HelloWorld2_coder_DW.obj_n.isSetupComplete = true;
 
