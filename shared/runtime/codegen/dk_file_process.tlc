@@ -11,6 +11,7 @@
 %% Constraints: At most 6 rates (DK_RT_MAX_RATES); no sample time offsets.
 %% Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
 %% Reference: Req: DP-012-10, plans/20261224_162120_hellotick-xcp-examples.md
+%% Reference: Req: XCP-012-5, reqs/sss/SSS-003_xcp_calibration_measurement.sdoc
 %%
 %selectfile NULL_FILE
 
@@ -38,6 +39,42 @@
     %<LibReportFatalError(msg)>
   %endif
 
+  %% XCP-012-5: DAQ event name per rate, from dkXcpEventName.
+  %assign dkPeriods = []
+  %foreach tid = dkNumRates
+    %assign dkPeriods = dkPeriods + CompiledModel.SampleTime[tid].PeriodAndOffset[0]
+  %endforeach
+  %% "<signal> <event>" per exported signal, for dkWrapXcpDefinitions. TID is the task that
+  %% the code generator put the signal's block in, so it is the step function that writes it.
+  %% A signal of no periodic task (an interrupt) gets "none".
+  %openfile dkSignals = "dk_xcp_events.txt"
+  %foreach list = 2
+    %assign dkRecs = []
+    %if list == 0 && ISFIELD(CompiledModel, "BlockOutputs") && ISFIELD(CompiledModel.BlockOutputs, "ExternalBlockOutput")
+      %assign dkRecs = CompiledModel.BlockOutputs.ExternalBlockOutput
+    %elseif list == 1 && ISFIELD(CompiledModel, "DWorks") && ISFIELD(CompiledModel.DWorks, "DWork")
+      %assign dkRecs = CompiledModel.DWorks.DWork
+    %endif
+    %foreach r = SIZE(dkRecs, 1)
+      %assign rec = dkRecs[r]
+      %if ISFIELD(rec, "TID") && ISFIELD(rec, "StorageClass") && rec.StorageClass == "ExportedGlobal"
+        %assign tid = dkSingle ? 0 : rec.TID
+        %if TYPE(tid) == "Number" && tid >= 0 && tid < dkNumRates
+%<rec.Identifier> %<FEVAL("dkXcpEventName", dkPeriods, tid + 1)>
+        %else
+%<rec.Identifier> none
+        %endif
+      %endif
+    %endforeach
+  %endforeach
+  %closefile dkSignals
+  %openfile dkEvents
+  %foreach tid = dkNumRates
+    { "dk_rt_prof", "%<FEVAL("dkXcpEventName", dkPeriods, tid + 1)>", (uint8_t)XCP_SYM_MEAS, 0U,
+      (uint16_t)sizeof(dk_rt_prof), (const void *)dk_rt_prof }%<(tid < dkNumRates - 1) ? "," : "">
+  %endforeach
+  %closefile dkEvents
+
   %openfile dkRates
   %foreach tid = dkNumRates
     %assign period = CompiledModel.SampleTime[tid].PeriodAndOffset[0]
@@ -52,12 +89,13 @@
       %<LibReportFatalError(msg)>
     %endif
     %assign stepFcn = dkSingle ? "%<dkMdl>_step" : "%<dkMdl>_step%<tid>"
-    { %<stepFcn>, %<ticks>U }%<(tid < dkNumRates - 1) ? "," : "">
+    { %<stepFcn>, %<ticks>U, "%<FEVAL("dkXcpEventName", dkPeriods, tid + 1)>" }%<(tid < dkNumRates - 1) ? "," : "">
   %endforeach
   %closefile dkRates
 
   %openfile dkIncludes
 #include "dk_rt.h"
+#include "xcp.h"
 #include "%<dkMdl>.h"
 
 #if DK_RT_TICK_HZ != %<dkTickHz>U
@@ -66,9 +104,15 @@
   %closefile dkIncludes
 
   %openfile dkFunctions
-/* Model rates, fastest first: the step function and its period in runtime ticks. */
+/* Model rates, fastest first: the step function, its period in runtime ticks and its DAQ event. */
 static const dk_rt_rate_t dk_rates[%<dkNumRates>] = {
 %<dkRates>\
+};
+
+/* One XCP record per rate, so the A2L lists the event of every rate, in rate order. A record must
+ * name an object; the runtime profile dk_rt_prof is one that every image has. */
+static const xcp_symbol_t dk_rate_events[%<dkNumRates>] __attribute__((used, section("xcp_symbols"))) = {
+%<dkEvents>\
 };
 
 int main(void)

@@ -5,12 +5,15 @@ function check_file_process()
 %   output must equal ert_main.c, which target-runtime links with each runtime.
 % Assumptions: The mocked Lib functions stand in for the Simulink Coder ones of the same name.
 % Constraints: Writes only to tempdir. Errors on the first failed case.
+% Reference: Req: XCP-012-5, reqs/sss/SSS-003_xcp_calibration_measurement.sdoc
 % Reference: Req: DP-012, plans/20261222_170714_freertos-runtime-wiring.md
 here = fileparts(mfilename('fullpath'));
 tmpl = fullfile(fileparts(here), 'codegen', 'dk_file_process.tlc');
 out = tempname;
+old = pwd;
 mkdir(out);
-cleaner = onCleanup(@() rmdir(out, 's'));
+cd(out);   % the template writes dk_xcp_events.txt to the current folder, the build folder in a build
+cleaner = onCleanup(@() cellfun(@feval, {@() cd(old), @() rmdir(out, 's')}));
 
 multi = runCase(out, tmpl, 'multi', 'MultiTasking', [0.001 0.5]);
 want = fileread(fullfile(here, 'ert_main.c'));
@@ -19,10 +22,19 @@ assert(strcmp(strtrim(multi), strtrim(want)), ...
     'dk_file_process.tlc multitasking output differs from tests/ert_main.c:\n%s', multi);
 
 single = runCase(out, tmpl, 'single', 'SingleTasking', [0.001 0.5]);
-assert(contains(single, '{ standin_step, 1U }') && contains(single, 'dk_rates[1]'), ...
+assert(contains(single, '{ standin_step, 1U, "event_1ms" }') && contains(single, 'dk_rates[1]'), ...
     'single tasking should give one rate calling standin_step:\n%s', single);
 
-for bad = {{'subtick', [0.001 0.0005], 'whole number of 1 ms'}, ...
+fast = runCase(out, tmpl, 'fast', 'MultiTasking', [5e-5 0.01 0.01]);
+assert(contains(fast, '{ standin_step0, 1U, "event_50us" }') && contains(fast, '"event_10ms" }') ...
+    && contains(fast, '{ standin_step2, 200U, "event_10ms-2" }') && contains(fast, 'dk_rate_events[3]'), ...
+    'three rates, two of them equal, should give event_50us, event_10ms and event_10ms-2:\n%s', fast);
+
+events = strsplit(strtrim(fileread('dk_xcp_events.txt')), newline);
+assert(isequal(strtrim(events), {'sigFast event_50us', 'sigSlow event_10ms-2', 'sigIsr none'}), ...
+    'wrong signal events:\n%s', strjoin(events, newline));
+
+for bad = {{'subtick', [0.001 0.0015], 'is not a whole number of'}, ...
         {'seven', 0.001 * (1:7), 'at most 6'}}
     c = bad{1};
     try
@@ -32,7 +44,7 @@ for bad = {{'subtick', [0.001 0.0005], 'whole number of 1 ms'}, ...
         assert(contains(err.message, c{3}), 'case %s: unexpected error %s', c{1}, err.message);
     end
 end
-fprintf('check_file_process: 4 cases passed\n');
+fprintf('check_file_process: 5 cases passed\n');
 end
 
 function text = runCase(out, tmpl, name, mode, periods)
@@ -41,7 +53,11 @@ st = sprintf(' SampleTime { PeriodAndOffset [%.17g, 0.0] }', periods);
 gen = fullfile(out, ['ert_main_' name '.c']);
 drv = fullfile(out, ['drv_' name '.tlc']);
 lines = {
-    ['%createrecord CompiledModel { FixedStepOpts { SolverMode "' mode '" }' st ' }']
+    ['%createrecord CompiledModel { FundamentalStepSize ' sprintf('%.17g', min(periods)) ' FixedStepOpts { SolverMode "' mode '" }' st ...
+     ' BlockOutputs { ExternalBlockOutput { Identifier "sigFast" TID 0 StorageClass "ExportedGlobal" }' ...
+     ' ExternalBlockOutput { Identifier "sigSlow" TID 2 StorageClass "ExportedGlobal" }' ...
+     ' ExternalBlockOutput { Identifier "sigIsr" TID 7 StorageClass "ExportedGlobal" }' ...
+     ' ExternalBlockOutput { Identifier "local" TID 0 StorageClass "Auto" } } }']
     '%function LibGetModelName() void'
     '  %return "standin"'
     '%endfunction'
@@ -55,11 +71,11 @@ lines = {
     '  %return c'
     '%endfunction'
     '%function LibSetSourceFileSection(f, s, buf) void'
-    ['  %openfile o = "' gen '", "a"']
+    ['  %openfile o = "' strrep(gen, '\', '/') '", "a"']
     '%<buf>'
     '  %closefile o'
     '%endfunction'
-    ['%include "' tmpl '"']};
+    ['%include "' strrep(tmpl, '\', '/') '"']};
 fid = fopen(drv, 'w');
 fprintf(fid, '%s\n', lines{:});
 fclose(fid);
