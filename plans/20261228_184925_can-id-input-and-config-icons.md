@@ -43,7 +43,7 @@
 ## TODO
 
 - [x] Save this plan to `plans/`
-- [ ] Add `input`, `short` and `icon_params` data to `shared/blocks/devkit_blocks.json`
+- [x] Add `input`, `short` and `icon_params` data to `shared/blocks/devkit_blocks.json`
 - [ ] Add `dkCanId` with unit tests
 - [ ] `_tlc` library builder: CAN ID conversion and full icons
 - [ ] `_coder` class generator and DriverBlock: CAN ID conversion and full icons; regenerate classes

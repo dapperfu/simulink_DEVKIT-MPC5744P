@@ -21,7 +21,7 @@
   },
   "status_type": "uint8",
   "status_doc": "0 OK, 1 parameter, 2 direction, 3 timeout, 4 busy, 5 overflow, 6 bus-off, 7 device (dk_status_t)",
-  "icon_doc": "A numeric parameter with 'icon' shows on the block icon as sprintf(icon, value); dropdown parameters always show their label.",
+  "icon_doc": "A parameter with 'icon' shows on the block icon as sprintf(icon, value) (%s for a string); a dropdown shows its option's 'short' text, or its label up to the first ' ('. A block with 'icon_params' shows only those parameters, in that order. A parameter with \"input\": \"can_id\" takes a number, a workspace variable or a '0x..' hex string; its icon shows the typed variable name with the value, e.g. ID kId (0x21A).",
   "blocks": [
     {
       "id": "DK-0001",
@@ -511,7 +511,8 @@
           "max": 536870911,
           "unit": "",
           "label": "CAN identifier (0..0x1FFFFFFF)",
-          "icon": "ID 0x%03X"
+          "icon": "ID 0x%03X",
+          "input": "can_id"
         },
         {
           "name": "extended",
@@ -524,11 +525,13 @@
           "options": [
             {
               "value": 0,
-              "label": "Standard (11-bit)"
+              "label": "Standard (11-bit)",
+              "short": "Std 11-bit"
             },
             {
               "value": 1,
-              "label": "Extended (29-bit)"
+              "label": "Extended (29-bit)",
+              "short": "Ext 29-bit"
             }
           ]
         },
@@ -638,7 +641,8 @@
           "max": 536870911,
           "unit": "",
           "label": "CAN identifier (0..0x1FFFFFFF)",
-          "icon": "ID 0x%03X"
+          "icon": "ID 0x%03X",
+          "input": "can_id"
         },
         {
           "name": "extended",
@@ -651,11 +655,13 @@
           "options": [
             {
               "value": 0,
-              "label": "Standard (11-bit)"
+              "label": "Standard (11-bit)",
+              "short": "Std 11-bit"
             },
             {
               "value": 1,
-              "label": "Extended (29-bit)"
+              "label": "Extended (29-bit)",
+              "short": "Ext 29-bit"
             }
           ]
         },
@@ -667,7 +673,8 @@
           "max": 536870911,
           "unit": "",
           "label": "CAN acceptance mask (0..0x1FFFFFFF)",
-          "icon": "Mask 0x%03X"
+          "icon": "Mask 0x%03X",
+          "input": "can_id"
         }
       ],
       "inputs": [],
@@ -1685,11 +1692,13 @@
           "options": [
             {
               "value": 0,
-              "label": "Slave responds"
+              "label": "Slave responds",
+              "short": "Slave responds"
             },
             {
               "value": 1,
-              "label": "Master publishes"
+              "label": "Master publishes",
+              "short": "Publish"
             }
           ]
         }
@@ -1940,7 +1949,8 @@
           "max": 536870911,
           "unit": "",
           "label": "CRO identifier, master to ECU (default 0x7E0)",
-          "icon": "CRO 0x%03X"
+          "icon": "CRO 0x%03X",
+          "input": "can_id"
         },
         {
           "name": "dto_id",
@@ -1950,7 +1960,8 @@
           "max": 536870911,
           "unit": "",
           "label": "DTO identifier, ECU to master (default 0x7E1)",
-          "icon": "DTO 0x%03X"
+          "icon": "DTO 0x%03X",
+          "input": "can_id"
         },
         {
           "name": "extended",
@@ -1963,11 +1974,13 @@
           "options": [
             {
               "value": 0,
-              "label": "Standard (11-bit)"
+              "label": "Standard (11-bit)",
+              "short": "Std 11-bit"
             },
             {
               "value": 1,
-              "label": "Extended (29-bit)"
+              "label": "Extended (29-bit)",
+              "short": "Ext 29-bit"
             }
           ]
         },
@@ -1978,7 +1991,8 @@
           "min": 1,
           "max": 8,
           "unit": "",
-          "label": "Max DAQ lists (pool XCP_MAX_DAQ = 8)"
+          "label": "Max DAQ lists (pool XCP_MAX_DAQ = 8)",
+          "icon": "%d DAQ"
         },
         {
           "name": "max_odt_entries",
@@ -1987,7 +2001,8 @@
           "min": 1,
           "max": 256,
           "unit": "",
-          "label": "Max ODT entries (pool XCP_MAX_ODT_ENTRY = 256)"
+          "label": "Max ODT entries (pool XCP_MAX_ODT_ENTRY = 256)",
+          "icon": "%d ODT"
         },
         {
           "name": "station_id",
@@ -1996,7 +2011,8 @@
           "min": 1,
           "max": 31,
           "unit": "",
-          "label": "Station ID / A2L name (A2L identifier, 1..31 chars)"
+          "label": "Station ID / A2L name (A2L identifier, 1..31 chars)",
+          "icon": "%s"
         }
       ],
       "inputs": [],
@@ -2006,6 +2022,13 @@
         "canmod:{module}=used",
         "canid:{module}.{cro_id}.{extended}",
         "canid:{module}.{dto_id}.{extended}"
+      ],
+      "icon_params": [
+        "module",
+        "cro_id",
+        "dto_id",
+        "extended",
+        "station_id"
       ]
     },
     {
@@ -2036,7 +2059,8 @@
           "min": 8,
           "max": 248,
           "unit": "bytes",
-          "label": "Max CTO bytes (8..248)"
+          "label": "Max CTO bytes (8..248)",
+          "icon": "CTO %d B"
         },
         {
           "name": "max_dto",
@@ -2045,7 +2069,8 @@
           "min": 8,
           "max": 248,
           "unit": "bytes",
-          "label": "Max DTO bytes (8..248)"
+          "label": "Max DTO bytes (8..248)",
+          "icon": "DTO %d B"
         },
         {
           "name": "max_daq",
@@ -2054,7 +2079,8 @@
           "min": 1,
           "max": 8,
           "unit": "",
-          "label": "Max DAQ lists (pool XCP_MAX_DAQ = 8)"
+          "label": "Max DAQ lists (pool XCP_MAX_DAQ = 8)",
+          "icon": "%d DAQ"
         },
         {
           "name": "max_odt_entries",
@@ -2063,7 +2089,8 @@
           "min": 1,
           "max": 256,
           "unit": "",
-          "label": "Max ODT entries (pool XCP_MAX_ODT_ENTRY = 256)"
+          "label": "Max ODT entries (pool XCP_MAX_ODT_ENTRY = 256)",
+          "icon": "%d ODT"
         },
         {
           "name": "station_id",
@@ -2072,7 +2099,8 @@
           "min": 1,
           "max": 31,
           "unit": "",
-          "label": "Station ID / A2L name (A2L identifier, 1..31 chars)"
+          "label": "Station ID / A2L name (A2L identifier, 1..31 chars)",
+          "icon": "%s"
         }
       ],
       "inputs": [],
@@ -2082,6 +2110,12 @@
         "uarttx:{instance}",
         "uartrx:{instance}",
         "uartmod:{instance}=xcp"
+      ],
+      "icon_params": [
+        "instance",
+        "max_cto",
+        "max_dto",
+        "station_id"
       ]
     },
     {
@@ -2557,11 +2591,13 @@
           "options": [
             {
               "value": 0,
-              "label": "Active high (pin high for the duty)"
+              "label": "Active high (pin high for the duty)",
+              "short": "Active high"
             },
             {
               "value": 1,
-              "label": "Active low (pin low for the duty, e.g. board LEDs)"
+              "label": "Active low (pin low for the duty, e.g. board LEDs)",
+              "short": "Active low"
             }
           ]
         }
@@ -4220,11 +4256,13 @@
           "options": [
             {
               "value": 0,
-              "label": "Enhanced (LIN 2.x)"
+              "label": "Enhanced (LIN 2.x)",
+              "short": "Enhanced checksum"
             },
             {
               "value": 1,
-              "label": "Classic (LIN 1.3)"
+              "label": "Classic (LIN 1.3)",
+              "short": "Classic checksum"
             }
           ]
         }
@@ -4513,11 +4551,13 @@
           "options": [
             {
               "value": 0,
-              "label": "Rising"
+              "label": "Rising",
+              "short": "Rising edge"
             },
             {
               "value": 1,
-              "label": "Falling"
+              "label": "Falling",
+              "short": "Falling edge"
             }
           ]
         },
@@ -4605,6 +4645,11 @@
             "value": 5
           }
         }
+      ],
+      "icon_params": [
+        "module",
+        "prescale",
+        "edge"
       ]
     },
     {
@@ -4693,11 +4738,13 @@
           "options": [
             {
               "value": 0,
-              "label": "Rising"
+              "label": "Rising",
+              "short": "Rising edge"
             },
             {
               "value": 1,
-              "label": "Falling"
+              "label": "Falling",
+              "short": "Falling edge"
             }
           ]
         },
@@ -4785,6 +4832,11 @@
             "value": 5
           }
         }
+      ],
+      "icon_params": [
+        "module",
+        "prescale",
+        "edge"
       ]
     },
     {
@@ -4873,11 +4925,13 @@
           "options": [
             {
               "value": 0,
-              "label": "Rising"
+              "label": "Rising",
+              "short": "Rising edge"
             },
             {
               "value": 1,
-              "label": "Falling"
+              "label": "Falling",
+              "short": "Falling edge"
             }
           ]
         },
@@ -4965,6 +5019,11 @@
             "value": 5
           }
         }
+      ],
+      "icon_params": [
+        "module",
+        "prescale",
+        "edge"
       ]
     },
     {
@@ -5020,71 +5079,88 @@
           "options": [
             {
               "value": 1,
-              "label": "1 us"
+              "label": "1 us",
+              "short": "ch0 tick 1 us"
             },
             {
               "value": 2,
-              "label": "2 us"
+              "label": "2 us",
+              "short": "ch0 tick 2 us"
             },
             {
               "value": 3,
-              "label": "3 us (SAE J2716 typical)"
+              "label": "3 us (SAE J2716 typical)",
+              "short": "ch0 tick 3 us"
             },
             {
               "value": 4,
-              "label": "4 us"
+              "label": "4 us",
+              "short": "ch0 tick 4 us"
             },
             {
               "value": 5,
-              "label": "5 us"
+              "label": "5 us",
+              "short": "ch0 tick 5 us"
             },
             {
               "value": 6,
-              "label": "6 us"
+              "label": "6 us",
+              "short": "ch0 tick 6 us"
             },
             {
               "value": 8,
-              "label": "8 us"
+              "label": "8 us",
+              "short": "ch0 tick 8 us"
             },
             {
               "value": 10,
-              "label": "10 us"
+              "label": "10 us",
+              "short": "ch0 tick 10 us"
             },
             {
               "value": 12,
-              "label": "12 us"
+              "label": "12 us",
+              "short": "ch0 tick 12 us"
             },
             {
               "value": 15,
-              "label": "15 us"
+              "label": "15 us",
+              "short": "ch0 tick 15 us"
             },
             {
               "value": 20,
-              "label": "20 us"
+              "label": "20 us",
+              "short": "ch0 tick 20 us"
             },
             {
               "value": 25,
-              "label": "25 us"
+              "label": "25 us",
+              "short": "ch0 tick 25 us"
             },
             {
               "value": 30,
-              "label": "30 us"
+              "label": "30 us",
+              "short": "ch0 tick 30 us"
             },
             {
               "value": 40,
-              "label": "40 us"
+              "label": "40 us",
+              "short": "ch0 tick 40 us"
             },
             {
               "value": 50,
-              "label": "50 us"
+              "label": "50 us",
+              "short": "ch0 tick 50 us"
             },
             {
               "value": 60,
-              "label": "60 us"
+              "label": "60 us",
+              "short": "ch0 tick 60 us"
             },
             {
               "value": 90,
-              "label": "90 us"
+              "label": "90 us",
+              "short": "ch0 tick 90 us"
             }
           ]
         },
@@ -5099,27 +5175,33 @@
           "options": [
             {
               "value": 1,
-              "label": "1 nibble (4 bits)"
+              "label": "1 nibble (4 bits)",
+              "short": "ch0 1 nibble"
             },
             {
               "value": 2,
-              "label": "2 nibbles (8 bits)"
+              "label": "2 nibbles (8 bits)",
+              "short": "ch0 2 nibbles"
             },
             {
               "value": 3,
-              "label": "3 nibbles (12 bits)"
+              "label": "3 nibbles (12 bits)",
+              "short": "ch0 3 nibbles"
             },
             {
               "value": 4,
-              "label": "4 nibbles (16 bits)"
+              "label": "4 nibbles (16 bits)",
+              "short": "ch0 4 nibbles"
             },
             {
               "value": 5,
-              "label": "5 nibbles (20 bits)"
+              "label": "5 nibbles (20 bits)",
+              "short": "ch0 5 nibbles"
             },
             {
               "value": 6,
-              "label": "6 nibbles (24 bits)"
+              "label": "6 nibbles (24 bits)",
+              "short": "ch0 6 nibbles"
             }
           ]
         },
@@ -5217,71 +5299,88 @@
           "options": [
             {
               "value": 1,
-              "label": "1 us"
+              "label": "1 us",
+              "short": "ch1 tick 1 us"
             },
             {
               "value": 2,
-              "label": "2 us"
+              "label": "2 us",
+              "short": "ch1 tick 2 us"
             },
             {
               "value": 3,
-              "label": "3 us (SAE J2716 typical)"
+              "label": "3 us (SAE J2716 typical)",
+              "short": "ch1 tick 3 us"
             },
             {
               "value": 4,
-              "label": "4 us"
+              "label": "4 us",
+              "short": "ch1 tick 4 us"
             },
             {
               "value": 5,
-              "label": "5 us"
+              "label": "5 us",
+              "short": "ch1 tick 5 us"
             },
             {
               "value": 6,
-              "label": "6 us"
+              "label": "6 us",
+              "short": "ch1 tick 6 us"
             },
             {
               "value": 8,
-              "label": "8 us"
+              "label": "8 us",
+              "short": "ch1 tick 8 us"
             },
             {
               "value": 10,
-              "label": "10 us"
+              "label": "10 us",
+              "short": "ch1 tick 10 us"
             },
             {
               "value": 12,
-              "label": "12 us"
+              "label": "12 us",
+              "short": "ch1 tick 12 us"
             },
             {
               "value": 15,
-              "label": "15 us"
+              "label": "15 us",
+              "short": "ch1 tick 15 us"
             },
             {
               "value": 20,
-              "label": "20 us"
+              "label": "20 us",
+              "short": "ch1 tick 20 us"
             },
             {
               "value": 25,
-              "label": "25 us"
+              "label": "25 us",
+              "short": "ch1 tick 25 us"
             },
             {
               "value": 30,
-              "label": "30 us"
+              "label": "30 us",
+              "short": "ch1 tick 30 us"
             },
             {
               "value": 40,
-              "label": "40 us"
+              "label": "40 us",
+              "short": "ch1 tick 40 us"
             },
             {
               "value": 50,
-              "label": "50 us"
+              "label": "50 us",
+              "short": "ch1 tick 50 us"
             },
             {
               "value": 60,
-              "label": "60 us"
+              "label": "60 us",
+              "short": "ch1 tick 60 us"
             },
             {
               "value": 90,
-              "label": "90 us"
+              "label": "90 us",
+              "short": "ch1 tick 90 us"
             }
           ]
         },
@@ -5296,27 +5395,33 @@
           "options": [
             {
               "value": 1,
-              "label": "1 nibble (4 bits)"
+              "label": "1 nibble (4 bits)",
+              "short": "ch1 1 nibble"
             },
             {
               "value": 2,
-              "label": "2 nibbles (8 bits)"
+              "label": "2 nibbles (8 bits)",
+              "short": "ch1 2 nibbles"
             },
             {
               "value": 3,
-              "label": "3 nibbles (12 bits)"
+              "label": "3 nibbles (12 bits)",
+              "short": "ch1 3 nibbles"
             },
             {
               "value": 4,
-              "label": "4 nibbles (16 bits)"
+              "label": "4 nibbles (16 bits)",
+              "short": "ch1 4 nibbles"
             },
             {
               "value": 5,
-              "label": "5 nibbles (20 bits)"
+              "label": "5 nibbles (20 bits)",
+              "short": "ch1 5 nibbles"
             },
             {
               "value": 6,
-              "label": "6 nibbles (24 bits)"
+              "label": "6 nibbles (24 bits)",
+              "short": "ch1 6 nibbles"
             }
           ]
         },
@@ -5389,6 +5494,13 @@
             }
           ]
         }
+      ],
+      "icon_params": [
+        "module",
+        "tick_ch0",
+        "nibbles_ch0",
+        "tick_ch1",
+        "nibbles_ch1"
       ]
     },
     {
@@ -5444,71 +5556,88 @@
           "options": [
             {
               "value": 1,
-              "label": "1 us"
+              "label": "1 us",
+              "short": "ch0 tick 1 us"
             },
             {
               "value": 2,
-              "label": "2 us"
+              "label": "2 us",
+              "short": "ch0 tick 2 us"
             },
             {
               "value": 3,
-              "label": "3 us (SAE J2716 typical)"
+              "label": "3 us (SAE J2716 typical)",
+              "short": "ch0 tick 3 us"
             },
             {
               "value": 4,
-              "label": "4 us"
+              "label": "4 us",
+              "short": "ch0 tick 4 us"
             },
             {
               "value": 5,
-              "label": "5 us"
+              "label": "5 us",
+              "short": "ch0 tick 5 us"
             },
             {
               "value": 6,
-              "label": "6 us"
+              "label": "6 us",
+              "short": "ch0 tick 6 us"
             },
             {
               "value": 8,
-              "label": "8 us"
+              "label": "8 us",
+              "short": "ch0 tick 8 us"
             },
             {
               "value": 10,
-              "label": "10 us"
+              "label": "10 us",
+              "short": "ch0 tick 10 us"
             },
             {
               "value": 12,
-              "label": "12 us"
+              "label": "12 us",
+              "short": "ch0 tick 12 us"
             },
             {
               "value": 15,
-              "label": "15 us"
+              "label": "15 us",
+              "short": "ch0 tick 15 us"
             },
             {
               "value": 20,
-              "label": "20 us"
+              "label": "20 us",
+              "short": "ch0 tick 20 us"
             },
             {
               "value": 25,
-              "label": "25 us"
+              "label": "25 us",
+              "short": "ch0 tick 25 us"
             },
             {
               "value": 30,
-              "label": "30 us"
+              "label": "30 us",
+              "short": "ch0 tick 30 us"
             },
             {
               "value": 40,
-              "label": "40 us"
+              "label": "40 us",
+              "short": "ch0 tick 40 us"
             },
             {
               "value": 50,
-              "label": "50 us"
+              "label": "50 us",
+              "short": "ch0 tick 50 us"
             },
             {
               "value": 60,
-              "label": "60 us"
+              "label": "60 us",
+              "short": "ch0 tick 60 us"
             },
             {
               "value": 90,
-              "label": "90 us"
+              "label": "90 us",
+              "short": "ch0 tick 90 us"
             }
           ]
         },
@@ -5523,27 +5652,33 @@
           "options": [
             {
               "value": 1,
-              "label": "1 nibble (4 bits)"
+              "label": "1 nibble (4 bits)",
+              "short": "ch0 1 nibble"
             },
             {
               "value": 2,
-              "label": "2 nibbles (8 bits)"
+              "label": "2 nibbles (8 bits)",
+              "short": "ch0 2 nibbles"
             },
             {
               "value": 3,
-              "label": "3 nibbles (12 bits)"
+              "label": "3 nibbles (12 bits)",
+              "short": "ch0 3 nibbles"
             },
             {
               "value": 4,
-              "label": "4 nibbles (16 bits)"
+              "label": "4 nibbles (16 bits)",
+              "short": "ch0 4 nibbles"
             },
             {
               "value": 5,
-              "label": "5 nibbles (20 bits)"
+              "label": "5 nibbles (20 bits)",
+              "short": "ch0 5 nibbles"
             },
             {
               "value": 6,
-              "label": "6 nibbles (24 bits)"
+              "label": "6 nibbles (24 bits)",
+              "short": "ch0 6 nibbles"
             }
           ]
         },
@@ -5641,71 +5776,88 @@
           "options": [
             {
               "value": 1,
-              "label": "1 us"
+              "label": "1 us",
+              "short": "ch1 tick 1 us"
             },
             {
               "value": 2,
-              "label": "2 us"
+              "label": "2 us",
+              "short": "ch1 tick 2 us"
             },
             {
               "value": 3,
-              "label": "3 us (SAE J2716 typical)"
+              "label": "3 us (SAE J2716 typical)",
+              "short": "ch1 tick 3 us"
             },
             {
               "value": 4,
-              "label": "4 us"
+              "label": "4 us",
+              "short": "ch1 tick 4 us"
             },
             {
               "value": 5,
-              "label": "5 us"
+              "label": "5 us",
+              "short": "ch1 tick 5 us"
             },
             {
               "value": 6,
-              "label": "6 us"
+              "label": "6 us",
+              "short": "ch1 tick 6 us"
             },
             {
               "value": 8,
-              "label": "8 us"
+              "label": "8 us",
+              "short": "ch1 tick 8 us"
             },
             {
               "value": 10,
-              "label": "10 us"
+              "label": "10 us",
+              "short": "ch1 tick 10 us"
             },
             {
               "value": 12,
-              "label": "12 us"
+              "label": "12 us",
+              "short": "ch1 tick 12 us"
             },
             {
               "value": 15,
-              "label": "15 us"
+              "label": "15 us",
+              "short": "ch1 tick 15 us"
             },
             {
               "value": 20,
-              "label": "20 us"
+              "label": "20 us",
+              "short": "ch1 tick 20 us"
             },
             {
               "value": 25,
-              "label": "25 us"
+              "label": "25 us",
+              "short": "ch1 tick 25 us"
             },
             {
               "value": 30,
-              "label": "30 us"
+              "label": "30 us",
+              "short": "ch1 tick 30 us"
             },
             {
               "value": 40,
-              "label": "40 us"
+              "label": "40 us",
+              "short": "ch1 tick 40 us"
             },
             {
               "value": 50,
-              "label": "50 us"
+              "label": "50 us",
+              "short": "ch1 tick 50 us"
             },
             {
               "value": 60,
-              "label": "60 us"
+              "label": "60 us",
+              "short": "ch1 tick 60 us"
             },
             {
               "value": 90,
-              "label": "90 us"
+              "label": "90 us",
+              "short": "ch1 tick 90 us"
             }
           ]
         },
@@ -5720,27 +5872,33 @@
           "options": [
             {
               "value": 1,
-              "label": "1 nibble (4 bits)"
+              "label": "1 nibble (4 bits)",
+              "short": "ch1 1 nibble"
             },
             {
               "value": 2,
-              "label": "2 nibbles (8 bits)"
+              "label": "2 nibbles (8 bits)",
+              "short": "ch1 2 nibbles"
             },
             {
               "value": 3,
-              "label": "3 nibbles (12 bits)"
+              "label": "3 nibbles (12 bits)",
+              "short": "ch1 3 nibbles"
             },
             {
               "value": 4,
-              "label": "4 nibbles (16 bits)"
+              "label": "4 nibbles (16 bits)",
+              "short": "ch1 4 nibbles"
             },
             {
               "value": 5,
-              "label": "5 nibbles (20 bits)"
+              "label": "5 nibbles (20 bits)",
+              "short": "ch1 5 nibbles"
             },
             {
               "value": 6,
-              "label": "6 nibbles (24 bits)"
+              "label": "6 nibbles (24 bits)",
+              "short": "ch1 6 nibbles"
             }
           ]
         },
@@ -5813,6 +5971,13 @@
             }
           ]
         }
+      ],
+      "icon_params": [
+        "module",
+        "tick_ch0",
+        "nibbles_ch0",
+        "tick_ch1",
+        "nibbles_ch1"
       ]
     },
     {
@@ -5882,51 +6047,63 @@
           "options": [
             {
               "value": 8,
-              "label": "8 cycles (100 ns at 80 MHz, 200 ns at 40 MHz)"
+              "label": "8 cycles (100 ns at 80 MHz, 200 ns at 40 MHz)",
+              "short": "Sample 8 cycles"
             },
             {
               "value": 12,
-              "label": "12 cycles (150 ns at 80 MHz, 300 ns at 40 MHz)"
+              "label": "12 cycles (150 ns at 80 MHz, 300 ns at 40 MHz)",
+              "short": "Sample 12 cycles"
             },
             {
               "value": 16,
-              "label": "16 cycles (200 ns at 80 MHz, 400 ns at 40 MHz)"
+              "label": "16 cycles (200 ns at 80 MHz, 400 ns at 40 MHz)",
+              "short": "Sample 16 cycles"
             },
             {
               "value": 20,
-              "label": "20 cycles (250 ns at 80 MHz, 500 ns at 40 MHz)"
+              "label": "20 cycles (250 ns at 80 MHz, 500 ns at 40 MHz)",
+              "short": "Sample 20 cycles"
             },
             {
               "value": 24,
-              "label": "24 cycles (300 ns at 80 MHz, 600 ns at 40 MHz)"
+              "label": "24 cycles (300 ns at 80 MHz, 600 ns at 40 MHz)",
+              "short": "Sample 24 cycles"
             },
             {
               "value": 32,
-              "label": "32 cycles (400 ns at 80 MHz, 800 ns at 40 MHz)"
+              "label": "32 cycles (400 ns at 80 MHz, 800 ns at 40 MHz)",
+              "short": "Sample 32 cycles"
             },
             {
               "value": 48,
-              "label": "48 cycles (600 ns at 80 MHz, 1.2 us at 40 MHz)"
+              "label": "48 cycles (600 ns at 80 MHz, 1.2 us at 40 MHz)",
+              "short": "Sample 48 cycles"
             },
             {
               "value": 64,
-              "label": "64 cycles (800 ns at 80 MHz, 1.6 us at 40 MHz)"
+              "label": "64 cycles (800 ns at 80 MHz, 1.6 us at 40 MHz)",
+              "short": "Sample 64 cycles"
             },
             {
               "value": 96,
-              "label": "96 cycles (1.2 us at 80 MHz, 2.4 us at 40 MHz)"
+              "label": "96 cycles (1.2 us at 80 MHz, 2.4 us at 40 MHz)",
+              "short": "Sample 96 cycles"
             },
             {
               "value": 128,
-              "label": "128 cycles (1.6 us at 80 MHz, 3.2 us at 40 MHz)"
+              "label": "128 cycles (1.6 us at 80 MHz, 3.2 us at 40 MHz)",
+              "short": "Sample 128 cycles"
             },
             {
               "value": 192,
-              "label": "192 cycles (2.4 us at 80 MHz, 4.8 us at 40 MHz)"
+              "label": "192 cycles (2.4 us at 80 MHz, 4.8 us at 40 MHz)",
+              "short": "Sample 192 cycles"
             },
             {
               "value": 255,
-              "label": "255 cycles (3.19 us at 80 MHz, 6.38 us at 40 MHz), for high-impedance sources"
+              "label": "255 cycles (3.19 us at 80 MHz, 6.38 us at 40 MHz), for high-impedance sources",
+              "short": "Sample 255 cycles"
             }
           ]
         },
@@ -5941,11 +6118,13 @@
           "options": [
             {
               "value": 0,
-              "label": "Right, 12 bits (0 to 4095)"
+              "label": "Right, 12 bits (0 to 4095)",
+              "short": "Right 12 bits"
             },
             {
               "value": 1,
-              "label": "Left, 16 bits (0 to 65520)"
+              "label": "Left, 16 bits (0 to 65520)",
+              "short": "Left 16 bits"
             }
           ]
         }
@@ -5988,7 +6167,8 @@
           "options": [
             {
               "value": 0,
-              "label": "160 MHz (PLL0 from the 40 MHz crystal; bridge 40 MHz)"
+              "label": "160 MHz (PLL0 from the 40 MHz crystal; bridge 40 MHz)",
+              "short": "SYSCLK 160 MHz"
             },
             {
               "value": 1,
@@ -6004,7 +6184,8 @@
                 "sent",
                 "sntmod"
               ],
-              "why": "has no PLL0, so the 160 MHz motor-control clock (FlexPWM, eTimer) and the 80 MHz ADC and SENT clocks do not exist"
+              "why": "has no PLL0, so the 160 MHz motor-control clock (FlexPWM, eTimer) and the 80 MHz ADC and SENT clocks do not exist",
+              "short": "SYSCLK 16 MHz"
             }
           ]
         },
@@ -6019,161 +6200,184 @@
           "options": [
             {
               "value": 0,
-              "label": "Off (PB6 stays free)"
+              "label": "Off (PB6 stays free)",
+              "short": "CLKOUT off"
             },
             {
               "value": 1,
               "label": "IRC 16 MHz / 1 = 16 MHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 16 MHz"
             },
             {
               "value": 2,
               "label": "IRC 16 MHz / 2 = 8 MHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 8 MHz"
             },
             {
               "value": 4,
               "label": "IRC 16 MHz / 4 = 4 MHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 4 MHz"
             },
             {
               "value": 8,
               "label": "IRC 16 MHz / 8 = 2 MHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 2 MHz"
             },
             {
               "value": 10,
               "label": "IRC 16 MHz / 10 = 1.6 MHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 1.6 MHz"
             },
             {
               "value": 16,
               "label": "IRC 16 MHz / 16 = 1 MHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 1 MHz"
             },
             {
               "value": 20,
               "label": "IRC 16 MHz / 20 = 800 kHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 800 kHz"
             },
             {
               "value": 32,
               "label": "IRC 16 MHz / 32 = 500 kHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 500 kHz"
             },
             {
               "value": 64,
               "label": "IRC 16 MHz / 64 = 250 kHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 250 kHz"
             },
             {
               "value": 100,
               "label": "IRC 16 MHz / 100 = 160 kHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 160 kHz"
             },
             {
               "value": 128,
               "label": "IRC 16 MHz / 128 = 125 kHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 125 kHz"
             },
             {
               "value": 1001,
               "label": "XOSC 40 MHz / 1 = 40 MHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 40 MHz"
             },
             {
               "value": 1002,
               "label": "XOSC 40 MHz / 2 = 20 MHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 20 MHz"
             },
             {
               "value": 1004,
               "label": "XOSC 40 MHz / 4 = 10 MHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 10 MHz"
             },
             {
               "value": 1008,
               "label": "XOSC 40 MHz / 8 = 5 MHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 5 MHz"
             },
             {
               "value": 1010,
               "label": "XOSC 40 MHz / 10 = 4 MHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 4 MHz"
             },
             {
               "value": 1016,
               "label": "XOSC 40 MHz / 16 = 2.5 MHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 2.5 MHz"
             },
             {
               "value": 1020,
               "label": "XOSC 40 MHz / 20 = 2 MHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 2 MHz"
             },
             {
               "value": 1032,
               "label": "XOSC 40 MHz / 32 = 1.25 MHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 1.25 MHz"
             },
             {
               "value": 1064,
               "label": "XOSC 40 MHz / 64 = 625 kHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 625 kHz"
             },
             {
               "value": 1100,
               "label": "XOSC 40 MHz / 100 = 400 kHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 400 kHz"
             },
             {
               "value": 1128,
               "label": "XOSC 40 MHz / 128 = 312.5 kHz",
               "claims": [
                 "pad:22=CLKOUT0"
-              ]
+              ],
+              "short": "CLKOUT 312.5 kHz"
             },
             {
               "value": 2004,
@@ -6187,7 +6391,8 @@
                   "param": "sysclk",
                   "value": 0
                 }
-              ]
+              ],
+              "short": "CLKOUT 40 MHz"
             },
             {
               "value": 2008,
@@ -6201,7 +6406,8 @@
                   "param": "sysclk",
                   "value": 0
                 }
-              ]
+              ],
+              "short": "CLKOUT 20 MHz"
             },
             {
               "value": 2010,
@@ -6215,7 +6421,8 @@
                   "param": "sysclk",
                   "value": 0
                 }
-              ]
+              ],
+              "short": "CLKOUT 16 MHz"
             },
             {
               "value": 2016,
@@ -6229,7 +6436,8 @@
                   "param": "sysclk",
                   "value": 0
                 }
-              ]
+              ],
+              "short": "CLKOUT 10 MHz"
             },
             {
               "value": 2020,
@@ -6243,7 +6451,8 @@
                   "param": "sysclk",
                   "value": 0
                 }
-              ]
+              ],
+              "short": "CLKOUT 8 MHz"
             },
             {
               "value": 2032,
@@ -6257,7 +6466,8 @@
                   "param": "sysclk",
                   "value": 0
                 }
-              ]
+              ],
+              "short": "CLKOUT 5 MHz"
             },
             {
               "value": 2064,
@@ -6271,7 +6481,8 @@
                   "param": "sysclk",
                   "value": 0
                 }
-              ]
+              ],
+              "short": "CLKOUT 2.5 MHz"
             },
             {
               "value": 2100,
@@ -6285,7 +6496,8 @@
                   "param": "sysclk",
                   "value": 0
                 }
-              ]
+              ],
+              "short": "CLKOUT 1.6 MHz"
             },
             {
               "value": 2128,
@@ -6299,7 +6511,8 @@
                   "param": "sysclk",
                   "value": 0
                 }
-              ]
+              ],
+              "short": "CLKOUT 1.25 MHz"
             }
           ]
         }
