@@ -417,6 +417,13 @@
       "action": "Rename one of the objects so their A2L names differ."
     },
     {
+      "id": "devkit_MPC5744P:xcp:noRate",
+      "severity": "warning",
+      "paths": "both",
+      "condition": "A measurement is not computed at a model rate, for example in a subsystem run by an interrupt.",
+      "action": "Nothing, if sampling it at the base rate is acceptable. Otherwise move it to a block with a discrete sample time."
+    },
+    {
       "id": "devkit_MPC5744P:xcp:untunable",
       "severity": "error",
       "paths": "both",
