@@ -51,6 +51,7 @@ DEFINES := \
   -DDK_CFG_MODEL \
   -DMPC574xP \
   -D__PPC_EABI__ \
+  -DXCP_MAX_EVENT=6 \
   -DSTART_FROM_FLASH
 INCLUDES := \
   -Imodel \
