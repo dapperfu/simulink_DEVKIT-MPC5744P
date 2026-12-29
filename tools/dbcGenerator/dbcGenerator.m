@@ -59,7 +59,8 @@ function msg = readMessage(block)
 % One frame: identifier, DLC, module and its signals.
 msg.block = block;
 msg.module = get_param(block, 'module');
-msg.id = double(slResolve(get_param(block, 'id'), block));
+% The ID may be a number, a variable or a '0x..' string; dkParamValue reads all three.
+msg.id = double(dkParamValue(block, struct('name', 'id', 'input', 'can_id')));
 msg.extended = startsWith(get_param(block, 'extended'), 'Extended');
 msg.dlc = sscanf(get_param(block, 'dlc'), '%d');
 ph = get_param(block, 'PortHandles');
