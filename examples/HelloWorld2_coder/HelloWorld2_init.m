@@ -10,6 +10,10 @@ function HelloWorld2_init()
 % Simulink.Parameter, because a sample time is not an XCP calibration.
 assignin('base', 'Ts', 0.1);
 
+% CAN ID of the Blue LED command frame, a variable to show that CAN ID
+% parameters take a number, a variable or a '0x..' string.
+assignin('base', 'blueLedId', 0x0C0);
+
 % name, value, data type, description (all are XCP calibrations)
 params = {
     'tauFast',         1,     'single', 'Fast filter time constant on SW1 (s)'

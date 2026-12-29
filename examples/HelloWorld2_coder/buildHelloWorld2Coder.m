@@ -270,7 +270,7 @@ function buildBlueLed(m, lib, xy)
 % Blue LED set by bit 0 of byte 0 of 0x0C0; holds the last value received.
 s = newSub(m, 'BlueLed', xy, 0, 0);
 blk(s, [lib 'FlexCAN Receive'], 'CanRx', 'module', 'FlexCAN_0', ...
-    'id', num2str(hex2dec('0C0')), 'extended', 'Standard (11-bit)', 'id_mask', '2047', 'sample_time', 'Ts');
+    'id', 'blueLedId', 'extended', 'Standard (11-bit)', 'id_mask', '''0x7FF''', 'sample_time', 'Ts');
 term(s, 'CanRx/2');
 term(s, 'CanRx/4');
 a = newSub(s, 'BlueAlgorithm', [300 40], 2, 1);
@@ -307,7 +307,7 @@ end
 mlFcn(s, ['Pack' tag], sprintf(['function d = pack%s(x)\n' ...
     '%% Big-endian payload for the CAN frame.\n' body 'end\n'], tag), '8');
 blk(s, [lib 'FlexCAN Transmit'], ['Tx' tag], 'module', 'FlexCAN_0', ...
-    'id', num2str(id), 'extended', 'Standard (11-bit)', 'dlc', sprintf('%d bytes', dlc), ...
+    'id', sprintf('''0x%03X''', id), 'extended', 'Standard (11-bit)', 'dlc', sprintf('%d bytes', dlc), ...
     'sample_time', period);
 wire(s, src, ['Pack' tag '/1']);
 wire(s, ['Pack' tag '/1'], ['Tx' tag '/1']);
