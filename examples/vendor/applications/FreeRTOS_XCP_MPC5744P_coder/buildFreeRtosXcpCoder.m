@@ -143,7 +143,7 @@ add_line(c, 'Counter/1', 'T value/1');
 tx = [c '/CAN 0x100'];
 add_block([lib 'FlexCAN Transmit'], tx, 'Position', [260 90 380 130]);
 vendorPopup(tx, 'module', 'FlexCAN_0');
-set_param(tx, 'id', num2str(hex2dec('100')), 'sample_time', '-1');
+set_param(tx, 'id', '''0x100''', 'sample_time', '-1');
 vendorPopup(tx, 'dlc', '1 bytes');
 add_line(c, 'Counter/2', 'CAN 0x100/1');
 add_block('simulink/Sinks/Terminator', [c '/CAN status'], 'Position', [420 100 440 120]);
@@ -262,7 +262,7 @@ end
 tx = [a '/CAN 0x101'];
 add_block([lib 'FlexCAN Transmit'], tx, 'Position', [560 400 680 440]);
 vendorPopup(tx, 'module', 'FlexCAN_0');
-set_param(tx, 'id', num2str(hex2dec('101')), 'sample_time', '-1');
+set_param(tx, 'id', '''0x101''', 'sample_time', '-1');
 vendorPopup(tx, 'dlc', '3 bytes');
 add_line(a, 'Colour/5', 'CAN 0x101/1');
 add_block('simulink/Sinks/Terminator', [a '/CAN status'], 'Position', [720 410 740 430]);
