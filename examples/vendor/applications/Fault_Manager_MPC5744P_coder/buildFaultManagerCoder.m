@@ -339,7 +339,7 @@ for k = 1:2
     tx = sprintf('%s/CAN 0x%s', s, ids{k, 1});
     add_block([lib 'FlexCAN Transmit'], tx, 'Position', [440 40 + 80 * k 560 80 + 80 * k]);
     vendorPopup(tx, 'module', 'FlexCAN_0');
-    set_param(tx, 'id', num2str(hex2dec(ids{k, 1})), 'sample_time', '-1', 'Priority', num2str(k));
+    set_param(tx, 'id', ['''0x' ids{k, 1} ''''], 'sample_time', '-1', 'Priority', num2str(k));
     vendorPopup(tx, 'dlc', sprintf('%d bytes', ids{k, 2}));
     add_line(s, sprintf('Pack/%d', k), sprintf('CAN 0x%s/1', ids{k, 1}));
     t = sprintf('%s/CAN status %d', s, k);
