@@ -1,0 +1,7 @@
+sineOut event_50ms
+sinePhase event_50ms
+pwm2Status event_50ms
+pwm1Status event_50ms
+pwm0Status event_50ms
+heartbeat event_1000ms
+greenLed event_50ms

@@ -6,9 +6,9 @@
  *
  * Code generation for model "XCPTest".
  *
- * Model version              : 2.3
+ * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Sat Dec 26 01:53:10 2026
+ * C source code generated on : Mon Dec 28 19:15:05 2026
  *
  * Target selection: devkit_MPC5744P_coder.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -27,13 +27,13 @@
 #include <string.h>
 
 /* Exported block signals */
-real32_T XCP_MEAS(sineOut, "xcp");                      /* '<S16>/Scale' */
-real32_T XCP_MEAS(sinePhase, "xcp");                    /* '<S16>/PhaseStep' */
-uint8_T XCP_MEAS(pwm2Status, "xcp");                    /* '<S3>/Pwm2Out' */
-uint8_T XCP_MEAS(pwm1Status, "xcp");                    /* '<S3>/Pwm1Out' */
-uint8_T XCP_MEAS(pwm0Status, "xcp");                    /* '<S3>/Pwm0Out' */
-uint8_T XCP_MEAS(heartbeat, "xcp");                     /* '<S5>/ToU8' */
-boolean_T XCP_MEAS(greenLed, "xcp");                    /* '<S10>/Gate' */
+real32_T XCP_MEAS(sineOut, "event_50ms");                      /* '<S16>/Scale' */
+real32_T XCP_MEAS(sinePhase, "event_50ms");                    /* '<S16>/PhaseStep' */
+uint8_T XCP_MEAS(pwm2Status, "event_50ms");                    /* '<S3>/Pwm2Out' */
+uint8_T XCP_MEAS(pwm1Status, "event_50ms");                    /* '<S3>/Pwm1Out' */
+uint8_T XCP_MEAS(pwm0Status, "event_50ms");                    /* '<S3>/Pwm0Out' */
+uint8_T XCP_MEAS(heartbeat, "event_1000ms");                     /* '<S5>/ToU8' */
+boolean_T XCP_MEAS(greenLed, "event_50ms");                    /* '<S10>/Gate' */
 
 /* Exported block parameters */
 extern __typeof__(pwm0Duty) XCP_CAL(pwm0Duty);

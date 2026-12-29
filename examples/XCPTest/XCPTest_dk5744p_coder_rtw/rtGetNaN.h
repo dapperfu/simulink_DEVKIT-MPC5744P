@@ -6,9 +6,9 @@
  *
  * Code generation for model "XCPTest".
  *
- * Model version              : 2.3
+ * Model version              : 1.0
  * Simulink Coder version : 26.2 (R2026b) 22-May-2026
- * C source code generated on : Sat Dec 26 01:53:10 2026
+ * C source code generated on : Mon Dec 28 19:15:05 2026
  *
  * Target selection: devkit_MPC5744P_coder.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping

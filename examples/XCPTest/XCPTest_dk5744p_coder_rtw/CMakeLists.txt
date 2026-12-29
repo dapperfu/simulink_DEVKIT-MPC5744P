@@ -101,6 +101,7 @@ target_compile_definitions(XCPTest PRIVATE
   "DK_CFG_MODEL"
   "MPC574xP"
   "__PPC_EABI__"
+  "XCP_MAX_EVENT=6"
   "START_FROM_FLASH"
 )
 target_compile_options(XCPTest PRIVATE
