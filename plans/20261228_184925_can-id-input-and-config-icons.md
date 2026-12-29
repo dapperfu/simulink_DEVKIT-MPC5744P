@@ -50,4 +50,4 @@
 - [x] Config block builder: icons from short labels
 - [x] Rebuild both libraries
 - [x] Convert CAN examples to `'0x..'` strings, one with a variable
-- [ ] Verify: unit tests, CAN examples build to ELF
+- [x] Verify: unit tests, CAN examples build to ELF
