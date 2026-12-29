@@ -39,7 +39,7 @@ vendorScript([s '/Counter'], sprintf([ ...
 tx = [s '/CAN TX'];
 add_block('devkit_MPC5744P_coder/FlexCAN Transmit', tx, 'Position', [200 40 320 90]);
 vendorPopup(tx, 'module', 'FlexCAN_0');
-set_param(tx, 'id', num2str(id), 'sample_time', '-1');
+set_param(tx, 'id', sprintf('''0x%03X''', id), 'sample_time', '-1');
 vendorPopup(tx, 'dlc', sprintf('%d bytes', nBytes));
 add_line(s, 'Counter/1', 'CAN TX/1');
 add_block('simulink/Sinks/Terminator', [s '/TX status'], 'Position', [360 55 380 75]);
