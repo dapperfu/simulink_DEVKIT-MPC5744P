@@ -36,7 +36,7 @@ add_block([L 'Board RGB LED Channel'], [m '/Green'], 'color', 'Green', 'Position
 add_block('simulink/Signal Attributes/Data Type Conversion', [m '/ToU8'], 'OutDataTypeStr', 'uint8', 'SaturateOnIntegerOverflow', 'on', 'Position', [380 230 440 260]);
 add_block('simulink/Math Operations/Matrix Concatenate', [m '/Pack'], 'NumInputs', '2', 'ConcatenateDimension', '1', 'Position', [460 225 480 300]);
 add_block('simulink/Sources/Constant', [m '/Pad'], 'Value', 'zeros(7,1,''uint8'')', 'Position', [380 280 440 300]);
-add_block([L 'FlexCAN Transmit'], [m '/CanTx'], 'id', '256', 'dlc', '1 bytes', 'Position', [520 240 620 360]);
+add_block([L 'FlexCAN Transmit'], [m '/CanTx'], 'id', '''0x100''', 'dlc', '1 bytes', 'Position', [520 240 620 360]);
 add_block('simulink/Sinks/Terminator', [m '/Term'], 'Position', [660 290 680 310]);
 add_line(m, 'Pot/1', 'ToSingle/1');
 add_line(m, 'ToSingle/1', 'Gain/1');
