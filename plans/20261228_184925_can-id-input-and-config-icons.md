@@ -48,6 +48,6 @@
 - [x] `_tlc` library builder: CAN ID conversion and full icons
 - [x] `_coder` class generator and DriverBlock: CAN ID conversion and full icons; regenerate classes
 - [x] Config block builder: icons from short labels
-- [ ] Rebuild both libraries
+- [x] Rebuild both libraries
 - [ ] Convert CAN examples to `'0x..'` strings, one with a variable
 - [ ] Verify: unit tests, CAN examples build to ELF
