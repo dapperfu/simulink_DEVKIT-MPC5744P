@@ -49,5 +49,5 @@
 - [x] `_coder` class generator and DriverBlock: CAN ID conversion and full icons; regenerate classes
 - [x] Config block builder: icons from short labels
 - [x] Rebuild both libraries
-- [ ] Convert CAN examples to `'0x..'` strings, one with a variable
+- [x] Convert CAN examples to `'0x..'` strings, one with a variable
 - [ ] Verify: unit tests, CAN examples build to ELF

@@ -37,7 +37,7 @@ add_block([lib 'Board RGB LED Channel'], [m '/Green'], 'color', 'Green', 'Positi
 add_block('simulink/Signal Attributes/Data Type Conversion', [m '/Bytes'], 'OutDataTypeStr', 'uint8', ...
     'Position', [220 240 260 270]);
 add_block('simulink/Signal Routing/Mux', [m '/Mux'], 'Inputs', '8', 'Position', [280 220 285 300]);
-add_block([lib 'FlexCAN Transmit'], [m '/CAN'], 'module', 'FlexCAN_0', 'id', '256', 'dlc', '1 bytes', 'Position', [340 230 460 280]);
+add_block([lib 'FlexCAN Transmit'], [m '/CAN'], 'module', 'FlexCAN_0', 'id', '''0x100''', 'dlc', '1 bytes', 'Position', [340 230 460 280]);
 add_line(m, 'Pot/1', 'Above/1');
 add_line(m, 'Above/1', 'Red/1');
 add_line(m, 'SW1/1', 'Green/1');
